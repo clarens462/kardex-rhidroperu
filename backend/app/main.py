@@ -1,22 +1,25 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.api.stock import router as stock_router
 from app.database.connection import engine
+from app.api.movimientos import router as movimientos_router
 
 
 app = FastAPI(
-    title="Kardex RHIDROPERU API",
+    title="Kardex RHIDROPERU",
     version="0.1.0",
-    description="Sistema de gestión de almacén RHIDROPERU",
 )
 
+
+# Routers
+app.include_router(stock_router)
+app.include_router(movimientos_router)
 
 @app.get("/")
 def inicio():
     return {
-        "sistema": "Kardex RHIDROPERU",
-        "version": "0.1.0",
-        "estado": "OK",
+        "mensaje": "API Kardex RHIDROPERU funcionando"
     }
 
 
@@ -24,26 +27,18 @@ def inicio():
 def estado():
     try:
         with engine.connect() as connection:
-            database = connection.execute(
-                text("SELECT current_database()")
-            ).scalar()
-
             usuario = connection.execute(
                 text("SELECT current_user")
             ).scalar()
 
         return {
-            "sistema": "Kardex RHIDROPERU",
-            "backend": "OK",
-            "base_de_datos": "conectada",
-            "database": database,
+            "estado": "ok",
+            "base_datos": "conectada",
             "usuario_bd": usuario,
         }
 
     except Exception as error:
         return {
-            "sistema": "Kardex RHIDROPERU",
-            "backend": "OK",
-            "base_de_datos": "ERROR",
+            "estado": "error",
             "detalle": str(error),
         }
