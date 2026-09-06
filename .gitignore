@@ -32,3 +32,8 @@ backups/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Archivos históricos/importación
+data/
+*.xlsm
+*.xlsx
