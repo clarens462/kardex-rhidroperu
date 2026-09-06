@@ -1,0 +1,34 @@
+# ==============================
+# KARDEX RHIDROPERU
+# ==============================
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Entornos virtuales
+.venv/
+**/.venv/
+
+# Variables privadas / contraseñas
+.env
+*.env
+**/.env
+**/*.env
+
+# Node / Next.js
+node_modules/
+.next/
+
+# VS Code
+.vscode/
+
+# Backups locales
+backups/
+**/backups/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
