@@ -4,7 +4,7 @@ from sqlalchemy import text
 from app.api.stock import router as stock_router
 from app.database.connection import engine
 from app.api.movimientos import router as movimientos_router
-
+from app.api.integridad import router as integridad_router
 
 app = FastAPI(
     title="Kardex RHIDROPERU",
@@ -15,6 +15,8 @@ app = FastAPI(
 # Routers
 app.include_router(stock_router)
 app.include_router(movimientos_router)
+app.include_router(integridad_router)
+
 
 @app.get("/")
 def inicio():
