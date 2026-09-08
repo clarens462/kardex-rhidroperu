@@ -18,11 +18,12 @@ from app.schemas.compra import (
     CompraDetalleRespuesta,
     CompraRespuesta,
 )
-
+from app.services.auditoria import registrar_auditoria
 
 def registrar_compra(
     db: Session,
     datos: CompraCrear,
+    usuario_id: int,
 ) -> CompraRespuesta:
     """
     Construye una compra completa dentro de la transaccion
@@ -172,6 +173,7 @@ def registrar_compra(
         almacen_id=almacen.id,
         proyecto_id=None,
         proveedor_id=proveedor.id,
+        usuario_id=usuario_id,
         tipo_documento=datos.tipo_documento.strip(),
         numero_documento=(
             datos.numero_documento.strip()
@@ -327,7 +329,17 @@ def registrar_compra(
     # =====================================================
     # 9. RESPUESTA
     # =====================================================
-
+    registrar_auditoria(
+    db=db,
+    usuario_id=usuario_id,
+    accion="REGISTRAR_COMPRA",
+    entidad="MOVIMIENTO",
+    entidad_id=movimiento.id,
+    detalle=(
+        f"Compra {movimiento.numero_documento or movimiento.id}"
+    ),
+    )
+    
     return CompraRespuesta(
         movimiento_id=movimiento.id,
         fecha=movimiento.fecha,

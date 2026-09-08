@@ -18,7 +18,7 @@ from app.schemas.devolucion import (
     DevolucionDetalleRespuesta,
     DevolucionRespuesta,
 )
-
+from app.services.auditoria import registrar_auditoria
 
 MONEDA_4 = Decimal("0.0001")
 COSTO_6 = Decimal("0.000001")
@@ -27,6 +27,7 @@ COSTO_6 = Decimal("0.000001")
 def registrar_devolucion(
     db: Session,
     datos: DevolucionCrear,
+    usuario_id: int,
 ) -> DevolucionRespuesta:
     """
     Construye una devolucion completa.
@@ -222,6 +223,7 @@ def registrar_devolucion(
         almacen_id=almacen.id,
         proyecto_id=proyecto.id,
         proveedor_id=None,
+        usuario_id=usuario_id,
         tipo_documento=tipo_documento,
         numero_documento=numero_documento,
         observacion=(
@@ -399,7 +401,16 @@ def registrar_devolucion(
     # =====================================================
     # 11. RESPUESTA
     # =====================================================
-
+    registrar_auditoria(
+    db=db,
+    usuario_id=usuario_id,
+    accion="REGISTRAR_DEVOLUCION",
+    entidad="MOVIMIENTO",
+    entidad_id=movimiento.id,
+    detalle=(
+        f"Devolucion {movimiento.numero_documento or movimiento.id}"
+    ),
+    )
     return DevolucionRespuesta(
         movimiento_id=movimiento.id,
         fecha=movimiento.fecha,

@@ -61,6 +61,15 @@ class Movimiento(Base):
         index=True,
     )
 
+    usuario_id: Mapped[int | None] = mapped_column(
+    ForeignKey(
+        "usuarios.id",
+        ondelete="SET NULL",
+    ),
+    nullable=True,
+    index=True,
+    )
+
     tipo_documento: Mapped[str | None] = mapped_column(
         String(30),
         nullable=True,

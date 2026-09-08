@@ -5,18 +5,27 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
+from app.models.usuario import Usuario
 from app.schemas.devolucion import (
     DevolucionCrear,
     DevolucionRespuesta,
 )
-from app.services.devolucion import registrar_devolucion
+from app.services.devolucion import (
+    registrar_devolucion,
+)
 
 
 router = APIRouter(
     prefix="/api/devoluciones",
     tags=["Devoluciones"],
 )
+
+
+# =========================================================
+# SIMULAR DEVOLUCION
+# =========================================================
 
 
 @router.post(
@@ -26,24 +35,36 @@ router = APIRouter(
 def simular_devolucion(
     datos: DevolucionCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
-    Simula una devolucion completa.
+    Simula una devolucion.
+
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
 
     Ejecuta temporalmente:
     - movimiento DEVOLUCION
     - detalles
     - valorizacion al mayor costo historico
-    - creacion de lotes DEVOLUCION
+    - creacion de lote DEVOLUCION
     - aumento de stock
+    - usuario responsable
 
-    Al final hace ROLLBACK.
+    Al finalizar realiza ROLLBACK.
     """
 
     try:
         respuesta = registrar_devolucion(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.rollback()
@@ -58,6 +79,12 @@ def simular_devolucion(
         db.rollback()
         raise
 
+
+# =========================================================
+# REGISTRAR DEVOLUCION REAL
+# =========================================================
+
+
 @router.post(
     "",
     response_model=DevolucionRespuesta,
@@ -66,20 +93,29 @@ def simular_devolucion(
 def crear_devolucion(
     datos: DevolucionCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
     Registra una devolucion real.
 
-    La operacion completa se ejecuta dentro
-    de una sola transaccion:
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
 
+    Ejecuta en una sola transaccion:
     - movimiento DEVOLUCION
     - detalles
     - valorizacion al mayor costo historico
-    - creacion de lotes DEVOLUCION
+    - creacion de lote DEVOLUCION
     - aumento de stock
+    - usuario responsable
 
-    Si cualquier paso falla:
+    Si ocurre cualquier error:
     ROLLBACK completo.
     """
 
@@ -87,6 +123,7 @@ def crear_devolucion(
         respuesta = registrar_devolucion(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.commit()

@@ -17,6 +17,12 @@ class MovimientoResumen(BaseModel):
 
     motivo: str | None
 
+    # Usuario nuevo de la aplicación
+    usuario_id: int | None
+    usuario: str | None
+    usuario_nombre: str | None
+    usuario_rol: str | None
+
     estado: str
     origen: str
 
@@ -110,9 +116,16 @@ class MovimientoCompleto(BaseModel):
     motivo: str | None
     observacion: str | None
 
+    # Usuario nuevo de la aplicación
+    usuario_id: int | None
+    usuario: str | None
+    usuario_nombre: str | None
+    usuario_rol: str | None
+
     estado: str
     origen: str
 
+    # Usuario histórico proveniente del Excel
     usuario_legacy: str | None
     fecha_registro_legacy: datetime | None
 

@@ -1,24 +1,34 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+)
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
+from app.models.usuario import Usuario
 from app.schemas.ajuste import (
-    AjustePositivoCrear,
-    AjustePositivoRespuesta,
     AjusteNegativoCrear,
     AjusteNegativoRespuesta,
+    AjustePositivoCrear,
+    AjustePositivoRespuesta,
 )
 from app.services.ajuste import (
-    registrar_ajuste_positivo,
     registrar_ajuste_negativo,
+    registrar_ajuste_positivo,
 )
-
 
 
 router = APIRouter(
     prefix="/api/ajustes",
     tags=["Ajustes"],
 )
+
+
+# =========================================================
+# SIMULAR AJUSTE POSITIVO
+# =========================================================
 
 
 @router.post(
@@ -28,24 +38,36 @@ router = APIRouter(
 def simular_ajuste_positivo(
     datos: AjustePositivoCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
     Simula un ajuste positivo.
 
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
+
     Ejecuta temporalmente:
     - movimiento AJUSTE_POSITIVO
-    - detalle
-    - valorizacion
-    - nuevo lote
+    - detalles
+    - valorizacion al mayor costo historico
+    - creacion de lote
     - aumento de stock
+    - usuario responsable
 
-    Al final realiza ROLLBACK.
+    Al finalizar realiza ROLLBACK.
     """
 
     try:
         respuesta = registrar_ajuste_positivo(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.rollback()
@@ -59,7 +81,13 @@ def simular_ajuste_positivo(
     except Exception:
         db.rollback()
         raise
-    
+
+
+# =========================================================
+# REGISTRAR AJUSTE POSITIVO REAL
+# =========================================================
+
+
 @router.post(
     "/positivos",
     response_model=AjustePositivoRespuesta,
@@ -68,18 +96,29 @@ def simular_ajuste_positivo(
 def crear_ajuste_positivo(
     datos: AjustePositivoCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
     Registra un ajuste positivo real.
 
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
+
     Ejecuta en una sola transaccion:
     - movimiento AJUSTE_POSITIVO
-    - detalle
+    - detalles
     - valorizacion al mayor costo historico
-    - nuevo lote
+    - creacion de lote
     - aumento de stock
+    - usuario responsable
 
-    Si algo falla:
+    Si ocurre cualquier error:
     ROLLBACK completo.
     """
 
@@ -87,6 +126,7 @@ def crear_ajuste_positivo(
         respuesta = registrar_ajuste_positivo(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.commit()
@@ -101,6 +141,12 @@ def crear_ajuste_positivo(
         db.rollback()
         raise
 
+
+# =========================================================
+# SIMULAR AJUSTE NEGATIVO
+# =========================================================
+
+
 @router.post(
     "/negativos/simular",
     response_model=AjusteNegativoRespuesta,
@@ -108,24 +154,36 @@ def crear_ajuste_positivo(
 def simular_ajuste_negativo(
     datos: AjusteNegativoCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
     Simula un ajuste negativo mediante FIFO.
 
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
+
     Ejecuta temporalmente:
     - movimiento AJUSTE_NEGATIVO
-    - detalle
+    - detalles
     - consumos FIFO
     - descuento de lotes
     - descuento de stock
+    - usuario responsable
 
-    Al final hace ROLLBACK.
+    Al finalizar realiza ROLLBACK.
     """
 
     try:
         respuesta = registrar_ajuste_negativo(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.rollback()
@@ -140,6 +198,12 @@ def simular_ajuste_negativo(
         db.rollback()
         raise
 
+
+# =========================================================
+# REGISTRAR AJUSTE NEGATIVO REAL
+# =========================================================
+
+
 @router.post(
     "/negativos",
     response_model=AjusteNegativoRespuesta,
@@ -148,18 +212,29 @@ def simular_ajuste_negativo(
 def crear_ajuste_negativo(
     datos: AjusteNegativoCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
-    Registra un ajuste negativo real usando FIFO.
+    Registra un ajuste negativo real mediante FIFO.
+
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
 
     Ejecuta en una sola transaccion:
     - movimiento AJUSTE_NEGATIVO
-    - detalle
+    - detalles
     - consumos FIFO
     - descuento de lotes
     - descuento de stock
+    - usuario responsable
 
-    Si cualquier paso falla:
+    Si ocurre cualquier error:
     ROLLBACK completo.
     """
 
@@ -167,6 +242,7 @@ def crear_ajuste_negativo(
         respuesta = registrar_ajuste_negativo(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.commit()

@@ -20,21 +20,27 @@ from app.schemas.entrega import (
     EntregaFIFORespuesta,
     EntregaRespuesta,
 )
+from app.services.auditoria import registrar_auditoria
+
+
 MONEDA_4 = Decimal("0.0001")
 COSTO_6 = Decimal("0.000001")
+
 
 def registrar_entrega(
     db: Session,
     datos: EntregaCrear,
+    usuario_id: int,
 ) -> EntregaRespuesta:
     """
     Construye una entrega completa usando FIFO.
 
     IMPORTANTE:
     - Bloquea las filas involucradas.
-    - Consume primero los lotes mas antiguos.
+    - Consume primero los lotes más antiguos.
     - Actualiza lotes y stock.
     - Crea consumos_fifo.
+    - Registra auditoría.
     - NO hace commit.
     - El caller decide commit o rollback.
     """
@@ -115,12 +121,9 @@ def registrar_entrega(
         select(Movimiento.id)
         .where(
             Movimiento.tipo == "ENTREGA",
-            Movimiento.proyecto_id
-            == proyecto.id,
-            Movimiento.tipo_documento
-            == tipo_documento,
-            Movimiento.numero_documento
-            == numero_documento,
+            Movimiento.proyecto_id == proyecto.id,
+            Movimiento.tipo_documento == tipo_documento,
+            Movimiento.numero_documento == numero_documento,
             Movimiento.estado == "CONFIRMADO",
         )
         .limit(1)
@@ -180,6 +183,7 @@ def registrar_entrega(
         almacen_id=almacen.id,
         proyecto_id=proyecto.id,
         proveedor_id=None,
+        usuario_id=usuario_id,
         tipo_documento=tipo_documento,
         numero_documento=numero_documento,
         observacion=(
@@ -231,10 +235,8 @@ def registrar_entrega(
         stock = db.scalar(
             select(StockAlmacen)
             .where(
-                StockAlmacen.almacen_id
-                == almacen.id,
-                StockAlmacen.producto_id
-                == producto.id,
+                StockAlmacen.almacen_id == almacen.id,
+                StockAlmacen.producto_id == producto.id,
             )
             .with_for_update()
         )
@@ -334,9 +336,7 @@ def registrar_entrega(
         # -------------------------------------------------
 
         pendiente = cantidad_solicitada
-
         costo_total_detalle = Decimal("0")
-
         fifo_respuesta = []
 
         for lote in lotes:
@@ -356,20 +356,26 @@ def registrar_entrega(
             )
 
             costo_consumo = (
-            cantidad_consumir
-            * lote.costo_unitario
+                cantidad_consumir
+                * lote.costo_unitario
             ).quantize(
-            MONEDA_4,
-            rounding=ROUND_HALF_UP,
+                MONEDA_4,
+                rounding=ROUND_HALF_UP,
             )
 
-            # Actualizar lote
+            # ---------------------------------------------
+            # ACTUALIZAR LOTE
+            # ---------------------------------------------
+
             lote.cantidad_disponible = (
                 lote.cantidad_disponible
                 - cantidad_consumir
             )
 
-            # Registrar consumo FIFO
+            # ---------------------------------------------
+            # REGISTRAR CONSUMO FIFO
+            # ---------------------------------------------
+
             consumo = ConsumoFIFO(
                 legacy_id=None,
                 movimiento_detalle_id=detalle.id,
@@ -434,11 +440,11 @@ def registrar_entrega(
         # -------------------------------------------------
 
         costo_unitario_promedio = (
-        costo_total_detalle
-        / cantidad_solicitada
+            costo_total_detalle
+            / cantidad_solicitada
         ).quantize(
-        COSTO_6,
-        rounding=ROUND_HALF_UP,
+            COSTO_6,
+            rounding=ROUND_HALF_UP,
         )
 
         detalle.costo_unitario = (
@@ -465,7 +471,7 @@ def registrar_entrega(
         db.flush()
 
         # -------------------------------------------------
-        # RESPUESTA
+        # RESPUESTA DEL PRODUCTO
         # -------------------------------------------------
 
         detalles_respuesta.append(
@@ -512,7 +518,23 @@ def registrar_entrega(
     db.flush()
 
     # =====================================================
-    # 9. RESPUESTA
+    # 9. AUDITORIA
+    # =====================================================
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion="REGISTRAR_ENTREGA",
+        entidad="MOVIMIENTO",
+        entidad_id=movimiento.id,
+        detalle=(
+            f"Entrega "
+            f"{movimiento.numero_documento or movimiento.id}"
+        ),
+    )
+
+    # =====================================================
+    # 10. RESPUESTA
     # =====================================================
 
     return EntregaRespuesta(

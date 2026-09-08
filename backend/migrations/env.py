@@ -5,7 +5,10 @@ from alembic import context
 from app.database.base import Base
 from app.database.connection import engine
 
+# Importar modelos para registrarlos en Base.metadata
 import app.models
+
+from app.models.usuario import Usuario
 
 
 config = context.config
@@ -19,13 +22,17 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = engine.url.render_as_string(hide_password=False)
+    url = engine.url.render_as_string(
+        hide_password=False
+    )
 
     context.configure(
         url=url,
         target_metadata=target_metadata,
         literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
+        dialect_opts={
+            "paramstyle": "named"
+        },
         compare_type=True,
     )
 

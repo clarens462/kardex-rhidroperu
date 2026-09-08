@@ -15,6 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 
 from app.models.consumo_fifo import ConsumoFIFO
@@ -26,6 +27,7 @@ from app.models.movimiento import (
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.models.proyecto import Proyecto
+from app.models.usuario import Usuario
 
 from app.schemas.movimiento import (
     FIFOAsignacion,
@@ -44,7 +46,7 @@ router = APIRouter(
 
 
 # =========================================================
-# LISTADO DE MOVIMIENTOS
+# LISTAR MOVIMIENTOS
 # =========================================================
 
 
@@ -57,17 +59,15 @@ def listar_movimientos(
         default=None,
         max_length=100,
         description=(
-            "Busca por numero de documento, "
-            "proyecto, proveedor, motivo "
-            "u observacion."
+            "Busca por documento, proyecto, proveedor, "
+            "motivo, observacion o usuario."
         ),
     ),
     tipo: str | None = Query(
         default=None,
         description=(
-            "Filtra por COMPRA, ENTREGA, "
-            "DEVOLUCION, AJUSTE_POSITIVO "
-            "o AJUSTE_NEGATIVO."
+            "COMPRA, ENTREGA, DEVOLUCION, "
+            "AJUSTE_POSITIVO o AJUSTE_NEGATIVO."
         ),
     ),
     fecha_desde: date | None = Query(
@@ -86,12 +86,19 @@ def listar_movimientos(
         le=100,
     ),
     db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "CONSULTA",
+        )
+    ),
 ):
     filtros = []
 
-    # -----------------------------------------------------
+    # =====================================================
     # BUSQUEDA
-    # -----------------------------------------------------
+    # =====================================================
 
     if buscar:
         buscar = buscar.strip()
@@ -116,12 +123,21 @@ def listar_movimientos(
                     Proveedor.razon_social.ilike(
                         patron
                     ),
+                    Usuario.username.ilike(
+                        patron
+                    ),
+                    Usuario.nombre.ilike(
+                        patron
+                    ),
+                    Movimiento.usuario_legacy.ilike(
+                        patron
+                    ),
                 )
             )
 
-    # -----------------------------------------------------
+    # =====================================================
     # TIPO
-    # -----------------------------------------------------
+    # =====================================================
 
     if tipo:
         tipo = tipo.strip().upper()
@@ -131,9 +147,9 @@ def listar_movimientos(
                 Movimiento.tipo == tipo
             )
 
-    # -----------------------------------------------------
+    # =====================================================
     # FECHAS
-    # -----------------------------------------------------
+    # =====================================================
 
     if fecha_desde:
         filtros.append(
@@ -169,6 +185,11 @@ def listar_movimientos(
             Proveedor,
             Proveedor.id
             == Movimiento.proveedor_id,
+        )
+        .outerjoin(
+            Usuario,
+            Usuario.id
+            == Movimiento.usuario_id,
         )
     )
 
@@ -207,6 +228,20 @@ def listar_movimientos(
             Movimiento.tipo_documento,
             Movimiento.numero_documento,
             Movimiento.motivo,
+
+            Movimiento.usuario_id,
+
+            Usuario.username.label(
+                "usuario"
+            ),
+
+            Usuario.nombre.label(
+                "usuario_nombre"
+            ),
+
+            Usuario.rol.label(
+                "usuario_rol"
+            ),
 
             Movimiento.estado,
             Movimiento.origen,
@@ -248,6 +283,11 @@ def listar_movimientos(
             Proveedor.id
             == Movimiento.proveedor_id,
         )
+        .outerjoin(
+            Usuario,
+            Usuario.id
+            == Movimiento.usuario_id,
+        )
         .join(
             MovimientoDetalle,
             MovimientoDetalle.movimiento_id
@@ -266,6 +306,10 @@ def listar_movimientos(
             Movimiento.id,
             Proyecto.nombre,
             Proveedor.razon_social,
+            Usuario.id,
+            Usuario.username,
+            Usuario.nombre,
+            Usuario.rol,
         )
         .order_by(
             Movimiento.fecha.desc(),
@@ -280,9 +324,11 @@ def listar_movimientos(
         )
     )
 
-    filas = db.execute(
-        stmt
-    ).all()
+    filas = (
+        db.execute(
+            stmt
+        ).all()
+    )
 
     items = []
 
@@ -307,6 +353,22 @@ def listar_movimientos(
 
                 motivo=fila.motivo,
 
+                usuario_id=(
+                    fila.usuario_id
+                ),
+
+                usuario=(
+                    fila.usuario
+                ),
+
+                usuario_nombre=(
+                    fila.usuario_nombre
+                ),
+
+                usuario_rol=(
+                    fila.usuario_rol
+                ),
+
                 estado=fila.estado,
                 origen=fila.origen,
 
@@ -329,7 +391,6 @@ def listar_movimientos(
             - 1
         )
         // limite
-
         if total
         else 0
     )
@@ -344,7 +405,7 @@ def listar_movimientos(
 
 
 # =========================================================
-# DETALLE COMPLETO DE UN MOVIMIENTO
+# OBTENER MOVIMIENTO COMPLETO
 # =========================================================
 
 
@@ -355,6 +416,13 @@ def listar_movimientos(
 def obtener_movimiento(
     movimiento_id: int,
     db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "CONSULTA",
+        )
+    ),
 ):
     # =====================================================
     # 1. CABECERA
@@ -371,6 +439,18 @@ def obtener_movimiento(
             Proveedor.razon_social.label(
                 "proveedor"
             ),
+
+            Usuario.username.label(
+                "usuario"
+            ),
+
+            Usuario.nombre.label(
+                "usuario_nombre"
+            ),
+
+            Usuario.rol.label(
+                "usuario_rol"
+            ),
         )
         .outerjoin(
             Proyecto,
@@ -381,6 +461,11 @@ def obtener_movimiento(
             Proveedor,
             Proveedor.id
             == Movimiento.proveedor_id,
+        )
+        .outerjoin(
+            Usuario,
+            Usuario.id
+            == Movimiento.usuario_id,
         )
         .where(
             Movimiento.id
@@ -414,8 +499,20 @@ def obtener_movimiento(
         fila_movimiento.proveedor
     )
 
+    usuario = (
+        fila_movimiento.usuario
+    )
+
+    usuario_nombre = (
+        fila_movimiento.usuario_nombre
+    )
+
+    usuario_rol = (
+        fila_movimiento.usuario_rol
+    )
+
     # =====================================================
-    # 2. DETALLES DEL MOVIMIENTO
+    # 2. DETALLES
     # =====================================================
 
     stmt_detalles = (
@@ -450,13 +547,6 @@ def obtener_movimiento(
 
     # =====================================================
     # 3. CONSUMOS FIFO
-    # =====================================================
-    #
-    # Aplica principalmente a:
-    #
-    # - ENTREGA
-    # - AJUSTE_NEGATIVO
-    #
     # =====================================================
 
     fifo_por_detalle = defaultdict(
@@ -494,10 +584,7 @@ def obtener_movimiento(
             ).all()
         )
 
-        for (
-            consumo,
-            lote,
-        ) in filas_fifo:
+        for consumo, lote in filas_fifo:
 
             fifo_por_detalle[
                 consumo.movimiento_detalle_id
@@ -550,15 +637,7 @@ def obtener_movimiento(
             )
 
     # =====================================================
-    # 4. LOTES GENERADOS POR EL MOVIMIENTO
-    # =====================================================
-    #
-    # Aplica principalmente a:
-    #
-    # - COMPRA
-    # - DEVOLUCION
-    # - AJUSTE_POSITIVO
-    #
+    # 4. LOTES GENERADOS
     # =====================================================
 
     lotes_generados_por_detalle = defaultdict(
@@ -656,10 +735,6 @@ def obtener_movimiento(
                 detalle.costo_total
             )
 
-        # -------------------------------------------------
-        # FIFO
-        # -------------------------------------------------
-
         asignaciones_fifo = (
             fifo_por_detalle.get(
                 detalle.id,
@@ -685,20 +760,12 @@ def obtener_movimiento(
             Decimal("0"),
         )
 
-        # -------------------------------------------------
-        # LOTES GENERADOS
-        # -------------------------------------------------
-
         lotes_del_detalle = (
             lotes_generados_por_detalle.get(
                 detalle.id,
                 [],
             )
         )
-
-        # -------------------------------------------------
-        # RESPUESTA
-        # -------------------------------------------------
 
         detalles.append(
             MovimientoDetalleItem(
@@ -789,6 +856,22 @@ def obtener_movimiento(
 
         observacion=(
             movimiento.observacion
+        ),
+
+        usuario_id=(
+            movimiento.usuario_id
+        ),
+
+        usuario=(
+            usuario
+        ),
+
+        usuario_nombre=(
+            usuario_nombre
+        ),
+
+        usuario_rol=(
+            usuario_rol
         ),
 
         estado=(

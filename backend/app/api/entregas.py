@@ -5,18 +5,27 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
+from app.models.usuario import Usuario
 from app.schemas.entrega import (
     EntregaCrear,
     EntregaRespuesta,
 )
-from app.services.entrega import registrar_entrega
+from app.services.entrega import (
+    registrar_entrega,
+)
 
 
 router = APIRouter(
     prefix="/api/entregas",
     tags=["Entregas"],
 )
+
+
+# =========================================================
+# SIMULAR ENTREGA
+# =========================================================
 
 
 @router.post(
@@ -26,24 +35,35 @@ router = APIRouter(
 def simular_entrega(
     datos: EntregaCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
-    Simula una entrega FIFO completa.
+    Simula una entrega utilizando FIFO.
 
-    Crea temporalmente:
-    - movimiento
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
+
+    Ejecuta temporalmente:
+    - movimiento ENTREGA
     - detalles
     - consumos FIFO
     - descuento de lotes
     - descuento de stock
 
-    Al final hace ROLLBACK.
+    Al finalizar realiza ROLLBACK.
     """
 
     try:
         respuesta = registrar_entrega(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.rollback()
@@ -56,8 +76,14 @@ def simular_entrega(
 
     except Exception:
         db.rollback()
-        raise   
-        
+        raise
+
+
+# =========================================================
+# REGISTRAR ENTREGA REAL
+# =========================================================
+
+
 @router.post(
     "",
     response_model=EntregaRespuesta,
@@ -66,20 +92,29 @@ def simular_entrega(
 def crear_entrega(
     datos: EntregaCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
     """
-    Registra una entrega FIFO real.
+    Registra una entrega real utilizando FIFO.
 
-    Toda la operacion se ejecuta dentro de
-    una sola transaccion:
+    Requiere usuario autenticado con rol:
+    - ADMIN
+    - ALMACEN
 
+    Ejecuta en una sola transaccion:
     - movimiento ENTREGA
     - detalles
     - consumos FIFO
     - descuento de lotes
     - descuento de stock
+    - usuario responsable
 
-    Si cualquier paso falla:
+    Si ocurre cualquier error:
     ROLLBACK completo.
     """
 
@@ -87,6 +122,7 @@ def crear_entrega(
         respuesta = registrar_entrega(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.commit()

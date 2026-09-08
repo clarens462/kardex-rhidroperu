@@ -12,6 +12,9 @@ from app.schemas.compra import (
 )
 from app.services.compra import registrar_compra
 
+from app.core.dependencies import requerir_roles
+from app.models.usuario import Usuario
+
 
 router = APIRouter(
     prefix="/api/compras",
@@ -26,20 +29,18 @@ router = APIRouter(
 def simular_compra(
     datos: CompraCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
-    """
-    Simula una compra completa.
-
-    Ejecuta movimiento, detalles, lotes y stock,
-    pero al final hace ROLLBACK.
-
-    No modifica permanentemente el Kardex.
-    """
-
     try:
         respuesta = registrar_compra(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.rollback()
@@ -53,6 +54,7 @@ def simular_compra(
     except Exception:
         db.rollback()
         raise
+    
 @router.post(
     "",
     response_model=CompraRespuesta,
@@ -61,25 +63,18 @@ def simular_compra(
 def crear_compra(
     datos: CompraCrear,
     db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
 ):
-    """
-    Registra una compra real.
-
-    La operacion completa se ejecuta dentro de
-    una sola transaccion:
-
-    - movimiento
-    - detalles
-    - lotes
-    - actualizacion de stock
-
-    Si algo falla, se hace rollback completo.
-    """
-
     try:
         respuesta = registrar_compra(
             db=db,
             datos=datos,
+            usuario_id=usuario.id,
         )
 
         db.commit()

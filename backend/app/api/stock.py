@@ -18,11 +18,20 @@ from app.schemas.stock import (
     StockItem,
     StockListado,
 )
-
+from app.core.dependencies import requerir_roles
 
 router = APIRouter(
     prefix="/api/stock",
     tags=["Stock"],
+    dependencies=[
+        Depends(
+            requerir_roles(
+                "ADMIN",
+                "ALMACEN",
+                "CONSULTA",
+            )
+        )
+    ],
 )
 
 
