@@ -8,6 +8,7 @@ from app.api.integridad import router as integridad_router
 from app.api.compras import router as compras_router
 from app.api.entregas import router as entregas_router
 from app.api.devoluciones import router as devoluciones_router
+from app.api.ajustes import router as ajustes_router
 
 app = FastAPI(
     title="Kardex RHIDROPERU",
@@ -22,6 +23,7 @@ app.include_router(integridad_router)
 app.include_router(compras_router)
 app.include_router(entregas_router)
 app.include_router(devoluciones_router)
+app.include_router(ajustes_router)
 
 
 @app.get("/")

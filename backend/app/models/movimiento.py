@@ -77,6 +77,11 @@ class Movimiento(Base):
         nullable=True,
     )
 
+    motivo: Mapped[str | None] = mapped_column(
+    Text,
+    nullable=True,
+    )
+
     estado: Mapped[str] = mapped_column(
         String(30),
         nullable=False,

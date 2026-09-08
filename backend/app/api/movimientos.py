@@ -1,6 +1,6 @@
+from collections import defaultdict
 from datetime import date
 from decimal import Decimal
-from collections import defaultdict
 
 from fastapi import (
     APIRouter,
@@ -16,29 +16,36 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
+
+from app.models.consumo_fifo import ConsumoFIFO
+from app.models.lote import Lote
 from app.models.movimiento import (
     Movimiento,
     MovimientoDetalle,
 )
 from app.models.producto import Producto
-from app.models.proyecto import Proyecto
 from app.models.proveedor import Proveedor
+from app.models.proyecto import Proyecto
+
 from app.schemas.movimiento import (
+    FIFOAsignacion,
+    LoteGenerado,
     MovimientoCompleto,
     MovimientoDetalleItem,
     MovimientoListado,
     MovimientoResumen,
-    FIFOAsignacion,
 )
-from app.models.consumo_fifo import ConsumoFIFO
-from app.models.lote import Lote
-
 
 
 router = APIRouter(
     prefix="/api/movimientos",
     tags=["Movimientos"],
 )
+
+
+# =========================================================
+# LISTADO DE MOVIMIENTOS
+# =========================================================
 
 
 @router.get(
@@ -51,14 +58,16 @@ def listar_movimientos(
         max_length=100,
         description=(
             "Busca por numero de documento, "
-            "proyecto o proveedor."
+            "proyecto, proveedor, motivo "
+            "u observacion."
         ),
     ),
     tipo: str | None = Query(
         default=None,
         description=(
-            "Filtra por ENTREGA, COMPRA "
-            "o DEVOLUCION."
+            "Filtra por COMPRA, ENTREGA, "
+            "DEVOLUCION, AJUSTE_POSITIVO "
+            "o AJUSTE_NEGATIVO."
         ),
     ),
     fecha_desde: date | None = Query(
@@ -80,6 +89,10 @@ def listar_movimientos(
 ):
     filtros = []
 
+    # -----------------------------------------------------
+    # BUSQUEDA
+    # -----------------------------------------------------
+
     if buscar:
         buscar = buscar.strip()
 
@@ -91,6 +104,12 @@ def listar_movimientos(
                     Movimiento.numero_documento.ilike(
                         patron
                     ),
+                    Movimiento.motivo.ilike(
+                        patron
+                    ),
+                    Movimiento.observacion.ilike(
+                        patron
+                    ),
                     Proyecto.nombre.ilike(
                         patron
                     ),
@@ -100,6 +119,10 @@ def listar_movimientos(
                 )
             )
 
+    # -----------------------------------------------------
+    # TIPO
+    # -----------------------------------------------------
+
     if tipo:
         tipo = tipo.strip().upper()
 
@@ -108,25 +131,35 @@ def listar_movimientos(
                 Movimiento.tipo == tipo
             )
 
+    # -----------------------------------------------------
+    # FECHAS
+    # -----------------------------------------------------
+
     if fecha_desde:
         filtros.append(
-            Movimiento.fecha >= fecha_desde
+            Movimiento.fecha
+            >= fecha_desde
         )
 
     if fecha_hasta:
         filtros.append(
-            Movimiento.fecha <= fecha_hasta
+            Movimiento.fecha
+            <= fecha_hasta
         )
 
-    # ---------------------------------------------
+    # =====================================================
     # TOTAL
-    # ---------------------------------------------
+    # =====================================================
 
     stmt_total = (
         select(
-            func.count(Movimiento.id)
+            func.count(
+                Movimiento.id
+            )
         )
-        .select_from(Movimiento)
+        .select_from(
+            Movimiento
+        )
         .outerjoin(
             Proyecto,
             Proyecto.id
@@ -140,38 +173,50 @@ def listar_movimientos(
     )
 
     if filtros:
-        stmt_total = stmt_total.where(
-            *filtros
+        stmt_total = (
+            stmt_total.where(
+                *filtros
+            )
         )
 
-    total = db.scalar(
-        stmt_total
-    ) or 0
+    total = (
+        db.scalar(
+            stmt_total
+        )
+        or 0
+    )
 
-    # ---------------------------------------------
+    # =====================================================
     # CONSULTA PRINCIPAL
-    # ---------------------------------------------
+    # =====================================================
 
     stmt = (
         select(
             Movimiento.id,
             Movimiento.fecha,
             Movimiento.tipo,
+
             Proyecto.nombre.label(
                 "proyecto"
             ),
+
             Proveedor.razon_social.label(
                 "proveedor"
             ),
+
             Movimiento.tipo_documento,
             Movimiento.numero_documento,
+            Movimiento.motivo,
+
             Movimiento.estado,
             Movimiento.origen,
+
             func.count(
                 MovimientoDetalle.id
             ).label(
                 "productos"
             ),
+
             func.coalesce(
                 func.sum(
                     MovimientoDetalle.cantidad
@@ -180,6 +225,7 @@ def listar_movimientos(
             ).label(
                 "cantidad_total"
             ),
+
             func.coalesce(
                 func.sum(
                     MovimientoDetalle.costo_total
@@ -189,7 +235,9 @@ def listar_movimientos(
                 "costo_total"
             ),
         )
-        .select_from(Movimiento)
+        .select_from(
+            Movimiento
+        )
         .outerjoin(
             Proyecto,
             Proyecto.id
@@ -224,44 +272,64 @@ def listar_movimientos(
             Movimiento.id.desc(),
         )
         .offset(
-            (pagina - 1) * limite
+            (pagina - 1)
+            * limite
         )
-        .limit(limite)
+        .limit(
+            limite
+        )
     )
 
     filas = db.execute(
         stmt
     ).all()
 
-    items = [
-        MovimientoResumen(
-            id=fila.id,
-            fecha=fila.fecha,
-            tipo=fila.tipo,
-            proyecto=fila.proyecto,
-            proveedor=fila.proveedor,
-            tipo_documento=(
-                fila.tipo_documento
-            ),
-            numero_documento=(
-                fila.numero_documento
-            ),
-            estado=fila.estado,
-            origen=fila.origen,
-            productos=fila.productos,
-            cantidad_total=(
-                fila.cantidad_total
-            ),
-            costo_total=(
-                fila.costo_total
-            ),
+    items = []
+
+    for fila in filas:
+
+        items.append(
+            MovimientoResumen(
+                id=fila.id,
+                fecha=fila.fecha,
+                tipo=fila.tipo,
+
+                proyecto=fila.proyecto,
+                proveedor=fila.proveedor,
+
+                tipo_documento=(
+                    fila.tipo_documento
+                ),
+
+                numero_documento=(
+                    fila.numero_documento
+                ),
+
+                motivo=fila.motivo,
+
+                estado=fila.estado,
+                origen=fila.origen,
+
+                productos=fila.productos,
+
+                cantidad_total=(
+                    fila.cantidad_total
+                ),
+
+                costo_total=(
+                    fila.costo_total
+                ),
+            )
         )
-        for fila in filas
-    ]
 
     total_paginas = (
-        (total + limite - 1)
+        (
+            total
+            + limite
+            - 1
+        )
         // limite
+
         if total
         else 0
     )
@@ -274,6 +342,12 @@ def listar_movimientos(
         items=items,
     )
 
+
+# =========================================================
+# DETALLE COMPLETO DE UN MOVIMIENTO
+# =========================================================
+
+
 @router.get(
     "/{movimiento_id}",
     response_model=MovimientoCompleto,
@@ -282,16 +356,18 @@ def obtener_movimiento(
     movimiento_id: int,
     db: Session = Depends(get_db),
 ):
-    # ---------------------------------------------
-    # CABECERA
-    # ---------------------------------------------
+    # =====================================================
+    # 1. CABECERA
+    # =====================================================
 
     stmt_movimiento = (
         select(
             Movimiento,
+
             Proyecto.nombre.label(
                 "proyecto"
             ),
+
             Proveedor.razon_social.label(
                 "proveedor"
             ),
@@ -312,23 +388,35 @@ def obtener_movimiento(
         )
     )
 
-    fila_movimiento = db.execute(
-        stmt_movimiento
-    ).first()
+    fila_movimiento = (
+        db.execute(
+            stmt_movimiento
+        ).first()
+    )
 
     if fila_movimiento is None:
         raise HTTPException(
             status_code=404,
-            detail="Movimiento no encontrado.",
+            detail=(
+                "Movimiento no encontrado."
+            ),
         )
 
-    movimiento = fila_movimiento[0]
-    proyecto = fila_movimiento.proyecto
-    proveedor = fila_movimiento.proveedor
+    movimiento = (
+        fila_movimiento[0]
+    )
 
-    # ---------------------------------------------
-    # DETALLES DEL MOVIMIENTO
-    # ---------------------------------------------
+    proyecto = (
+        fila_movimiento.proyecto
+    )
+
+    proveedor = (
+        fila_movimiento.proveedor
+    )
+
+    # =====================================================
+    # 2. DETALLES DEL MOVIMIENTO
+    # =====================================================
 
     stmt_detalles = (
         select(
@@ -349,22 +437,34 @@ def obtener_movimiento(
         )
     )
 
-    filas_detalles = db.execute(
-        stmt_detalles
-    ).all()
-
-    # ---------------------------------------------
-    # TODOS LOS CONSUMOS FIFO DE ESTA OPERACION
-    # ---------------------------------------------
+    filas_detalles = (
+        db.execute(
+            stmt_detalles
+        ).all()
+    )
 
     ids_detalles = [
         fila[0].id
         for fila in filas_detalles
     ]
 
-    fifo_por_detalle = defaultdict(list)
+    # =====================================================
+    # 3. CONSUMOS FIFO
+    # =====================================================
+    #
+    # Aplica principalmente a:
+    #
+    # - ENTREGA
+    # - AJUSTE_NEGATIVO
+    #
+    # =====================================================
+
+    fifo_por_detalle = defaultdict(
+        list
+    )
 
     if ids_detalles:
+
         stmt_fifo = (
             select(
                 ConsumoFIFO,
@@ -388,40 +488,151 @@ def obtener_movimiento(
             )
         )
 
-        filas_fifo = db.execute(
-            stmt_fifo
-        ).all()
+        filas_fifo = (
+            db.execute(
+                stmt_fifo
+            ).all()
+        )
 
-        for consumo, lote in filas_fifo:
+        for (
+            consumo,
+            lote,
+        ) in filas_fifo:
+
             fifo_por_detalle[
                 consumo.movimiento_detalle_id
             ].append(
                 FIFOAsignacion(
-                    consumo_id=consumo.id,
-                    legacy_id=consumo.legacy_id,
-                    lote_id=lote.id,
-                    lote_legacy_id=lote.legacy_id,
-                    fecha_entrada=lote.fecha_entrada,
-                    tipo_entrada=lote.tipo_entrada,
+                    consumo_id=(
+                        consumo.id
+                    ),
+
+                    legacy_id=(
+                        consumo.legacy_id
+                    ),
+
+                    lote_id=(
+                        lote.id
+                    ),
+
+                    lote_legacy_id=(
+                        lote.legacy_id
+                    ),
+
+                    fecha_entrada=(
+                        lote.fecha_entrada
+                    ),
+
+                    tipo_entrada=(
+                        lote.tipo_entrada
+                    ),
+
                     documento_lote=(
                         lote.documento_legacy
                     ),
+
                     cantidad_consumida=(
                         consumo.cantidad_consumida
                     ),
+
                     costo_unitario_real=(
                         consumo.costo_unitario_real
                     ),
+
                     costo_total_real=(
                         consumo.costo_total_real
                     ),
-                    metodo=consumo.metodo,
+
+                    metodo=(
+                        consumo.metodo
+                    ),
                 )
             )
 
-    # ---------------------------------------------
-    # CONSTRUIR RESPUESTA
-    # ---------------------------------------------
+    # =====================================================
+    # 4. LOTES GENERADOS POR EL MOVIMIENTO
+    # =====================================================
+    #
+    # Aplica principalmente a:
+    #
+    # - COMPRA
+    # - DEVOLUCION
+    # - AJUSTE_POSITIVO
+    #
+    # =====================================================
+
+    lotes_generados_por_detalle = defaultdict(
+        list
+    )
+
+    if ids_detalles:
+
+        stmt_lotes_generados = (
+            select(
+                Lote
+            )
+            .where(
+                Lote.movimiento_detalle_origen_id.in_(
+                    ids_detalles
+                )
+            )
+            .order_by(
+                Lote.movimiento_detalle_origen_id,
+                Lote.id,
+            )
+        )
+
+        lotes_generados = (
+            db.scalars(
+                stmt_lotes_generados
+            ).all()
+        )
+
+        for lote in lotes_generados:
+
+            lotes_generados_por_detalle[
+                lote.movimiento_detalle_origen_id
+            ].append(
+                LoteGenerado(
+                    lote_id=lote.id,
+
+                    legacy_id=(
+                        lote.legacy_id
+                    ),
+
+                    fecha_entrada=(
+                        lote.fecha_entrada
+                    ),
+
+                    tipo_entrada=(
+                        lote.tipo_entrada
+                    ),
+
+                    documento_legacy=(
+                        lote.documento_legacy
+                    ),
+
+                    referencia_legacy=(
+                        lote.referencia_legacy
+                    ),
+
+                    cantidad_inicial=(
+                        lote.cantidad_inicial
+                    ),
+
+                    cantidad_disponible=(
+                        lote.cantidad_disponible
+                    ),
+
+                    costo_unitario=(
+                        lote.costo_unitario
+                    ),
+                )
+            )
+
+    # =====================================================
+    # 5. CONSTRUIR DETALLES
+    # =====================================================
 
     detalles = []
 
@@ -429,6 +640,7 @@ def obtener_movimiento(
     costo_total = Decimal("0")
 
     for fila in filas_detalles:
+
         detalle = fila[0]
         codigo = fila.codigo
 
@@ -436,10 +648,17 @@ def obtener_movimiento(
             detalle.cantidad
         )
 
-        if detalle.costo_total is not None:
+        if (
+            detalle.costo_total
+            is not None
+        ):
             costo_total += (
                 detalle.costo_total
             )
+
+        # -------------------------------------------------
+        # FIFO
+        # -------------------------------------------------
 
         asignaciones_fifo = (
             fifo_por_detalle.get(
@@ -466,62 +685,141 @@ def obtener_movimiento(
             Decimal("0"),
         )
 
-        detalles.append(
-            MovimientoDetalleItem(
-                id=detalle.id,
-                legacy_id=detalle.legacy_id,
-                producto_id=detalle.producto_id,
-                codigo=codigo,
-                descripcion=(
-                    detalle.descripcion_snapshot
-                ),
-                marca=(
-                    detalle.marca_snapshot
-                ),
-                unidad=(
-                    detalle.unidad_snapshot
-                ),
-                cantidad=detalle.cantidad,
-                costo_unitario=(
-                    detalle.costo_unitario
-                ),
-                costo_total=(
-                    detalle.costo_total
-                ),
-                metodo_valorizacion=(
-                    detalle.metodo_valorizacion
-                ),
-                cantidad_fifo=cantidad_fifo,
-                costo_fifo_total=(
-                    costo_fifo_total
-                ),
-                fifo=asignaciones_fifo,
+        # -------------------------------------------------
+        # LOTES GENERADOS
+        # -------------------------------------------------
+
+        lotes_del_detalle = (
+            lotes_generados_por_detalle.get(
+                detalle.id,
+                [],
             )
         )
 
+        # -------------------------------------------------
+        # RESPUESTA
+        # -------------------------------------------------
+
+        detalles.append(
+            MovimientoDetalleItem(
+                id=detalle.id,
+
+                legacy_id=(
+                    detalle.legacy_id
+                ),
+
+                producto_id=(
+                    detalle.producto_id
+                ),
+
+                codigo=codigo,
+
+                descripcion=(
+                    detalle.descripcion_snapshot
+                ),
+
+                marca=(
+                    detalle.marca_snapshot
+                ),
+
+                unidad=(
+                    detalle.unidad_snapshot
+                ),
+
+                cantidad=(
+                    detalle.cantidad
+                ),
+
+                costo_unitario=(
+                    detalle.costo_unitario
+                ),
+
+                costo_total=(
+                    detalle.costo_total
+                ),
+
+                metodo_valorizacion=(
+                    detalle.metodo_valorizacion
+                ),
+
+                cantidad_fifo=(
+                    cantidad_fifo
+                ),
+
+                costo_fifo_total=(
+                    costo_fifo_total
+                ),
+
+                fifo=(
+                    asignaciones_fifo
+                ),
+
+                lotes_generados=(
+                    lotes_del_detalle
+                ),
+            )
+        )
+
+    # =====================================================
+    # 6. RESPUESTA FINAL
+    # =====================================================
+
     return MovimientoCompleto(
         id=movimiento.id,
+
         fecha=movimiento.fecha,
+
         tipo=movimiento.tipo,
+
         proyecto=proyecto,
+
         proveedor=proveedor,
+
         tipo_documento=(
             movimiento.tipo_documento
         ),
+
         numero_documento=(
             movimiento.numero_documento
         ),
-        observacion=movimiento.observacion,
-        estado=movimiento.estado,
-        origen=movimiento.origen,
+
+        motivo=(
+            movimiento.motivo
+        ),
+
+        observacion=(
+            movimiento.observacion
+        ),
+
+        estado=(
+            movimiento.estado
+        ),
+
+        origen=(
+            movimiento.origen
+        ),
+
         usuario_legacy=(
             movimiento.usuario_legacy
         ),
+
         fecha_registro_legacy=(
             movimiento.fecha_registro_legacy
         ),
-        productos=len(detalles),
-        cantidad_total=cantidad_total,
-        costo_total=costo_total,
-        detalles=detalles,
+
+        productos=len(
+            detalles
+        ),
+
+        cantidad_total=(
+            cantidad_total
+        ),
+
+        costo_total=(
+            costo_total
+        ),
+
+        detalles=(
+            detalles
+        ),
     )

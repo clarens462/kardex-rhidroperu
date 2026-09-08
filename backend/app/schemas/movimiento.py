@@ -15,6 +15,8 @@ class MovimientoResumen(BaseModel):
     tipo_documento: str | None
     numero_documento: str | None
 
+    motivo: str | None
+
     estado: str
     origen: str
 
@@ -28,6 +30,7 @@ class MovimientoListado(BaseModel):
     pagina: int
     limite: int
     total_paginas: int
+
     items: list[MovimientoResumen]
 
 
@@ -40,13 +43,31 @@ class FIFOAsignacion(BaseModel):
 
     fecha_entrada: date
     tipo_entrada: str
+
     documento_lote: str | None
 
     cantidad_consumida: Decimal
+
     costo_unitario_real: Decimal
     costo_total_real: Decimal
 
     metodo: str
+
+
+class LoteGenerado(BaseModel):
+    lote_id: int
+    legacy_id: str | None
+
+    fecha_entrada: date
+    tipo_entrada: str
+
+    documento_legacy: str | None
+    referencia_legacy: str | None
+
+    cantidad_inicial: Decimal
+    cantidad_disponible: Decimal
+
+    costo_unitario: Decimal
 
 
 class MovimientoDetalleItem(BaseModel):
@@ -64,12 +85,15 @@ class MovimientoDetalleItem(BaseModel):
 
     costo_unitario: Decimal | None
     costo_total: Decimal | None
+
     metodo_valorizacion: str | None
 
     cantidad_fifo: Decimal
     costo_fifo_total: Decimal
 
     fifo: list[FIFOAsignacion]
+
+    lotes_generados: list[LoteGenerado]
 
 
 class MovimientoCompleto(BaseModel):
@@ -83,6 +107,7 @@ class MovimientoCompleto(BaseModel):
     tipo_documento: str | None
     numero_documento: str | None
 
+    motivo: str | None
     observacion: str | None
 
     estado: str
@@ -92,6 +117,7 @@ class MovimientoCompleto(BaseModel):
     fecha_registro_legacy: datetime | None
 
     productos: int
+
     cantidad_total: Decimal
     costo_total: Decimal
 
