@@ -27,7 +27,24 @@ from app.models.stock import StockAlmacen
 from app.models.tipo_epp import TipoEPP
 from app.models.trabajador import Trabajador
 from app.models.usuario import Usuario
-
+from app.models.activo_hse import (
+    ActivoHSE,
+    ActivoHSEAsignacion,
+)
+from app.models.inspeccion_hse import (
+    ChecklistHSE,
+    ChecklistHSEItem,
+    InspeccionHSE,
+    InspeccionHSEDetalle,
+)
+from app.models.reposicion_hse import (
+    ReposicionHSE,
+)
+from app.models.maar import (
+    MAAR,
+    MAAREvidencia,
+    MAARSeguimiento,
+)
 
 __all__ = [
     "Almacen",
