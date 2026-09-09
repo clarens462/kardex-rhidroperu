@@ -18,6 +18,7 @@ from app.database.connection import engine
 from app.api.control_documentario import (
     router as control_documentario_router,
 )
+from app.api.epp import router as epp_router
 
 
 app = FastAPI(
@@ -39,6 +40,7 @@ app.include_router(ajustes_router)
 app.include_router(auth_router)
 app.include_router(usuarios_router)
 app.include_router(auditoria_router)
+app.include_router(epp_router)
 
 
 @app.get("/")

@@ -2,13 +2,29 @@ from app.models.almacen import Almacen
 from app.models.auditoria import Auditoria
 from app.models.cargo import Cargo
 from app.models.consumo_fifo import ConsumoFIFO
-from app.models.documento_compra import DocumentoCompra, ExpedienteCompra
+from app.models.documento_compra import (
+    DocumentoCompra,
+    ExpedienteCompra,
+)
+from app.models.entrega_epp import (
+    EntregaEPP,
+    EntregaEPPDetalle,
+)
 from app.models.lote import Lote
-from app.models.movimiento import Movimiento, MovimientoDetalle
+from app.models.matriz_epp import (
+    MatrizEPP,
+    MatrizEPPDetalle,
+)
+from app.models.movimiento import (
+    Movimiento,
+    MovimientoDetalle,
+)
 from app.models.producto import Producto
+from app.models.producto_epp import ProductoEPP
 from app.models.proveedor import Proveedor
 from app.models.proyecto import Proyecto
 from app.models.stock import StockAlmacen
+from app.models.tipo_epp import TipoEPP
 from app.models.trabajador import Trabajador
 from app.models.usuario import Usuario
 
@@ -19,14 +35,20 @@ __all__ = [
     "Cargo",
     "ConsumoFIFO",
     "DocumentoCompra",
+    "EntregaEPP",
+    "EntregaEPPDetalle",
     "ExpedienteCompra",
     "Lote",
+    "MatrizEPP",
+    "MatrizEPPDetalle",
     "Movimiento",
     "MovimientoDetalle",
     "Producto",
+    "ProductoEPP",
     "Proveedor",
     "Proyecto",
     "StockAlmacen",
+    "TipoEPP",
     "Trabajador",
     "Usuario",
 ]
