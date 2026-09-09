@@ -6,10 +6,17 @@ from fastapi import (
 
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import (
+    requerir_roles,
+)
+
 from app.database.connection import get_db
 
 from app.models.usuario import Usuario
+
+from app.schemas.dotacion_epp import (
+    DotacionEPPTrabajadorRespuesta,
+)
 
 from app.schemas.entrega_epp import (
     EntregaEPPCrear,
@@ -18,6 +25,10 @@ from app.schemas.entrega_epp import (
 
 from app.schemas.historial_epp import (
     HistorialEPPTrabajadorRespuesta,
+)
+
+from app.services.dotacion_epp import (
+    consultar_dotacion_trabajador,
 )
 
 from app.services.entrega_epp import (
@@ -38,6 +49,7 @@ router = APIRouter(
 # =========================================================
 # REGISTRAR ENTREGA EPP
 # =========================================================
+
 
 @router.post(
     "/entregas",
@@ -78,8 +90,9 @@ def crear_entrega_epp(
 
 
 # =========================================================
-# HISTORIAL EPP DE TRABAJADOR
+# HISTORIAL EPP DEL TRABAJADOR
 # =========================================================
+
 
 @router.get(
     "/trabajadores/{trabajador_id}/historial",
@@ -100,6 +113,36 @@ def obtener_historial_epp(
     ),
 ):
     return listar_historial_epp_trabajador(
+        db=db,
+        trabajador_id=trabajador_id,
+        usuario_rol=usuario.rol,
+    )
+
+
+# =========================================================
+# DOTACIÓN ACTUAL / PENDIENTE
+# =========================================================
+
+
+@router.get(
+    "/trabajadores/{trabajador_id}/dotacion",
+    response_model=(
+        DotacionEPPTrabajadorRespuesta
+    ),
+)
+def obtener_dotacion_epp(
+    trabajador_id: int,
+
+    db: Session = Depends(get_db),
+
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "HSE",
+        )
+    ),
+):
+    return consultar_dotacion_trabajador(
         db=db,
         trabajador_id=trabajador_id,
         usuario_rol=usuario.rol,

@@ -19,7 +19,12 @@ from app.api.control_documentario import (
     router as control_documentario_router,
 )
 from app.api.epp import router as epp_router
-
+from app.api.maestros_epp import (
+    router as maestros_epp_router,
+)
+from app.api.personal_matriz_epp import (
+    router as personal_matriz_epp_router,
+)
 
 app = FastAPI(
     title="Kardex RHIDROPERU",
@@ -41,7 +46,12 @@ app.include_router(auth_router)
 app.include_router(usuarios_router)
 app.include_router(auditoria_router)
 app.include_router(epp_router)
-
+app.include_router(
+    maestros_epp_router
+)
+app.include_router(
+    personal_matriz_epp_router
+)
 
 @app.get("/")
 def inicio():
