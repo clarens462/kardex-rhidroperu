@@ -45,6 +45,11 @@ from app.models.maar import (
     MAAREvidencia,
     MAARSeguimiento,
 )
+from app.models.importacion import (
+    ImportacionArchivo,
+    ImportacionIncidencia,
+    ImportacionReferencia,
+)
 
 __all__ = [
     "Almacen",
