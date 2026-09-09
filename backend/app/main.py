@@ -1,17 +1,24 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
-from app.api.stock import router as stock_router
-from app.database.connection import engine
-from app.api.movimientos import router as movimientos_router
-from app.api.integridad import router as integridad_router
-from app.api.compras import router as compras_router
-from app.api.entregas import router as entregas_router
-from app.api.devoluciones import router as devoluciones_router
 from app.api.ajustes import router as ajustes_router
-from app.api.auth import router as auth_router
-from app.api.usuarios import router as usuarios_router
 from app.api.auditoria import router as auditoria_router
+from app.api.auth import router as auth_router
+from app.api.compras import router as compras_router
+from app.api.documentos_compra import (
+    router as documentos_compra_router,
+)
+from app.api.devoluciones import router as devoluciones_router
+from app.api.entregas import router as entregas_router
+from app.api.integridad import router as integridad_router
+from app.api.movimientos import router as movimientos_router
+from app.api.stock import router as stock_router
+from app.api.usuarios import router as usuarios_router
+from app.database.connection import engine
+from app.api.control_documentario import (
+    router as control_documentario_router,
+)
+
 
 app = FastAPI(
     title="Kardex RHIDROPERU",
@@ -24,12 +31,15 @@ app.include_router(stock_router)
 app.include_router(movimientos_router)
 app.include_router(integridad_router)
 app.include_router(compras_router)
+app.include_router(documentos_compra_router)
+app.include_router(control_documentario_router)
 app.include_router(entregas_router)
 app.include_router(devoluciones_router)
 app.include_router(ajustes_router)
 app.include_router(auth_router)
 app.include_router(usuarios_router)
 app.include_router(auditoria_router)
+
 
 @app.get("/")
 def inicio():

@@ -23,6 +23,24 @@ class CompraCrear(BaseModel):
 
     proveedor_id: int
 
+    # Inventario destino.
+    #
+    # ALMACEN:
+    #   ALM-001
+    #
+    # HSE:
+    #   HSE-EPP
+    #   HSE-BOT
+    #   HSE-KIT
+    #
+    # Se mantiene ALM-001 como valor por defecto para
+    # conservar compatibilidad con las compras actuales.
+    almacen_codigo: str = Field(
+        default="ALM-001",
+        min_length=1,
+        max_length=20,
+    )
+
     tipo_documento: str = Field(
         min_length=1,
         max_length=30,
@@ -32,6 +50,10 @@ class CompraCrear(BaseModel):
         min_length=1,
         max_length=60,
     )
+
+    # Si aun no se dispone de la factura escaneada,
+    # puede indicarse el motivo.
+    motivo_factura_pendiente: str | None = None
 
     observacion: str | None = None
 
@@ -64,8 +86,14 @@ class CompraRespuesta(BaseModel):
     tipo: str
     proveedor_id: int
 
+    almacen_id: int
+    almacen_codigo: str
+
     tipo_documento: str
     numero_documento: str
+
+    expediente_compra_id: int
+    estado_documental: str
 
     total_productos: int
     cantidad_total: Decimal

@@ -10,6 +10,8 @@ from pydantic import (
 ROLES_VALIDOS = {
     "ADMIN",
     "ALMACEN",
+    "HSE",
+    "CONTABILIDAD",
     "CONSULTA",
 }
 
@@ -97,8 +99,8 @@ class UsuarioCrear(BaseModel):
 
         if valor not in ROLES_VALIDOS:
             raise ValueError(
-                "Rol inválido. Use ADMIN, "
-                "ALMACEN o CONSULTA."
+                "Rol inválido. Use ADMIN, ALMACEN, "
+                "HSE, CONTABILIDAD o CONSULTA."
             )
 
         return valor

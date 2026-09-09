@@ -1,34 +1,32 @@
 from app.models.almacen import Almacen
-from app.models.producto import Producto
-from app.models.proyecto import Proyecto
-from app.models.proveedor import Proveedor
-
-from app.models.movimiento import (
-    Movimiento,
-    MovimientoDetalle,
-)
-from app.models.lote import Lote
-from app.models.consumo_fifo import ConsumoFIFO
-from app.models.stock import StockAlmacen
-from app.models.almacen import Almacen
-from app.models.producto import Producto
-from app.models.proyecto import Proyecto
-from app.models.proveedor import Proveedor
-from app.models.usuario import Usuario
-from app.models.movimiento import Movimiento, MovimientoDetalle
-from app.models.lote import Lote
-from app.models.consumo_fifo import ConsumoFIFO
-from app.models.stock import StockAlmacen
 from app.models.auditoria import Auditoria
+from app.models.cargo import Cargo
+from app.models.consumo_fifo import ConsumoFIFO
+from app.models.documento_compra import DocumentoCompra, ExpedienteCompra
+from app.models.lote import Lote
+from app.models.movimiento import Movimiento, MovimientoDetalle
+from app.models.producto import Producto
+from app.models.proveedor import Proveedor
+from app.models.proyecto import Proyecto
+from app.models.stock import StockAlmacen
+from app.models.trabajador import Trabajador
+from app.models.usuario import Usuario
+
 
 __all__ = [
     "Almacen",
-    "Producto",
-    "Proyecto",
-    "Proveedor",
+    "Auditoria",
+    "Cargo",
+    "ConsumoFIFO",
+    "DocumentoCompra",
+    "ExpedienteCompra",
+    "Lote",
     "Movimiento",
     "MovimientoDetalle",
-    "Lote",
-    "ConsumoFIFO",
+    "Producto",
+    "Proveedor",
+    "Proyecto",
     "StockAlmacen",
+    "Trabajador",
+    "Usuario",
 ]

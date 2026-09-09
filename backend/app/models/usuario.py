@@ -2,10 +2,10 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     String,
     func,
-    CheckConstraint,
 )
 from sqlalchemy.orm import (
     Mapped,
@@ -18,11 +18,11 @@ from app.database.base import Base
 class Usuario(Base):
     __tablename__ = "usuarios"
     __table_args__ = (
-    CheckConstraint(
-        "rol IN ('ADMIN', 'ALMACEN', 'CONSULTA')",
-        name="ck_usuarios_rol_valido",
-    ),
-)
+        CheckConstraint(
+            "rol IN ('ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA')",
+            name="ck_usuarios_rol_valido",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

@@ -5,15 +5,14 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
+from app.models.usuario import Usuario
 from app.schemas.compra import (
     CompraCrear,
     CompraRespuesta,
 )
 from app.services.compra import registrar_compra
-
-from app.core.dependencies import requerir_roles
-from app.models.usuario import Usuario
 
 
 router = APIRouter(
@@ -33,6 +32,7 @@ def simular_compra(
         requerir_roles(
             "ADMIN",
             "ALMACEN",
+            "HSE",
         )
     ),
 ):
@@ -41,6 +41,7 @@ def simular_compra(
             db=db,
             datos=datos,
             usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
         )
 
         db.rollback()
@@ -54,7 +55,8 @@ def simular_compra(
     except Exception:
         db.rollback()
         raise
-    
+
+
 @router.post(
     "",
     response_model=CompraRespuesta,
@@ -67,6 +69,7 @@ def crear_compra(
         requerir_roles(
             "ADMIN",
             "ALMACEN",
+            "HSE",
         )
     ),
 ):
@@ -75,6 +78,7 @@ def crear_compra(
             db=db,
             datos=datos,
             usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
         )
 
         db.commit()

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.almacen import Almacen
+from app.models.documento_compra import ExpedienteCompra
 from app.models.lote import Lote
 from app.models.movimiento import (
     Movimiento,
@@ -20,14 +21,43 @@ from app.schemas.compra import (
 )
 from app.services.auditoria import registrar_auditoria
 
+
+ALMACENES_COMPRA_VALIDOS = {
+    "ALM-001",
+    "HSE-EPP",
+    "HSE-BOT",
+    "HSE-KIT",
+}
+
+ALMACENES_POR_ROL = {
+    "ALMACEN": {
+        "ALM-001",
+    },
+    "HSE": {
+        "HSE-EPP",
+        "HSE-BOT",
+        "HSE-KIT",
+    },
+}
+
+
 def registrar_compra(
     db: Session,
     datos: CompraCrear,
     usuario_id: int,
+    usuario_rol: str,
 ) -> CompraRespuesta:
     """
     Construye una compra completa dentro de la transaccion
     actual.
+
+    Incluye:
+    - movimiento de compra
+    - detalles
+    - lotes
+    - actualizacion de stock
+    - expediente documental
+    - auditoria
 
     IMPORTANTE:
     - Hace flush para obtener IDs.
@@ -36,26 +66,57 @@ def registrar_compra(
     """
 
     # =====================================================
-    # 1. ALMACEN
+    # 1. VALIDAR INVENTARIO DESTINO Y PERMISOS
     # =====================================================
+
+    almacen_codigo = datos.almacen_codigo.strip().upper()
+    rol = usuario_rol.strip().upper()
+
+    if almacen_codigo not in ALMACENES_COMPRA_VALIDOS:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Inventario de destino no valido. "
+                "Use ALM-001, HSE-EPP, HSE-BOT o HSE-KIT."
+            ),
+        )
+
+    if rol != "ADMIN":
+        almacenes_permitidos = ALMACENES_POR_ROL.get(
+            rol,
+            set(),
+        )
+
+        if almacen_codigo not in almacenes_permitidos:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "No tiene permiso para registrar compras "
+                    "en ese inventario."
+                ),
+            )
 
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == "ALM-001"
+            Almacen.codigo == almacen_codigo
         )
     )
 
     if almacen is None:
         raise HTTPException(
             status_code=500,
-            detail="No existe el almacen ALM-001.",
+            detail=(
+                f"No existe el almacen {almacen_codigo}."
+            ),
         )
 
     if not almacen.activo:
         raise HTTPException(
             status_code=400,
-            detail="El almacen ALM-001 esta inactivo.",
+            detail=(
+                f"El almacen {almacen_codigo} esta inactivo."
+            ),
         )
 
     # =====================================================
@@ -63,11 +124,11 @@ def registrar_compra(
     # =====================================================
 
     proveedor = db.scalar(
-    select(Proveedor)
-    .where(
-        Proveedor.id == datos.proveedor_id
-    )
-    .with_for_update()
+        select(Proveedor)
+        .where(
+            Proveedor.id == datos.proveedor_id
+        )
+        .with_for_update()
     )
 
     if proveedor is None:
@@ -101,7 +162,18 @@ def registrar_compra(
         )
 
     # =====================================================
-    # 4. EVITAR DOCUMENTO DUPLICADO
+    # 4. NORMALIZAR DOCUMENTO
+    # =====================================================
+
+    tipo_documento = datos.tipo_documento.strip().upper()
+    numero_documento = datos.numero_documento.strip()
+
+    # =====================================================
+    # 5. EVITAR DOCUMENTO DUPLICADO
+    #
+    # Se mantiene global entre inventarios.
+    # La misma factura del mismo proveedor no debe poder
+    # registrarse una vez en ALMACEN y otra vez en HSE.
     # =====================================================
 
     documento_existente = db.scalar(
@@ -111,9 +183,9 @@ def registrar_compra(
             Movimiento.proveedor_id
             == datos.proveedor_id,
             Movimiento.tipo_documento
-            == datos.tipo_documento.strip(),
+            == tipo_documento,
             Movimiento.numero_documento
-            == datos.numero_documento.strip(),
+            == numero_documento,
             Movimiento.estado == "CONFIRMADO",
         )
         .limit(1)
@@ -129,7 +201,7 @@ def registrar_compra(
         )
 
     # =====================================================
-    # 5. VALIDAR Y BLOQUEAR PRODUCTOS
+    # 6. VALIDAR Y BLOQUEAR PRODUCTOS
     # =====================================================
 
     productos = {}
@@ -164,7 +236,7 @@ def registrar_compra(
         productos[producto_id] = producto
 
     # =====================================================
-    # 6. CREAR CABECERA DEL MOVIMIENTO
+    # 7. CREAR CABECERA DEL MOVIMIENTO
     # =====================================================
 
     movimiento = Movimiento(
@@ -174,10 +246,8 @@ def registrar_compra(
         proyecto_id=None,
         proveedor_id=proveedor.id,
         usuario_id=usuario_id,
-        tipo_documento=datos.tipo_documento.strip(),
-        numero_documento=(
-            datos.numero_documento.strip()
-        ),
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
         observacion=(
             datos.observacion.strip()
             if datos.observacion
@@ -194,7 +264,36 @@ def registrar_compra(
     db.flush()
 
     # =====================================================
-    # 7. DETALLES + LOTES + STOCK
+    # 8. CREAR EXPEDIENTE DOCUMENTAL
+    #
+    # Toda compra nace PENDIENTE hasta que se adjunte
+    # la factura/documentacion correspondiente.
+    # =====================================================
+
+    motivo_pendiente = None
+
+    if (
+        datos.motivo_factura_pendiente
+        and datos.motivo_factura_pendiente.strip()
+    ):
+        motivo_pendiente = (
+            datos.motivo_factura_pendiente.strip()
+        )
+
+    expediente = ExpedienteCompra(
+        movimiento_id=movimiento.id,
+        estado_documental="PENDIENTE",
+        motivo_pendiente=motivo_pendiente,
+        observacion_contabilidad=None,
+        usuario_revision_id=None,
+        fecha_revision=None,
+    )
+
+    db.add(expediente)
+    db.flush()
+
+    # =====================================================
+    # 9. DETALLES + LOTES + STOCK
     # =====================================================
 
     detalles_respuesta = []
@@ -261,7 +360,7 @@ def registrar_compra(
         db.flush()
 
         # ---------------------------------------------
-        # BLOQUEAR STOCK DEL PRODUCTO
+        # BLOQUEAR STOCK DEL PRODUCTO EN ESE INVENTARIO
         # ---------------------------------------------
 
         stock = db.scalar(
@@ -275,7 +374,6 @@ def registrar_compra(
             .with_for_update()
         )
 
-        # En productos nuevos podría no existir aún.
         if stock is None:
             stock = StockAlmacen(
                 almacen_id=almacen.id,
@@ -321,32 +419,40 @@ def registrar_compra(
         costo_total_compra += costo_total
 
     # =====================================================
-    # 8. FLUSH FINAL
+    # 10. AUDITORIA
     # =====================================================
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion="REGISTRAR_COMPRA",
+        entidad="MOVIMIENTO",
+        entidad_id=movimiento.id,
+        detalle=(
+            f"Compra {numero_documento} "
+            f"registrada en {almacen.codigo}. "
+            f"Expediente documental "
+            f"{expediente.id}: PENDIENTE."
+        ),
+    )
 
     db.flush()
 
     # =====================================================
-    # 9. RESPUESTA
+    # 11. RESPUESTA
     # =====================================================
-    registrar_auditoria(
-    db=db,
-    usuario_id=usuario_id,
-    accion="REGISTRAR_COMPRA",
-    entidad="MOVIMIENTO",
-    entidad_id=movimiento.id,
-    detalle=(
-        f"Compra {movimiento.numero_documento or movimiento.id}"
-    ),
-    )
-    
+
     return CompraRespuesta(
         movimiento_id=movimiento.id,
         fecha=movimiento.fecha,
         tipo=movimiento.tipo,
         proveedor_id=proveedor.id,
+        almacen_id=almacen.id,
+        almacen_codigo=almacen.codigo,
         tipo_documento=movimiento.tipo_documento,
         numero_documento=movimiento.numero_documento,
+        expediente_compra_id=expediente.id,
+        estado_documental=expediente.estado_documental,
         total_productos=len(detalles_respuesta),
         cantidad_total=cantidad_total,
         costo_total=costo_total_compra,

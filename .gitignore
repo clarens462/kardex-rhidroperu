@@ -37,3 +37,6 @@ Thumbs.db
 data/
 *.xlsm
 *.xlsx
+
+# Archivos documentarios cargados por usuarios
+backend/storage/
