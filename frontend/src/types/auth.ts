@@ -1,6 +1,8 @@
 export type RolUsuario =
   | "ADMIN"
   | "ALMACEN"
+  | "HSE"
+  | "CONTABILIDAD"
   | "CONSULTA";
 
 export interface Usuario {
