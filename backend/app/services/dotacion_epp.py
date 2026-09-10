@@ -1,5 +1,3 @@
-import calendar
-
 from datetime import date
 from decimal import Decimal
 
@@ -41,43 +39,9 @@ from app.schemas.dotacion_epp import (
     DotacionEPPTrabajadorRespuesta,
     VarianteEPPDisponible,
 )
-
-
-# =========================================================
-# FECHAS
-# =========================================================
-
-
-def _sumar_meses(
-    fecha: date,
-    meses: int,
-) -> date:
-
-    total = (
-        fecha.year * 12
-        + fecha.month
-        - 1
-        + meses
-    )
-
-    anio = total // 12
-    mes = total % 12 + 1
-
-    ultimo_dia = calendar.monthrange(
-        anio,
-        mes,
-    )[1]
-
-    dia = min(
-        fecha.day,
-        ultimo_dia,
-    )
-
-    return date(
-        anio,
-        mes,
-        dia,
-    )
+from app.services.vida_util_epp import (
+    sumar_vida_util,
+)
 
 
 # =========================================================
@@ -505,12 +469,18 @@ def consultar_dotacion_trabajador(
             requisito.cantidad_requerida
         )
 
-        vida_matriz = (
-            requisito.vida_util_meses
+        vida_matriz_valor = (
+            requisito.vida_util_valor
+        )
+        vida_matriz_unidad = (
+            requisito.vida_util_unidad
         )
 
-        vida_general = (
-            tipo_epp.vida_util_meses
+        vida_general_valor = (
+            tipo_epp.vida_util_valor
+        )
+        vida_general_unidad = (
+            tipo_epp.vida_util_unidad
         )
 
         tiene_entrega = (
@@ -526,7 +496,8 @@ def consultar_dotacion_trabajador(
 
         motivo_ultima = None
 
-        vida_ultima = None
+        vida_ultima_valor = None
+        vida_ultima_unidad = None
 
         proxima_reposicion = None
         dias_para_reposicion = None
@@ -590,23 +561,28 @@ def consultar_dotacion_trabajador(
                 detalle_epp.motivo_entrega
             )
 
-            vida_ultima = (
+            vida_ultima_valor = (
                 detalle_epp
-                .vida_util_meses_aplicada
+                .vida_util_valor_aplicada
+            )
+            vida_ultima_unidad = (
+                detalle_epp
+                .vida_util_unidad_aplicada
             )
 
             # ---------------------------------------------
             # VIGENCIA SEGÚN SNAPSHOT HISTÓRICO
             # ---------------------------------------------
 
-            if vida_ultima is not None:
-                proxima_reposicion = (
-                    _sumar_meses(
-                        ultima_fecha,
-                        vida_ultima,
-                    )
+            proxima_reposicion = (
+                sumar_vida_util(
+                    ultima_fecha,
+                    vida_ultima_valor,
+                    vida_ultima_unidad,
                 )
+            )
 
+            if proxima_reposicion is not None:
                 dias_para_reposicion = (
                     proxima_reposicion
                     - fecha_referencia
@@ -674,7 +650,7 @@ def consultar_dotacion_trabajador(
             # NO HAY VIDA ÚTIL HISTÓRICA
             # ---------------------------------------------
 
-            elif vida_ultima is None:
+            elif vida_ultima_valor is None:
                 estado = "SIN_VIDA_UTIL"
 
                 cantidad_por_entregar = (
@@ -759,11 +735,17 @@ def consultar_dotacion_trabajador(
                     requisito
                     .cantidad_requerida
                 ),
-                vida_util_meses_matriz=(
-                    vida_matriz
+                vida_util_valor_matriz=(
+                    vida_matriz_valor
                 ),
-                vida_util_meses_general=(
-                    vida_general
+                vida_util_unidad_matriz=(
+                    vida_matriz_unidad
+                ),
+                vida_util_valor_general=(
+                    vida_general_valor
+                ),
+                vida_util_unidad_general=(
+                    vida_general_unidad
                 ),
                 observacion_matriz=(
                     requisito.observacion
@@ -789,8 +771,11 @@ def consultar_dotacion_trabajador(
                 motivo_ultima_entrega=(
                     motivo_ultima
                 ),
-                vida_util_meses_ultima_entrega=(
-                    vida_ultima
+                vida_util_valor_ultima_entrega=(
+                    vida_ultima_valor
+                ),
+                vida_util_unidad_ultima_entrega=(
+                    vida_ultima_unidad
                 ),
                 proxima_reposicion=(
                     proxima_reposicion

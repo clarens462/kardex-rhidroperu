@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
+    CheckConstraint,
     Boolean,
     Date,
     DateTime,
@@ -86,6 +87,27 @@ class MatrizEPPDetalle(Base):
             "tipo_epp_id",
             name="uq_matriz_epp_tipo",
         ),
+        CheckConstraint(
+            """
+            (
+                vida_util_valor IS NULL
+                AND vida_util_unidad IS NULL
+            )
+            OR
+            (
+                vida_util_valor IS NOT NULL
+                AND vida_util_valor > 0
+                AND vida_util_unidad IS NOT NULL
+                AND vida_util_unidad IN (
+                    'DIAS',
+                    'SEMANAS',
+                    'MESES',
+                    'ANIOS'
+                )
+            )
+            """,
+            name="ck_matriz_epp_vida_util",
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -119,8 +141,13 @@ class MatrizEPPDetalle(Base):
 
     # Permite que un cargo tenga una frecuencia distinta
     # de la vida util general del tipo de EPP.
-    vida_util_meses: Mapped[int | None] = mapped_column(
+    vida_util_valor: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    vida_util_unidad: Mapped[str | None] = mapped_column(
+        String(10),
         nullable=True,
     )
 

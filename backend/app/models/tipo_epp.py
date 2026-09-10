@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Integer,
     String,
@@ -18,6 +19,30 @@ from app.database.base import Base
 
 class TipoEPP(Base):
     __tablename__ = "tipos_epp"
+    __table_args__ = (
+        CheckConstraint(
+            """
+            (
+                vida_util_valor IS NULL
+                AND vida_util_unidad IS NULL
+            )
+            OR
+            (
+                vida_util_valor IS NOT NULL
+                AND vida_util_valor > 0
+                AND vida_util_unidad IS NOT NULL
+                AND vida_util_unidad IN (
+                    'DIAS',
+                    'SEMANAS',
+                    'MESES',
+                    'ANIOS'
+                )
+            )
+            """,
+            name="ck_tipos_epp_vida_util",
+        ),
+    )
+
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -43,8 +68,13 @@ class TipoEPP(Base):
         index=True,
     )
 
-    vida_util_meses: Mapped[int | None] = mapped_column(
+    vida_util_valor: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    vida_util_unidad: Mapped[str | None] = mapped_column(
+        String(10),
         nullable=True,
     )
 

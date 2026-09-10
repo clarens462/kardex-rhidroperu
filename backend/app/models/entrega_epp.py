@@ -129,13 +129,25 @@ class EntregaEPPDetalle(Base):
         ),
 
         CheckConstraint(
+            """
             (
-                "vida_util_meses_aplicada IS NULL "
-                "OR vida_util_meses_aplicada > 0"
-            ),
-            name=(
-                "ck_entrega_epp_vida_util_positiva"
-            ),
+                vida_util_valor_aplicada IS NULL
+                AND vida_util_unidad_aplicada IS NULL
+            )
+            OR
+            (
+                vida_util_valor_aplicada IS NOT NULL
+                AND vida_util_valor_aplicada > 0
+                AND vida_util_unidad_aplicada IS NOT NULL
+                AND vida_util_unidad_aplicada IN (
+                    'DIAS',
+                    'SEMANAS',
+                    'MESES',
+                    'ANIOS'
+                )
+            )
+            """,
+            name="ck_entrega_epp_vida_util",
         ),
     )
 
@@ -205,10 +217,17 @@ class EntregaEPPDetalle(Base):
     # Primero se intentará usar la vida útil de
     # la matriz del cargo. Si no existe, se usará
     # la vida útil general de tipos_epp.
-    vida_util_meses_aplicada: Mapped[
+    vida_util_valor_aplicada: Mapped[
         int | None
     ] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    vida_util_unidad_aplicada: Mapped[
+        str | None
+    ] = mapped_column(
+        String(10),
         nullable=True,
     )
 

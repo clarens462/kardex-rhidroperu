@@ -35,6 +35,9 @@ from app.schemas.personal_matriz_epp import (
 from app.services.auditoria import (
     registrar_auditoria,
 )
+from app.services.vida_util_epp import (
+    validar_vida_util,
+)
 
 
 # =========================================================
@@ -51,6 +54,23 @@ def _texto(
     valor = valor.strip()
 
     return valor or None
+
+
+def _validar_vida_util(
+    valor: int | None,
+    unidad: str | None,
+) -> tuple[int | None, str | None]:
+    try:
+        return validar_vida_util(
+            valor,
+            unidad,
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
 
 
 # =========================================================
@@ -819,11 +839,17 @@ def _respuesta_matriz(
                 cantidad_requerida=(
                     detalle.cantidad_requerida
                 ),
-                vida_util_meses=(
-                    detalle.vida_util_meses
+                vida_util_valor=(
+                    detalle.vida_util_valor
                 ),
-                vida_util_general_meses=(
-                    tipo.vida_util_meses
+                vida_util_unidad=(
+                    detalle.vida_util_unidad
+                ),
+                vida_util_general_valor=(
+                    tipo.vida_util_valor
+                ),
+                vida_util_general_unidad=(
+                    tipo.vida_util_unidad
                 ),
                 obligatorio=(
                     detalle.obligatorio
@@ -921,6 +947,16 @@ def crear_matriz_epp(
             )
         )
 
+    vidas_utiles = {}
+
+    for entrada in datos.detalles:
+        vidas_utiles[
+            entrada.tipo_epp_id
+        ] = _validar_vida_util(
+            entrada.vida_util_valor,
+            entrada.vida_util_unidad,
+        )
+
     matriz = MatrizEPP(
         cargo_id=cargo.id,
         nombre=datos.nombre.strip(),
@@ -941,6 +977,13 @@ def crear_matriz_epp(
 
     for entrada in datos.detalles:
 
+        (
+            vida_util_valor,
+            vida_util_unidad,
+        ) = vidas_utiles[
+            entrada.tipo_epp_id
+        ]
+
         detalle = MatrizEPPDetalle(
             matriz_epp_id=matriz.id,
             tipo_epp_id=(
@@ -949,8 +992,11 @@ def crear_matriz_epp(
             cantidad_requerida=(
                 entrada.cantidad_requerida
             ),
-            vida_util_meses=(
-                entrada.vida_util_meses
+            vida_util_valor=(
+                vida_util_valor
+            ),
+            vida_util_unidad=(
+                vida_util_unidad
             ),
             obligatorio=(
                 entrada.obligatorio
@@ -1184,14 +1230,25 @@ def agregar_detalle_matriz_epp(
             ),
         )
 
+    (
+        vida_util_valor,
+        vida_util_unidad,
+    ) = _validar_vida_util(
+        datos.vida_util_valor,
+        datos.vida_util_unidad,
+    )
+
     detalle = MatrizEPPDetalle(
         matriz_epp_id=matriz.id,
         tipo_epp_id=tipo.id,
         cantidad_requerida=(
             datos.cantidad_requerida
         ),
-        vida_util_meses=(
-            datos.vida_util_meses
+        vida_util_valor=(
+            vida_util_valor
+        ),
+        vida_util_unidad=(
+            vida_util_unidad
         ),
         obligatorio=(
             datos.obligatorio
@@ -1260,9 +1317,34 @@ def actualizar_detalle_matriz_epp(
             ]
         )
 
-    if "vida_util_meses" in cambios:
-        detalle.vida_util_meses = (
-            cambios["vida_util_meses"]
+    if (
+        "vida_util_valor" in cambios
+        or "vida_util_unidad" in cambios
+    ):
+        nuevo_valor = cambios.get(
+            "vida_util_valor",
+            detalle.vida_util_valor,
+        )
+
+        nueva_unidad = cambios.get(
+            "vida_util_unidad",
+            detalle.vida_util_unidad,
+        )
+
+        (
+            nuevo_valor,
+            nueva_unidad,
+        ) = _validar_vida_util(
+            nuevo_valor,
+            nueva_unidad,
+        )
+
+        detalle.vida_util_valor = (
+            nuevo_valor
+        )
+
+        detalle.vida_util_unidad = (
+            nueva_unidad
         )
 
     if "obligatorio" in cambios:

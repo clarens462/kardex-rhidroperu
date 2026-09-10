@@ -20,6 +20,7 @@ from app.schemas.maestros_epp import (
 )
 
 from app.services.auditoria import registrar_auditoria
+from app.services.vida_util_epp import validar_vida_util
 
 
 # =========================================================
@@ -159,14 +160,31 @@ def crear_tipo_epp(
             ),
         )
 
+    try:
+        (
+            vida_util_valor,
+            vida_util_unidad,
+        ) = validar_vida_util(
+            datos.vida_util_valor,
+            datos.vida_util_unidad,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
     tipo = TipoEPP(
         codigo=codigo,
         nombre=nombre,
         categoria=_texto(
             datos.categoria
         ),
-        vida_util_meses=(
-            datos.vida_util_meses
+        vida_util_valor=(
+            vida_util_valor
+        ),
+        vida_util_unidad=(
+            vida_util_unidad
         ),
         factor_riesgo=_texto(
             datos.factor_riesgo
@@ -275,9 +293,40 @@ def actualizar_tipo_epp(
             cambios["categoria"]
         )
 
-    if "vida_util_meses" in cambios:
-        tipo.vida_util_meses = (
-            cambios["vida_util_meses"]
+    if (
+        "vida_util_valor" in cambios
+        or "vida_util_unidad" in cambios
+    ):
+        nuevo_valor = cambios.get(
+            "vida_util_valor",
+            tipo.vida_util_valor,
+        )
+
+        nueva_unidad = cambios.get(
+            "vida_util_unidad",
+            tipo.vida_util_unidad,
+        )
+
+        try:
+            (
+                nuevo_valor,
+                nueva_unidad,
+            ) = validar_vida_util(
+                nuevo_valor,
+                nueva_unidad,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail=str(exc),
+            ) from exc
+
+        tipo.vida_util_valor = (
+            nuevo_valor
+        )
+
+        tipo.vida_util_unidad = (
+            nueva_unidad
         )
 
     if "factor_riesgo" in cambios:

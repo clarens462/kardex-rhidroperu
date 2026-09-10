@@ -24,9 +24,14 @@ class TipoEPPCrear(BaseModel):
         max_length=100,
     )
 
-    vida_util_meses: int | None = Field(
+    vida_util_valor: int | None = Field(
         default=None,
         gt=0,
+    )
+
+    vida_util_unidad: str | None = Field(
+        default=None,
+        max_length=10,
     )
 
     factor_riesgo: str | None = Field(
@@ -56,9 +61,14 @@ class TipoEPPActualizar(BaseModel):
         max_length=100,
     )
 
-    vida_util_meses: int | None = Field(
+    vida_util_valor: int | None = Field(
         default=None,
         gt=0,
+    )
+
+    vida_util_unidad: str | None = Field(
+        default=None,
+        max_length=10,
     )
 
     factor_riesgo: str | None = Field(
@@ -84,7 +94,8 @@ class TipoEPPRespuesta(BaseModel):
     nombre: str
 
     categoria: str | None
-    vida_util_meses: int | None
+    vida_util_valor: int | None
+    vida_util_unidad: str | None
 
     factor_riesgo: str | None
     descripcion_riesgo: str | None

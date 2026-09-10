@@ -32,8 +32,11 @@ class DotacionEPPItem(BaseModel):
     obligatorio: bool
     cantidad_requerida: int
 
-    vida_util_meses_matriz: int | None
-    vida_util_meses_general: int | None
+    vida_util_valor_matriz: int | None
+    vida_util_unidad_matriz: str | None
+
+    vida_util_valor_general: int | None
+    vida_util_unidad_general: str | None
 
     observacion_matriz: str | None
 
@@ -52,7 +55,8 @@ class DotacionEPPItem(BaseModel):
 
     motivo_ultima_entrega: str | None
 
-    vida_util_meses_ultima_entrega: int | None
+    vida_util_valor_ultima_entrega: int | None
+    vida_util_unidad_ultima_entrega: str | None
 
     proxima_reposicion: date | None
     dias_para_reposicion: int | None

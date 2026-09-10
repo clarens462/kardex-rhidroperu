@@ -32,7 +32,8 @@ class HistorialEPPDetalleItem(BaseModel):
     motivo_entrega: str
     justificacion: str | None
 
-    vida_util_meses_aplicada: int | None
+    vida_util_valor_aplicada: int | None
+    vida_util_unidad_aplicada: str | None
     proxima_reposicion: date | None
 
     costo_unitario: Decimal
@@ -50,7 +51,8 @@ class ResumenTipoEPPItem(BaseModel):
 
     entregado_ultimos_6_meses: bool
 
-    vida_util_meses_ultima: int | None
+    vida_util_valor_ultima: int | None
+    vida_util_unidad_ultima: str | None
 
     proxima_reposicion: date | None
 

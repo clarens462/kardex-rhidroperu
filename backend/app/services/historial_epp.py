@@ -1,5 +1,3 @@
-import calendar
-
 from datetime import date
 from decimal import Decimal
 
@@ -26,37 +24,9 @@ from app.schemas.historial_epp import (
     HistorialEPPTrabajadorRespuesta,
     ResumenTipoEPPItem,
 )
-
-
-def _sumar_meses(
-    fecha: date,
-    meses: int,
-) -> date:
-    total = (
-        fecha.year * 12
-        + fecha.month
-        - 1
-        + meses
-    )
-
-    anio = total // 12
-    mes = total % 12 + 1
-
-    ultimo_dia = calendar.monthrange(
-        anio,
-        mes,
-    )[1]
-
-    dia = min(
-        fecha.day,
-        ultimo_dia,
-    )
-
-    return date(
-        anio,
-        mes,
-        dia,
-    )
+from app.services.vida_util_epp import (
+    sumar_vida_util,
+)
 
 
 def _meses_completos(
@@ -217,16 +187,15 @@ def listar_historial_epp_trabajador(
 
         gasto_total += costo_total
 
-        proxima_reposicion = None
-
-        if (
-            detalle_epp.vida_util_meses_aplicada
-            is not None
-        ):
-            proxima_reposicion = _sumar_meses(
+        proxima_reposicion = (
+            sumar_vida_util(
                 movimiento.fecha,
-                detalle_epp.vida_util_meses_aplicada,
+                detalle_epp
+                .vida_util_valor_aplicada,
+                detalle_epp
+                .vida_util_unidad_aplicada,
             )
+        )
 
         historial.append(
             HistorialEPPDetalleItem(
@@ -263,9 +232,13 @@ def listar_historial_epp_trabajador(
                 justificacion=(
                     detalle_epp.justificacion
                 ),
-                vida_util_meses_aplicada=(
+                vida_util_valor_aplicada=(
                     detalle_epp
-                    .vida_util_meses_aplicada
+                    .vida_util_valor_aplicada
+                ),
+                vida_util_unidad_aplicada=(
+                    detalle_epp
+                    .vida_util_unidad_aplicada
                 ),
                 proxima_reposicion=(
                     proxima_reposicion
@@ -355,22 +328,27 @@ def listar_historial_epp_trabajador(
                 meses_desde_ultima <= 6
             )
 
-        vida_util_ultima = None
+        vida_util_ultima_valor = None
+        vida_util_ultima_unidad = None
         proxima_reposicion = None
 
         if ultimo is not None:
-            vida_util_ultima = (
+            vida_util_ultima_valor = (
                 ultimo["detalle"]
-                .vida_util_meses_aplicada
+                .vida_util_valor_aplicada
+            )
+            vida_util_ultima_unidad = (
+                ultimo["detalle"]
+                .vida_util_unidad_aplicada
             )
 
-            if vida_util_ultima is not None:
-                proxima_reposicion = (
-                    _sumar_meses(
-                        ultima_fecha,
-                        vida_util_ultima,
-                    )
+            proxima_reposicion = (
+                sumar_vida_util(
+                    ultima_fecha,
+                    vida_util_ultima_valor,
+                    vida_util_ultima_unidad,
                 )
+            )
 
         resumen_tipos.append(
             ResumenTipoEPPItem(
@@ -392,8 +370,11 @@ def listar_historial_epp_trabajador(
                 entregado_ultimos_6_meses=(
                     entregado_ultimos_6_meses
                 ),
-                vida_util_meses_ultima=(
-                    vida_util_ultima
+                vida_util_valor_ultima=(
+                    vida_util_ultima_valor
+                ),
+                vida_util_unidad_ultima=(
+                    vida_util_ultima_unidad
                 ),
                 proxima_reposicion=(
                     proxima_reposicion

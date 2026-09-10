@@ -148,9 +148,14 @@ class MatrizEPPDetalleCrear(BaseModel):
         gt=0,
     )
 
-    vida_util_meses: int | None = Field(
+    vida_util_valor: int | None = Field(
         default=None,
         gt=0,
+    )
+
+    vida_util_unidad: str | None = Field(
+        default=None,
+        max_length=10,
     )
 
     obligatorio: bool = True
@@ -164,9 +169,14 @@ class MatrizEPPDetalleActualizar(BaseModel):
         gt=0,
     )
 
-    vida_util_meses: int | None = Field(
+    vida_util_valor: int | None = Field(
         default=None,
         gt=0,
+    )
+
+    vida_util_unidad: str | None = Field(
+        default=None,
+        max_length=10,
     )
 
     obligatorio: bool | None = None
@@ -184,8 +194,11 @@ class MatrizEPPDetalleRespuesta(BaseModel):
 
     cantidad_requerida: int
 
-    vida_util_meses: int | None
-    vida_util_general_meses: int | None
+    vida_util_valor: int | None
+    vida_util_unidad: str | None
+
+    vida_util_general_valor: int | None
+    vida_util_general_unidad: str | None
 
     obligatorio: bool
 

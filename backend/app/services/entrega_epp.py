@@ -1,5 +1,3 @@
-import calendar
-
 from datetime import date
 from decimal import (
     Decimal,
@@ -47,6 +45,9 @@ from app.schemas.entrega_epp import (
 from app.services.auditoria import (
     registrar_auditoria,
 )
+from app.services.vida_util_epp import (
+    sumar_vida_util,
+)
 
 
 MONEDA_4 = Decimal("0.0001")
@@ -71,49 +72,6 @@ MOTIVOS_CON_JUSTIFICACION = {
     "DETERIORO",
     "OTRO",
 }
-
-
-# =========================================================
-# FECHAS
-# =========================================================
-
-
-def _sumar_meses(
-    fecha: date,
-    meses: int,
-) -> date:
-    """
-    Suma meses sin depender de dateutil.
-
-    Ejemplo:
-    31/01 + 1 mes -> 28/02 o 29/02.
-    """
-
-    total = (
-        fecha.year * 12
-        + fecha.month
-        - 1
-        + meses
-    )
-
-    nuevo_anio = total // 12
-    nuevo_mes = total % 12 + 1
-
-    ultimo_dia = calendar.monthrange(
-        nuevo_anio,
-        nuevo_mes,
-    )[1]
-
-    nuevo_dia = min(
-        fecha.day,
-        ultimo_dia,
-    )
-
-    return date(
-        nuevo_anio,
-        nuevo_mes,
-        nuevo_dia,
-    )
 
 
 # =========================================================
@@ -264,16 +222,14 @@ def _resolver_motivo_entrega(
 
     fecha_reposicion_anterior = None
 
-    if (
-        detalle_anterior is not None
-        and detalle_anterior.vida_util_meses_aplicada
-        is not None
-    ):
+    if detalle_anterior is not None:
         fecha_reposicion_anterior = (
-            _sumar_meses(
+            sumar_vida_util(
                 movimiento_anterior.fecha,
                 detalle_anterior
-                .vida_util_meses_aplicada,
+                .vida_util_valor_aplicada,
+                detalle_anterior
+                .vida_util_unidad_aplicada,
             )
         )
 
@@ -863,16 +819,22 @@ def registrar_entrega_epp(
 
         if (
             matriz_detalle is not None
-            and matriz_detalle.vida_util_meses
+            and matriz_detalle.vida_util_valor
             is not None
         ):
-            vida_util = (
-                matriz_detalle.vida_util_meses
+            vida_util_valor = (
+                matriz_detalle.vida_util_valor
+            )
+            vida_util_unidad = (
+                matriz_detalle.vida_util_unidad
             )
 
         else:
-            vida_util = (
-                tipo_epp.vida_util_meses
+            vida_util_valor = (
+                tipo_epp.vida_util_valor
+            )
+            vida_util_unidad = (
+                tipo_epp.vida_util_unidad
             )
 
         # =================================================
@@ -1173,8 +1135,11 @@ def registrar_entrega_epp(
             ),
             motivo_entrega=motivo,
             justificacion=justificacion,
-            vida_util_meses_aplicada=(
-                vida_util
+            vida_util_valor_aplicada=(
+                vida_util_valor
+            ),
+            vida_util_unidad_aplicada=(
+                vida_util_unidad
             ),
         )
 
@@ -1187,13 +1152,13 @@ def registrar_entrega_epp(
 
         proxima_reposicion = None
 
-        if vida_util is not None:
-            proxima_reposicion = (
-                _sumar_meses(
-                    datos.fecha,
-                    vida_util,
-                )
+        proxima_reposicion = (
+            sumar_vida_util(
+                datos.fecha,
+                vida_util_valor,
+                vida_util_unidad,
             )
+        )
 
         # =================================================
         # 11.13 RESPUESTA
@@ -1225,8 +1190,11 @@ def registrar_entrega_epp(
                 ),
                 motivo_entrega=motivo,
                 justificacion=justificacion,
-                vida_util_meses_aplicada=(
-                    vida_util
+                vida_util_valor_aplicada=(
+                    vida_util_valor
+                ),
+                vida_util_unidad_aplicada=(
+                    vida_util_unidad
                 ),
                 fecha_ultima_entrega_tipo=(
                     fecha_ultima_entrega

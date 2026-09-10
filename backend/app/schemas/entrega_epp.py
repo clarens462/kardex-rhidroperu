@@ -111,7 +111,8 @@ class EntregaEPPDetalleRespuesta(BaseModel):
     motivo_entrega: str
     justificacion: str | None
 
-    vida_util_meses_aplicada: int | None
+    vida_util_valor_aplicada: int | None
+    vida_util_unidad_aplicada: str | None
 
     fecha_ultima_entrega_tipo: date | None
     fecha_reposicion_anterior: date | None
