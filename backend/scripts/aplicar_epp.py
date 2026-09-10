@@ -551,8 +551,40 @@ def main():
             decimal(r.get("VALOR_STOCK"), Decimal("0")) or Decimal("0")
         )
 
-    if stock_qty != lote_qty:
-        raise SystemExit("ABORTADO: stock != saldo de lotes")
+    diferencias_stock = []
+
+    for codigo in sorted(
+        set(stock_qty) | set(lote_qty)
+    ):
+        cantidad_stock = stock_qty.get(
+            codigo,
+            Decimal("0"),
+        )
+        cantidad_lotes = lote_qty.get(
+            codigo,
+            Decimal("0"),
+        )
+
+        if cantidad_stock != cantidad_lotes:
+            diferencias_stock.append(
+                (
+                    codigo,
+                    cantidad_stock,
+                    cantidad_lotes,
+                )
+            )
+
+    if diferencias_stock:
+        detalle = "; ".join(
+            f"{codigo}: stock={cantidad_stock}, lotes={cantidad_lotes}"
+            for codigo, cantidad_stock, cantidad_lotes
+            in diferencias_stock[:20]
+        )
+
+        raise SystemExit(
+            "ABORTADO: stock != saldo de lotes. "
+            + detalle
+        )
 
     for code in set(stock_val) | set(lote_val):
         a = stock_val.get(code, Decimal("0")).quantize(Decimal("0.01"))
