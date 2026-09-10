@@ -31,6 +31,7 @@ ALMACENES_HSE = {
     "HSE-EPP",
     "HSE-BOT",
     "HSE-KIT",
+    "HSE-GEN",
 }
 
 ESTADOS_DOCUMENTALES = {

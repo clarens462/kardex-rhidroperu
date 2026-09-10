@@ -77,6 +77,7 @@ def _validar_acceso_compra(
         "HSE-EPP",
         "HSE-BOT",
         "HSE-KIT",
+        "HSE-GEN",
     }:
         return
 

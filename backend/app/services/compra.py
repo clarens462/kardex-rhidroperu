@@ -27,6 +27,7 @@ ALMACENES_COMPRA_VALIDOS = {
     "HSE-EPP",
     "HSE-BOT",
     "HSE-KIT",
+    "HSE-GEN",
 }
 
 ALMACENES_POR_ROL = {
@@ -37,6 +38,7 @@ ALMACENES_POR_ROL = {
         "HSE-EPP",
         "HSE-BOT",
         "HSE-KIT",
+        "HSE-GEN",
     },
 }
 
