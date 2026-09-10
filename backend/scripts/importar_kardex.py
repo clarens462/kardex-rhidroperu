@@ -1366,6 +1366,11 @@ def cargar_excel(
         # STOCK
         # =================================================
 
+        codigos_productos_maestro = {
+            p["codigo"]
+            for p in productos
+        }
+
         stock = {}
 
         for n in sorted(
@@ -1389,6 +1394,46 @@ def cargar_excel(
             if not cod:
                 continue
 
+            # -----------------------------------------
+            # Ignorar notas informativas ubicadas
+            # debajo de la tabla STOCK.
+            #
+            # Un producto real de STOCK debe existir
+            # también en MAESTROS.
+            # -----------------------------------------
+
+            if (
+                cod
+                not in codigos_productos_maestro
+            ):
+
+                resto_fila = [
+                    texto(
+                        valor(
+                            fila,
+                            idx,
+                        )
+                    )
+                    for idx in (
+                        1,
+                        2,
+                        3,
+                        9,
+                        14,
+                    )
+                ]
+
+                if not any(
+                    resto_fila
+                ):
+                    continue
+
+                raise ValueError(
+                    "STOCK contiene un registro "
+                    "que no existe en MAESTROS: "
+                    f"{cod} "
+                    f"(fila {n})"
+                )
             try:
 
                 cantidad_stock = (
