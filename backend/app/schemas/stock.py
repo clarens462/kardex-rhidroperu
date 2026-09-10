@@ -1,11 +1,21 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 
 from pydantic import BaseModel
+
+
+class AlmacenStockItem(BaseModel):
+    id: int
+    codigo: str
+    nombre: str
 
 
 class StockItem(BaseModel):
     stock_id: int
     producto_id: int
+
+    almacen_id: int
+    almacen_codigo: str
+    almacen_nombre: str
 
     codigo: str
     descripcion: str

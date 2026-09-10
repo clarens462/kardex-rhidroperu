@@ -1,4 +1,4 @@
-import {
+﻿import {
   BrowserRouter,
   Navigate,
   Route,
@@ -31,6 +31,10 @@ import {
   ModulePlaceholder,
 } from "./pages/ModulePlaceholder";
 
+import {
+  StockPage,
+} from "./pages/StockPage";
+
 
 function App() {
   return (
@@ -62,14 +66,33 @@ function App() {
               />
 
               <Route
-                path="/almacen/stock"
                 element={
-                  <ModulePlaceholder
-                    title="Stock"
-                    description="Consulta de existencias por almacén y producto."
+                  <ProtectedRoute
+                    roles={[
+                      "ADMIN",
+                      "ALMACEN",
+                      "CONSULTA",
+                    ]}
                   />
                 }
-              />
+              >
+                <Route
+                  path="/almacen/stock"
+                  element={
+                    <StockPage />
+                  }
+                />
+
+                <Route
+                  path="/almacen/movimientos"
+                  element={
+                    <ModulePlaceholder
+                      title="Movimientos"
+                      description="Historial trazable de operaciones de almacén."
+                    />
+                  }
+                />
+              </Route>
 
               <Route
                 element={
@@ -111,16 +134,6 @@ function App() {
                   }
                 />
               </Route>
-
-              <Route
-                path="/almacen/movimientos"
-                element={
-                  <ModulePlaceholder
-                    title="Movimientos"
-                    description="Historial trazable de operaciones de almacén."
-                  />
-                }
-              />
 
               <Route
                 element={

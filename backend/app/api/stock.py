@@ -1,4 +1,4 @@
-from fastapi import (
+﻿from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
@@ -11,14 +11,17 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
+from app.models.almacen import Almacen
 from app.models.producto import Producto
 from app.models.stock import StockAlmacen
 from app.schemas.stock import (
+    AlmacenStockItem,
     StockItem,
     StockListado,
 )
-from app.core.dependencies import requerir_roles
+
 
 router = APIRouter(
     prefix="/api/stock",
@@ -33,6 +36,65 @@ router = APIRouter(
         )
     ],
 )
+
+
+def construir_stock_item(
+    stock: StockAlmacen,
+    producto: Producto,
+    almacen: Almacen,
+) -> StockItem:
+    return StockItem(
+        stock_id=stock.id,
+        producto_id=producto.id,
+        almacen_id=almacen.id,
+        almacen_codigo=almacen.codigo,
+        almacen_nombre=almacen.nombre,
+        codigo=producto.codigo,
+        descripcion=producto.descripcion,
+        marca=producto.marca,
+        unidad=producto.unidad,
+        cantidad=stock.cantidad,
+        reservado=stock.reservado,
+        disponible=(
+            stock.cantidad
+            - stock.reservado
+        ),
+    )
+
+
+@router.get(
+    "/almacenes",
+    response_model=list[AlmacenStockItem],
+)
+def listar_almacenes_stock(
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(Almacen)
+        .join(
+            StockAlmacen,
+            StockAlmacen.almacen_id
+            == Almacen.id,
+        )
+        .distinct()
+        .order_by(
+            Almacen.codigo
+        )
+    )
+
+    almacenes = (
+        db.scalars(stmt)
+        .all()
+    )
+
+    return [
+        AlmacenStockItem(
+            id=item.id,
+            codigo=item.codigo,
+            nombre=item.nombre,
+        )
+        for item in almacenes
+    ]
 
 
 @router.get(
@@ -51,6 +113,13 @@ def listar_stock(
         default=None,
         max_length=100,
         description="Filtra por marca.",
+    ),
+    almacen: str | None = Query(
+        default=None,
+        max_length=20,
+        description=(
+            "Filtra por codigo de almacen."
+        ),
     ),
     solo_disponibles: bool = Query(
         default=False,
@@ -75,10 +144,6 @@ def listar_stock(
 ):
     filtros = []
 
-    # -------------------------------------------------
-    # BUSQUEDA GENERAL
-    # -------------------------------------------------
-
     if buscar:
         buscar = buscar.strip()
 
@@ -93,10 +158,6 @@ def listar_stock(
                 )
             )
 
-    # -------------------------------------------------
-    # FILTRO POR MARCA
-    # -------------------------------------------------
-
     if marca:
         marca = marca.strip()
 
@@ -107,9 +168,16 @@ def listar_stock(
                 )
             )
 
-    # -------------------------------------------------
-    # SOLO PRODUCTOS DISPONIBLES
-    # -------------------------------------------------
+    if almacen:
+        almacen = almacen.strip()
+
+        if almacen:
+            filtros.append(
+                func.upper(
+                    Almacen.codigo
+                )
+                == almacen.upper()
+            )
 
     if solo_disponibles:
         filtros.append(
@@ -119,10 +187,6 @@ def listar_stock(
             )
             > 0
         )
-
-    # -------------------------------------------------
-    # TOTAL DE REGISTROS
-    # -------------------------------------------------
 
     stmt_total = (
         select(
@@ -136,23 +200,23 @@ def listar_stock(
             Producto.id
             == StockAlmacen.producto_id,
         )
+        .join(
+            Almacen,
+            Almacen.id
+            == StockAlmacen.almacen_id,
+        )
     )
 
     if filtros:
-        stmt_total = stmt_total.where(
-            *filtros
+        stmt_total = (
+            stmt_total
+            .where(*filtros)
         )
 
     total = (
-        db.scalar(
-            stmt_total
-        )
+        db.scalar(stmt_total)
         or 0
     )
-
-    # -------------------------------------------------
-    # PAGINACION
-    # -------------------------------------------------
 
     offset = (
         pagina - 1
@@ -162,48 +226,52 @@ def listar_stock(
         select(
             StockAlmacen,
             Producto,
+            Almacen,
         )
         .join(
             Producto,
             Producto.id
             == StockAlmacen.producto_id,
         )
+        .join(
+            Almacen,
+            Almacen.id
+            == StockAlmacen.almacen_id,
+        )
     )
 
     if filtros:
-        stmt = stmt.where(
-            *filtros
+        stmt = (
+            stmt
+            .where(*filtros)
         )
 
     stmt = (
         stmt
         .order_by(
-            Producto.codigo
+            Almacen.codigo,
+            Producto.codigo,
         )
         .offset(offset)
         .limit(limite)
     )
 
-    filas = db.execute(
-        stmt
-    ).all()
+    filas = (
+        db.execute(stmt)
+        .all()
+    )
 
     items = [
-        StockItem(
-            stock_id=stock.id,
-            producto_id=producto.id,
-            codigo=producto.codigo,
-            descripcion=producto.descripcion,
-            marca=producto.marca,
-            unidad=producto.unidad,
-            cantidad=stock.cantidad,
-            reservado=stock.reservado,
-            disponible=(
-                stock.cantidad
-                - stock.reservado
-            ),
+        construir_stock_item(
+            stock,
+            producto,
+            almacen_item,
         )
-        for stock, producto in filas
+        for (
+            stock,
+            producto,
+            almacen_item,
+        ) in filas
     ]
 
     total_paginas = (
@@ -228,49 +296,87 @@ def listar_stock(
 )
 def obtener_stock(
     producto_id: int,
+    almacen: str | None = Query(
+        default=None,
+        max_length=20,
+        description=(
+            "Codigo del almacen."
+        ),
+    ),
     db: Session = Depends(get_db),
 ):
+    filtros = [
+        StockAlmacen.producto_id
+        == producto_id
+    ]
+
+    if almacen:
+        almacen = almacen.strip()
+
+        if almacen:
+            filtros.append(
+                func.upper(
+                    Almacen.codigo
+                )
+                == almacen.upper()
+            )
+
     stmt = (
         select(
             StockAlmacen,
             Producto,
+            Almacen,
         )
         .join(
             Producto,
             Producto.id
             == StockAlmacen.producto_id,
         )
-        .where(
-            StockAlmacen.producto_id
-            == producto_id
+        .join(
+            Almacen,
+            Almacen.id
+            == StockAlmacen.almacen_id,
         )
+        .where(*filtros)
+        .order_by(
+            Almacen.codigo
+        )
+        .limit(2)
     )
 
-    fila = db.execute(
-        stmt
-    ).first()
+    filas = (
+        db.execute(stmt)
+        .all()
+    )
 
-    if fila is None:
+    if not filas:
         raise HTTPException(
             status_code=404,
             detail=(
-                "Producto no encontrado en stock."
+                "Producto no encontrado "
+                "en stock."
             ),
         )
 
-    stock, producto = fila
+    if (
+        not almacen
+        and len(filas) > 1
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El producto existe en mas "
+                "de un almacen. Indique el "
+                "parametro almacen."
+            ),
+        )
 
-    return StockItem(
-        stock_id=stock.id,
-        producto_id=producto.id,
-        codigo=producto.codigo,
-        descripcion=producto.descripcion,
-        marca=producto.marca,
-        unidad=producto.unidad,
-        cantidad=stock.cantidad,
-        reservado=stock.reservado,
-        disponible=(
-            stock.cantidad
-            - stock.reservado
-        ),
+    stock, producto, almacen_item = (
+        filas[0]
+    )
+
+    return construir_stock_item(
+        stock,
+        producto,
+        almacen_item,
     )
