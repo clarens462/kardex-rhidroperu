@@ -1,0 +1,623 @@
+﻿.compras-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.compras-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.compras-heading h1 {
+  margin: 4px 0 5px;
+  font-size: 28px;
+  color: #17251c;
+}
+
+.compras-heading p {
+  margin: 0;
+  color: #68756d;
+  font-size: 14px;
+}
+
+.compras-eyebrow {
+  color: #4c775b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.compras-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d8e1db;
+  border-radius: 10px;
+  background: #fff;
+  color: #284c35;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compras-refresh:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.compras-spin {
+  animation: compras-spin 0.8s linear infinite;
+}
+
+@keyframes compras-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.compras-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.compras-alert.error {
+  border: 1px solid #efd2d2;
+  background: #fff5f5;
+  color: #963f3f;
+}
+
+.compras-alert.success {
+  border: 1px solid #cfe4d4;
+  background: #f2faf4;
+  color: #2f6d42;
+}
+
+.compras-alert.success > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compras-alert.success button {
+  border: 0;
+  background: transparent;
+  color: #2f6d42;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.compras-card {
+  border: 1px solid #e0e7e2;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.compras-section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e7ece8;
+}
+
+.compras-section-title svg {
+  margin-top: 2px;
+  color: #3d6c4b;
+}
+
+.compras-section-title h2 {
+  margin: 0;
+  color: #233328;
+  font-size: 16px;
+}
+
+.compras-section-title p {
+  margin: 3px 0 0;
+  color: #778178;
+  font-size: 12px;
+}
+
+.compras-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  padding: 18px;
+}
+
+.compras-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compras-form-grid label > span {
+  color: #4a574f;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.compras-form-grid input,
+.compras-form-grid select,
+.compras-form-grid textarea {
+  width: 100%;
+  border: 1px solid #d7dfd9;
+  border-radius: 9px;
+  background: #fff;
+  color: #28362d;
+  font: inherit;
+}
+
+.compras-form-grid input,
+.compras-form-grid select {
+  height: 41px;
+  padding: 0 11px;
+}
+
+.compras-form-grid textarea {
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+.compras-form-grid input:focus,
+.compras-form-grid select:focus,
+.compras-form-grid textarea:focus {
+  outline: none;
+  border-color: #61906f;
+  box-shadow: 0 0 0 3px rgba(70, 125, 87, 0.1);
+}
+
+.compras-wide {
+  grid-column: span 2;
+}
+
+.compras-full {
+  grid-column: 1 / -1;
+}
+
+.compras-product-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 18px 10px;
+  height: 42px;
+  padding-left: 12px;
+  border: 1px solid #d7dfd9;
+  border-radius: 10px;
+  color: #78837c;
+}
+
+.compras-product-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #28362d;
+}
+
+.compras-product-search button {
+  height: 32px;
+  margin-right: 5px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #356a47;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compras-product-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 250px;
+  padding: 0 18px 16px;
+  overflow-y: auto;
+}
+
+.compras-product-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #e1e7e3;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compras-product-option:hover:not(:disabled) {
+  border-color: #9fbea9;
+  background: #f8fbf9;
+}
+
+.compras-product-option.selected {
+  opacity: 0.55;
+  background: #f4f6f4;
+  cursor: default;
+}
+
+.compras-product-option > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compras-product-option strong {
+  color: #284332;
+  font-size: 12px;
+}
+
+.compras-product-option span {
+  overflow: hidden;
+  color: #3e4c43;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compras-product-option small {
+  color: #7a867e;
+  font-size: 10px;
+}
+
+.compras-lines-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid #e8ece9;
+}
+
+.compras-lines {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.compras-lines th {
+  padding: 10px 13px;
+  border-bottom: 1px solid #e5eae6;
+  background: #f7f9f7;
+  color: #66736b;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.compras-lines td {
+  padding: 11px 13px;
+  border-bottom: 1px solid #edf1ee;
+  color: #46534b;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.compras-lines td:first-child {
+  min-width: 260px;
+}
+
+.compras-lines td:first-child strong,
+.compras-lines td:first-child span {
+  display: block;
+}
+
+.compras-lines td:first-child strong {
+  margin-bottom: 2px;
+  color: #273a2e;
+}
+
+.compras-lines td:first-child span {
+  color: #66736b;
+}
+
+.compras-lines input {
+  width: 120px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #d7dfd9;
+  border-radius: 8px;
+  background: #fff;
+  color: #2c3a31;
+}
+
+.compras-money-input {
+  display: flex;
+  align-items: center;
+  width: 145px;
+  height: 36px;
+  border: 1px solid #d7dfd9;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.compras-money-input span {
+  padding-left: 9px;
+  color: #78837c;
+}
+
+.compras-money-input input {
+  width: 100%;
+  border: 0;
+}
+
+.compras-subtotal {
+  color: #2f6841 !important;
+  font-weight: 800;
+}
+
+.compras-delete {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #eadada;
+  border-radius: 8px;
+  background: #fff;
+  color: #9a4a4a;
+  cursor: pointer;
+}
+
+.compras-delete:hover {
+  background: #fff6f6;
+}
+
+.compras-empty {
+  height: 110px;
+  color: #78837c !important;
+  text-align: center;
+}
+
+.compras-empty-small {
+  grid-column: 1 / -1;
+  padding: 20px;
+  color: #78837c;
+  text-align: center;
+  font-size: 12px;
+}
+
+.compras-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compras-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 15px 17px;
+  border: 1px solid #e0e7e2;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.compras-summary span {
+  color: #7a867e;
+  font-size: 11px;
+}
+
+.compras-summary strong {
+  color: #28392f;
+  font-size: 18px;
+}
+
+.compras-summary .compras-total {
+  background: #f1f8f3;
+}
+
+.compras-summary .compras-total strong {
+  color: #2d6f43;
+}
+
+.compras-simulation {
+  border: 1px solid #cadfce;
+  border-radius: 16px;
+  background: #f8fcf9;
+  overflow: hidden;
+}
+
+.compras-simulation-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dde9df;
+  color: #66736b;
+  font-size: 12px;
+}
+
+.compras-simulation-summary strong {
+  margin-left: auto;
+  color: #2d6f43;
+  font-size: 18px;
+}
+
+.compras-sim-lines {
+  padding: 6px 18px 12px;
+}
+
+.compras-sim-lines > div {
+  display: grid;
+  grid-template-columns: 120px 1fr 130px;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5eee7;
+  color: #536158;
+  font-size: 12px;
+}
+
+.compras-sim-lines > div:last-child {
+  border-bottom: 0;
+}
+
+.compras-sim-lines strong {
+  color: #2d6f43;
+  text-align: right;
+}
+
+.compras-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.compras-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.compras-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.compras-simulate {
+  border: 1px solid #bfd1c4;
+  background: #fff;
+  color: #315d40;
+}
+
+.compras-submit {
+  border: 1px solid #356a47;
+  background: #356a47;
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .compras-heading {
+    flex-direction: column;
+  }
+
+  .compras-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .compras-product-results {
+    grid-template-columns: 1fr;
+  }
+
+  .compras-wide {
+    grid-column: span 1;
+  }
+
+  .compras-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .compras-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compras-wide,
+  .compras-full {
+    grid-column: span 1;
+  }
+
+  .compras-actions {
+    flex-direction: column;
+  }
+
+  .compras-actions button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .compras-sim-lines > div {
+    grid-template-columns: 1fr;
+  }
+
+  .compras-sim-lines strong {
+    text-align: left;
+  }
+}
+
+
+.compras-document-status {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.compras-field-label {
+  color: #4a574f;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.compras-document-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.compras-document-option {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px !important;
+  padding: 12px 13px;
+  border: 1px solid #dce4de;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.compras-document-option.active {
+  border-color: #74a181;
+  background: #f3f9f5;
+  box-shadow: 0 0 0 2px rgba(70, 125, 87, 0.08);
+}
+
+.compras-document-option input {
+  width: auto !important;
+  height: auto !important;
+  margin-top: 3px;
+  accent-color: #356a47;
+}
+
+.compras-document-option > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compras-document-option strong {
+  color: #2a3c31;
+  font-size: 13px;
+}
+
+.compras-document-option small {
+  color: #748077;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .compras-document-options {
+    grid-template-columns: 1fr;
+  }
+}

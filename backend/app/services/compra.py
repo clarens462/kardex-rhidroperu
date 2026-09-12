@@ -79,7 +79,7 @@ def registrar_compra(
             status_code=400,
             detail=(
                 "Inventario de destino no valido. "
-                "Use ALM-001, HSE-EPP, HSE-BOT o HSE-KIT."
+                "Use ALM-001, HSE-EPP, HSE-BOT, HSE-KIT o HSE-GEN."
             ),
         )
 
@@ -164,43 +164,95 @@ def registrar_compra(
         )
 
     # =====================================================
-    # 4. NORMALIZAR DOCUMENTO
+    # 4. NORMALIZAR Y VALIDAR DOCUMENTO
     # =====================================================
 
-    tipo_documento = datos.tipo_documento.strip().upper()
-    numero_documento = datos.numero_documento.strip()
+    documento_pendiente = datos.documento_pendiente
+
+    tipo_documento = None
+
+    if (
+        datos.tipo_documento
+        and datos.tipo_documento.strip()
+    ):
+        tipo_documento = (
+            datos.tipo_documento
+            .strip()
+            .upper()
+        )
+
+    numero_documento = None
+
+    if (
+        datos.numero_documento
+        and datos.numero_documento.strip()
+    ):
+        numero_documento = (
+            datos.numero_documento.strip()
+        )
+
+    if not documento_pendiente:
+        if not tipo_documento:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Debe indicar el tipo de documento "
+                    "cuando el documento esta disponible."
+                ),
+            )
+
+        if not numero_documento:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Debe indicar el numero de documento "
+                    "cuando el documento esta disponible."
+                ),
+            )
+
+    if documento_pendiente:
+        if (
+            not datos.motivo_factura_pendiente
+            or not datos.motivo_factura_pendiente.strip()
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Debe indicar el motivo por el cual "
+                    "el documento esta pendiente."
+                ),
+            )
 
     # =====================================================
     # 5. EVITAR DOCUMENTO DUPLICADO
     #
-    # Se mantiene global entre inventarios.
-    # La misma factura del mismo proveedor no debe poder
-    # registrarse una vez en ALMACEN y otra vez en HSE.
+    # Solo se valida cuando existe un documento completo.
     # =====================================================
 
-    documento_existente = db.scalar(
-        select(Movimiento.id)
-        .where(
-            Movimiento.tipo == "COMPRA",
-            Movimiento.proveedor_id
-            == datos.proveedor_id,
-            Movimiento.tipo_documento
-            == tipo_documento,
-            Movimiento.numero_documento
-            == numero_documento,
-            Movimiento.estado == "CONFIRMADO",
+    if tipo_documento and numero_documento:
+        documento_existente = db.scalar(
+            select(Movimiento.id)
+            .where(
+                Movimiento.tipo == "COMPRA",
+                Movimiento.proveedor_id
+                == datos.proveedor_id,
+                Movimiento.tipo_documento
+                == tipo_documento,
+                Movimiento.numero_documento
+                == numero_documento,
+                Movimiento.estado == "CONFIRMADO",
+            )
+            .limit(1)
         )
-        .limit(1)
-    )
 
-    if documento_existente is not None:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                "Ya existe una compra confirmada "
-                "con ese documento para el proveedor."
-            ),
-        )
+        if documento_existente is not None:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ya existe una compra confirmada "
+                    "con ese documento para el proveedor."
+                ),
+            )
 
     # =====================================================
     # 6. VALIDAR Y BLOQUEAR PRODUCTOS
@@ -274,12 +326,11 @@ def registrar_compra(
 
     motivo_pendiente = None
 
-    if (
-        datos.motivo_factura_pendiente
-        and datos.motivo_factura_pendiente.strip()
-    ):
+    if documento_pendiente:
         motivo_pendiente = (
             datos.motivo_factura_pendiente.strip()
+            if datos.motivo_factura_pendiente
+            else None
         )
 
     expediente = ExpedienteCompra(
@@ -424,6 +475,12 @@ def registrar_compra(
     # 10. AUDITORIA
     # =====================================================
 
+    referencia_documental = (
+        numero_documento
+        if numero_documento
+        else "DOCUMENTO PENDIENTE"
+    )
+
     registrar_auditoria(
         db=db,
         usuario_id=usuario_id,
@@ -431,7 +488,7 @@ def registrar_compra(
         entidad="MOVIMIENTO",
         entidad_id=movimiento.id,
         detalle=(
-            f"Compra {numero_documento} "
+            f"Compra {referencia_documental} "
             f"registrada en {almacen.codigo}. "
             f"Expediente documental "
             f"{expediente.id}: PENDIENTE."
@@ -451,6 +508,7 @@ def registrar_compra(
         proveedor_id=proveedor.id,
         almacen_id=almacen.id,
         almacen_codigo=almacen.codigo,
+        documento_pendiente=documento_pendiente,
         tipo_documento=movimiento.tipo_documento,
         numero_documento=movimiento.numero_documento,
         expediente_compra_id=expediente.id,

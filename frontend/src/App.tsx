@@ -35,6 +35,14 @@ import {
   StockPage,
 } from "./pages/StockPage";
 
+import {
+  ComprasPage,
+} from "./pages/ComprasPage";
+
+import {
+  DocumentosPage,
+} from "./pages/DocumentosPage";
+
 
 function App() {
   return (
@@ -107,10 +115,7 @@ function App() {
                 <Route
                   path="/almacen/compras"
                   element={
-                    <ModulePlaceholder
-                      title="Compras"
-                      description="Registro de ingresos, costos y lotes."
-                    />
+                    <ComprasPage />
                   }
                 />
 
@@ -231,10 +236,7 @@ function App() {
                 <Route
                   path="/documentos"
                   element={
-                    <ModulePlaceholder
-                      title="Documentos"
-                      description="Control documentario de compras y revisión contable."
-                    />
+                    <DocumentosPage />
                   }
                 />
               </Route>

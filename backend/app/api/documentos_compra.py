@@ -42,6 +42,10 @@ async def subir_documento(
 
     tipo_documento: str = Form(...),
 
+    numero_documento: str | None = Form(
+        default=None
+    ),
+
     observacion: str | None = Form(
         default=None
     ),
@@ -66,6 +70,7 @@ async def subir_documento(
                 db=db,
                 movimiento_id=movimiento_id,
                 tipo_documento=tipo_documento,
+                numero_documento=numero_documento,
                 archivo=archivo,
                 observacion=observacion,
                 usuario_id=usuario.id,

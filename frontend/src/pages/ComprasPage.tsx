@@ -1,0 +1,1495 @@
+﻿import {
+  AlertCircle,
+  CheckCircle2,
+  ClipboardCheck,
+  PackagePlus,
+  Plus,
+  RefreshCw,
+  Search,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type {
+  FormEvent,
+} from "react";
+
+import {
+  CompraDocumentosPanel,
+} from "../components/CompraDocumentosPanel";
+
+import {
+  buscarProductosCompra,
+  obtenerAlmacenesCompra,
+  obtenerProveedoresCompra,
+  registrarCompra,
+  simularCompra,
+} from "../api/compras";
+
+import type {
+  CompraAlmacen,
+  CompraCrear,
+  CompraProducto,
+  CompraProveedor,
+  CompraRespuesta,
+} from "../types/compra";
+
+import "./ComprasPage.css";
+
+
+interface LineaCompra {
+  producto: CompraProducto;
+  cantidad: string;
+  costo_unitario: string;
+}
+
+
+function fechaLocalActual(): string {
+  const ahora = new Date();
+
+  const year = ahora.getFullYear();
+  const month = String(
+    ahora.getMonth() + 1,
+  ).padStart(2, "0");
+  const day = String(
+    ahora.getDate(),
+  ).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+
+function dinero(
+  valor: string | number,
+): string {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "S/ 0.00";
+  }
+
+  return new Intl.NumberFormat(
+    "es-PE",
+    {
+      style: "currency",
+      currency: "PEN",
+      minimumFractionDigits: 2,
+    },
+  ).format(numero);
+}
+
+
+function numero(
+  valor: string | number,
+): string {
+  const convertido = Number(valor);
+
+  if (!Number.isFinite(convertido)) {
+    return "0";
+  }
+
+  return new Intl.NumberFormat(
+    "es-PE",
+    {
+      maximumFractionDigits: 4,
+    },
+  ).format(convertido);
+}
+
+
+function obtenerMensajeError(
+  error: unknown,
+): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error
+  ) {
+    const response = (
+      error as {
+        response?: {
+          data?: {
+            detail?: unknown;
+          };
+        };
+      }
+    ).response;
+
+    const detail =
+      response?.data?.detail;
+
+    if (typeof detail === "string") {
+      return detail;
+    }
+
+    if (Array.isArray(detail)) {
+      return detail
+        .map((item) => {
+          if (
+            typeof item === "object" &&
+            item !== null &&
+            "msg" in item
+          ) {
+            return String(
+              (
+                item as {
+                  msg: unknown;
+                }
+              ).msg,
+            );
+          }
+
+          return String(item);
+        })
+        .join(". ");
+    }
+  }
+
+  return (
+    "Ocurrió un error al procesar " +
+    "la compra."
+  );
+}
+
+
+export function ComprasPage() {
+  const [fecha, setFecha] =
+    useState(
+      fechaLocalActual(),
+    );
+
+  const [
+    proveedorId,
+    setProveedorId,
+  ] = useState("");
+
+  const [
+    almacenCodigo,
+    setAlmacenCodigo,
+  ] = useState("");
+
+  const [
+    documentoPendiente,
+    setDocumentoPendiente,
+  ] = useState(false);
+
+  const [
+    tipoDocumento,
+    setTipoDocumento,
+  ] = useState("FACTURA");
+
+  const [
+    numeroDocumento,
+    setNumeroDocumento,
+  ] = useState("");
+
+  const [
+    motivoPendiente,
+    setMotivoPendiente,
+  ] = useState("");
+
+  const [
+    observacion,
+    setObservacion,
+  ] = useState("");
+
+  const [
+    proveedores,
+    setProveedores,
+  ] = useState<CompraProveedor[]>([]);
+
+  const [
+    almacenes,
+    setAlmacenes,
+  ] = useState<CompraAlmacen[]>([]);
+
+  const [
+    productos,
+    setProductos,
+  ] = useState<CompraProducto[]>([]);
+
+  const [
+    lineas,
+    setLineas,
+  ] = useState<LineaCompra[]>([]);
+
+  const [
+    busquedaProducto,
+    setBusquedaProducto,
+  ] = useState("");
+
+  const [
+    cargandoCatalogos,
+    setCargandoCatalogos,
+  ] = useState(true);
+
+  const [
+    buscandoProductos,
+    setBuscandoProductos,
+  ] = useState(false);
+
+  const [
+    procesando,
+    setProcesando,
+  ] = useState(false);
+
+  const [
+    error,
+    setError,
+  ] = useState<string | null>(null);
+
+  const [
+    simulacion,
+    setSimulacion,
+  ] = useState<CompraRespuesta | null>(
+    null,
+  );
+
+  const [
+    compraRegistrada,
+    setCompraRegistrada,
+  ] = useState<CompraRespuesta | null>(
+    null,
+  );
+
+
+  const totalCompra = useMemo(
+    () => {
+      return lineas.reduce(
+        (acumulado, linea) => {
+          const cantidad = Number(
+            linea.cantidad,
+          );
+
+          const costo = Number(
+            linea.costo_unitario,
+          );
+
+          if (
+            !Number.isFinite(cantidad) ||
+            !Number.isFinite(costo)
+          ) {
+            return acumulado;
+          }
+
+          return (
+            acumulado +
+            cantidad * costo
+          );
+        },
+        0,
+      );
+    },
+    [lineas],
+  );
+
+
+  const cantidadTotal = useMemo(
+    () => {
+      return lineas.reduce(
+        (acumulado, linea) => {
+          const cantidad = Number(
+            linea.cantidad,
+          );
+
+          if (
+            !Number.isFinite(cantidad)
+          ) {
+            return acumulado;
+          }
+
+          return (
+            acumulado + cantidad
+          );
+        },
+        0,
+      );
+    },
+    [lineas],
+  );
+
+
+  const cargarCatalogos =
+    async () => {
+      setCargandoCatalogos(true);
+      setError(null);
+
+      try {
+        const [
+          listaProveedores,
+          listaAlmacenes,
+          listaProductos,
+        ] = await Promise.all([
+          obtenerProveedoresCompra(),
+          obtenerAlmacenesCompra(),
+          buscarProductosCompra(),
+        ]);
+
+        setProveedores(
+          listaProveedores,
+        );
+
+        setAlmacenes(
+          listaAlmacenes,
+        );
+
+        setProductos(
+          listaProductos,
+        );
+
+        if (
+          !almacenCodigo &&
+          listaAlmacenes.length > 0
+        ) {
+          setAlmacenCodigo(
+            listaAlmacenes[0].codigo,
+          );
+        }
+      } catch (e) {
+        setError(
+          obtenerMensajeError(e),
+        );
+      } finally {
+        setCargandoCatalogos(false);
+      }
+    };
+
+
+  useEffect(() => {
+    void cargarCatalogos();
+  }, []);
+
+
+  const buscarProductos =
+    async (
+      event?: FormEvent,
+    ) => {
+      event?.preventDefault();
+
+      setBuscandoProductos(true);
+      setError(null);
+
+      try {
+        const resultado =
+          await buscarProductosCompra(
+            busquedaProducto.trim(),
+          );
+
+        setProductos(resultado);
+      } catch (e) {
+        setError(
+          obtenerMensajeError(e),
+        );
+      } finally {
+        setBuscandoProductos(false);
+      }
+    };
+
+
+  const invalidarSimulacion =
+    () => {
+      setSimulacion(null);
+      setCompraRegistrada(null);
+    };
+
+
+  const agregarProducto = (
+    producto: CompraProducto,
+  ) => {
+    const existe = lineas.some(
+      (linea) =>
+        linea.producto.id ===
+        producto.id,
+    );
+
+    if (existe) {
+      setError(
+        "Ese producto ya fue agregado " +
+        "a la compra.",
+      );
+
+      return;
+    }
+
+    setLineas(
+      (actuales) => [
+        ...actuales,
+        {
+          producto,
+          cantidad: "1",
+          costo_unitario: "0",
+        },
+      ],
+    );
+
+    setError(null);
+    invalidarSimulacion();
+  };
+
+
+  const actualizarLinea = (
+    productoId: number,
+    campo:
+      | "cantidad"
+      | "costo_unitario",
+    valor: string,
+  ) => {
+    setLineas(
+      (actuales) =>
+        actuales.map(
+          (linea) =>
+            linea.producto.id ===
+            productoId
+              ? {
+                  ...linea,
+                  [campo]: valor,
+                }
+              : linea,
+        ),
+    );
+
+    invalidarSimulacion();
+  };
+
+
+  const eliminarLinea = (
+    productoId: number,
+  ) => {
+    setLineas(
+      (actuales) =>
+        actuales.filter(
+          (linea) =>
+            linea.producto.id !==
+            productoId,
+        ),
+    );
+
+    invalidarSimulacion();
+  };
+
+
+  const construirPayload =
+    (): CompraCrear | null => {
+      setError(null);
+
+      if (!fecha) {
+        setError(
+          "Selecciona la fecha " +
+          "de la compra.",
+        );
+
+        return null;
+      }
+
+      if (!proveedorId) {
+        setError(
+          "Selecciona un proveedor.",
+        );
+
+        return null;
+      }
+
+      if (!almacenCodigo) {
+        setError(
+          "Selecciona el almacén " +
+          "de destino.",
+        );
+
+        return null;
+      }
+
+      if (!documentoPendiente) {
+        if (
+          !tipoDocumento.trim()
+        ) {
+          setError(
+            "Selecciona el tipo " +
+            "de documento.",
+          );
+
+          return null;
+        }
+
+        if (
+          !numeroDocumento.trim()
+        ) {
+          setError(
+            "Ingresa el n\u00famero " +
+            "de documento.",
+          );
+
+          return null;
+        }
+      }
+
+      if (
+        documentoPendiente &&
+        !motivoPendiente.trim()
+      ) {
+        setError(
+          "Indica el motivo por el cual " +
+          "el documento est? pendiente.",
+        );
+
+        return null;
+      }
+
+      if (lineas.length === 0) {
+        setError(
+          "Agrega al menos un " +
+          "producto.",
+        );
+
+        return null;
+      }
+
+      for (
+        const linea of lineas
+      ) {
+        const cantidad = Number(
+          linea.cantidad,
+        );
+
+        const costo = Number(
+          linea.costo_unitario,
+        );
+
+        if (
+          !Number.isFinite(cantidad) ||
+          cantidad <= 0
+        ) {
+          setError(
+            `La cantidad de ` +
+            `${linea.producto.codigo} ` +
+            `debe ser mayor a cero.`,
+          );
+
+          return null;
+        }
+
+        if (
+          !Number.isFinite(costo) ||
+          costo < 0
+        ) {
+          setError(
+            `El costo de ` +
+            `${linea.producto.codigo} ` +
+            `no puede ser negativo.`,
+          );
+
+          return null;
+        }
+      }
+
+      return {
+        fecha,
+        proveedor_id:
+          Number(proveedorId),
+        almacen_codigo:
+          almacenCodigo,
+
+        documento_pendiente:
+          documentoPendiente,
+
+        tipo_documento:
+          documentoPendiente
+            ? null
+            : tipoDocumento.trim(),
+
+        numero_documento:
+          documentoPendiente
+            ? null
+            : numeroDocumento.trim(),
+
+        motivo_factura_pendiente:
+          documentoPendiente
+            ? motivoPendiente.trim()
+            : null,
+        observacion:
+          observacion.trim()
+            ? observacion.trim()
+            : null,
+        detalles: lineas.map(
+          (linea) => ({
+            producto_id:
+              linea.producto.id,
+            cantidad:
+              Number(
+                linea.cantidad,
+              ),
+            costo_unitario:
+              Number(
+                linea.costo_unitario,
+              ),
+          }),
+        ),
+      };
+    };
+
+
+  const ejecutarSimulacion =
+    async () => {
+      const payload =
+        construirPayload();
+
+      if (!payload) {
+        return;
+      }
+
+      setProcesando(true);
+      setSimulacion(null);
+      setCompraRegistrada(null);
+
+      try {
+        const resultado =
+          await simularCompra(
+            payload,
+          );
+
+        setSimulacion(
+          resultado,
+        );
+      } catch (e) {
+        setError(
+          obtenerMensajeError(e),
+        );
+      } finally {
+        setProcesando(false);
+      }
+    };
+
+
+  const ejecutarRegistro =
+    async () => {
+      const payload =
+        construirPayload();
+
+      if (!payload) {
+        return;
+      }
+
+      const confirmar =
+        window.confirm(
+          "¿Registrar esta compra? " +
+          "Esta acción actualizará " +
+          "el stock y generará los lotes.",
+        );
+
+      if (!confirmar) {
+        return;
+      }
+
+      setProcesando(true);
+      setError(null);
+
+      try {
+        const resultado =
+          await registrarCompra(
+            payload,
+          );
+
+        setCompraRegistrada(
+          resultado,
+        );
+
+        setSimulacion(null);
+      } catch (e) {
+        setError(
+          obtenerMensajeError(e),
+        );
+      } finally {
+        setProcesando(false);
+      }
+    };
+
+
+  const nuevaCompra = () => {
+    setFecha(
+      fechaLocalActual(),
+    );
+
+    setProveedorId("");
+
+    if (
+      almacenes.length > 0
+    ) {
+      setAlmacenCodigo(
+        almacenes[0].codigo,
+      );
+    }
+
+    setDocumentoPendiente(false);
+
+    setTipoDocumento(
+      "FACTURA",
+    );
+
+    setNumeroDocumento("");
+    setMotivoPendiente("");
+    setObservacion("");
+    setLineas([]);
+    setBusquedaProducto("");
+    setSimulacion(null);
+    setCompraRegistrada(null);
+    setError(null);
+
+    void buscarProductosCompra()
+      .then(setProductos)
+      .catch(() => undefined);
+  };
+
+
+  return (
+    <div className="compras-page">
+      <div className="compras-heading">
+        <div>
+          <div className="compras-eyebrow">
+            ALMACÉN
+          </div>
+
+          <h1>Nueva compra</h1>
+
+          <p>
+            Registra el ingreso de productos,
+            costos y nuevos lotes de inventario.
+          </p>
+        </div>
+
+        <button
+          className="compras-refresh"
+          type="button"
+          onClick={() =>
+            void cargarCatalogos()
+          }
+          disabled={
+            cargandoCatalogos
+          }
+        >
+          <RefreshCw
+            size={17}
+            className={
+              cargandoCatalogos
+                ? "compras-spin"
+                : ""
+            }
+          />
+          Actualizar catálogos
+        </button>
+      </div>
+
+      {error && (
+        <div className="compras-alert error">
+          <AlertCircle size={19} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <section className="compras-card">
+        <div className="compras-section-title">
+          <ShoppingCart size={19} />
+
+          <div>
+            <h2>Datos de compra</h2>
+            <p>
+              Información general del ingreso.
+            </p>
+          </div>
+        </div>
+
+        <div className="compras-form-grid">
+          <label>
+            <span>Fecha *</span>
+
+            <input
+              type="date"
+              value={fecha}
+              onChange={(event) => {
+                setFecha(
+                  event.target.value,
+                );
+                invalidarSimulacion();
+              }}
+            />
+          </label>
+
+          <label className="compras-wide">
+            <span>Proveedor *</span>
+
+            <select
+              value={proveedorId}
+              onChange={(event) => {
+                setProveedorId(
+                  event.target.value,
+                );
+                invalidarSimulacion();
+              }}
+              disabled={
+                cargandoCatalogos
+              }
+            >
+              <option value="">
+                Seleccionar proveedor
+              </option>
+
+              {proveedores.map(
+                (proveedor) => (
+                  <option
+                    key={proveedor.id}
+                    value={proveedor.id}
+                  >
+                    {proveedor.razon_social}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+
+          <label>
+            <span>Almacén destino *</span>
+
+            <select
+              value={almacenCodigo}
+              onChange={(event) => {
+                setAlmacenCodigo(
+                  event.target.value,
+                );
+                invalidarSimulacion();
+              }}
+              disabled={
+                cargandoCatalogos
+              }
+            >
+              <option value="">
+                Seleccionar
+              </option>
+
+              {almacenes.map(
+                (almacen) => (
+                  <option
+                    key={almacen.id}
+                    value={almacen.codigo}
+                  >
+                    {almacen.codigo}
+                    {" — "}
+                    {almacen.nombre}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+
+          <div className="compras-document-status compras-full">
+            <span className="compras-field-label">
+              Estado del documento *
+            </span>
+
+            <div className="compras-document-options">
+              <label
+                className={
+                  "compras-document-option" +
+                  (
+                    !documentoPendiente
+                      ? " active"
+                      : ""
+                  )
+                }
+              >
+                <input
+                  type="radio"
+                  name="estado-documento"
+                  checked={!documentoPendiente}
+                  onChange={() => {
+                    setDocumentoPendiente(false);
+
+                    if (!tipoDocumento) {
+                      setTipoDocumento("FACTURA");
+                    }
+
+                    setMotivoPendiente("");
+                    invalidarSimulacion();
+                  }}
+                />
+
+                <div>
+                  <strong>
+                    Documento disponible
+                  </strong>
+
+                  <small>
+                    Ya tienes factura, boleta
+                    u otro comprobante.
+                  </small>
+                </div>
+              </label>
+
+              <label
+                className={
+                  "compras-document-option" +
+                  (
+                    documentoPendiente
+                      ? " active"
+                      : ""
+                  )
+                }
+              >
+                <input
+                  type="radio"
+                  name="estado-documento"
+                  checked={documentoPendiente}
+                  onChange={() => {
+                    setDocumentoPendiente(true);
+                    setTipoDocumento("");
+                    setNumeroDocumento("");
+                    invalidarSimulacion();
+                  }}
+                />
+
+                <div>
+                  <strong>
+                    Documento pendiente
+                  </strong>
+
+                  <small>
+                    {"El proveedor entregar\u00e1 el comprobante despu\u00e9s."}
+                  </small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {!documentoPendiente && (
+            <>
+              <label>
+                <span>Tipo documento *</span>
+
+                <select
+                  value={tipoDocumento}
+                  onChange={(event) => {
+                    setTipoDocumento(
+                      event.target.value,
+                    );
+                    invalidarSimulacion();
+                  }}
+                >
+                  <option value="FACTURA">
+                    Factura
+                  </option>
+
+                  <option value="BOLETA">
+                    Boleta
+                  </option>
+
+                  <option value="NOTA_DE_VENTA">
+                    Nota de venta
+                  </option>
+
+                  <option value="OTRO">
+                    Otro
+                  </option>
+                </select>
+              </label>
+
+              <label>
+                <span>{"N\u00famero documento *"}</span>
+
+                <input
+                  type="text"
+                  value={numeroDocumento}
+                  onChange={(event) => {
+                    setNumeroDocumento(
+                      event.target.value,
+                    );
+                    invalidarSimulacion();
+                  }}
+                  placeholder="Ej. F001-000123"
+                  maxLength={60}
+                />
+              </label>
+            </>
+          )}
+
+          {documentoPendiente && (
+            <label className="compras-wide">
+              <span>
+                Motivo del documento pendiente *
+              </span>
+
+              <input
+                type="text"
+                value={motivoPendiente}
+                onChange={(event) => {
+                  setMotivoPendiente(
+                    event.target.value,
+                  );
+                  invalidarSimulacion();
+                }}
+                placeholder={
+                  "Ej. El proveedor enviar\u00e1 " +
+                  "la factura ma\u00f1ana"
+                }
+              />
+            </label>
+          )}
+
+          <label className="compras-full">
+            <span>Observación</span>
+
+            <textarea
+              value={observacion}
+              onChange={(event) => {
+                setObservacion(
+                  event.target.value,
+                );
+                invalidarSimulacion();
+              }}
+              rows={3}
+              placeholder="Observación opcional"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="compras-card">
+        <div className="compras-section-title">
+          <PackagePlus size={19} />
+
+          <div>
+            <h2>Productos</h2>
+            <p>
+              Agrega los productos incluidos
+              en el documento de compra.
+            </p>
+          </div>
+        </div>
+
+        <form
+          className="compras-product-search"
+          onSubmit={
+            buscarProductos
+          }
+        >
+          <Search size={18} />
+
+          <input
+            type="search"
+            value={busquedaProducto}
+            onChange={(event) =>
+              setBusquedaProducto(
+                event.target.value,
+              )
+            }
+            placeholder={
+              "Buscar por código, " +
+              "descripción o marca"
+            }
+          />
+
+          <button
+            type="submit"
+            disabled={buscandoProductos}
+          >
+            {buscandoProductos
+              ? "Buscando..."
+              : "Buscar"}
+          </button>
+        </form>
+
+        <div className="compras-product-results">
+          {productos.length === 0 ? (
+            <div className="compras-empty-small">
+              No se encontraron productos.
+            </div>
+          ) : (
+            productos.map(
+              (producto) => {
+                const agregado =
+                  lineas.some(
+                    (linea) =>
+                      linea.producto.id ===
+                      producto.id,
+                  );
+
+                return (
+                  <button
+                    key={producto.id}
+                    type="button"
+                    className={
+                      "compras-product-option" +
+                      (
+                        agregado
+                          ? " selected"
+                          : ""
+                      )
+                    }
+                    disabled={agregado}
+                    onClick={() =>
+                      agregarProducto(
+                        producto,
+                      )
+                    }
+                  >
+                    <div>
+                      <strong>
+                        {producto.codigo}
+                      </strong>
+
+                      <span>
+                        {producto.descripcion}
+                      </span>
+
+                      <small>
+                        {producto.marca ||
+                          "Sin marca"}
+                        {" · "}
+                        {producto.unidad}
+                      </small>
+                    </div>
+
+                    <Plus size={18} />
+                  </button>
+                );
+              },
+            )
+          )}
+        </div>
+
+        <div className="compras-lines-wrap">
+          <table className="compras-lines">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Unidad</th>
+                <th>Cantidad</th>
+                <th>Costo unit.</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {lineas.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="compras-empty"
+                  >
+                    Aún no has agregado productos.
+                  </td>
+                </tr>
+              ) : (
+                lineas.map(
+                  (linea) => {
+                    const subtotal =
+                      Number(
+                        linea.cantidad,
+                      ) *
+                      Number(
+                        linea.costo_unitario,
+                      );
+
+                    return (
+                      <tr
+                        key={
+                          linea.producto.id
+                        }
+                      >
+                        <td>
+                          <strong>
+                            {
+                              linea
+                                .producto
+                                .codigo
+                            }
+                          </strong>
+
+                          <span>
+                            {
+                              linea
+                                .producto
+                                .descripcion
+                            }
+                          </span>
+                        </td>
+
+                        <td>
+                          {
+                            linea
+                              .producto
+                              .unidad
+                          }
+                        </td>
+
+                        <td>
+                          <input
+                            type="number"
+                            min="0.0001"
+                            step="0.0001"
+                            value={
+                              linea.cantidad
+                            }
+                            onChange={(
+                              event,
+                            ) =>
+                              actualizarLinea(
+                                linea
+                                  .producto
+                                  .id,
+                                "cantidad",
+                                event
+                                  .target
+                                  .value,
+                              )
+                            }
+                          />
+                        </td>
+
+                        <td>
+                          <div className="compras-money-input">
+                            <span>S/</span>
+
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.000001"
+                              value={
+                                linea
+                                  .costo_unitario
+                              }
+                              onChange={(
+                                event,
+                              ) =>
+                                actualizarLinea(
+                                  linea
+                                    .producto
+                                    .id,
+                                  "costo_unitario",
+                                  event
+                                    .target
+                                    .value,
+                                )
+                              }
+                            />
+                          </div>
+                        </td>
+
+                        <td className="compras-subtotal">
+                          {dinero(
+                            Number.isFinite(
+                              subtotal,
+                            )
+                              ? subtotal
+                              : 0,
+                          )}
+                        </td>
+
+                        <td>
+                          <button
+                            className="compras-delete"
+                            type="button"
+                            title="Eliminar producto"
+                            onClick={() =>
+                              eliminarLinea(
+                                linea
+                                  .producto
+                                  .id,
+                              )
+                            }
+                          >
+                            <Trash2
+                              size={17}
+                            />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  },
+                )
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="compras-summary">
+        <div>
+          <span>Productos</span>
+          <strong>
+            {lineas.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>Cantidad total</span>
+          <strong>
+            {numero(cantidadTotal)}
+          </strong>
+        </div>
+
+        <div className="compras-total">
+          <span>Total compra</span>
+          <strong>
+            {dinero(totalCompra)}
+          </strong>
+        </div>
+      </section>
+
+      {simulacion && (
+        <section className="compras-simulation">
+          <div className="compras-section-title">
+            <ClipboardCheck size={20} />
+
+            <div>
+              <h2>
+                Simulación correcta
+              </h2>
+
+              <p>
+                No se ha modificado el
+                inventario todavía.
+              </p>
+            </div>
+          </div>
+
+          <div className="compras-simulation-summary">
+            <span>
+              {
+                simulacion
+                  .total_productos
+              }{" "}
+              productos
+            </span>
+
+            <span>
+              {numero(
+                simulacion
+                  .cantidad_total,
+              )}{" "}
+              unidades
+            </span>
+
+            <strong>
+              {dinero(
+                simulacion.costo_total,
+              )}
+            </strong>
+          </div>
+
+          <div className="compras-sim-lines">
+            {simulacion.detalles.map(
+              (detalle) => (
+                <div
+                  key={
+                    detalle.producto_id
+                  }
+                >
+                  <span>
+                    {detalle.codigo}
+                  </span>
+
+                  <span>
+                    Stock:{" "}
+                    {numero(
+                      detalle
+                        .stock_anterior,
+                    )}
+                    {" → "}
+                    {numero(
+                      detalle
+                        .stock_nuevo,
+                    )}
+                  </span>
+
+                  <strong>
+                    {dinero(
+                      detalle.costo_total,
+                    )}
+                  </strong>
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+      )}
+
+      <div className="compras-actions">
+        <button
+          type="button"
+          className="compras-simulate"
+          onClick={() =>
+            void ejecutarSimulacion()
+          }
+          disabled={
+            procesando ||
+            compraRegistrada !== null
+          }
+        >
+          <ClipboardCheck size={18} />
+
+          {procesando
+            ? "Procesando..."
+            : "Simular compra"}
+        </button>
+
+        <button
+          type="button"
+          className="compras-submit"
+          onClick={() =>
+            void ejecutarRegistro()
+          }
+          disabled={
+            procesando ||
+            compraRegistrada !== null
+          }
+        >
+          <ShoppingCart size={18} />
+
+          {procesando
+            ? "Procesando..."
+            : "Registrar compra"}
+        </button>
+      </div>
+
+      {compraRegistrada && (
+        <div className="compras-alert success">
+          <CheckCircle2 size={20} />
+
+          <div>
+            <strong>
+              Compra registrada correctamente
+            </strong>
+
+            <span>
+              Movimiento #
+              {compraRegistrada.movimiento_id}
+              {" · "}
+              {compraRegistrada.numero_documento ||
+                "Documento pendiente"}
+              {" · "}
+              {dinero(
+                compraRegistrada.costo_total,
+              )}
+
+      {compraRegistrada && (
+        <CompraDocumentosPanel
+          compra={compraRegistrada}
+        />
+      )}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={nuevaCompra}
+          >
+            Nueva compra
+          </button>
+        </div>
+      )}
+
+    </div>
+  );
+}

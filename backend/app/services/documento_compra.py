@@ -12,6 +12,7 @@ from app.models.documento_compra import (
     ExpedienteCompra,
 )
 from app.models.movimiento import Movimiento
+from app.models.proveedor import Proveedor
 from app.schemas.documento_compra import (
     DocumentoCompraItem,
     DocumentoCompraRespuesta,
@@ -51,6 +52,11 @@ COMPROBANTES_PRINCIPALES = {
     "FACTURA",
     "BOLETA",
 }
+
+
+# ALFACO entrega guia de remision como
+# documento principal de sus compras.
+ALFACO_RUC = "20601832390"
 
 
 # =========================================================
@@ -222,6 +228,7 @@ async def guardar_documento_compra(
     db: Session,
     movimiento_id: int,
     tipo_documento: str,
+    numero_documento: str | None,
     archivo: UploadFile,
     observacion: str | None,
     usuario_id: int,
@@ -245,6 +252,124 @@ async def guardar_documento_compra(
             usuario_rol=usuario_rol,
         )
     )
+
+    proveedor = (
+        db.get(
+            Proveedor,
+            movimiento.proveedor_id,
+        )
+        if movimiento.proveedor_id is not None
+        else None
+    )
+
+    es_alfaco = (
+        proveedor is not None
+        and (proveedor.ruc or "").strip()
+        == ALFACO_RUC
+    )
+
+    documento_principal_permitido = (
+        tipo in COMPROBANTES_PRINCIPALES
+        or (
+            es_alfaco
+            and tipo == "GUIA_REMISION"
+        )
+    )
+
+    # =====================================================
+    # COMPLETAR DOCUMENTO PRINCIPAL DE COMPRA PENDIENTE
+    # =====================================================
+
+    numero = None
+
+    if (
+        numero_documento
+        and numero_documento.strip()
+    ):
+        numero = numero_documento.strip()
+
+    tipo_actual = (
+        movimiento.tipo_documento or ""
+    ).strip().upper()
+
+    numero_actual = (
+        movimiento.numero_documento or ""
+    ).strip()
+
+    # Si la compra nacio sin factura/boleta,
+    # al cargar el comprobante principal completamos
+    # tambien sus datos en el movimiento original.
+    if (
+        documento_principal_permitido
+        and not tipo_actual
+        and not numero_actual
+    ):
+        if not numero:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Debe indicar el numero del "
+                    "comprobante."
+                ),
+            )
+
+        documento_existente = db.scalar(
+            select(Movimiento.id)
+            .where(
+                Movimiento.tipo == "COMPRA",
+                Movimiento.id != movimiento.id,
+                Movimiento.proveedor_id
+                == movimiento.proveedor_id,
+                Movimiento.tipo_documento == tipo,
+                Movimiento.numero_documento == numero,
+                Movimiento.estado == "CONFIRMADO",
+            )
+            .limit(1)
+        )
+
+        if documento_existente is not None:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ya existe una compra confirmada "
+                    "con ese documento para el proveedor."
+                ),
+            )
+
+        movimiento.tipo_documento = tipo
+        movimiento.numero_documento = numero
+
+        db.flush()
+
+    # Detectamos una inconsistencia previa en vez de
+    # completar parcialmente los datos.
+    elif (
+        bool(tipo_actual)
+        != bool(numero_actual)
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La compra tiene datos documentales "
+                "incompletos y requiere revision."
+            ),
+        )
+
+    # Si se esta reemplazando el comprobante principal,
+    # no permitimos cambiar silenciosamente su numero.
+    elif (
+        tipo_actual
+        and tipo == tipo_actual
+        and numero
+        and numero != numero_actual
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El numero indicado no coincide con "
+                "el comprobante registrado en la compra."
+            ),
+        )
 
     # =====================================================
     # LEER ARCHIVO CON LIMITE
@@ -473,21 +598,29 @@ async def guardar_documento_compra(
             movimiento.tipo_documento or ""
         ).strip().upper()
 
-        if tipo_compra == "FACTURA":
+        if tipo_compra in COMPROBANTES_PRINCIPALES:
             comprobante_valido = (
-                tipo == "FACTURA"
+                tipo == tipo_compra
             )
 
-        elif tipo_compra == "BOLETA":
+        elif (
+            es_alfaco
+            and tipo_compra == "GUIA_REMISION"
+        ):
             comprobante_valido = (
-                tipo == "BOLETA"
+                tipo == "GUIA_REMISION"
             )
 
         else:
-            # Compatibilidad con compras historicas
-            # cuyo tipo documental no sea FACTURA/BOLETA.
+            # Para compras antiguas sin tipo declarado,
+            # factura/boleta siguen siendo principales.
+            # Para ALFACO tambien lo es la guia.
             comprobante_valido = (
                 tipo in COMPROBANTES_PRINCIPALES
+                or (
+                    es_alfaco
+                    and tipo == "GUIA_REMISION"
+                )
             )
 
         if comprobante_valido:

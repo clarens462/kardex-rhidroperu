@@ -1,7 +1,26 @@
-from datetime import date
+﻿from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
+
+
+class CompraProveedorCatalogoItem(BaseModel):
+    id: int
+    razon_social: str
+
+
+class CompraProductoCatalogoItem(BaseModel):
+    id: int
+    codigo: str
+    descripcion: str
+    marca: str | None
+    unidad: str
+
+
+class CompraAlmacenCatalogoItem(BaseModel):
+    id: int
+    codigo: str
+    nombre: str
 
 
 class CompraDetalleCrear(BaseModel):
@@ -23,36 +42,27 @@ class CompraCrear(BaseModel):
 
     proveedor_id: int
 
-    # Inventario destino.
-    #
-    # ALMACEN:
-    #   ALM-001
-    #
-    # HSE:
-    #   HSE-EPP
-    #   HSE-BOT
-    #   HSE-KIT
-    #
-    # Se mantiene ALM-001 como valor por defecto para
-    # conservar compatibilidad con las compras actuales.
     almacen_codigo: str = Field(
         default="ALM-001",
         min_length=1,
         max_length=20,
     )
 
-    tipo_documento: str = Field(
-        min_length=1,
+    # Si es True, la compra puede registrarse
+    # aun cuando el proveedor todavia no haya
+    # entregado factura, boleta u otro documento.
+    documento_pendiente: bool = False
+
+    tipo_documento: str | None = Field(
+        default=None,
         max_length=30,
     )
 
-    numero_documento: str = Field(
-        min_length=1,
+    numero_documento: str | None = Field(
+        default=None,
         max_length=60,
     )
 
-    # Si aun no se dispone de la factura escaneada,
-    # puede indicarse el motivo.
     motivo_factura_pendiente: str | None = None
 
     observacion: str | None = None
@@ -89,8 +99,10 @@ class CompraRespuesta(BaseModel):
     almacen_id: int
     almacen_codigo: str
 
-    tipo_documento: str
-    numero_documento: str
+    documento_pendiente: bool
+
+    tipo_documento: str | None
+    numero_documento: str | None
 
     expediente_compra_id: int
     estado_documental: str

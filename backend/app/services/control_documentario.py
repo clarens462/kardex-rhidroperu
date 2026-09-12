@@ -47,6 +47,11 @@ COMPROBANTES_PRINCIPALES = {
 }
 
 
+# Para ALFACO la guia de remision es
+# documento principal suficiente.
+ALFACO_RUC = "20601832390"
+
+
 def _area_de_almacen(
     codigo: str,
 ) -> str:
@@ -117,10 +122,35 @@ def _obtener_comprobante_activo(
     db: Session,
     expediente_id: int,
     tipo_compra: str | None,
+    proveedor_id: int | None,
 ) -> DocumentoCompra | None:
     tipo = (
         tipo_compra or ""
     ).strip().upper()
+
+    proveedor = (
+        db.get(
+            Proveedor,
+            proveedor_id,
+        )
+        if proveedor_id is not None
+        else None
+    )
+
+    es_alfaco = (
+        proveedor is not None
+        and (proveedor.ruc or "").strip()
+        == ALFACO_RUC
+    )
+
+    tipos_principales = set(
+        COMPROBANTES_PRINCIPALES
+    )
+
+    if es_alfaco:
+        tipos_principales.add(
+            "GUIA_REMISION"
+        )
 
     stmt = (
         select(DocumentoCompra)
@@ -131,22 +161,20 @@ def _obtener_comprobante_activo(
         )
     )
 
-    if tipo == "FACTURA":
+    # Si la compra ya declara un documento
+    # principal concreto, buscamos ese mismo.
+    if tipo in tipos_principales:
         stmt = stmt.where(
             DocumentoCompra.tipo_documento
-            == "FACTURA"
-        )
-
-    elif tipo == "BOLETA":
-        stmt = stmt.where(
-            DocumentoCompra.tipo_documento
-            == "BOLETA"
+            == tipo
         )
 
     else:
+        # Compatibilidad con compras antiguas
+        # cuyo movimiento aun no tenga tipo.
         stmt = stmt.where(
             DocumentoCompra.tipo_documento.in_(
-                COMPROBANTES_PRINCIPALES
+                tipos_principales
             )
         )
 
@@ -384,6 +412,9 @@ def listar_control_documentario(
                 tipo_compra=(
                     fila.tipo_documento
                 ),
+                proveedor_id=(
+                    fila.proveedor_id
+                ),
             )
         )
 
@@ -532,6 +563,9 @@ def revisar_documentacion_compra(
             expediente_id=expediente.id,
             tipo_compra=(
                 movimiento.tipo_documento
+            ),
+            proveedor_id=(
+                movimiento.proveedor_id
             ),
         )
     )
