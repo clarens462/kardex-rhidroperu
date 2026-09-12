@@ -4,7 +4,9 @@ import type {
   CompraAlmacen,
   CompraCrear,
   CompraProducto,
+  CompraProductoCrear,
   CompraProveedor,
+  CompraProveedorCrear,
   CompraRespuesta,
 } from "../types/compra";
 
@@ -14,6 +16,17 @@ export async function obtenerAlmacenesCompra(): Promise<
 > {
   const response = await api.get<CompraAlmacen[]>(
     "/api/compras/catalogos/almacenes",
+  );
+
+  return response.data;
+}
+
+
+export async function obtenerUnidadesCompra(): Promise<
+  string[]
+> {
+  const response = await api.get<string[]>(
+    "/api/compras/catalogos/unidades",
   );
 
   return response.data;
@@ -67,6 +80,32 @@ export async function registrarCompra(
     "/api/compras",
     datos,
   );
+
+  return response.data;
+}
+
+
+export async function crearProveedorCompra(
+  datos: CompraProveedorCrear,
+): Promise<CompraProveedor> {
+  const response =
+    await api.post<CompraProveedor>(
+      "/api/compras/catalogos/proveedores",
+      datos,
+    );
+
+  return response.data;
+}
+
+
+export async function crearProductoCompra(
+  datos: CompraProductoCrear,
+): Promise<CompraProducto> {
+  const response =
+    await api.post<CompraProducto>(
+      "/api/compras/catalogos/productos",
+      datos,
+    );
 
   return response.data;
 }

@@ -9,12 +9,48 @@ class CompraProveedorCatalogoItem(BaseModel):
     razon_social: str
 
 
+class CompraProveedorCrear(BaseModel):
+    razon_social: str = Field(
+        min_length=2,
+        max_length=200,
+    )
+
+    ruc: str | None = Field(
+        default=None,
+        min_length=11,
+        max_length=11,
+        pattern=r"^\d{11}$",
+    )
+
+
 class CompraProductoCatalogoItem(BaseModel):
     id: int
     codigo: str
     descripcion: str
     marca: str | None
     unidad: str
+
+
+class CompraProductoCrear(BaseModel):
+    codigo: str = Field(
+        min_length=1,
+        max_length=50,
+    )
+
+    descripcion: str = Field(
+        min_length=2,
+        max_length=300,
+    )
+
+    marca: str | None = Field(
+        default=None,
+        max_length=100,
+    )
+
+    unidad: str = Field(
+        min_length=1,
+        max_length=30,
+    )
 
 
 class CompraAlmacenCatalogoItem(BaseModel):

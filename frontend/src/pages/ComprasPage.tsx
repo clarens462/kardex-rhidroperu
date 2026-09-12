@@ -23,9 +23,15 @@ import {
 } from "../components/CompraDocumentosPanel";
 
 import {
+  NuevoProductoModal,
+  NuevoProveedorModal,
+} from "../components/ComprasAltaRapida";
+
+import {
   buscarProductosCompra,
   obtenerAlmacenesCompra,
   obtenerProveedoresCompra,
+  obtenerUnidadesCompra,
   registrarCompra,
   simularCompra,
 } from "../api/compras";
@@ -37,6 +43,10 @@ import type {
   CompraProveedor,
   CompraRespuesta,
 } from "../types/compra";
+
+import {
+  useAuth,
+} from "../auth/AuthContext";
 
 import "./ComprasPage.css";
 
@@ -157,6 +167,12 @@ function obtenerMensajeError(
 
 
 export function ComprasPage() {
+  const { usuario } = useAuth();
+
+  const puedeCrearMaestros =
+    usuario?.rol === "ADMIN" ||
+    usuario?.rol === "ALMACEN";
+
   const [fecha, setFecha] =
     useState(
       fechaLocalActual(),
@@ -202,6 +218,17 @@ export function ComprasPage() {
     setProveedores,
   ] = useState<CompraProveedor[]>([]);
 
+
+  const [
+    mostrarNuevoProveedor,
+    setMostrarNuevoProveedor,
+  ] = useState(false);
+
+  const [
+    mostrarNuevoProducto,
+    setMostrarNuevoProducto,
+  ] = useState(false);
+
   const [
     almacenes,
     setAlmacenes,
@@ -211,6 +238,12 @@ export function ComprasPage() {
     productos,
     setProductos,
   ] = useState<CompraProducto[]>([]);
+
+
+  const [
+    unidades,
+    setUnidades,
+  ] = useState<string[]>([]);
 
   const [
     lineas,
@@ -323,10 +356,12 @@ export function ComprasPage() {
           listaProveedores,
           listaAlmacenes,
           listaProductos,
+          listaUnidades,
         ] = await Promise.all([
           obtenerProveedoresCompra(),
           obtenerAlmacenesCompra(),
           buscarProductosCompra(),
+          obtenerUnidadesCompra(),
         ]);
 
         setProveedores(
@@ -339,6 +374,10 @@ export function ComprasPage() {
 
         setProductos(
           listaProductos,
+        );
+
+        setUnidades(
+          listaUnidades,
         );
 
         if (
@@ -816,8 +855,22 @@ export function ComprasPage() {
             />
           </label>
 
-          <label className="compras-wide">
-            <span>Proveedor *</span>
+          <div className="compras-wide compras-field">
+            <div className="compras-field-heading">
+              <span>Proveedor *</span>
+
+              {puedeCrearMaestros && (
+                <button
+                  type="button"
+                  className="compras-inline-create"
+                  onClick={() =>
+                    setMostrarNuevoProveedor(true)
+                  }
+                >
+                  + Nuevo proveedor
+                </button>
+              )}
+            </div>
 
             <select
               value={proveedorId}
@@ -846,7 +899,7 @@ export function ComprasPage() {
                 ),
               )}
             </select>
-          </label>
+          </div>
 
           <label>
             <span>Almacén destino *</span>
@@ -1096,7 +1149,20 @@ export function ComprasPage() {
               ? "Buscando..."
               : "Buscar"}
           </button>
-        </form>
+        
+          {puedeCrearMaestros && (
+            <button
+              type="button"
+              className="compras-secondary-action"
+              onClick={() =>
+                setMostrarNuevoProducto(true)
+              }
+            >
+              + Nuevo producto
+            </button>
+          )}
+
+</form>
 
         <div className="compras-product-results">
           {productos.length === 0 ? (
@@ -1488,6 +1554,73 @@ export function ComprasPage() {
             Nueva compra
           </button>
         </div>
+      )}
+
+
+      {puedeCrearMaestros && (
+        <>
+          <NuevoProveedorModal
+            abierto={mostrarNuevoProveedor}
+            onCerrar={() =>
+              setMostrarNuevoProveedor(false)
+            }
+            onCreado={(proveedor) => {
+              setProveedores((actuales) =>
+                [
+                  ...actuales.filter(
+                    (item) =>
+                      item.id !== proveedor.id,
+                  ),
+                  proveedor,
+                ].sort((a, b) =>
+                  a.razon_social.localeCompare(
+                    b.razon_social,
+                    "es",
+                  ),
+                ),
+              );
+
+              setProveedorId(
+                String(proveedor.id),
+              );
+
+              invalidarSimulacion();
+            }}
+          />
+
+          <NuevoProductoModal
+            abierto={mostrarNuevoProducto}
+            unidades={unidades}
+            onCerrar={() =>
+              setMostrarNuevoProducto(false)
+            }
+            onCreado={(producto) => {
+              setProductos((actuales) =>
+                [
+                  ...actuales.filter(
+                    (item) =>
+                      item.id !== producto.id,
+                  ),
+                  producto,
+                ].sort((a, b) =>
+                  a.codigo.localeCompare(
+                    b.codigo,
+                    "es",
+                    {
+                      numeric: true,
+                    },
+                  ),
+                ),
+              );
+
+              setBusquedaProducto(
+                producto.codigo,
+              );
+
+              agregarProducto(producto);
+            }}
+          />
+        </>
       )}
 
     </div>

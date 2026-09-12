@@ -20,8 +20,14 @@ from app.schemas.compra import (
     CompraAlmacenCatalogoItem,
     CompraCrear,
     CompraProductoCatalogoItem,
+    CompraProductoCrear,
     CompraProveedorCatalogoItem,
+    CompraProveedorCrear,
     CompraRespuesta,
+)
+from app.services.catalogos_compra import (
+    crear_producto_compra,
+    crear_proveedor_compra,
 )
 from app.services.compra import (
     ALMACENES_COMPRA_VALIDOS,
@@ -161,6 +167,88 @@ def listar_proveedores_compra(
     ]
 
 
+@router.post(
+    "/catalogos/proveedores",
+    response_model=CompraProveedorCatalogoItem,
+    status_code=201,
+)
+def crear_proveedor_catalogo_compra(
+    datos: CompraProveedorCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
+):
+    try:
+        proveedor = crear_proveedor_compra(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+        )
+
+        db.commit()
+
+        return CompraProveedorCatalogoItem(
+            id=proveedor.id,
+            razon_social=proveedor.razon_social,
+        )
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.get(
+    "/catalogos/unidades",
+    response_model=list[str],
+)
+def listar_unidades_compra(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "HSE",
+        )
+    ),
+):
+    valores = db.scalars(
+        select(Producto.unidad)
+        .where(
+            Producto.activo.is_(True)
+        )
+        .order_by(
+            Producto.unidad
+        )
+    ).all()
+
+    unidades: list[str] = []
+    vistos: set[str] = set()
+
+    for valor in valores:
+        unidad = valor.strip()
+
+        if not unidad:
+            continue
+
+        clave = unidad.upper()
+
+        if clave in vistos:
+            continue
+
+        vistos.add(clave)
+        unidades.append(unidad)
+
+    return unidades
+
+
 @router.get(
     "/catalogos/productos",
     response_model=list[
@@ -236,6 +324,47 @@ def listar_productos_compra(
         )
         for item in productos
     ]
+
+
+@router.post(
+    "/catalogos/productos",
+    response_model=CompraProductoCatalogoItem,
+    status_code=201,
+)
+def crear_producto_catalogo_compra(
+    datos: CompraProductoCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
+    ),
+):
+    try:
+        producto = crear_producto_compra(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+        )
+
+        db.commit()
+
+        return CompraProductoCatalogoItem(
+            id=producto.id,
+            codigo=producto.codigo,
+            descripcion=producto.descripcion,
+            marca=producto.marca,
+            unidad=producto.unidad,
+        )
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
 
 
 @router.post(

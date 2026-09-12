@@ -23,6 +23,20 @@ export interface CompraDetalleCrear {
   costo_unitario: number;
 }
 
+
+
+export interface CompraProveedorCrear {
+  razon_social: string;
+  ruc?: string | null;
+}
+
+export interface CompraProductoCrear {
+  codigo: string;
+  descripcion: string;
+  marca?: string | null;
+  unidad: string;
+}
+
 export interface CompraCrear {
   fecha: string;
   proveedor_id: number;

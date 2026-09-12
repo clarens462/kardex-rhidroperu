@@ -621,3 +621,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* CONTROLES SUPERIORES COMPRA - ALTURA UNICA */
+
+.compras-page input[type="date"],
+.compras-page .compras-field > select,
+.compras-page .compras-field .compras-inline-create {
+  box-sizing: border-box !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.compras-page .compras-field > select {
+  line-height: normal !important;
+}
+
+.compras-page .compras-field .compras-inline-create {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: auto !important;
+}
