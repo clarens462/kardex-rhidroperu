@@ -518,7 +518,7 @@ export function ComprasPage() {
           !numeroDocumento.trim()
         ) {
           setError(
-            "Ingresa el n\u00famero " +
+            "Ingresa el número " +
             "de documento.",
           );
 
@@ -954,7 +954,7 @@ export function ComprasPage() {
                   </strong>
 
                   <small>
-                    {"El proveedor entregar\u00e1 el comprobante despu\u00e9s."}
+                    {"El proveedor entregará el comprobante después."}
                   </small>
                 </div>
               </label>
@@ -994,7 +994,7 @@ export function ComprasPage() {
               </label>
 
               <label>
-                <span>{"N\u00famero documento *"}</span>
+                <span>{"Número documento *"}</span>
 
                 <input
                   type="text"
@@ -1028,8 +1028,8 @@ export function ComprasPage() {
                   invalidarSimulacion();
                 }}
                 placeholder={
-                  "Ej. El proveedor enviar\u00e1 " +
-                  "la factura ma\u00f1ana"
+                  "Ej. El proveedor enviará " +
+                  "la factura mañana"
                 }
               />
             </label>

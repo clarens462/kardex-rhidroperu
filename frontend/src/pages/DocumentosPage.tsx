@@ -24,6 +24,10 @@ import {
 } from "../components/CompraDocumentosPanel";
 
 import {
+  ContabilidadDashboard,
+} from "../components/ContabilidadDashboard";
+
+import {
   useAuth,
 } from "../auth/AuthContext";
 
@@ -193,8 +197,6 @@ export function DocumentosPage() {
         try {
           const resultado =
             await obtenerControlDocumentario({
-              estado:
-                estado || undefined,
               area:
                 area || undefined,
               fecha_desde:
@@ -228,7 +230,6 @@ export function DocumentosPage() {
         }
       },
       [
-        estado,
         area,
         fechaDesde,
         fechaHasta,
@@ -240,7 +241,6 @@ export function DocumentosPage() {
   useEffect(() => {
     void cargar();
   }, [
-    estado,
     area,
     fechaDesde,
     fechaHasta,
@@ -250,8 +250,14 @@ export function DocumentosPage() {
   const itemsFiltrados =
     useMemo(
       () => {
-        const items =
-          datos?.items ?? [];
+        const items = (
+          datos?.items ?? []
+        ).filter(
+          (item) =>
+            !estado ||
+            item.estado_documental ===
+              estado,
+        );
 
         const termino =
           buscar
@@ -291,6 +297,7 @@ export function DocumentosPage() {
       [
         datos,
         buscar,
+        estado,
       ],
     );
 
@@ -335,7 +342,7 @@ export function DocumentosPage() {
       !observacionRevision.trim()
     ) {
       setErrorRevision(
-        "Escribe la observaci\u00f3n antes de marcar la compra como observada.",
+        "Escribe la observación antes de marcar la compra como observada.",
       );
 
       return;
@@ -356,8 +363,8 @@ export function DocumentosPage() {
 
       setMensajeRevision(
         nuevoEstado === "VERIFICADA"
-          ? "Documentaci\u00f3n verificada correctamente."
-          : "Documentaci\u00f3n observada. Se requiere una nueva versi\u00f3n del documento.",
+          ? "Documentación verificada correctamente."
+          : "Documentación observada. Se requiere una nueva versión del documento.",
       );
 
       await cargar();
@@ -366,7 +373,7 @@ export function DocumentosPage() {
       setErrorRevision(
         obtenerMensajeError(
           e,
-          "No se pudo registrar la revisi\u00f3n documental.",
+          "No se pudo registrar la revisión documental.",
         ),
       );
 
@@ -429,6 +436,36 @@ export function DocumentosPage() {
         </button>
       </div>
 
+      {puedeRevisar && datos && (
+        <ContabilidadDashboard
+          items={datos.items}
+          montoTotal={datos.monto_total}
+          onFiltrarEstado={(nuevoEstado) => {
+            setEstado((actual) =>
+              actual === nuevoEstado
+                ? ""
+                : nuevoEstado,
+            );
+
+            setSeleccionada(null);
+            setErrorRevision(null);
+            setMensajeRevision(null);
+          }}
+          onSeleccionarCompra={(item) => {
+            setSeleccionada(item);
+
+            setObservacionRevision(
+              item.observacion_contabilidad ||
+                "",
+            );
+
+            setErrorRevision(null);
+            setMensajeRevision(null);
+          }}
+        />
+      )}
+
+      {!puedeRevisar && (
       <section className="documentos-summary">
         <article>
           <FileSearch size={21} />
@@ -490,6 +527,7 @@ export function DocumentosPage() {
           </div>
         </article>
       </section>
+      )}
 
       <section className="documentos-panel">
         <div className="documentos-filters">
@@ -858,7 +896,7 @@ export function DocumentosPage() {
           {seleccionada.observacion_contabilidad && (
             <div className="documentos-review-observation">
               <strong>
-                {"Observaci\u00f3n de Contabilidad"}
+                {"Observación de Contabilidad"}
               </strong>
 
               <p>
@@ -877,7 +915,7 @@ export function DocumentosPage() {
                 <div className="documentos-review-heading">
                   <div>
                     <strong>
-                      {"Revisi\u00f3n de Contabilidad"}
+                      {"Revisión de Contabilidad"}
                     </strong>
 
                     <span>
@@ -890,7 +928,7 @@ export function DocumentosPage() {
 
                 <label>
                   <span>
-                    {"Observaci\u00f3n"}
+                    {"Observación"}
                   </span>
 
                   <textarea
@@ -903,7 +941,7 @@ export function DocumentosPage() {
                     rows={3}
                     maxLength={2000}
                     placeholder={
-                      "Obligatoria si el documento ser\u00e1 observado."
+                      "Obligatoria si el documento será observado."
                     }
                   />
                 </label>
@@ -967,7 +1005,7 @@ export function DocumentosPage() {
 
               <span>
                 {
-                  "Debe adjuntarse una nueva versi\u00f3n para volver a revisarlo."
+                  "Debe adjuntarse una nueva versión para volver a revisarlo."
                 }
               </span>
             </div>
@@ -977,12 +1015,12 @@ export function DocumentosPage() {
             "VERIFICADA" && (
             <div className="documentos-review-state verified">
               <strong>
-                {"Documentaci\u00f3n verificada"}
+                {"Documentación verificada"}
               </strong>
 
               <span>
                 {
-                  "La revisi\u00f3n documental de esta compra esta cerrada."
+                  "La revisión documental de esta compra esta cerrada."
                 }
               </span>
             </div>

@@ -319,7 +319,7 @@ export function CompraDocumentosPanel({
             </option>
 
             <option value="GUIA_REMISION">
-              {"Gu\u00eda de remisi\u00f3n"}
+              {"Guía de remisión"}
             </option>
 
             <option value="ORDEN_COMPRA">
@@ -327,15 +327,15 @@ export function CompraDocumentosPanel({
             </option>
 
             <option value="COTIZACION">
-              {"Cotizaci\u00f3n"}
+              {"Cotización"}
             </option>
 
             <option value="NOTA_CREDITO">
-              {"Nota de cr\u00e9dito"}
+              {"Nota de crédito"}
             </option>
 
             <option value="NOTA_DEBITO">
-              {"Nota de d\u00e9bito"}
+              {"Nota de débito"}
             </option>
 
             <option value="COMPROBANTE_PAGO">

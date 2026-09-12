@@ -21,6 +21,10 @@ const problemas = [
     regex: /\uFFFD/g,
   },
   {
+    nombre: "escape Unicode literal en interfaz",
+    regex: /\\u[0-9a-fA-F]{4}/g,
+  },
+  {
     nombre: "mojibake UTF-8",
     regex: /Ã.|Â.|â€|â€™|â€œ|â€|â€“|â€”/g,
   },
