@@ -1,0 +1,57 @@
+import { api } from "./client";
+
+import type {
+  EntregaCrear,
+  EntregaRespuesta,
+  EntregaStockListado,
+} from "../types/entrega";
+
+
+export async function buscarStockEntrega(
+  buscar = "",
+): Promise<EntregaStockListado> {
+  const response =
+    await api.get<EntregaStockListado>(
+      "/api/stock",
+      {
+        params: {
+          buscar:
+            buscar.trim() ||
+            undefined,
+          almacen: "ALM-001",
+          solo_disponibles: true,
+          solo_activos: true,
+          pagina: 1,
+          limite: 30,
+        },
+      },
+    );
+
+  return response.data;
+}
+
+
+export async function simularEntrega(
+  datos: EntregaCrear,
+): Promise<EntregaRespuesta> {
+  const response =
+    await api.post<EntregaRespuesta>(
+      "/api/entregas/simular",
+      datos,
+    );
+
+  return response.data;
+}
+
+
+export async function registrarEntrega(
+  datos: EntregaCrear,
+): Promise<EntregaRespuesta> {
+  const response =
+    await api.post<EntregaRespuesta>(
+      "/api/entregas",
+      datos,
+    );
+
+  return response.data;
+}

@@ -44,6 +44,10 @@ import {
 } from "./pages/DocumentosPage";
 
 
+import {
+  EntregasPage,
+} from "./pages/EntregasPage";
+
 function App() {
   return (
     <BrowserRouter>
@@ -122,10 +126,7 @@ function App() {
                 <Route
                   path="/almacen/entregas"
                   element={
-                    <ModulePlaceholder
-                      title="Entregas"
-                      description="Salida de materiales con consumo FIFO."
-                    />
+                    <EntregasPage />
                   }
                 />
 

@@ -127,6 +127,12 @@ def listar_stock(
             "Muestra solo productos con stock disponible."
         ),
     ),
+    solo_activos: bool = Query(
+        default=False,
+        description=(
+            "Muestra solo productos activos."
+        ),
+    ),
     pagina: int = Query(
         default=1,
         ge=1,
@@ -143,6 +149,11 @@ def listar_stock(
     db: Session = Depends(get_db),
 ):
     filtros = []
+
+    if solo_activos:
+        filtros.append(
+            Producto.activo.is_(True)
+        )
 
     if buscar:
         buscar = buscar.strip()

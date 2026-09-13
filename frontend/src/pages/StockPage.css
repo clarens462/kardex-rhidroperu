@@ -25,7 +25,7 @@
 }
 
 .stock-eyebrow {
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #4c775b;
@@ -213,7 +213,7 @@
   border-bottom: 1px solid #e4eae6;
   background: #f7f9f7;
   color: #66736b;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   letter-spacing: 0.035em;
   text-align: left;
@@ -238,7 +238,7 @@
   border-radius: 6px;
   background: #edf4ef;
   color: #3f674c;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
 }
 

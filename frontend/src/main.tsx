@@ -8,3 +8,7 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+import "./styles/typography.css";
+import "./styles/rhidroperu-theme.css";
+import "./styles/erp-ui.css";
+import "./styles/stock-priority.css";

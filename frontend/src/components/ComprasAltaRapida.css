@@ -40,7 +40,7 @@
 
 .compras-modal-head span {
   color: #78837c;
-  font-size: 11px;
+  font-size: var(--font-sm);
 }
 
 .compras-modal-head > button {
@@ -72,13 +72,13 @@
 
 .compras-modal label > span {
   color: #4d5c52;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
 }
 
 .compras-modal label > small {
   color: #879189;
-  font-size: 9px;
+  font-size: var(--font-xs);
 }
 
 .compras-modal input,
@@ -110,7 +110,7 @@
   border-radius: 8px;
   background: #fff5f5;
   color: #963f3f;
-  font-size: 11px;
+  font-size: var(--font-sm);
 }
 
 .compras-modal-actions {
@@ -124,7 +124,7 @@
   min-height: 39px;
   padding: 0 14px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   cursor: pointer;
 }
@@ -164,7 +164,7 @@
   border-radius: 8px;
   background: #f7fbf8;
   color: #2f6843;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
@@ -205,7 +205,7 @@
 
 .compras-field-heading > span {
   color: #35473c;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
 }
 

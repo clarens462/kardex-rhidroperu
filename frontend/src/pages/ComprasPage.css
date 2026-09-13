@@ -25,7 +25,7 @@
 
 .compras-eyebrow {
   color: #4c775b;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -273,7 +273,7 @@
 
 .compras-product-option small {
   color: #7a867e;
-  font-size: 10px;
+  font-size: var(--font-sm);
 }
 
 .compras-lines-wrap {
@@ -293,7 +293,7 @@
   border-bottom: 1px solid #e5eae6;
   background: #f7f9f7;
   color: #66736b;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 800;
   text-align: left;
   text-transform: uppercase;
@@ -409,7 +409,7 @@
 
 .compras-summary span {
   color: #7a867e;
-  font-size: 11px;
+  font-size: var(--font-sm);
 }
 
 .compras-summary strong {
@@ -612,7 +612,7 @@
 
 .compras-document-option small {
   color: #748077;
-  font-size: 11px;
+  font-size: var(--font-sm);
   font-weight: 400;
 }
 
@@ -645,4 +645,153 @@
   align-items: center !important;
   justify-content: center !important;
   align-self: auto !important;
+}
+
+
+/* BUSQUEDA AUTOMATICA COMPRAS V2 */
+
+.compras-product-search {
+  display: grid;
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    auto
+    auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.compras-product-search > input {
+  min-width: 0;
+}
+
+.compras-search-status {
+  color: #6f7d74;
+  font-size: var(--font-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+
+/* KPI COMPRAS CON ICONOS */
+
+.compras-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  min-height: 88px;
+  padding: 16px 18px;
+
+  border: 1px solid #d7e2ee;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.compras-summary-card:last-child {
+  background: #f3fbf5;
+  border-color: #b9e3c6;
+}
+
+.compras-summary-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.compras-summary-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+
+.compras-summary-icon.product {
+  background: #edf4ff;
+  color: #2457b8;
+}
+
+.compras-summary-icon.quantity {
+  background: #f4f1ff;
+  color: #5a3ec8;
+}
+
+.compras-summary-icon.cost {
+  background: #dff4e7;
+  color: #138c57;
+}
+
+.compras-summary-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.compras-summary-content > span {
+  color: #6d7b8e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.compras-summary-content > strong {
+  margin: 0;
+  color: #102044;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+/* Total compra mantiene una mayor jerarquia visual. */
+.compras-summary-card:last-child .compras-summary-content > strong {
+  color: #0f6a43;
+}
+
+
+
+/* KPI COMPRAS CENTRADO V2 */
+
+.compras-summary-card {
+  display: flex !important;
+  flex-direction: column !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 10px !important;
+
+  text-align: center !important;
+}
+
+.compras-summary-content {
+  width: 100% !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 6px !important;
+
+  text-align: center !important;
+}
+
+.compras-summary-content > span,
+.compras-summary-content > strong {
+  width: 100% !important;
+
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+
+  text-align: center !important;
+}
+
+.compras-summary-icon {
+  margin-left: auto !important;
+  margin-right: auto !important;
 }

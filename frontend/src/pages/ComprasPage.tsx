@@ -1,23 +1,22 @@
 ﻿import {
-  AlertCircle,
-  CheckCircle2,
-  ClipboardCheck,
-  PackagePlus,
-  Plus,
-  RefreshCw,
-  Search,
-  ShoppingCart,
-  Trash2,
-} from "lucide-react";
+  IconActualizar,
+  IconAgregar,
+  IconAdvertencia,
+  IconBuscar,
+  IconCompras,
+  IconEliminar,
+  IconExito,
+  IconProductoAgregar,
+  IconSimular,
+  IconCantidad,
+  IconCosto,
+  IconProducto,
+} from "../ui/iconBank";
 import {
   useEffect,
   useMemo,
   useState,
 } from "react";
-import type {
-  FormEvent,
-} from "react";
-
 import {
   CompraDocumentosPanel,
 } from "../components/CompraDocumentosPanel";
@@ -47,7 +46,6 @@ import type {
 import {
   useAuth,
 } from "../auth/AuthContext";
-
 import "./ComprasPage.css";
 
 
@@ -403,30 +401,54 @@ export function ComprasPage() {
   }, []);
 
 
-  const buscarProductos =
-    async (
-      event?: FormEvent,
-    ) => {
-      event?.preventDefault();
+  useEffect(() => {
+    let cancelado = false;
 
-      setBuscandoProductos(true);
-      setError(null);
+    const temporizador =
+      window.setTimeout(
+        async () => {
+          if (!cancelado) {
+            setBuscandoProductos(
+              true,
+            );
+          }
 
-      try {
-        const resultado =
-          await buscarProductosCompra(
-            busquedaProducto.trim(),
-          );
+          try {
+            const resultado =
+              await buscarProductosCompra(
+                busquedaProducto.trim(),
+              );
 
-        setProductos(resultado);
-      } catch (e) {
-        setError(
-          obtenerMensajeError(e),
-        );
-      } finally {
-        setBuscandoProductos(false);
-      }
+            if (!cancelado) {
+              setProductos(
+                resultado,
+              );
+            }
+          } catch (e) {
+            if (!cancelado) {
+              setError(
+                obtenerMensajeError(e),
+              );
+            }
+          } finally {
+            if (!cancelado) {
+              setBuscandoProductos(
+                false,
+              );
+            }
+          }
+        },
+        250,
+      );
+
+    return () => {
+      cancelado = true;
+
+      window.clearTimeout(
+        temporizador,
+      );
     };
+  }, [busquedaProducto]);
 
 
   const invalidarSimulacion =
@@ -808,7 +830,7 @@ export function ComprasPage() {
             cargandoCatalogos
           }
         >
-          <RefreshCw
+          <IconActualizar
             size={17}
             className={
               cargandoCatalogos
@@ -822,14 +844,14 @@ export function ComprasPage() {
 
       {error && (
         <div className="compras-alert error">
-          <AlertCircle size={19} />
+          <IconAdvertencia size={19} />
           <span>{error}</span>
         </div>
       )}
 
       <section className="compras-card">
         <div className="compras-section-title">
-          <ShoppingCart size={19} />
+          <IconCompras size={19} />
 
           <div>
             <h2>Datos de compra</h2>
@@ -1108,7 +1130,7 @@ export function ComprasPage() {
 
       <section className="compras-card">
         <div className="compras-section-title">
-          <PackagePlus size={19} />
+          <IconProductoAgregar size={19} />
 
           <div>
             <h2>Productos</h2>
@@ -1119,13 +1141,8 @@ export function ComprasPage() {
           </div>
         </div>
 
-        <form
-          className="compras-product-search"
-          onSubmit={
-            buscarProductos
-          }
-        >
-          <Search size={18} />
+        <div className="compras-product-search">
+          <IconBuscar size={18} />
 
           <input
             type="search"
@@ -1141,15 +1158,12 @@ export function ComprasPage() {
             }
           />
 
-          <button
-            type="submit"
-            disabled={buscandoProductos}
-          >
-            {buscandoProductos
-              ? "Buscando..."
-              : "Buscar"}
-          </button>
-        
+          {buscandoProductos && (
+            <span className="compras-search-status">
+              Buscando...
+            </span>
+          )}
+
           {puedeCrearMaestros && (
             <button
               type="button"
@@ -1161,8 +1175,7 @@ export function ComprasPage() {
               + Nuevo producto
             </button>
           )}
-
-</form>
+        </div>
 
         <div className="compras-product-results">
           {productos.length === 0 ? (
@@ -1215,7 +1228,7 @@ export function ComprasPage() {
                       </small>
                     </div>
 
-                    <Plus size={18} />
+                    <IconAgregar size={18} />
                   </button>
                 );
               },
@@ -1365,7 +1378,7 @@ export function ComprasPage() {
                               )
                             }
                           >
-                            <Trash2
+                            <IconEliminar
                               size={17}
                             />
                           </button>
@@ -1381,32 +1394,50 @@ export function ComprasPage() {
       </section>
 
       <section className="compras-summary">
-        <div>
-          <span>Productos</span>
-          <strong>
+        <div className="compras-summary-card">
+                  <div className="compras-summary-icon product">
+                    <IconProducto size={20} />
+                  </div>
+
+                  <div className="compras-summary-content">
+                    <span>Productos</span>
+                    <strong>
             {lineas.length}
           </strong>
-        </div>
+                  </div>
+                </div>
 
-        <div>
-          <span>Cantidad total</span>
-          <strong>
+        <div className="compras-summary-card">
+                  <div className="compras-summary-icon quantity">
+                    <IconCantidad size={20} />
+                  </div>
+
+                  <div className="compras-summary-content">
+                    <span>Cantidad total</span>
+                    <strong>
             {numero(cantidadTotal)}
           </strong>
-        </div>
+                  </div>
+                </div>
 
-        <div className="compras-total">
-          <span>Total compra</span>
-          <strong>
+        <div className="compras-summary-card">
+                  <div className="compras-summary-icon cost">
+                    <IconCosto size={20} />
+                  </div>
+
+                  <div className="compras-summary-content">
+                    <span>Total compra</span>
+                    <strong>
             {dinero(totalCompra)}
           </strong>
-        </div>
+                  </div>
+                </div>
       </section>
 
       {simulacion && (
         <section className="compras-simulation">
           <div className="compras-section-title">
-            <ClipboardCheck size={20} />
+            <IconSimular size={20} />
 
             <div>
               <h2>
@@ -1493,7 +1524,7 @@ export function ComprasPage() {
             compraRegistrada !== null
           }
         >
-          <ClipboardCheck size={18} />
+          <IconSimular size={18} />
 
           {procesando
             ? "Procesando..."
@@ -1511,7 +1542,7 @@ export function ComprasPage() {
             compraRegistrada !== null
           }
         >
-          <ShoppingCart size={18} />
+          <IconCompras size={18} />
 
           {procesando
             ? "Procesando..."
@@ -1521,7 +1552,7 @@ export function ComprasPage() {
 
       {compraRegistrada && (
         <div className="compras-alert success">
-          <CheckCircle2 size={20} />
+          <IconExito size={20} />
 
           <div>
             <strong>

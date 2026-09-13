@@ -1,0 +1,893 @@
+/*
+=========================================================
+RHIDROPERU - TEMA CORPORATIVO V2
+=========================================================
+
+Paleta institucional:
+Navy    #282C73
+Blue    #58A4CE
+Lime    #A6F052
+
+El verde lima se reserva para estados/acento.
+El azul marino es el color principal.
+*/
+
+:root {
+  --rh-navy: #282c73;
+  --rh-navy-dark: #1e225c;
+  --rh-navy-hover: #343982;
+  --rh-navy-soft: #f0f1f9;
+
+  --rh-blue: #58a4ce;
+  --rh-blue-dark: #418bb3;
+  --rh-blue-soft: #edf7fc;
+
+  --rh-lime: #a6f052;
+  --rh-lime-dark: #72ae32;
+  --rh-lime-soft: #f3fde8;
+
+  --rh-bg: #f5f7fb;
+  --rh-surface: #ffffff;
+  --rh-surface-alt: #f8fafc;
+
+  --rh-text: #202533;
+  --rh-text-soft: #596574;
+  --rh-text-muted: #7d8895;
+
+  --rh-border: #dce2ea;
+  --rh-border-strong: #c9d2dd;
+
+  --rh-danger: #a84646;
+  --rh-danger-soft: #fff1f1;
+
+  --rh-warning: #9b6a1f;
+  --rh-warning-soft: #fff8e7;
+
+  --rh-focus:
+    0 0 0 3px
+    rgb(88 164 206 / 20%);
+}
+
+
+/* =====================================================
+   BASE
+   ===================================================== */
+
+html,
+body,
+#root {
+  background: var(--rh-bg);
+}
+
+body {
+  color: var(--rh-text);
+}
+
+
+/* =====================================================
+   SIDEBAR
+   ===================================================== */
+
+.sidebar {
+  color: #eef2ff !important;
+  background:
+    linear-gradient(
+      180deg,
+      var(--rh-navy) 0%,
+      var(--rh-navy-dark) 100%
+    ) !important;
+
+  box-shadow:
+    8px 0 30px
+    rgb(30 34 92 / 14%) !important;
+}
+
+.sidebar .brand {
+  border-color:
+    rgb(255 255 255 / 12%) !important;
+}
+
+.sidebar .brand strong {
+  color: #fff !important;
+}
+
+.sidebar .brand span {
+  color:
+    rgb(255 255 255 / 68%) !important;
+}
+
+
+/* Marca RH temporal */
+.sidebar .brand-mark {
+  border: 1px solid
+    rgb(255 255 255 / 24%) !important;
+
+  background: #fff !important;
+  color: var(--rh-navy) !important;
+}
+
+
+/* Titulos de grupos */
+.sidebar-nav [class*="group"],
+.sidebar-nav [class*="section"],
+.sidebar-nav [class*="label"] {
+  color:
+    rgb(255 255 255 / 58%) !important;
+}
+
+
+/* Todos los links */
+.sidebar-nav a {
+  color:
+    rgb(255 255 255 / 78%) !important;
+}
+
+
+/* Hover */
+.sidebar-nav a:hover {
+  background:
+    rgb(88 164 206 / 16%) !important;
+  color: #fff !important;
+}
+
+
+/* Variantes comunes de item activo */
+.sidebar-nav a.active,
+.sidebar-nav .active,
+.sidebar-nav a[aria-current="page"] {
+  background:
+    linear-gradient(
+      90deg,
+      rgb(88 164 206 / 34%),
+      rgb(88 164 206 / 18%)
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    inset 3px 0 0
+    var(--rh-lime) !important;
+}
+
+
+/* Iconos */
+.sidebar-nav svg {
+  color: currentColor !important;
+}
+
+
+/* Usuario al pie */
+.sidebar-user {
+  border-color:
+    rgb(255 255 255 / 12%) !important;
+}
+
+.sidebar-user strong {
+  color: #fff !important;
+}
+
+.sidebar-user span {
+  color:
+    rgb(255 255 255 / 64%) !important;
+}
+
+.sidebar-user button {
+  color:
+    rgb(255 255 255 / 82%) !important;
+}
+
+
+/* =====================================================
+   TOPBAR
+   ===================================================== */
+
+.topbar {
+  border-bottom:
+    1px solid var(--rh-border) !important;
+
+  background:
+    rgb(255 255 255 / 97%) !important;
+}
+
+.topbar strong {
+  color: var(--rh-text) !important;
+}
+
+
+/* Avatar */
+.topbar [class*="avatar"] {
+  background:
+    var(--rh-blue-soft) !important;
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* =====================================================
+   AREA PRINCIPAL
+   ===================================================== */
+
+.main-area,
+main {
+  background: var(--rh-bg);
+}
+
+
+/* Titulos */
+h1,
+h2,
+h3,
+h4 {
+  color: var(--rh-navy);
+}
+
+
+/* =====================================================
+   CARDS / PANELES
+   ===================================================== */
+
+.compras-card,
+.entregas-card,
+.stock-page [class*="card"],
+.dashboard-card {
+  border-color:
+    var(--rh-border) !important;
+
+  background:
+    var(--rh-surface) !important;
+}
+
+
+/* =====================================================
+   INPUTS
+   ===================================================== */
+
+input,
+select,
+textarea {
+  border-color:
+    var(--rh-border-strong) !important;
+
+  background:
+    var(--rh-surface) !important;
+
+  color:
+    var(--rh-text) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color:
+    var(--rh-blue) !important;
+
+  outline: none !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+
+/* =====================================================
+   BOTONES GENERALES
+   ===================================================== */
+
+/*
+No forzamos absolutamente todos los botones,
+porque existen acciones destructivas.
+*/
+
+button:not(
+  .proyecto-toggle
+):not(
+  .proyecto-action
+):not(
+  [class*="danger"]
+):not(
+  [class*="delete"]
+) {
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+
+/* Primarios conocidos */
+.compras-page .primary,
+.entregas-page .primary,
+.entregas-project-actions .project-new {
+  border-color:
+    var(--rh-navy) !important;
+
+  background:
+    var(--rh-navy) !important;
+
+  color: #fff !important;
+}
+
+.compras-page .primary:hover,
+.entregas-page .primary:hover,
+.entregas-project-actions
+.project-new:hover {
+  background:
+    var(--rh-navy-dark) !important;
+}
+
+
+/* Secundarios conocidos */
+.compras-page .secondary,
+.entregas-page .secondary,
+.compras-refresh,
+.entregas-refresh,
+.entregas-project-actions
+.project-manage {
+  border-color:
+    #9dc8df !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* =====================================================
+   BUSCADORES
+   ===================================================== */
+
+.compras-product-search,
+.entregas-search,
+.entregas-project-search,
+.proyectos-search {
+  border-color:
+    var(--rh-border-strong) !important;
+}
+
+.compras-product-search:focus-within,
+.entregas-search:focus-within,
+.entregas-project-search:focus-within,
+.proyectos-search:focus-within {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+
+/* =====================================================
+   PRODUCTOS
+   ===================================================== */
+
+.compras-product:hover,
+.entregas-product:hover {
+  border-color:
+    var(--rh-blue) !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+}
+
+.compras-product strong,
+.entregas-product strong {
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* =====================================================
+   PROYECTOS
+   ===================================================== */
+
+.entregas-project-options
+> button:hover,
+.entregas-project-options
+> button.selected {
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+.proyecto-action.editar {
+  border-color:
+    var(--rh-blue) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* Estado activo: aqui SI usamos el verde del logo */
+.proyecto-status.activo {
+  border-color:
+    #cbeaaa !important;
+
+  background:
+    var(--rh-lime-soft) !important;
+
+  color:
+    #527c27 !important;
+}
+
+.proyecto-status.inactivo {
+  background:
+    #eef1f4 !important;
+
+  color:
+    #65707d !important;
+}
+
+
+/* =====================================================
+   MENSAJES
+   ===================================================== */
+
+.compras-success,
+.entregas-success,
+.proyectos-alert.success {
+  border-color:
+    #cae9aa !important;
+
+  background:
+    var(--rh-lime-soft) !important;
+
+  color:
+    #507529 !important;
+}
+
+.compras-error,
+.entregas-error,
+.proyectos-alert.error {
+  border-color:
+    #ebcaca !important;
+
+  background:
+    var(--rh-danger-soft) !important;
+
+  color:
+    var(--rh-danger) !important;
+}
+
+
+/* =====================================================
+   STOCK
+   ===================================================== */
+
+/*
+Stock tiene estilos propios, por eso esta seccion
+es mas agresiva en especificidad.
+*/
+
+.stock-page h1 {
+  color:
+    var(--rh-navy) !important;
+}
+
+.stock-page [class*="eyebrow"] {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+
+/* Botones comunes del modulo */
+.stock-page button[type="submit"] {
+  border-color:
+    var(--rh-navy) !important;
+
+  background:
+    var(--rh-navy) !important;
+
+  color: #fff !important;
+}
+
+.stock-page button[type="submit"]:hover {
+  background:
+    var(--rh-navy-dark) !important;
+}
+
+
+/* Tags de almacen */
+.stock-page [class*="badge"],
+.stock-page [class*="tag"] {
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* Disponible */
+.stock-page td:last-child,
+.stock-page [class*="available"],
+.stock-page [class*="disponible"] {
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* Cabecera de tabla */
+.stock-page thead {
+  background:
+    #f4f6fa !important;
+}
+
+.stock-page th {
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* =====================================================
+   SCROLLBAR
+   ===================================================== */
+
+* {
+  scrollbar-color:
+    var(--rh-blue)
+    #edf1f5;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #edf1f5;
+}
+
+::-webkit-scrollbar-thumb {
+  border:
+    2px solid #edf1f5;
+
+  border-radius: 999px;
+
+  background:
+    var(--rh-blue);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background:
+    var(--rh-navy);
+}
+
+
+/* BRANDING RHIDROPERU V3 */
+
+/* Sidebar */
+
+.sidebar .brand {
+  min-height: 86px;
+  padding: 16px 18px;
+}
+
+.sidebar .brand-mark {
+  box-sizing: border-box;
+  display: grid;
+  flex: 0 0 auto;
+  width: 52px !important;
+  height: 52px !important;
+  place-items: center;
+  overflow: hidden;
+  padding: 5px;
+  border:
+    1px solid
+    rgb(255 255 255 / 18%) !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+}
+
+.sidebar .brand-isotipo {
+  display: block;
+  width: auto;
+  height: 42px;
+  object-fit: contain;
+}
+
+.sidebar .brand strong {
+  font-size: var(--font-lg) !important;
+  letter-spacing: 0.035em;
+}
+
+.sidebar .brand span {
+  margin-top: 3px;
+  color:
+    rgb(255 255 255 / 68%) !important;
+  font-size: var(--font-sm) !important;
+}
+
+
+/* Login */
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.login-brand-image {
+  display: block;
+  width: min(330px, 82%);
+  height: auto;
+  max-height: 190px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+
+/* El logo anterior deja de ser necesario */
+
+.login-logo {
+  display: none !important;
+}
+
+
+/* LOGIN RHIDROPERU V3 */
+
+/* Pantalla completa */
+.login-page {
+  background:
+    var(--rh-bg) !important;
+}
+
+
+/* Panel institucional izquierdo */
+.login-panel {
+  background:
+    linear-gradient(
+      145deg,
+      var(--rh-navy-dark) 0%,
+      var(--rh-navy) 58%,
+      #343982 100%
+    ) !important;
+
+  color: #fff !important;
+}
+
+
+/* Logo */
+.login-brand-image {
+  width: min(330px, 82%);
+  height: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+
+/* Eyebrow */
+.login-panel .eyebrow {
+  color:
+    var(--rh-lime) !important;
+}
+
+
+/* Titular principal */
+.login-copy h1 {
+  color: #fff !important;
+}
+
+
+/* Descripcion principal */
+.login-copy p {
+  color:
+    rgb(255 255 255 / 82%) !important;
+}
+
+
+/* Textos secundarios del panel izquierdo */
+.login-panel span,
+.login-panel p {
+  color:
+    rgb(255 255 255 / 78%);
+}
+
+
+/* Lineas divisorias */
+.login-panel hr,
+.login-panel [class*="feature"],
+.login-panel [class*="benefit"] {
+  border-color:
+    rgb(88 164 206 / 30%) !important;
+}
+
+
+/* Titulos de capacidades */
+.login-panel strong {
+  color: #fff;
+}
+
+
+/* Datos secundarios de capacidades */
+.login-panel [class*="feature"] span,
+.login-panel [class*="benefit"] span {
+  color:
+    #9ed2eb !important;
+}
+
+
+/* Decoracion inferior */
+.login-panel::after {
+  border-color:
+    rgb(88 164 206 / 18%) !important;
+}
+
+
+/* -----------------------------------------------------
+   FORMULARIO
+   ----------------------------------------------------- */
+
+/* Lado derecho */
+.login-page > :last-child {
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #f7f9fc 100%
+    );
+}
+
+
+/* Tarjeta de login */
+.login-page form,
+.login-page [class*="login-card"],
+.login-page [class*="login-form"] {
+  border-color:
+    var(--rh-border) !important;
+}
+
+
+/* Acceso seguro */
+.login-page form .eyebrow,
+.login-page [class*="login-card"] .eyebrow {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+
+/* Iniciar sesion */
+.login-page h2 {
+  color:
+    var(--rh-navy) !important;
+}
+
+
+/* Labels */
+.login-page label > span {
+  color:
+    var(--rh-text) !important;
+}
+
+
+/* Inputs */
+.login-page input {
+  border-color:
+    var(--rh-border-strong) !important;
+
+  background:
+    #fff !important;
+
+  color:
+    var(--rh-text) !important;
+}
+
+.login-page input:focus {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+
+/* Iconos de inputs */
+.login-page .input-with-icon svg {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+
+/* Boton Ingresar */
+.login-page button[type="submit"] {
+  border-color:
+    var(--rh-navy) !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--rh-navy),
+      #343982
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    0 8px 20px
+    rgb(40 44 115 / 18%);
+}
+
+.login-page button[type="submit"]:hover:not(:disabled) {
+  background:
+    var(--rh-navy-dark) !important;
+
+  transform:
+    translateY(-1px);
+}
+
+
+/* Mensaje inferior */
+.login-page form + p,
+.login-page [class*="login-help"] {
+  color:
+    var(--rh-text-muted) !important;
+}
+
+
+/* LOGIN LOGO RHIDROPERU V4 */
+
+.login-brand {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.login-brand-badge {
+  box-sizing: border-box;
+  display: flex;
+  width: min(330px, 78%);
+  min-height: 150px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+
+  border:
+    1px solid
+    rgb(255 255 255 / 45%);
+
+  border-radius: 20px;
+
+  background:
+    rgb(255 255 255 / 97%);
+
+  box-shadow:
+    0 14px 38px
+    rgb(15 18 65 / 24%);
+}
+
+.login-brand-image {
+  display: block !important;
+
+  width: 100% !important;
+  height: auto !important;
+
+  max-width: 285px !important;
+  max-height: 170px !important;
+
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+/*
+En pantallas mas pequenas reducimos
+el logo sin deformarlo.
+*/
+
+@media (max-width: 900px) {
+  .login-brand-badge {
+    width: min(290px, 85%);
+    min-height: 125px;
+    padding: 13px 16px;
+  }
+
+  .login-brand-image {
+    max-width: 250px !important;
+    max-height: 145px !important;
+  }
+}

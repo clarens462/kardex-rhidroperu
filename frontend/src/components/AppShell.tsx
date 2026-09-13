@@ -10,28 +10,30 @@ import {
 } from "react-router-dom";
 
 import {
-  Boxes,
-  ClipboardCheck,
-  FileText,
-  HardHat,
-  History,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  PackageSearch,
-  RefreshCcw,
-  ScrollText,
-  Settings,
-  ShieldCheck,
-  ShoppingCart,
-  TriangleAlert,
-  Users,
-  X,
-} from "lucide-react";
+  IconActivosHse,
+  IconAdministracion,
+  IconAuditoria,
+  IconCerrar,
+  IconCompras,
+  IconDashboard,
+  IconDevoluciones,
+  IconDocumentos,
+  IconEntregas,
+  IconEpp,
+  IconInspecciones,
+  IconLogout,
+  IconMaar,
+  IconMatrices,
+  IconMenu,
+  IconMovimientos,
+  IconReposiciones,
+  IconStock,
+  IconTrabajadores,
+} from "../ui/iconBank";
 
 import type {
   LucideIcon,
-} from "lucide-react";
+} from "../ui/iconBank";
 
 import { useAuth } from "../auth/AuthContext";
 
@@ -62,7 +64,7 @@ const grupos: NavGroup[] = [
       {
         label: "Dashboard",
         path: "/dashboard",
-        icon: LayoutDashboard,
+        icon: IconDashboard,
       },
     ],
   },
@@ -77,12 +79,12 @@ const grupos: NavGroup[] = [
       {
         label: "Stock",
         path: "/almacen/stock",
-        icon: PackageSearch,
+        icon: IconStock,
       },
       {
         label: "Compras",
         path: "/almacen/compras",
-        icon: ShoppingCart,
+        icon: IconCompras,
         roles: [
           "ADMIN",
           "ALMACEN",
@@ -91,7 +93,7 @@ const grupos: NavGroup[] = [
       {
         label: "Entregas",
         path: "/almacen/entregas",
-        icon: ClipboardCheck,
+        icon: IconEntregas,
         roles: [
           "ADMIN",
           "ALMACEN",
@@ -100,7 +102,7 @@ const grupos: NavGroup[] = [
       {
         label: "Devoluciones",
         path: "/almacen/devoluciones",
-        icon: RefreshCcw,
+        icon: IconDevoluciones,
         roles: [
           "ADMIN",
           "ALMACEN",
@@ -109,7 +111,7 @@ const grupos: NavGroup[] = [
       {
         label: "Movimientos",
         path: "/almacen/movimientos",
-        icon: History,
+        icon: IconMovimientos,
       },
     ],
   },
@@ -123,32 +125,32 @@ const grupos: NavGroup[] = [
       {
         label: "EPP",
         path: "/hse/epp",
-        icon: ShieldCheck,
+        icon: IconEpp,
       },
       {
         label: "Trabajadores",
         path: "/hse/trabajadores",
-        icon: Users,
+        icon: IconTrabajadores,
       },
       {
         label: "Matrices EPP",
         path: "/hse/matrices",
-        icon: Boxes,
+        icon: IconMatrices,
       },
       {
         label: "Activos HSE",
         path: "/hse/activos",
-        icon: HardHat,
+        icon: IconActivosHse,
       },
       {
         label: "Inspecciones",
         path: "/hse/inspecciones",
-        icon: ClipboardCheck,
+        icon: IconInspecciones,
       },
       {
         label: "Reposiciones",
         path: "/hse/reposiciones",
-        icon: RefreshCcw,
+        icon: IconReposiciones,
       },
     ],
   },
@@ -162,7 +164,7 @@ const grupos: NavGroup[] = [
       {
         label: "MAAR",
         path: "/maar",
-        icon: TriangleAlert,
+        icon: IconMaar,
       },
     ],
   },
@@ -172,7 +174,7 @@ const grupos: NavGroup[] = [
       {
         label: "Documentos",
         path: "/documentos",
-        icon: FileText,
+        icon: IconDocumentos,
         roles: [
           "ADMIN",
           "ALMACEN",
@@ -183,7 +185,7 @@ const grupos: NavGroup[] = [
       {
         label: "Auditoría",
         path: "/auditoria",
-        icon: ScrollText,
+        icon: IconAuditoria,
         roles: [
           "ADMIN",
         ],
@@ -191,7 +193,7 @@ const grupos: NavGroup[] = [
       {
         label: "Administración",
         path: "/administracion",
-        icon: Settings,
+        icon: IconAdministracion,
         roles: [
           "ADMIN",
         ],
@@ -253,7 +255,12 @@ export function AppShell() {
       >
         <div className="brand">
           <div className="brand-mark">
-            RH
+            <img
+              src="/brand/rhidroperu-isotipo.png"
+              alt=""
+              className="brand-isotipo"
+              aria-hidden="true"
+            />
           </div>
 
           <div>
@@ -273,7 +280,7 @@ export function AppShell() {
               setMenuAbierto(false)
             }
           >
-            <X size={20} />
+            <IconCerrar size={20} />
           </button>
         </div>
 
@@ -360,7 +367,7 @@ export function AppShell() {
             type="button"
             onClick={salir}
           >
-            <LogOut size={18} />
+            <IconLogout size={18} />
             Salir
           </button>
         </div>
@@ -388,7 +395,7 @@ export function AppShell() {
                 setMenuAbierto(true)
               }
             >
-              <Menu size={22} />
+              <IconMenu size={22} />
             </button>
 
             <div>

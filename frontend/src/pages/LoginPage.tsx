@@ -148,13 +148,13 @@ export function LoginPage() {
     <div className="login-page">
       <div className="login-panel">
         <div className="login-brand">
-          <div className="login-logo">
-            RH
+          <div className="login-brand-badge">
+            <img
+              src="/brand/rhidroperu-logo.png"
+              alt="R-HIDRO PERU"
+              className="login-brand-image"
+            />
           </div>
-
-          <span>
-            RHIDROPERU
-          </span>
         </div>
 
         <div className="login-copy">

@@ -1,0 +1,950 @@
+/*
+=========================================================
+RHIDROPERU - ERP FORMS V1
+=========================================================
+Objetivo:
+- reducir fatiga visual
+- priorizar campos importantes
+- evitar paredes de inputs
+- mantener consistencia entre modulos
+*/
+
+
+:root {
+  --erp-field-height: 48px;
+  --erp-field-radius: 9px;
+  --erp-form-gap: 18px;
+}
+
+
+/* =====================================================
+   SECTION
+   ===================================================== */
+
+.erp-form-section {
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    var(--rh-border, #dbe3ec);
+
+  border-radius:
+    12px;
+
+  background:
+    #ffffff;
+
+  overflow:
+    hidden;
+}
+
+.erp-form-section-header {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding:
+    18px 20px 16px;
+
+  border-bottom:
+    1px solid
+    #edf1f5;
+}
+
+.erp-form-section-icon {
+  display: grid;
+
+  flex:
+    0 0 38px;
+
+  width: 38px;
+  height: 38px;
+
+  place-items:
+    center;
+
+  border-radius:
+    9px;
+
+  background:
+    var(--rh-blue-soft, #edf7fc);
+
+  color:
+    var(--rh-blue-dark, #418bb3);
+}
+
+.erp-form-section-icon svg {
+  width: 19px;
+  height: 19px;
+
+  stroke-width:
+    1.8;
+}
+
+.erp-form-section-header h2 {
+  margin: 0;
+
+  color:
+    var(--rh-text, #202533);
+
+  font-size:
+    16px;
+
+  font-weight:
+    900;
+}
+
+.erp-form-section-header p {
+  margin:
+    3px 0 0;
+
+  color:
+    var(--rh-text-muted, #6d7887);
+
+  font-size:
+    13px;
+}
+
+.erp-form-section-body {
+  padding:
+    20px;
+}
+
+
+/* =====================================================
+   SUBSECTIONS
+   ===================================================== */
+
+.erp-form-subsection + .erp-form-subsection {
+  margin-top:
+    22px;
+
+  padding-top:
+    20px;
+
+  border-top:
+    1px solid
+    #eef2f6;
+}
+
+.erp-form-subsection-title {
+  display: flex;
+
+  align-items: baseline;
+
+  gap: 10px;
+
+  margin-bottom:
+    12px;
+}
+
+.erp-form-subsection-title > span {
+  color:
+    var(--rh-navy, #282c73);
+
+  font-size:
+    13px;
+
+  font-weight:
+    900;
+
+  letter-spacing:
+    0.025em;
+
+  text-transform:
+    uppercase;
+}
+
+.erp-form-subsection-title > small {
+  color:
+    var(--rh-text-muted, #75808d);
+
+  font-size:
+    12px;
+}
+
+
+/* =====================================================
+   GRID
+   ===================================================== */
+
+.erp-form-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      12,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    16px 18px;
+}
+
+.erp-col-2 {
+  grid-column:
+    span 2;
+}
+
+.erp-col-3 {
+  grid-column:
+    span 3;
+}
+
+.erp-col-4 {
+  grid-column:
+    span 4;
+}
+
+.erp-col-5 {
+  grid-column:
+    span 5;
+}
+
+.erp-col-6 {
+  grid-column:
+    span 6;
+}
+
+.erp-col-7 {
+  grid-column:
+    span 7;
+}
+
+.erp-col-8 {
+  grid-column:
+    span 8;
+}
+
+.erp-col-12 {
+  grid-column:
+    span 12;
+}
+
+
+/* =====================================================
+   FIELD
+   ===================================================== */
+
+.erp-field {
+  display: flex;
+
+  min-width: 0;
+
+  flex-direction:
+    column;
+
+  gap: 7px;
+}
+
+.erp-field-label {
+  color:
+    #344153;
+
+  font-size:
+    13px;
+
+  font-weight:
+    800;
+}
+
+.erp-field-required {
+  margin-left:
+    3px;
+
+  color:
+    #a94545;
+}
+
+.erp-field-hint {
+  color:
+    var(--rh-text-muted, #75808d);
+
+  font-size:
+    12px;
+
+  line-height:
+    1.35;
+}
+
+
+/* =====================================================
+   CONTROLS
+   ===================================================== */
+
+.erp-form-section input,
+.erp-form-section select,
+.erp-form-section textarea,
+.compras-page input,
+.compras-page select,
+.compras-page textarea,
+.entregas-page input,
+.entregas-page select,
+.entregas-page textarea {
+  box-sizing:
+    border-box;
+
+  border:
+    1px solid
+    #cbd7e5;
+
+  border-radius:
+    var(--erp-field-radius);
+
+  background:
+    #ffffff;
+
+  color:
+    var(--rh-text, #202533);
+
+  font-size:
+    15px;
+
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease;
+}
+
+.erp-form-section input,
+.erp-form-section select {
+  min-height:
+    var(--erp-field-height);
+}
+
+.erp-form-section input:focus,
+.erp-form-section select:focus,
+.erp-form-section textarea:focus,
+.compras-page input:focus,
+.compras-page select:focus,
+.compras-page textarea:focus,
+.entregas-page input:focus,
+.entregas-page select:focus,
+.entregas-page textarea:focus {
+  border-color:
+    var(--rh-blue, #58a4ce);
+
+  outline: 0;
+
+  box-shadow:
+    0 0 0 3px
+    rgb(88 164 206 / 13%);
+}
+
+
+/* Textarea menos pesado visualmente */
+.compras-page textarea,
+.entregas-page textarea {
+  min-height:
+    72px !important;
+
+  padding:
+    12px 14px !important;
+
+  resize:
+    vertical;
+}
+
+
+/* =====================================================
+   OPTIONAL FIELD
+   ===================================================== */
+
+.erp-optional-field {
+  grid-column:
+    1 / -1;
+}
+
+.erp-optional-trigger {
+  display: inline-flex;
+
+  align-items:
+    center;
+
+  gap: 7px;
+
+  min-height:
+    36px;
+
+  padding:
+    0 10px;
+
+  border:
+    0;
+
+  border-radius:
+    7px;
+
+  background:
+    transparent;
+
+  color:
+    var(--rh-navy, #282c73);
+
+  font-size:
+    13px;
+
+  font-weight:
+    800;
+
+  cursor:
+    pointer;
+}
+
+.erp-optional-trigger:hover {
+  background:
+    var(--rh-blue-soft, #edf7fc);
+}
+
+.erp-optional-header {
+  display: flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    space-between;
+
+  margin-bottom:
+    7px;
+}
+
+.erp-optional-header > span {
+  color:
+    #344153;
+
+  font-size:
+    13px;
+
+  font-weight:
+    800;
+}
+
+.erp-optional-header button {
+  display: grid;
+
+  width: 30px;
+  height: 30px;
+
+  place-items:
+    center;
+
+  border:
+    0;
+
+  border-radius:
+    7px;
+
+  background:
+    transparent;
+
+  color:
+    #718092;
+
+  cursor:
+    pointer;
+}
+
+
+/* =====================================================
+   ACTIONS
+   ===================================================== */
+
+.erp-form-actions {
+  display: flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    flex-end;
+
+  gap:
+    10px;
+
+  padding-top:
+    18px;
+
+  margin-top:
+    18px;
+
+  border-top:
+    1px solid
+    #edf1f5;
+}
+
+
+/* =====================================================
+   CURRENT COMPRAS + ENTREGAS
+   Primera adaptacion sin tocar la logica
+   ===================================================== */
+
+.compras-form-grid,
+.entregas-form-grid {
+  column-gap:
+    18px !important;
+
+  row-gap:
+    16px !important;
+}
+
+.compras-form-grid label,
+.entregas-form-grid label {
+  gap:
+    7px !important;
+}
+
+.compras-form-grid label > span,
+.entregas-form-grid label > span {
+  color:
+    #344153 !important;
+
+  font-size:
+    13px !important;
+
+  font-weight:
+    800 !important;
+}
+
+
+/* Campos visualmente menos pesados */
+.compras-page input:not(
+  [type="radio"]
+):not(
+  [type="checkbox"]
+),
+.compras-page select,
+.entregas-page input:not(
+  [type="radio"]
+):not(
+  [type="checkbox"]
+),
+.entregas-page select {
+  min-height:
+    48px;
+
+  border-color:
+    #cbd7e5;
+}
+
+
+/* Los placeholders tienen menor jerarquia */
+.compras-page ::placeholder,
+.entregas-page ::placeholder {
+  color:
+    #8793a2;
+
+  opacity:
+    1;
+}
+
+
+/* Acciones auxiliares no compiten con la principal */
+.compras-inline-create,
+.project-manage {
+  min-height:
+    42px !important;
+
+  font-size:
+    13px !important;
+}
+
+
+/* Boton nuevo proyecto un poco menos dominante */
+.project-create {
+  min-height:
+    42px !important;
+}
+
+
+/* Cards principales un poco mas compactos */
+.compras-card,
+.entregas-card {
+  border-radius:
+    12px !important;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 900px) {
+  .erp-form-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
+  }
+
+  .erp-col-2,
+  .erp-col-3,
+  .erp-col-4,
+  .erp-col-5,
+  .erp-col-6,
+  .erp-col-7,
+  .erp-col-8 {
+    grid-column:
+      span 1;
+  }
+
+  .erp-col-12 {
+    grid-column:
+      1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .erp-form-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+  .erp-form-grid > * {
+    grid-column:
+      1 !important;
+  }
+
+  .erp-form-section-body {
+    padding:
+      15px;
+  }
+}
+
+
+
+/* CURRENT FORMS COMPACT V1 */
+
+/* Titulos de seccion mas claros y menos pesados */
+
+.compras-section-title,
+.entregas-section-title {
+  padding-top:
+    16px !important;
+
+  padding-bottom:
+    16px !important;
+}
+
+.compras-section-title h2,
+.entregas-section-title strong {
+  font-size:
+    16px !important;
+
+  font-weight:
+    900 !important;
+}
+
+.compras-section-title p,
+.entregas-section-title span {
+  margin-top:
+    3px !important;
+
+  color:
+    #7a8695 !important;
+
+  font-size:
+    13px !important;
+}
+
+
+/* Mas aire entre grupos, menos aire dentro de un campo */
+
+.compras-form-grid,
+.entregas-form-grid {
+  padding-top:
+    18px !important;
+
+  padding-bottom:
+    18px !important;
+}
+
+
+/* Observacion deja de dominar media pantalla */
+
+.compras-page textarea,
+.entregas-page textarea {
+  height:
+    72px !important;
+
+  min-height:
+    72px !important;
+}
+
+
+/* Inputs blancos sobre fondo de card, foco azul suave */
+
+.compras-page input,
+.compras-page select,
+.compras-page textarea,
+.entregas-page input,
+.entregas-page select,
+.entregas-page textarea {
+  box-shadow:
+    none;
+}
+
+
+/* Campo fijo / informativo */
+.entregas-page input[readonly],
+.entregas-page input:disabled,
+.compras-page input[readonly],
+.compras-page input:disabled {
+  background:
+    #f6f8fa !important;
+
+  color:
+    #506071 !important;
+}
+
+
+/* Radios de estado de documento:
+   el texto secundario pierde peso */
+
+.compras-page input[type="radio"] ~ * {
+  line-height:
+    1.35;
+}
+
+
+/* Acciones asociadas a maestros */
+
+.compras-inline-create,
+.project-create,
+.project-manage {
+  padding-left:
+    13px !important;
+
+  padding-right:
+    13px !important;
+}
+
+
+/* Separacion previa al siguiente bloque de trabajo */
+
+.compras-card + .compras-card,
+.entregas-card + .entregas-card {
+  margin-top:
+    2px;
+}
+
+
+/* ERP FORMS SAFE POLISH V1 */
+
+/* -----------------------------------------------------
+   Tarjetas de formulario
+   ----------------------------------------------------- */
+
+.compras-card,
+.entregas-card {
+  border-color: #dce4ee !important;
+  box-shadow:
+    0 1px 2px rgb(30 45 65 / 3%) !important;
+}
+
+
+/* -----------------------------------------------------
+   Encabezados de seccion
+   ----------------------------------------------------- */
+
+.compras-section-title,
+.entregas-section-title {
+  padding-top: 15px !important;
+  padding-bottom: 15px !important;
+}
+
+.compras-section-title h2,
+.entregas-section-title strong {
+  color: #1f2c3e !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+
+.compras-section-title p,
+.entregas-section-title span {
+  color: #7b8795 !important;
+  font-size: 13px !important;
+}
+
+
+/* -----------------------------------------------------
+   Formularios
+   ----------------------------------------------------- */
+
+.compras-form-grid,
+.entregas-form-grid {
+  row-gap: 14px !important;
+  column-gap: 18px !important;
+}
+
+
+/* Labels algo mas ligeros */
+
+.compras-form-grid label > span,
+.entregas-form-grid label > span,
+.compras-field-heading > span,
+.entregas-label-row > span {
+  color: #39495a !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+
+/* Inputs */
+
+.compras-page input:not([type="radio"]):not([type="checkbox"]),
+.compras-page select,
+.entregas-page input:not([type="radio"]):not([type="checkbox"]),
+.entregas-page select {
+  min-height: 48px !important;
+
+  border-color: #ccd8e5 !important;
+
+  background: #ffffff !important;
+
+  font-size: 15px !important;
+}
+
+
+/* Placeholder mas suave */
+
+.compras-page ::placeholder,
+.entregas-page ::placeholder {
+  color: #929daa !important;
+}
+
+
+/* Focus corporativo */
+
+.compras-page input:focus,
+.compras-page select:focus,
+.compras-page textarea:focus,
+.entregas-page input:focus,
+.entregas-page select:focus,
+.entregas-page textarea:focus {
+  border-color: var(--rh-blue) !important;
+
+  outline: 0 !important;
+
+  box-shadow:
+    0 0 0 3px
+    rgb(88 164 206 / 12%) !important;
+}
+
+
+/* -----------------------------------------------------
+   Observacion
+   Sigue visible, pero deja de dominar la pantalla
+   ----------------------------------------------------- */
+
+.compras-page textarea,
+.entregas-page textarea {
+  height: 64px !important;
+  min-height: 64px !important;
+
+  padding: 11px 13px !important;
+
+  border-color: #d4dde7 !important;
+
+  background: #fbfcfd !important;
+}
+
+
+/* -----------------------------------------------------
+   Acciones secundarias
+   ----------------------------------------------------- */
+
+.compras-inline-create,
+.project-manage {
+  min-height: 40px !important;
+
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+
+  border-color: #b9d7e8 !important;
+
+  background: #f7fbfd !important;
+
+  color: var(--rh-navy) !important;
+
+  font-size: 13px !important;
+
+  font-weight: 800 !important;
+}
+
+
+/* Nuevo proyecto sigue siendo visible,
+   pero no tan pesado como Registrar entrega */
+
+.project-new {
+  min-height: 40px !important;
+
+  padding-left: 13px !important;
+  padding-right: 13px !important;
+
+  font-size: 13px !important;
+}
+
+
+/* -----------------------------------------------------
+   Documento disponible / pendiente
+   ----------------------------------------------------- */
+
+.compras-document-option {
+  min-height: 66px !important;
+
+  padding: 11px 14px !important;
+
+  border-radius: 9px !important;
+}
+
+.compras-document-option strong {
+  font-size: 13px !important;
+}
+
+.compras-document-option small {
+  margin-top: 3px !important;
+
+  color: #7b8795 !important;
+
+  font-size: 12px !important;
+}
+
+
+/* -----------------------------------------------------
+   Campo fijo de Entregas
+   ----------------------------------------------------- */
+
+.entregas-fixed-field {
+  min-height: 48px !important;
+
+  display: flex !important;
+
+  align-items: center !important;
+
+  padding: 0 14px !important;
+
+  border: 1px solid #d9e1e8 !important;
+
+  border-radius: 9px !important;
+
+  background: #f7f9fa !important;
+
+  color: #536170 !important;
+
+  font-size: 14px !important;
+
+  font-weight: 700 !important;
+}
+
+
+/* -----------------------------------------------------
+   Separacion visual entre cards
+   ----------------------------------------------------- */
+
+.compras-card + .compras-card,
+.entregas-card + .entregas-card {
+  margin-top: 2px;
+}

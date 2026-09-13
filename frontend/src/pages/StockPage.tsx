@@ -1,17 +1,16 @@
 ﻿import {
-  ChevronLeft,
-  ChevronRight,
-  PackageSearch,
-  RefreshCw,
-  Search,
-  Warehouse,
-} from "lucide-react";
+  IconActualizar,
+  IconAlmacen,
+  IconAnterior,
+  IconBuscar,
+  IconSiguiente,
+  IconStockBuscar,
+} from "../ui/iconBank";
 import {
   useCallback,
   useEffect,
   useState,
 } from "react";
-import type { FormEvent } from "react";
 
 import {
   obtenerAlmacenesStock,
@@ -130,16 +129,24 @@ export function StockPage() {
   }, [cargarStock]);
 
 
-  const buscarProductos = (
-    event: FormEvent,
-  ) => {
-    event.preventDefault();
+  useEffect(() => {
+    const temporizador =
+      window.setTimeout(
+        () => {
+          setPagina(1);
+          setBuscar(
+            buscarInput.trim(),
+          );
+        },
+        250,
+      );
 
-    setPagina(1);
-    setBuscar(
-      buscarInput.trim(),
-    );
-  };
+    return () => {
+      window.clearTimeout(
+        temporizador,
+      );
+    };
+  }, [buscarInput]);
 
 
   const cambiarAlmacen = (
@@ -191,7 +198,7 @@ export function StockPage() {
           }
           disabled={cargando}
         >
-          <RefreshCw
+          <IconActualizar
             size={17}
             className={
               cargando
@@ -206,7 +213,7 @@ export function StockPage() {
       <section className="stock-summary">
         <article className="stock-summary-card">
           <div className="stock-summary-icon">
-            <PackageSearch size={21} />
+            <IconStockBuscar size={21} />
           </div>
 
           <div>
@@ -219,7 +226,7 @@ export function StockPage() {
 
         <article className="stock-summary-card">
           <div className="stock-summary-icon">
-            <Warehouse size={21} />
+            <IconAlmacen size={21} />
           </div>
 
           <div>
@@ -232,12 +239,9 @@ export function StockPage() {
       </section>
 
       <section className="stock-panel">
-        <form
-          className="stock-filters"
-          onSubmit={buscarProductos}
-        >
+        <div className="stock-filters">
           <div className="stock-search">
-            <Search size={18} />
+            <IconBuscar size={18} />
 
             <input
               type="search"
@@ -253,9 +257,6 @@ export function StockPage() {
               }
             />
 
-            <button type="submit">
-              Buscar
-            </button>
           </div>
 
           <select
@@ -301,7 +302,7 @@ export function StockPage() {
           >
             Limpiar
           </button>
-        </form>
+        </div>
 
         {error && (
           <div className="stock-error">
@@ -437,7 +438,7 @@ export function StockPage() {
                 )
               }
             >
-              <ChevronLeft size={17} />
+              <IconAnterior size={17} />
               Anterior
             </button>
 
@@ -457,7 +458,7 @@ export function StockPage() {
               }
             >
               Siguiente
-              <ChevronRight size={17} />
+              <IconSiguiente size={17} />
             </button>
           </div>
         </div>

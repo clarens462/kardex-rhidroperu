@@ -1,0 +1,1233 @@
+/*
+=========================================================
+RHIDROPERU - PRIORIDAD VISUAL DE STOCK
+=========================================================
+
+Regla:
+- Disponible = maxima prioridad.
+- Cantidad total = prioridad secundaria.
+- Reservado = informacion auxiliar.
+- Cambios de stock = ANTES -> DESPUES claramente visibles.
+*/
+
+:root {
+  --stock-primary: #282c73;
+  --stock-secondary: #58a4ce;
+
+  --stock-bg: #edf7fc;
+  --stock-bg-strong: #e5f4fb;
+
+  --stock-available-bg: #f3fde8;
+  --stock-available-border: #bfe58f;
+  --stock-available-text: #416b21;
+
+  --stock-border: #b9d9ea;
+
+  --stock-radius: 9px;
+}
+
+
+/* =====================================================
+   UTILIDADES GENERALES PARA PANTALLAS FUTURAS
+   ===================================================== */
+
+.stock-value {
+  color: var(--stock-primary) !important;
+  font-size: var(--font-lg) !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-value-large {
+  color: var(--stock-primary) !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-label {
+  color: var(--rh-text-soft) !important;
+  font-size: var(--font-sm) !important;
+  font-weight: 700 !important;
+}
+
+.stock-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  min-height: 32px;
+  padding: 4px 10px;
+
+  border:
+    1px solid
+    var(--stock-available-border);
+
+  border-radius:
+    var(--stock-radius);
+
+  background:
+    var(--stock-available-bg);
+
+  color:
+    var(--stock-available-text);
+
+  font-size:
+    var(--font-base);
+
+  font-weight: 900;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* =====================================================
+   STOCK PAGE
+   CANTIDAD / RESERVADO / DISPONIBLE
+   ===================================================== */
+
+/* Cantidad total */
+.stock-page tbody td:nth-child(6) {
+  color:
+    var(--stock-primary) !important;
+
+  font-size:
+    var(--font-base) !important;
+
+  font-weight: 800;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+/* Reservado */
+.stock-page tbody td:nth-child(7) {
+  color:
+    var(--rh-text-soft) !important;
+
+  font-size:
+    var(--font-md) !important;
+
+  font-weight: 700;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+/* Disponible: dato principal */
+.stock-page tbody td:nth-child(8) {
+  color:
+    var(--stock-available-text) !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--stock-available-bg) 100%
+    );
+
+  font-size:
+    var(--font-lg) !important;
+
+  font-weight: 900 !important;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+/* Titulos de columnas de stock */
+.stock-page thead th:nth-child(6),
+.stock-page thead th:nth-child(7),
+.stock-page thead th:nth-child(8) {
+  color:
+    var(--stock-primary) !important;
+}
+
+/* Disponible con mayor jerarquia */
+.stock-page thead th:nth-child(8) {
+  border-bottom:
+    3px solid
+    var(--rh-lime);
+
+  background:
+    var(--stock-available-bg) !important;
+
+  font-weight:
+    900 !important;
+}
+
+
+/* =====================================================
+   ENTREGAS - RESULTADOS DE BUSQUEDA
+   ===================================================== */
+
+.entregas-product-stock {
+  box-sizing: border-box;
+
+  display: flex !important;
+  flex: 0 0 auto;
+  min-width: 86px;
+  min-height: 58px;
+
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column;
+
+  padding: 7px 11px;
+
+  border:
+    1px solid
+    var(--stock-available-border);
+
+  border-radius:
+    var(--stock-radius);
+
+  background:
+    var(--stock-available-bg);
+
+  text-align: center;
+}
+
+.entregas-product-stock small {
+  color:
+    var(--stock-available-text) !important;
+
+  font-size:
+    var(--font-xs) !important;
+
+  font-weight:
+    800 !important;
+
+  text-transform:
+    uppercase;
+
+  letter-spacing:
+    0.025em;
+}
+
+.entregas-product-stock strong {
+  margin-top: 2px;
+
+  color:
+    var(--stock-primary) !important;
+
+  font-size:
+    20px !important;
+
+  font-weight:
+    900 !important;
+
+  line-height:
+    1.05;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* =====================================================
+   ENTREGAS - MATERIALES SELECCIONADOS
+   ===================================================== */
+
+/*
+La segunda columna de .entregas-line es Disponible.
+*/
+
+.entregas-line > strong {
+  display: inline-flex;
+  width: max-content;
+  min-width: 58px;
+  min-height: 38px;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 10px;
+
+  border:
+    1px solid
+    var(--stock-available-border);
+
+  border-radius:
+    8px;
+
+  background:
+    var(--stock-available-bg);
+
+  color:
+    var(--stock-primary) !important;
+
+  font-size:
+    var(--font-lg) !important;
+
+  font-weight:
+    900 !important;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* Header Disponible */
+.entregas-lines-head
+span:nth-child(2) {
+  color:
+    var(--stock-primary);
+
+  font-weight:
+    900;
+}
+
+
+/* =====================================================
+   ENTREGAS - SIMULACION FIFO
+   ===================================================== */
+
+.entregas-stock-transition {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px !important;
+
+  margin:
+    12px 0 !important;
+
+  padding:
+    10px 12px;
+
+  border:
+    1px solid
+    var(--stock-border);
+
+  border-radius:
+    var(--stock-radius);
+
+  background:
+    var(--stock-bg);
+}
+
+.entregas-stock-transition
+.stock-transition-label {
+  color:
+    var(--rh-text-soft);
+
+  font-size:
+    var(--font-sm);
+
+  font-weight:
+    800;
+}
+
+.entregas-stock-transition
+.stock-before {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 48px;
+  min-height: 32px;
+
+  padding: 2px 9px;
+
+  border:
+    1px solid
+    var(--stock-border);
+
+  border-radius:
+    7px;
+
+  background: #fff;
+
+  color:
+    var(--stock-primary);
+
+  font-size:
+    var(--font-lg);
+
+  font-weight:
+    900;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+.entregas-stock-transition
+.stock-arrow {
+  color:
+    var(--rh-blue-dark);
+
+  font-size:
+    20px;
+
+  font-weight:
+    900;
+}
+
+.entregas-stock-transition
+.stock-after {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 48px;
+  min-height: 32px;
+
+  padding: 2px 9px;
+
+  border:
+    1px solid
+    var(--stock-available-border);
+
+  border-radius:
+    7px;
+
+  background:
+    var(--stock-available-bg);
+
+  color:
+    var(--stock-available-text);
+
+  font-size:
+    var(--font-lg);
+
+  font-weight:
+    900;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+.entregas-stock-transition
+.stock-fifo-info {
+  margin-left: auto;
+
+  color:
+    var(--rh-text-soft);
+
+  font-size:
+    var(--font-sm);
+
+  font-weight:
+    700;
+}
+
+
+/* =====================================================
+   RESUMEN FIFO
+   ===================================================== */
+
+.entregas-sim-summary > div {
+  position: relative;
+  overflow: hidden;
+}
+
+.entregas-sim-summary > div::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 3px;
+
+  background:
+    var(--rh-blue);
+}
+
+.entregas-sim-summary strong {
+  color:
+    var(--stock-primary) !important;
+
+  font-size:
+    var(--font-lg) !important;
+
+  font-weight:
+    900 !important;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 850px) {
+  .entregas-product-stock {
+    min-width: 74px;
+  }
+
+  .entregas-stock-transition
+  .stock-fifo-info {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+
+/* STOCK PAGE - FILAS */
+
+.stock-page tbody tr {
+  transition:
+    background 120ms ease;
+}
+
+.stock-page tbody tr:hover {
+  background:
+    #f7fbfd !important;
+}
+
+.stock-page tbody tr:hover
+td:nth-child(8) {
+  background:
+    var(--stock-available-bg) !important;
+}
+
+/* Numeros tabulares en todo el bloque */
+.stock-page tbody
+td:nth-child(6),
+.stock-page tbody
+td:nth-child(7),
+.stock-page tbody
+td:nth-child(8) {
+  text-align: right;
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* STOCK PRIORITY RHIDROPERU START */
+
+/* =====================================================
+   PRIORIDAD VISUAL DE STOCK
+   ===================================================== */
+
+:root {
+  --stock-bg-soft: #eef8f2;
+  --stock-border-soft: #c9e8d4;
+  --stock-text-strong: #0b6b43;
+  --stock-text-muted: #5f6f67;
+
+  --stock-blue-soft: #eef4ff;
+  --stock-blue-border: #d5e3ff;
+  --stock-blue-text: #284aa8;
+
+  --stock-gray-soft: #f4f7fb;
+  --stock-gray-border: #d9e2ef;
+  --stock-gray-text: #5f6d82;
+
+  --stock-red-soft: #fff0f0;
+  --stock-red-border: #f3d4d4;
+  --stock-red-text: #c43d3d;
+}
+
+/* =====================================================
+   MATERIALES A ENTREGAR - STOCK DISPONIBLE
+   ===================================================== */
+
+.entregas-lines-head span:nth-child(2) {
+  color: #66768b !important;
+  font-weight: 900 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.02em;
+}
+
+.entregas-line > strong {
+  display: none !important;
+}
+
+.entregas-line-stock-card,
+.entregas-product-stock {
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+
+  min-width: 205px !important;
+  min-height: 66px !important;
+  padding: 12px 16px !important;
+
+  background: linear-gradient(
+    180deg,
+    #f3fbf6 0%,
+    #ebf8f0 100%
+  ) !important;
+
+  border: 1px solid var(--stock-border-soft) !important;
+  border-radius: 10px !important;
+
+  box-shadow: 0 1px 0 rgba(12, 50, 30, 0.03);
+}
+
+.entregas-product-stock {
+  justify-content: flex-end !important;
+}
+
+.entregas-line-stock-icon,
+.entregas-product-stock-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+
+  display: grid;
+  place-items: center;
+
+  color: #138c57;
+  background: #dff4e7;
+}
+
+.entregas-line-stock-body,
+.entregas-product-stock-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.entregas-line-stock-label,
+.entregas-product-stock small {
+  color: var(--stock-text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+}
+
+.entregas-line-stock-value,
+.entregas-product-stock strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  color: var(--stock-text-strong) !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.entregas-line-stock-unit {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: var(--stock-text-strong) !important;
+}
+
+/* =====================================================
+   CARDS DE RESUMEN FIFO
+   ===================================================== */
+
+.entregas-sim-summary {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.entregas-sim-summary > div {
+  min-height: 78px;
+  border: 1px solid #dbe5f3 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 0 rgba(30, 60, 100, 0.03);
+  padding: 16px 16px 14px 16px !important;
+}
+
+.entregas-sim-summary > div strong {
+  display: block;
+  margin-top: 6px;
+  color: #14213d !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+}
+
+/* =====================================================
+   EVOLUCION DE STOCK
+   ===================================================== */
+
+.entregas-stock-evolution {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  min-height: 82px;
+  padding: 12px 14px;
+
+  border: 1px solid #cfe6d7;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    180deg,
+    #f7fcf8 0%,
+    #eef8f2 100%
+  );
+}
+
+.entregas-stock-evolution-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+
+  color: #0e7a4f;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.entregas-stock-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 112px;
+  min-height: 48px;
+  padding: 8px 10px;
+
+  border-radius: 8px;
+}
+
+.entregas-stock-step small {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  margin-bottom: 4px;
+}
+
+.entregas-stock-step strong {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.entregas-stock-step-before {
+  background: var(--stock-gray-soft);
+  border: 1px solid var(--stock-gray-border);
+}
+
+.entregas-stock-step-before small,
+.entregas-stock-step-before strong {
+  color: var(--stock-gray-text) !important;
+}
+
+.entregas-stock-step-out {
+  background: var(--stock-red-soft);
+  border: 1px solid var(--stock-red-border);
+}
+
+.entregas-stock-step-out small,
+.entregas-stock-step-out strong {
+  color: var(--stock-red-text) !important;
+}
+
+.entregas-stock-step-after {
+  background: #e9f7ef;
+  border: 1px solid #cfe6d7;
+}
+
+.entregas-stock-step-after small,
+.entregas-stock-step-after strong {
+  color: var(--stock-text-strong) !important;
+}
+
+.entregas-stock-arrow {
+  display: grid;
+  place-items: center;
+  color: #7e8ca2;
+  min-width: 24px;
+}
+
+/* =====================================================
+   STOCK DESPUES DE LA ENTREGA
+   ===================================================== */
+
+.entregas-stock-after-card {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 210px;
+  min-height: 60px;
+  padding: 12px 16px;
+
+  border: 1px solid var(--stock-blue-border);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    180deg,
+    #f3f7ff 0%,
+    #ebf2ff 100%
+  );
+}
+
+.entregas-stock-after-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+
+  display: grid;
+  place-items: center;
+
+  background: #dfe9ff;
+  color: var(--stock-blue-text);
+}
+
+.entregas-stock-after-card small {
+  display: block;
+  color: var(--stock-blue-text) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+}
+
+.entregas-stock-after-card strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+
+  color: #183a96 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+}
+
+.entregas-stock-after-card strong span {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+/* =====================================================
+   TABLA FIFO
+   ===================================================== */
+
+.entregas-fifo-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.entregas-fifo-table thead th {
+  background: #f4f7fb;
+  color: #5d6d82;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e1e8f2;
+}
+
+.entregas-fifo-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf1f6;
+  font-size: 14px;
+}
+
+.entregas-fifo-table tbody td:last-child {
+  font-weight: 900;
+  color: #17233d;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 1200px) {
+  .entregas-sim-summary {
+    grid-template-columns: 1fr !important;
+  }
+
+  .entregas-stock-evolution {
+    flex-wrap: wrap;
+  }
+
+  .entregas-stock-after-card {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .entregas-line-stock-card,
+  .entregas-product-stock {
+    min-width: 100% !important;
+  }
+}
+
+/* STOCK PRIORITY RHIDROPERU END */
+
+
+
+/* ENTREGA GRID STOCK FIX V1 */
+
+/*
+Materiales seleccionados:
+Material | Stock disponible | Cantidad | Eliminar
+*/
+
+.entregas-lines-head,
+.entregas-line {
+  grid-template-columns:
+    minmax(320px, 1fr)
+    255px
+    165px
+    48px !important;
+
+  column-gap: 18px !important;
+}
+
+.entregas-lines-head {
+  align-items: center !important;
+}
+
+.entregas-line {
+  align-items: center !important;
+}
+
+/* Stock ocupa exclusivamente su columna */
+.entregas-line-stock-card {
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 255px !important;
+
+  min-height: 76px !important;
+
+  display: grid !important;
+  grid-template-columns:
+    44px minmax(0, 1fr) !important;
+
+  align-items: center !important;
+  gap: 12px !important;
+
+  padding: 12px 14px !important;
+}
+
+/* El input no puede invadir Stock */
+.entregas-line > input[type="number"] {
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 165px !important;
+
+  height: 46px !important;
+
+  margin: 0 !important;
+}
+
+/* El boton eliminar se queda en su columna */
+.entregas-line > button {
+  justify-self: center !important;
+}
+
+/* Texto del stock */
+.entregas-line-stock-body {
+  min-width: 0 !important;
+}
+
+.entregas-line-stock-label {
+  display: block !important;
+  white-space: nowrap;
+}
+
+.entregas-line-stock-value {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+
+  margin-top: 4px !important;
+}
+
+@media (max-width: 1050px) {
+  .entregas-lines-head,
+  .entregas-line {
+    grid-template-columns:
+      minmax(220px, 1fr)
+      210px
+      140px
+      44px !important;
+
+    column-gap: 12px !important;
+  }
+
+  .entregas-line-stock-card {
+    max-width: 210px !important;
+  }
+}
+
+@media (max-width: 780px) {
+  .entregas-lines-head {
+    display: none !important;
+  }
+
+  .entregas-line {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .entregas-line-stock-card,
+  .entregas-line > input[type="number"] {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .entregas-line > button {
+    justify-self: end !important;
+  }
+}
+
+
+/* ENTREGAS ICON SYSTEM V1 */
+
+/* Todos los iconos de stock usan la misma geometria */
+
+.entregas-line-stock-icon,
+.entregas-product-stock-icon,
+.entregas-stock-after-card-icon {
+  box-sizing: border-box;
+
+  display: grid !important;
+
+  flex: 0 0 40px;
+
+  width: 40px !important;
+  height: 40px !important;
+
+  place-items: center;
+
+  border-radius: 999px;
+}
+
+.entregas-line-stock-icon,
+.entregas-product-stock-icon {
+  background:
+    #dff4e7 !important;
+
+  color:
+    #138c57 !important;
+}
+
+.entregas-line-stock-icon svg,
+.entregas-product-stock-icon svg,
+.entregas-stock-after-card-icon svg {
+  width: 20px;
+  height: 20px;
+
+  stroke-width: 1.8;
+}
+
+
+/* Buscador */
+
+.entregas-product-stock {
+  display: grid !important;
+
+  grid-template-columns:
+    40px minmax(0, 1fr) !important;
+
+  align-items: center !important;
+
+  gap: 12px !important;
+
+  min-width: 190px !important;
+
+  padding:
+    10px 13px !important;
+
+  text-align: left !important;
+}
+
+.entregas-product-stock-body {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 4px;
+}
+
+.entregas-product-stock-body strong {
+  display: flex;
+
+  align-items: baseline;
+
+  gap: 5px;
+}
+
+
+/* Flechas del flujo */
+
+.entregas-stock-arrow svg {
+  width: 18px;
+  height: 18px;
+
+  stroke-width: 1.8;
+}
+
+
+/* Evolucion */
+
+.entregas-stock-evolution-title svg {
+  width: 18px;
+  height: 18px;
+
+  stroke-width: 1.8;
+}
+
+
+/* Botones de acciones */
+
+.entregas-page button svg {
+  flex: 0 0 auto;
+
+  stroke-width: 1.8;
+}
+
+
+/* ENTREGAS SUMMARY ICONS V2 */
+
+/* =====================================================
+   KPI SIMULACION FIFO
+   ===================================================== */
+
+.entregas-sim-summary
+.entregas-summary-card {
+  display: flex !important;
+
+  align-items: center !important;
+
+  gap: 14px !important;
+
+  min-height: 82px !important;
+
+  padding:
+    14px 16px !important;
+}
+
+.entregas-summary-icon {
+  box-sizing: border-box;
+
+  display: grid;
+
+  flex: 0 0 42px;
+
+  width: 42px;
+  height: 42px;
+
+  place-items: center;
+
+  border-radius:
+    999px;
+
+  background:
+    #edf4ff;
+
+  color:
+    #2457b8;
+}
+
+.entregas-summary-icon svg {
+  width: 20px;
+  height: 20px;
+
+  stroke-width:
+    1.8;
+}
+
+.entregas-summary-content {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 5px;
+}
+
+.entregas-summary-content > span {
+  color:
+    #69788c !important;
+
+  font-size:
+    13px !important;
+
+  font-weight:
+    700 !important;
+}
+
+.entregas-summary-content > strong {
+  margin: 0 !important;
+
+  color:
+    #102044 !important;
+
+  font-size:
+    19px !important;
+
+  font-weight:
+    900 !important;
+
+  line-height:
+    1 !important;
+}
+
+
+/* =====================================================
+   STOCK: UN SOLO ICONO SEMANTICO
+   ===================================================== */
+
+/*
+Stock disponible y stock posterior usan
+IconStockDisponible. El color diferencia
+el contexto, NO el icono.
+*/
+
+.entregas-line-stock-icon,
+.entregas-product-stock-icon {
+  background:
+    #dff4e7 !important;
+
+  color:
+    #138c57 !important;
+}
+
+/* El mismo PackageOpen, pero en contexto posterior */
+.entregas-stock-after-card-icon {
+  background:
+    #dfe9ff !important;
+
+  color:
+    #285ac2 !important;
+}
+
+
+/* =====================================================
+   COHERENCIA DE ICONOS
+   ===================================================== */
+
+.entregas-summary-icon,
+.entregas-line-stock-icon,
+.entregas-product-stock-icon,
+.entregas-stock-after-card-icon {
+  flex-shrink: 0;
+}
+
+.entregas-summary-icon svg,
+.entregas-line-stock-icon svg,
+.entregas-product-stock-icon svg,
+.entregas-stock-after-card-icon svg {
+  stroke-width:
+    1.8;
+}

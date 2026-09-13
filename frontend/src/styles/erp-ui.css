@@ -1,0 +1,1332 @@
+/*
+=========================================================
+RHIDROPERU - ERP UI SYSTEM
+=========================================================
+
+Usar estas clases en:
+Stock
+Compras
+Entregas
+Devoluciones
+Movimientos
+EPP
+HSE
+MAAR
+Documentos
+Reportes
+Administracion
+*/
+
+
+/* =====================================================
+   PAGINA
+   ===================================================== */
+
+.erp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.erp-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.erp-page-header h1 {
+  margin: 4px 0 4px;
+
+  color: var(--rh-navy);
+
+  font-size:
+    var(--font-page-title);
+
+  line-height: 1.2;
+}
+
+.erp-page-header p {
+  margin: 0;
+
+  color:
+    var(--rh-text-soft);
+
+  font-size:
+    var(--font-sm);
+}
+
+
+/* =====================================================
+   SECTION CARD
+   ===================================================== */
+
+.erp-card {
+  box-sizing: border-box;
+
+  padding: 20px;
+
+  border:
+    1px solid
+    var(--rh-border);
+
+  border-radius: 12px;
+
+  background:
+    var(--rh-surface);
+
+  box-shadow:
+    0 1px 2px
+    rgb(25 35 55 / 3%);
+}
+
+.erp-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 16px;
+}
+
+.erp-card-title {
+  margin: 0;
+
+  color:
+    var(--rh-text);
+
+  font-size:
+    var(--font-lg);
+
+  font-weight: 900;
+}
+
+.erp-card-description {
+  margin: 4px 0 0;
+
+  color:
+    var(--rh-text-muted);
+
+  font-size:
+    var(--font-sm);
+}
+
+
+/* =====================================================
+   KPI CARDS
+   ===================================================== */
+
+.erp-kpi-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(210px, 1fr)
+    );
+
+  gap: 12px;
+}
+
+.erp-kpi {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  min-height: 82px;
+
+  padding: 14px 16px;
+
+  border:
+    1px solid
+    #dbe5f3;
+
+  border-radius:
+    10px;
+
+  background:
+    #fff;
+
+  overflow: hidden;
+}
+
+.erp-kpi::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 4px;
+
+  background:
+    var(--rh-blue);
+}
+
+.erp-kpi-icon {
+  display: grid;
+
+  flex: 0 0 auto;
+
+  width: 42px;
+  height: 42px;
+
+  place-items: center;
+
+  border-radius:
+    999px;
+
+  background:
+    var(--rh-blue-soft);
+
+  color:
+    var(--rh-navy);
+}
+
+.erp-kpi-content {
+  min-width: 0;
+}
+
+.erp-kpi-label {
+  display: block;
+
+  color:
+    var(--rh-text-muted);
+
+  font-size:
+    var(--font-sm);
+
+  font-weight: 700;
+}
+
+.erp-kpi-value {
+  display: block;
+
+  margin-top: 4px;
+
+  color:
+    var(--rh-text);
+
+  font-size:
+    var(--font-lg);
+
+  font-weight: 900;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+
+/* =====================================================
+   STOCK CARD
+   ===================================================== */
+
+.erp-stock-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 12px 14px;
+
+  border:
+    1px solid
+    #c9e8d4;
+
+  border-radius:
+    10px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f3fbf6,
+      #ebf8f0
+    );
+}
+
+.erp-stock-icon {
+  display: grid;
+
+  flex: 0 0 auto;
+
+  width: 40px;
+  height: 40px;
+
+  place-items: center;
+
+  border-radius:
+    999px;
+
+  background:
+    #dff4e7;
+
+  color:
+    #138c57;
+}
+
+.erp-stock-label {
+  color:
+    #60746a;
+
+  font-size:
+    var(--font-xs);
+
+  font-weight: 700;
+}
+
+.erp-stock-value {
+  margin-top: 2px;
+
+  color:
+    #0b6b43;
+
+  font-size:
+    21px;
+
+  font-weight:
+    900;
+
+  line-height: 1;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+.erp-stock-unit {
+  margin-left: 5px;
+
+  font-size:
+    var(--font-md);
+
+  font-weight: 800;
+}
+
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+
+.erp-button {
+  box-sizing: border-box;
+
+  display: inline-flex;
+
+  min-height: 42px;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 0 15px;
+
+  border-radius: 8px;
+
+  font-size:
+    var(--font-md);
+
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+.erp-button-primary {
+  border:
+    1px solid
+    var(--rh-navy);
+
+  background:
+    var(--rh-navy);
+
+  color: #fff;
+}
+
+.erp-button-primary:hover {
+  background:
+    var(--rh-navy-dark);
+}
+
+.erp-button-secondary {
+  border:
+    1px solid
+    #a8d1e7;
+
+  background:
+    var(--rh-blue-soft);
+
+  color:
+    var(--rh-navy);
+}
+
+.erp-button-danger {
+  border:
+    1px solid
+    #edcccc;
+
+  background:
+    #fffafa;
+
+  color:
+    #aa4747;
+}
+
+.erp-button:disabled {
+  opacity: 0.5;
+
+  cursor: default;
+}
+
+
+/* =====================================================
+   INPUTS
+   ===================================================== */
+
+.erp-input,
+.erp-select {
+  box-sizing: border-box;
+
+  width: 100%;
+
+  min-height: 46px;
+
+  padding: 0 12px;
+
+  border:
+    1px solid
+    var(--rh-border-strong);
+
+  border-radius:
+    8px;
+
+  background:
+    #fff;
+
+  color:
+    var(--rh-text);
+
+  font-size:
+    var(--font-base);
+}
+
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+
+.erp-table {
+  width: 100%;
+
+  border-collapse:
+    collapse;
+}
+
+.erp-table thead th {
+  padding: 11px 12px;
+
+  background:
+    #f4f7fb;
+
+  color:
+    #617086;
+
+  font-size:
+    var(--font-xs);
+
+  font-weight:
+    900;
+
+  text-align: left;
+}
+
+.erp-table tbody td {
+  padding: 12px;
+
+  border-bottom:
+    1px solid
+    #edf1f6;
+
+  color:
+    var(--rh-text);
+
+  font-size:
+    var(--font-md);
+}
+
+.erp-table tbody tr:hover {
+  background:
+    #f8fbfd;
+}
+
+
+/* =====================================================
+   STATUS
+   ===================================================== */
+
+.erp-status {
+  display: inline-flex;
+
+  min-height: 28px;
+
+  align-items: center;
+
+  padding: 3px 9px;
+
+  border-radius:
+    999px;
+
+  font-size:
+    var(--font-xs);
+
+  font-weight: 800;
+}
+
+.erp-status-success {
+  background:
+    var(--rh-lime-soft);
+
+  color:
+    #527c27;
+}
+
+.erp-status-info {
+  background:
+    var(--rh-blue-soft);
+
+  color:
+    var(--rh-navy);
+}
+
+.erp-status-danger {
+  background:
+    var(--rh-danger-soft);
+
+  color:
+    var(--rh-danger);
+}
+
+
+/* =====================================================
+   EMPTY STATE
+   ===================================================== */
+
+.erp-empty {
+  display: grid;
+
+  min-height: 150px;
+
+  place-items: center;
+
+  padding: 24px;
+
+  color:
+    var(--rh-text-muted);
+
+  text-align: center;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 760px) {
+  .erp-page-header {
+    flex-direction: column;
+  }
+
+  .erp-card {
+    padding: 15px;
+  }
+}
+
+
+/* STOCK PAGE ERP V2 */
+
+.stock-page {
+  gap: 18px !important;
+}
+
+.stock-heading h1 {
+  color:
+    var(--rh-navy) !important;
+
+  font-size:
+    var(--font-page-title) !important;
+}
+
+/* KPI */
+.stock-summary {
+  gap: 12px !important;
+}
+
+.stock-summary-card {
+  position: relative;
+
+  min-height: 84px;
+
+  border:
+    1px solid #dbe5f3 !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    #fff !important;
+
+  overflow: hidden;
+}
+
+.stock-summary-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 4px;
+
+  background:
+    var(--rh-blue);
+}
+
+.stock-summary-icon {
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+.stock-summary-card span {
+  color:
+    var(--rh-text-muted) !important;
+
+  font-size:
+    var(--font-sm) !important;
+}
+
+.stock-summary-card strong {
+  color:
+    var(--rh-text) !important;
+
+  font-size:
+    var(--font-lg) !important;
+
+  font-weight:
+    900 !important;
+}
+
+
+/* PANEL */
+.stock-panel {
+  border:
+    1px solid
+    var(--rh-border) !important;
+
+  border-radius:
+    12px !important;
+
+  background:
+    #fff !important;
+
+  overflow: hidden;
+}
+
+
+/* BUSQUEDA AUTOMATICA */
+.stock-search {
+  height: 48px !important;
+
+  border:
+    1px solid
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  background:
+    #fff !important;
+}
+
+.stock-search:focus-within {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+.stock-search svg {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+.stock-search input {
+  font-size:
+    var(--font-base) !important;
+}
+
+
+/* FILTROS */
+.stock-filters select {
+  min-height:
+    48px !important;
+
+  border-color:
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  font-size:
+    var(--font-base) !important;
+}
+
+
+/* TABLA */
+.stock-table th {
+  padding:
+    12px 14px !important;
+
+  background:
+    #f4f7fb !important;
+
+  color:
+    #617086 !important;
+
+  font-size:
+    var(--font-xs) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.stock-table td {
+  padding:
+    13px 14px !important;
+
+  color:
+    var(--rh-text) !important;
+
+  font-size:
+    var(--font-md) !important;
+}
+
+.stock-table tbody tr:hover {
+  background:
+    #f8fbfd !important;
+}
+
+
+/* ALMACEN */
+.stock-warehouse {
+  border:
+    1px solid
+    #d5e3ff;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    900 !important;
+}
+
+
+/* CODIGO */
+.stock-code {
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    900 !important;
+}
+
+
+/* DISPONIBLE - DATO PRIORITARIO */
+.stock-table td.stock-available {
+  position: relative;
+
+  color:
+    #0b6b43 !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      #f0faf4 100%
+    ) !important;
+
+  font-size:
+    17px !important;
+
+  font-weight:
+    900 !important;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+.stock-table th:last-child {
+  color:
+    #0b6b43 !important;
+
+  background:
+    #f0faf4 !important;
+
+  border-bottom:
+    3px solid
+    var(--rh-lime) !important;
+}
+
+
+/* ACTUALIZAR */
+.stock-refresh {
+  min-height:
+    42px !important;
+
+  border:
+    1px solid
+    #a8d1e7 !important;
+
+  border-radius:
+    8px !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    800 !important;
+}
+
+
+/* COMPRAS PAGE ERP V2 */
+
+.compras-page {
+  gap: 18px !important;
+}
+
+.compras-heading h1 {
+  color:
+    var(--rh-navy) !important;
+
+  font-size:
+    var(--font-page-title) !important;
+}
+
+
+/* CARDS */
+.compras-card {
+  border:
+    1px solid
+    var(--rh-border) !important;
+
+  border-radius:
+    12px !important;
+
+  background:
+    #fff !important;
+
+  box-shadow:
+    0 1px 2px
+    rgb(25 35 55 / 3%);
+
+  overflow: hidden;
+}
+
+.compras-section-title {
+  color:
+    var(--rh-text);
+}
+
+.compras-section-title > svg {
+  color:
+    var(--rh-blue-dark);
+}
+
+
+/* BUSCADOR */
+.compras-product-search {
+  min-height:
+    48px !important;
+
+  border:
+    1px solid
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  background:
+    #fff !important;
+}
+
+.compras-product-search:focus-within {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+.compras-product-search > svg {
+  color:
+    var(--rh-blue-dark);
+}
+
+.compras-product-search input {
+  font-size:
+    var(--font-base) !important;
+}
+
+
+/* RESULTADOS */
+.compras-product-option {
+  min-height:
+    74px;
+
+  border:
+    1px solid
+    var(--rh-border) !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    #fff !important;
+}
+
+.compras-product-option:hover:not(:disabled) {
+  border-color:
+    var(--rh-blue) !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+}
+
+.compras-product-option.selected {
+  border-color:
+    #d5e3ff !important;
+
+  background:
+    #f4f7fb !important;
+}
+
+.compras-product-option strong {
+  color:
+    var(--rh-navy) !important;
+
+  font-size:
+    var(--font-md) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.compras-product-option span {
+  color:
+    var(--rh-text) !important;
+
+  font-size:
+    var(--font-md) !important;
+}
+
+.compras-product-option small {
+  color:
+    var(--rh-text-muted) !important;
+
+  font-size:
+    var(--font-sm) !important;
+}
+
+
+/* TABLA */
+.compras-lines th {
+  background:
+    #f4f7fb !important;
+
+  color:
+    #617086 !important;
+
+  font-size:
+    var(--font-xs) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.compras-lines td {
+  font-size:
+    var(--font-md) !important;
+}
+
+
+/* BOTON ACTUALIZAR */
+.compras-refresh {
+  min-height:
+    42px !important;
+
+  border:
+    1px solid
+    #a8d1e7 !important;
+
+  border-radius:
+    8px !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    800 !important;
+}
+
+
+/* NUEVO PRODUCTO */
+.compras-secondary-action {
+  border:
+    1px solid
+    var(--rh-navy) !important;
+
+  background:
+    var(--rh-navy) !important;
+
+  color:
+    #fff !important;
+}
+
+
+/* STOCK COMPRAS ERP STANDARD V3 */
+
+/* =====================================================
+   STOCK
+   ===================================================== */
+
+.stock-page,
+.compras-page {
+  gap: 18px !important;
+}
+
+.stock-heading h1,
+.compras-heading h1 {
+  color: var(--rh-navy) !important;
+  font-size: var(--font-page-title) !important;
+}
+
+/* KPI STOCK */
+
+.stock-summary {
+  gap: 12px !important;
+}
+
+.stock-summary-card {
+  position: relative;
+  min-height: 84px;
+  overflow: hidden;
+
+  border:
+    1px solid #dbe5f3 !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    #fff !important;
+}
+
+.stock-summary-card::before {
+  content: "";
+
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+
+  background:
+    var(--rh-blue);
+}
+
+.stock-summary-icon {
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+}
+
+/* BUSCADOR STOCK */
+
+.stock-search {
+  height: 48px !important;
+
+  border:
+    1px solid
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  background: #fff !important;
+}
+
+.stock-search:focus-within {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+.stock-search svg,
+.compras-product-search > svg {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+.stock-search input,
+.compras-product-search input {
+  font-size:
+    var(--font-base) !important;
+}
+
+/* FILTROS STOCK */
+
+.stock-filters select {
+  min-height: 48px !important;
+
+  border-color:
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  font-size:
+    var(--font-base) !important;
+}
+
+/* TABLA STOCK */
+
+.stock-table th {
+  padding:
+    12px 14px !important;
+
+  background:
+    #f4f7fb !important;
+
+  color:
+    #617086 !important;
+
+  font-size:
+    var(--font-xs) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.stock-table td {
+  padding:
+    13px 14px !important;
+
+  color:
+    var(--rh-text) !important;
+
+  font-size:
+    var(--font-md) !important;
+}
+
+.stock-table tbody tr:hover {
+  background:
+    #f8fbfd !important;
+}
+
+.stock-warehouse {
+  border:
+    1px solid #d5e3ff;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.stock-code {
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    900 !important;
+}
+
+/* Disponible tiene prioridad */
+
+.stock-table td.stock-available {
+  color:
+    #0b6b43 !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #f0faf4
+    ) !important;
+
+  font-size:
+    17px !important;
+
+  font-weight:
+    900 !important;
+
+  font-variant-numeric:
+    tabular-nums;
+}
+
+.stock-table th:last-child {
+  color:
+    #0b6b43 !important;
+
+  background:
+    #f0faf4 !important;
+
+  border-bottom:
+    3px solid
+    var(--rh-lime) !important;
+}
+
+/* =====================================================
+   COMPRAS
+   ===================================================== */
+
+.compras-card {
+  border:
+    1px solid
+    var(--rh-border) !important;
+
+  border-radius:
+    12px !important;
+
+  background:
+    #fff !important;
+
+  box-shadow:
+    0 1px 2px
+    rgb(25 35 55 / 3%);
+
+  overflow: hidden;
+}
+
+.compras-section-title > svg {
+  color:
+    var(--rh-blue-dark) !important;
+}
+
+.compras-product-search {
+  min-height: 48px !important;
+
+  border:
+    1px solid
+    var(--rh-border-strong) !important;
+
+  border-radius:
+    9px !important;
+
+  background:
+    #fff !important;
+}
+
+.compras-product-search:focus-within {
+  border-color:
+    var(--rh-blue) !important;
+
+  box-shadow:
+    var(--rh-focus) !important;
+}
+
+.compras-product-option {
+  min-height: 74px;
+
+  border:
+    1px solid
+    var(--rh-border) !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    #fff !important;
+}
+
+.compras-product-option:hover:not(:disabled) {
+  border-color:
+    var(--rh-blue) !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+}
+
+.compras-product-option strong {
+  color:
+    var(--rh-navy) !important;
+
+  font-size:
+    var(--font-md) !important;
+
+  font-weight:
+    900 !important;
+}
+
+.compras-product-option span {
+  color:
+    var(--rh-text) !important;
+
+  font-size:
+    var(--font-md) !important;
+}
+
+.compras-product-option small {
+  color:
+    var(--rh-text-muted) !important;
+
+  font-size:
+    var(--font-sm) !important;
+}
+
+/* Botones secundarios */
+
+.stock-refresh,
+.compras-refresh {
+  min-height: 42px !important;
+
+  border:
+    1px solid #a8d1e7 !important;
+
+  border-radius:
+    8px !important;
+
+  background:
+    var(--rh-blue-soft) !important;
+
+  color:
+    var(--rh-navy) !important;
+
+  font-weight:
+    800 !important;
+}

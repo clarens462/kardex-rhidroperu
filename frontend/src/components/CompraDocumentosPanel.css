@@ -185,7 +185,7 @@
 
 .compra-doc-item span {
   color: #7a867e;
-  font-size: 10px;
+  font-size: var(--font-sm);
 }
 
 .compra-doc-item button {
