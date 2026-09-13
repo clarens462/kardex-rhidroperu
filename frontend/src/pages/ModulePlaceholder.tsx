@@ -1,6 +1,6 @@
 import {
-  Construction,
-} from "lucide-react";
+  IconConstruccion,
+} from "../ui/iconBank";
 
 
 interface ModulePlaceholderProps {
@@ -35,7 +35,7 @@ export function ModulePlaceholder({
 
       <section className="placeholder-card">
         <div className="placeholder-icon">
-          <Construction
+          <IconConstruccion
             size={28}
           />
         </div>

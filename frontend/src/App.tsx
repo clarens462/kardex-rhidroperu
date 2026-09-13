@@ -1,4 +1,9 @@
 ﻿import {
+  lazy,
+  Suspense,
+} from "react";
+
+import {
   BrowserRouter,
   Navigate,
   Route,
@@ -31,22 +36,38 @@ import {
   ModulePlaceholder,
 } from "./pages/ModulePlaceholder";
 
-import {
-  StockPage,
-} from "./pages/StockPage";
 
-import {
-  ComprasPage,
-} from "./pages/ComprasPage";
+const StockPage = lazy(() =>
+  import("./pages/StockPage").then(
+    (module) => ({
+      default: module.StockPage,
+    }),
+  ),
+);
 
-import {
-  DocumentosPage,
-} from "./pages/DocumentosPage";
+const ComprasPage = lazy(() =>
+  import("./pages/ComprasPage").then(
+    (module) => ({
+      default: module.ComprasPage,
+    }),
+  ),
+);
 
+const EntregasPage = lazy(() =>
+  import("./pages/EntregasPage").then(
+    (module) => ({
+      default: module.EntregasPage,
+    }),
+  ),
+);
 
-import {
-  EntregasPage,
-} from "./pages/EntregasPage";
+const DocumentosPage = lazy(() =>
+  import("./pages/DocumentosPage").then(
+    (module) => ({
+      default: module.DocumentosPage,
+    }),
+  ),
+);
 
 function App() {
   return (
@@ -91,7 +112,15 @@ function App() {
                 <Route
                   path="/almacen/stock"
                   element={
-                    <StockPage />
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <StockPage />
+                    </Suspense>
                   }
                 />
 
@@ -119,14 +148,30 @@ function App() {
                 <Route
                   path="/almacen/compras"
                   element={
-                    <ComprasPage />
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <ComprasPage />
+                    </Suspense>
                   }
                 />
 
                 <Route
                   path="/almacen/entregas"
                   element={
-                    <EntregasPage />
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <EntregasPage />
+                    </Suspense>
                   }
                 />
 
@@ -237,7 +282,15 @@ function App() {
                 <Route
                   path="/documentos"
                   element={
-                    <DocumentosPage />
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <DocumentosPage />
+                    </Suspense>
                   }
                 />
               </Route>

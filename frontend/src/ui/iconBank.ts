@@ -133,3 +133,15 @@ export {
   RefreshCcw as IconReposiciones,
   TriangleAlert as IconMaar,
 } from "lucide-react";
+
+/* Iconos funcionales complementarios */
+export {
+  ExternalLink as IconExternalLink,
+  Paperclip as IconAdjunto,
+  FileSearch as IconDocumentoBuscar,
+  WalletCards as IconContabilidad,
+  Clock3 as IconPendiente,
+  FileCheck2 as IconDocumentoValidado,
+  FileClock as IconDocumentoPendiente,
+  Construction as IconConstruccion,
+} from "lucide-react";

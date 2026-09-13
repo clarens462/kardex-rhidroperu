@@ -1,10 +1,10 @@
 ﻿import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock3,
-  FileSearch,
-  WalletCards,
-} from "lucide-react";
+  IconAdvertencia,
+  IconContabilidad,
+  IconDocumentoBuscar,
+  IconExito,
+  IconPendiente,
+} from "../ui/iconBank";
 
 import type {
   CompraDocumentalResumen,
@@ -368,7 +368,7 @@ export function ContabilidadDashboard({
             onFiltrarEstado?.("ADJUNTA")
           }
         >
-          <FileSearch size={21} />
+          <IconDocumentoBuscar size={21} />
 
           <div>
             <span>
@@ -388,7 +388,7 @@ export function ContabilidadDashboard({
         </button>
 
         <article className="conta-kpi">
-          <WalletCards size={21} />
+          <IconContabilidad size={21} />
 
           <div>
             <span>
@@ -414,7 +414,7 @@ export function ContabilidadDashboard({
             )
           }
         >
-          <AlertTriangle size={21} />
+          <IconAdvertencia size={21} />
 
           <div>
             <span>
@@ -442,7 +442,7 @@ export function ContabilidadDashboard({
             )
           }
         >
-          <CheckCircle2 size={21} />
+          <IconExito size={21} />
 
           <div>
             <span>
@@ -462,7 +462,7 @@ export function ContabilidadDashboard({
         </button>
 
         <article className="conta-kpi">
-          <Clock3 size={21} />
+          <IconPendiente size={21} />
 
           <div>
             <span>

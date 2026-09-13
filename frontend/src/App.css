@@ -865,3 +865,19 @@
     display: none;
   }
 }
+
+/* ROUTE LAZY LOADING */
+
+.app-route-loading {
+  display: grid;
+
+  min-height: 220px;
+
+  place-items: center;
+
+  color: #687789;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}

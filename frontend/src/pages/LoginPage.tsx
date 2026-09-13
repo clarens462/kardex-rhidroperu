@@ -18,10 +18,10 @@ import {
 } from "react-hook-form";
 
 import {
-  LockKeyhole,
-  LogIn,
-  UserRound,
-} from "lucide-react";
+  IconLogin,
+  IconPassword,
+  IconUsuario,
+} from "../ui/iconBank";
 
 import {
   z,
@@ -236,7 +236,7 @@ export function LoginPage() {
             </span>
 
             <div className="input-with-icon">
-              <UserRound
+              <IconUsuario
                 size={18}
               />
 
@@ -266,7 +266,7 @@ export function LoginPage() {
             </span>
 
             <div className="input-with-icon">
-              <LockKeyhole
+              <IconPassword
                 size={18}
               />
 
@@ -304,7 +304,7 @@ export function LoginPage() {
               isSubmitting
             }
           >
-            <LogIn size={19} />
+            <IconLogin size={19} />
 
             {isSubmitting
               ? "Ingresando..."

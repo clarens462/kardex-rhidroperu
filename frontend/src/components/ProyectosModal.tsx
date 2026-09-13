@@ -1,9 +1,9 @@
 import {
-  Pencil,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+  IconAgregar,
+  IconBuscar,
+  IconCerrar,
+  IconEditar,
+} from "../ui/iconBank";
 
 import {
   useEffect,
@@ -461,7 +461,7 @@ export function ProyectosModal({
             onClick={onCerrar}
             aria-label="Cerrar"
           >
-            <X size={19} />
+            <IconCerrar size={19} />
           </button>
         </header>
 
@@ -491,7 +491,7 @@ export function ProyectosModal({
             type="submit"
             disabled={guardando}
           >
-            <Plus size={16} />
+            <IconAgregar size={16} />
 
             {guardando
               ? "Guardando..."
@@ -512,7 +512,7 @@ export function ProyectosModal({
         )}
 
         <div className="proyectos-search">
-          <Search size={17} />
+          <IconBuscar size={17} />
 
           <input
             type="search"
@@ -660,7 +660,7 @@ export function ProyectosModal({
                               )
                             }
                           >
-                            <Pencil size={12} />
+                            <IconEditar size={12} />
                             Editar
                           </button>
 

@@ -1,12 +1,12 @@
 ﻿import {
-  FileCheck2,
-  FileClock,
-  FileSearch,
-  Paperclip,
-  RefreshCw,
-  Search,
-  X,
-} from "lucide-react";
+  IconActualizar,
+  IconAdjunto,
+  IconBuscar,
+  IconCerrar,
+  IconDocumentoBuscar,
+  IconDocumentoPendiente,
+  IconDocumentoValidado,
+} from "../ui/iconBank";
 import {
   useCallback,
   useEffect,
@@ -423,7 +423,7 @@ export function DocumentosPage() {
           }
           disabled={cargando}
         >
-          <RefreshCw
+          <IconActualizar
             size={17}
             className={
               cargando
@@ -468,7 +468,7 @@ export function DocumentosPage() {
       {!puedeRevisar && (
       <section className="documentos-summary">
         <article>
-          <FileSearch size={21} />
+          <IconDocumentoBuscar size={21} />
 
           <div>
             <span>
@@ -483,7 +483,7 @@ export function DocumentosPage() {
         </article>
 
         <article>
-          <FileClock size={21} />
+          <IconDocumentoPendiente size={21} />
 
           <div>
             <span>
@@ -497,7 +497,7 @@ export function DocumentosPage() {
         </article>
 
         <article>
-          <FileCheck2 size={21} />
+          <IconDocumentoValidado size={21} />
 
           <div>
             <span>
@@ -511,7 +511,7 @@ export function DocumentosPage() {
         </article>
 
         <article>
-          <Paperclip size={21} />
+          <IconAdjunto size={21} />
 
           <div>
             <span>
@@ -532,7 +532,7 @@ export function DocumentosPage() {
       <section className="documentos-panel">
         <div className="documentos-filters">
           <div className="documentos-search">
-            <Search size={17} />
+            <IconBuscar size={17} />
 
             <input
               type="search"
@@ -867,7 +867,7 @@ export function DocumentosPage() {
               }
               title="Cerrar"
             >
-              <X size={18} />
+              <IconCerrar size={18} />
             </button>
           </div>
 

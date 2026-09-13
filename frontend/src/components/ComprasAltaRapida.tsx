@@ -1,4 +1,6 @@
-import { X } from "lucide-react";
+import {
+  IconCerrar,
+} from "../ui/iconBank";
 
 import {
   useEffect,
@@ -205,7 +207,7 @@ export function NuevoProveedorModal({
             onClick={onCerrar}
             aria-label="Cerrar"
           >
-            <X size={18} />
+            <IconCerrar size={18} />
           </button>
         </div>
 
@@ -454,7 +456,7 @@ export function NuevoProductoModal({
             onClick={onCerrar}
             aria-label="Cerrar"
           >
-            <X size={18} />
+            <IconCerrar size={18} />
           </button>
         </div>
 

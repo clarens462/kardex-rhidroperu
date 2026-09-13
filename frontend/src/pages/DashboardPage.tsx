@@ -1,12 +1,12 @@
 import {
-  ArrowRight,
-  Boxes,
-  ClipboardCheck,
-  FileText,
-  PackageSearch,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
+  IconDocumentos,
+  IconEpp,
+  IconMaar,
+  IconSimular,
+  IconStockArrow,
+  IconStockBuscar,
+  IconStockGeneral,
+} from "../ui/iconBank";
 
 import {
   Link,
@@ -23,7 +23,7 @@ interface ModuleCard {
   title: string;
   description: string;
   path: string;
-  icon: typeof PackageSearch;
+  icon: typeof IconStockBuscar;
   roles: RolUsuario[];
 }
 
@@ -34,7 +34,7 @@ const modulos: ModuleCard[] = [
     description:
       "Stock, compras, entregas, devoluciones y trazabilidad FIFO.",
     path: "/almacen/stock",
-    icon: PackageSearch,
+    icon: IconStockBuscar,
     roles: [
       "ADMIN",
       "ALMACEN",
@@ -46,7 +46,7 @@ const modulos: ModuleCard[] = [
     description:
       "Dotaciones, trabajadores, matrices y control de vida útil.",
     path: "/hse/epp",
-    icon: ShieldCheck,
+    icon: IconEpp,
     roles: [
       "ADMIN",
       "HSE",
@@ -57,7 +57,7 @@ const modulos: ModuleCard[] = [
     description:
       "Botiquines, extintores, kits e inspecciones operativas.",
     path: "/hse/activos",
-    icon: Boxes,
+    icon: IconStockGeneral,
     roles: [
       "ADMIN",
       "HSE",
@@ -68,7 +68,7 @@ const modulos: ModuleCard[] = [
     description:
       "Registro y seguimiento de observaciones de seguridad.",
     path: "/maar",
-    icon: TriangleAlert,
+    icon: IconMaar,
     roles: [
       "ADMIN",
       "HSE",
@@ -79,7 +79,7 @@ const modulos: ModuleCard[] = [
     description:
       "Documentación de compras y flujo de revisión.",
     path: "/documentos",
-    icon: FileText,
+    icon: IconDocumentos,
     roles: [
       "ADMIN",
       "ALMACEN",
@@ -92,7 +92,7 @@ const modulos: ModuleCard[] = [
     description:
       "Consulta central de movimientos y operaciones registradas.",
     path: "/almacen/movimientos",
-    icon: ClipboardCheck,
+    icon: IconSimular,
     roles: [
       "ADMIN",
       "ALMACEN",
@@ -221,7 +221,7 @@ export function DashboardPage() {
                   </p>
                 </div>
 
-                <ArrowRight
+                <IconStockArrow
                   className="module-arrow"
                   size={20}
                 />

@@ -1,9 +1,9 @@
 ﻿import {
-  ExternalLink,
-  FileText,
-  Paperclip,
-  Upload,
-} from "lucide-react";
+  IconAdjunto,
+  IconDocumentos,
+  IconExternalLink,
+  IconSubir,
+} from "../ui/iconBank";
 import {
   useCallback,
   useEffect,
@@ -277,7 +277,7 @@ export function CompraDocumentosPanel({
   return (
     <section className="compra-doc-panel">
       <div className="compra-doc-title">
-        <Paperclip size={19} />
+        <IconAdjunto size={19} />
 
         <div>
           <h3>
@@ -408,7 +408,7 @@ export function CompraDocumentosPanel({
 
       {archivo && (
         <div className="compra-doc-selected">
-          <FileText size={17} />
+          <IconDocumentos size={17} />
 
           <span>
             {archivo.name}
@@ -442,7 +442,7 @@ export function CompraDocumentosPanel({
           }
           disabled={subiendo}
         >
-          <Upload size={17} />
+          <IconSubir size={17} />
 
           {subiendo
             ? "Subiendo..."
@@ -469,7 +469,7 @@ export function CompraDocumentosPanel({
                 className="compra-doc-item"
                 key={documento.id}
               >
-                <FileText size={18} />
+                <IconDocumentos size={18} />
 
                 <div>
                   <strong>
@@ -504,7 +504,7 @@ export function CompraDocumentosPanel({
                     )
                   }
                 >
-                  <ExternalLink
+                  <IconExternalLink
                     size={17}
                   />
                   Abrir
