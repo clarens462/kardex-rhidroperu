@@ -862,7 +862,6 @@ td:nth-child(8) {
 /* STOCK PRIORITY RHIDROPERU END */
 
 
-
 /* ENTREGA GRID STOCK FIX V1 */
 
 /*
@@ -1003,15 +1002,6 @@ Material | Stock disponible | Cantidad | Eliminar
   place-items: center;
 
   border-radius: 999px;
-}
-
-.entregas-line-stock-icon,
-.entregas-product-stock-icon {
-  background:
-    #dff4e7 !important;
-
-  color:
-    #138c57 !important;
 }
 
 .entregas-line-stock-icon svg,

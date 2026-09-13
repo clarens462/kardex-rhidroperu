@@ -561,11 +561,6 @@ Administracion
     var(--font-page-title) !important;
 }
 
-/* KPI */
-.stock-summary {
-  gap: 12px !important;
-}
-
 .stock-summary-card {
   position: relative;
 
@@ -596,14 +591,6 @@ Administracion
 
   background:
     var(--rh-blue);
-}
-
-.stock-summary-icon {
-  background:
-    var(--rh-blue-soft) !important;
-
-  color:
-    var(--rh-navy) !important;
 }
 
 .stock-summary-card span {
@@ -641,30 +628,6 @@ Administracion
   overflow: hidden;
 }
 
-
-/* BUSQUEDA AUTOMATICA */
-.stock-search {
-  height: 48px !important;
-
-  border:
-    1px solid
-    var(--rh-border-strong) !important;
-
-  border-radius:
-    9px !important;
-
-  background:
-    #fff !important;
-}
-
-.stock-search:focus-within {
-  border-color:
-    var(--rh-blue) !important;
-
-  box-shadow:
-    var(--rh-focus) !important;
-}
-
 .stock-search svg {
   color:
     var(--rh-blue-dark) !important;
@@ -673,84 +636,6 @@ Administracion
 .stock-search input {
   font-size:
     var(--font-base) !important;
-}
-
-
-/* FILTROS */
-.stock-filters select {
-  min-height:
-    48px !important;
-
-  border-color:
-    var(--rh-border-strong) !important;
-
-  border-radius:
-    9px !important;
-
-  font-size:
-    var(--font-base) !important;
-}
-
-
-/* TABLA */
-.stock-table th {
-  padding:
-    12px 14px !important;
-
-  background:
-    #f4f7fb !important;
-
-  color:
-    #617086 !important;
-
-  font-size:
-    var(--font-xs) !important;
-
-  font-weight:
-    900 !important;
-}
-
-.stock-table td {
-  padding:
-    13px 14px !important;
-
-  color:
-    var(--rh-text) !important;
-
-  font-size:
-    var(--font-md) !important;
-}
-
-.stock-table tbody tr:hover {
-  background:
-    #f8fbfd !important;
-}
-
-
-/* ALMACEN */
-.stock-warehouse {
-  border:
-    1px solid
-    #d5e3ff;
-
-  background:
-    var(--rh-blue-soft) !important;
-
-  color:
-    var(--rh-navy) !important;
-
-  font-weight:
-    900 !important;
-}
-
-
-/* CODIGO */
-.stock-code {
-  color:
-    var(--rh-navy) !important;
-
-  font-weight:
-    900 !important;
 }
 
 
@@ -776,18 +661,6 @@ Administracion
 
   font-variant-numeric:
     tabular-nums;
-}
-
-.stock-table th:last-child {
-  color:
-    #0b6b43 !important;
-
-  background:
-    #f0faf4 !important;
-
-  border-bottom:
-    3px solid
-    var(--rh-lime) !important;
 }
 
 
@@ -828,26 +701,6 @@ Administracion
     var(--font-page-title) !important;
 }
 
-
-/* CARDS */
-.compras-card {
-  border:
-    1px solid
-    var(--rh-border) !important;
-
-  border-radius:
-    12px !important;
-
-  background:
-    #fff !important;
-
-  box-shadow:
-    0 1px 2px
-    rgb(25 35 55 / 3%);
-
-  overflow: hidden;
-}
-
 .compras-section-title {
   color:
     var(--rh-text);
@@ -856,31 +709,6 @@ Administracion
 .compras-section-title > svg {
   color:
     var(--rh-blue-dark);
-}
-
-
-/* BUSCADOR */
-.compras-product-search {
-  min-height:
-    48px !important;
-
-  border:
-    1px solid
-    var(--rh-border-strong) !important;
-
-  border-radius:
-    9px !important;
-
-  background:
-    #fff !important;
-}
-
-.compras-product-search:focus-within {
-  border-color:
-    var(--rh-blue) !important;
-
-  box-shadow:
-    var(--rh-focus) !important;
 }
 
 .compras-product-search > svg {
@@ -893,64 +721,12 @@ Administracion
     var(--font-base) !important;
 }
 
-
-/* RESULTADOS */
-.compras-product-option {
-  min-height:
-    74px;
-
-  border:
-    1px solid
-    var(--rh-border) !important;
-
-  border-radius:
-    10px !important;
-
-  background:
-    #fff !important;
-}
-
-.compras-product-option:hover:not(:disabled) {
-  border-color:
-    var(--rh-blue) !important;
-
-  background:
-    var(--rh-blue-soft) !important;
-}
-
 .compras-product-option.selected {
   border-color:
     #d5e3ff !important;
 
   background:
     #f4f7fb !important;
-}
-
-.compras-product-option strong {
-  color:
-    var(--rh-navy) !important;
-
-  font-size:
-    var(--font-md) !important;
-
-  font-weight:
-    900 !important;
-}
-
-.compras-product-option span {
-  color:
-    var(--rh-text) !important;
-
-  font-size:
-    var(--font-md) !important;
-}
-
-.compras-product-option small {
-  color:
-    var(--rh-text-muted) !important;
-
-  font-size:
-    var(--font-sm) !important;
 }
 
 

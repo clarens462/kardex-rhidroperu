@@ -614,7 +614,6 @@ Objetivo:
 }
 
 
-
 /* CURRENT FORMS COMPACT V1 */
 
 /* Titulos de seccion mas claros y menos pesados */
@@ -719,15 +718,6 @@ Objetivo:
 
   padding-right:
     13px !important;
-}
-
-
-/* Separacion previa al siguiente bloque de trabajo */
-
-.compras-card + .compras-card,
-.entregas-card + .entregas-card {
-  margin-top:
-    2px;
 }
 
 
