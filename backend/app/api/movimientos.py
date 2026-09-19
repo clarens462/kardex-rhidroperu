@@ -18,6 +18,8 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 
+from app.models.almacen import Almacen
+
 from app.models.consumo_fifo import ConsumoFIFO
 from app.models.lote import Lote
 from app.models.movimiento import (
@@ -35,6 +37,7 @@ from app.schemas.movimiento import (
     MovimientoCompleto,
     MovimientoDetalleItem,
     MovimientoListado,
+    MovimientoProveedorCatalogo,
     MovimientoResumen,
 )
 
@@ -59,8 +62,8 @@ def listar_movimientos(
         default=None,
         max_length=100,
         description=(
-            "Busca por documento, proyecto, proveedor, "
-            "motivo, observacion o usuario."
+            "Busca por documento, motivo, "
+            "observacion o usuario."
         ),
     ),
     tipo: str | None = Query(
@@ -68,6 +71,22 @@ def listar_movimientos(
         description=(
             "COMPRA, ENTREGA, DEVOLUCION, "
             "AJUSTE_POSITIVO o AJUSTE_NEGATIVO."
+        ),
+    ),
+    proyecto_id: int | None = Query(
+        default=None,
+        ge=1,
+        description=(
+            "ID del proyecto seleccionado "
+            "desde el catalogo."
+        ),
+    ),
+    proveedor_id: int | None = Query(
+        default=None,
+        ge=1,
+        description=(
+            "ID del proveedor seleccionado "
+            "desde el catalogo."
         ),
     ),
     fecha_desde: date | None = Query(
@@ -117,12 +136,6 @@ def listar_movimientos(
                     Movimiento.observacion.ilike(
                         patron
                     ),
-                    Proyecto.nombre.ilike(
-                        patron
-                    ),
-                    Proveedor.razon_social.ilike(
-                        patron
-                    ),
                     Usuario.username.ilike(
                         patron
                     ),
@@ -134,6 +147,26 @@ def listar_movimientos(
                     ),
                 )
             )
+
+    # =====================================================
+    # PROYECTO
+    # =====================================================
+
+    if proyecto_id:
+        filtros.append(
+            Movimiento.proyecto_id
+            == proyecto_id
+        )
+
+    # =====================================================
+    # PROVEEDOR
+    # =====================================================
+
+    if proveedor_id:
+        filtros.append(
+            Movimiento.proveedor_id
+            == proveedor_id
+        )
 
     # =====================================================
     # TIPO
@@ -176,6 +209,11 @@ def listar_movimientos(
         .select_from(
             Movimiento
         )
+        .join(
+            Almacen,
+            Almacen.id
+            == Movimiento.almacen_id,
+        )
         .outerjoin(
             Proyecto,
             Proyecto.id
@@ -217,6 +255,13 @@ def listar_movimientos(
             Movimiento.fecha,
             Movimiento.tipo,
 
+            Almacen.codigo.label(
+                "almacen_codigo"
+            ),
+            Almacen.nombre.label(
+                "almacen_nombre"
+            ),
+
             Proyecto.nombre.label(
                 "proyecto"
             ),
@@ -231,11 +276,17 @@ def listar_movimientos(
 
             Movimiento.usuario_id,
 
-            Usuario.username.label(
+            func.coalesce(
+                Usuario.username,
+                Movimiento.usuario_legacy,
+            ).label(
                 "usuario"
             ),
 
-            Usuario.nombre.label(
+            func.coalesce(
+                Usuario.nombre,
+                Movimiento.usuario_legacy,
+            ).label(
                 "usuario_nombre"
             ),
 
@@ -273,6 +324,11 @@ def listar_movimientos(
         .select_from(
             Movimiento
         )
+        .join(
+            Almacen,
+            Almacen.id
+            == Movimiento.almacen_id,
+        )
         .outerjoin(
             Proyecto,
             Proyecto.id
@@ -304,6 +360,9 @@ def listar_movimientos(
         stmt
         .group_by(
             Movimiento.id,
+            Movimiento.usuario_legacy,
+            Almacen.codigo,
+            Almacen.nombre,
             Proyecto.nombre,
             Proveedor.razon_social,
             Usuario.id,
@@ -339,6 +398,13 @@ def listar_movimientos(
                 id=fila.id,
                 fecha=fila.fecha,
                 tipo=fila.tipo,
+
+                almacen_codigo=(
+                    fila.almacen_codigo
+                ),
+                almacen_nombre=(
+                    fila.almacen_nombre
+                ),
 
                 proyecto=fila.proyecto,
                 proveedor=fila.proveedor,
@@ -405,6 +471,50 @@ def listar_movimientos(
 
 
 # =========================================================
+# CATALOGO DE PROVEEDORES PARA FILTROS
+# =========================================================
+
+
+@router.get(
+    "/catalogos/proveedores",
+    response_model=list[
+        MovimientoProveedorCatalogo
+    ],
+)
+def listar_proveedores_movimiento(
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "CONSULTA",
+        )
+    ),
+):
+    stmt = (
+        select(
+            Proveedor.id,
+            Proveedor.razon_social,
+            Proveedor.estado,
+        )
+        .order_by(
+            Proveedor.razon_social
+        )
+    )
+
+    filas = db.execute(stmt).all()
+
+    return [
+        MovimientoProveedorCatalogo(
+            id=fila.id,
+            razon_social=fila.razon_social,
+            estado=fila.estado,
+        )
+        for fila in filas
+    ]
+
+
+# =========================================================
 # OBTENER MOVIMIENTO COMPLETO
 # =========================================================
 
@@ -440,11 +550,17 @@ def obtener_movimiento(
                 "proveedor"
             ),
 
-            Usuario.username.label(
+            func.coalesce(
+                Usuario.username,
+                Movimiento.usuario_legacy,
+            ).label(
                 "usuario"
             ),
 
-            Usuario.nombre.label(
+            func.coalesce(
+                Usuario.nombre,
+                Movimiento.usuario_legacy,
+            ).label(
                 "usuario_nombre"
             ),
 

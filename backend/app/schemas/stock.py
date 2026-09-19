@@ -1,4 +1,4 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 
 from pydantic import BaseModel
 
@@ -26,10 +26,32 @@ class StockItem(BaseModel):
     reservado: Decimal
     disponible: Decimal
 
+    costo_promedio_actual: Decimal
+    valor_stock: Decimal
+
+    stock_minimo: Decimal
+    estado_stock: str
+    faltante_minimo: Decimal
+
 
 class StockListado(BaseModel):
     total: int
     pagina: int
     limite: int
     total_paginas: int
+
+    valor_inventario: Decimal
+    cantidad_total: Decimal
+    reservado_total: Decimal
+    disponible_total: Decimal
+
+    registros_con_disponibilidad: int
+    registros_sin_disponibilidad: int
+    productos_bajo_minimo: int
+
     items: list[StockItem]
+
+
+
+class StockMinimoActualizar(BaseModel):
+    stock_minimo: Decimal

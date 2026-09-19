@@ -1,6 +1,7 @@
 import {
   IconActualizar,
   IconAgregar,
+  IconAnular,
   IconBuscar,
   IconCerrar,
   IconConfirmar,
@@ -26,6 +27,7 @@ import type {
 } from "react";
 
 import {
+  anularEntrega,
   buscarStockEntrega,
   registrarEntrega,
   simularEntrega,
@@ -41,6 +43,7 @@ import {
 } from "../components/ProyectosModal";
 
 import type {
+  EntregaAnulacionRespuesta,
   EntregaCrear,
   EntregaRespuesta,
   EntregaStockItem,
@@ -252,6 +255,29 @@ export function EntregasPage() {
     null,
   );
 
+
+  const [
+    entregaAnulada,
+    setEntregaAnulada,
+  ] = useState<EntregaAnulacionRespuesta | null>(
+    null,
+  );
+
+  const [
+    mostrarAnulacion,
+    setMostrarAnulacion,
+  ] = useState(false);
+
+  const [
+    motivoAnulacion,
+    setMotivoAnulacion,
+  ] = useState("");
+
+  const [
+    anulando,
+    setAnulando,
+  ] = useState(false);
+
   const [
     cargando,
     setCargando,
@@ -278,6 +304,9 @@ export function EntregasPage() {
   const invalidarSimulacion = () => {
     setSimulacion(null);
     setEntregaRegistrada(null);
+    setEntregaAnulada(null);
+    setMostrarAnulacion(false);
+    setMotivoAnulacion("");
   };
 
 
@@ -662,6 +691,10 @@ export function EntregasPage() {
           respuesta,
         );
 
+        setEntregaAnulada(null);
+        setMostrarAnulacion(false);
+        setMotivoAnulacion("");
+
         setSimulacion(
           respuesta,
         );
@@ -745,6 +778,68 @@ export function EntregasPage() {
     };
 
 
+  const confirmarAnulacionEntrega =
+    async () => {
+      if (
+        !entregaRegistrada
+        || anulando
+      ) {
+        return;
+      }
+
+      const motivo =
+        motivoAnulacion.trim();
+
+      if (motivo.length < 5) {
+        setError(
+          "Ingresa un motivo de anulación de al menos 5 caracteres.",
+        );
+        return;
+      }
+
+      const continuar =
+        window.confirm(
+          "Se anulará la entrega y se restaurará el stock y los lotes FIFO originales. ?Deseas continuar?",
+        );
+
+      if (!continuar) {
+        return;
+      }
+
+      setAnulando(true);
+      setError(null);
+
+      try {
+        const respuesta =
+          await anularEntrega(
+            entregaRegistrada.movimiento_id,
+            {
+              motivo,
+            },
+          );
+
+        setEntregaAnulada(respuesta);
+        setSimulacion(null);
+
+        setMostrarAnulacion(false);
+        setMotivoAnulacion("");
+
+        const stock =
+          await buscarStockEntrega(
+            busqueda,
+          );
+
+        setProductos(stock.items);
+      } catch (e) {
+        setError(
+          obtenerError(e),
+        );
+      } finally {
+        setAnulando(false);
+      }
+    };
+
+
   const nuevaEntrega = () => {
     setFecha(fechaHoy());
     setProyectoId("");
@@ -755,6 +850,9 @@ export function EntregasPage() {
     setLineas([]);
     setSimulacion(null);
     setEntregaRegistrada(null);
+    setEntregaAnulada(null);
+    setMostrarAnulacion(false);
+    setMotivoAnulacion("");
     setError(null);
 
     setBusqueda("");
@@ -925,7 +1023,7 @@ export function EntregasPage() {
         </div>
       )}
 
-      {entregaRegistrada && (
+      {entregaRegistrada && !entregaAnulada && (
         <div className="entregas-success">
           <IconConfirmar size={18} />
 
@@ -940,11 +1038,123 @@ export function EntregasPage() {
                 entregaRegistrada
                   .movimiento_id
               }
-              {" · "}
+              {" ? "}
               {formatearDinero(
                 entregaRegistrada
                   .costo_total,
               )}
+            </span>
+          </div>
+
+          <div className="entregas-success-actions">
+            <button
+              type="button"
+              className="entregas-annul-trigger"
+              disabled={anulando}
+              onClick={() => {
+                setMostrarAnulacion(true);
+                setError(null);
+              }}
+            >
+              <IconAnular size={16} />
+
+              Anular entrega
+            </button>
+
+            <button
+              type="button"
+              onClick={nuevaEntrega}
+            >
+              Nueva entrega
+            </button>
+          </div>
+        </div>
+      )}
+
+      {entregaRegistrada
+        && !entregaAnulada
+        && mostrarAnulacion && (
+          <div className="entregas-annul-panel">
+            <div className="entregas-annul-heading">
+              <IconAnular size={20} />
+
+              <div>
+                <strong>
+                  Anular entrega
+                </strong>
+
+                <span>
+                  El movimiento se conservar? en el historial y el stock se restaurar? automáticamente.
+                </span>
+              </div>
+            </div>
+
+            <label>
+              <span>
+                Motivo de anulación *
+              </span>
+
+              <textarea
+                rows={3}
+                maxLength={500}
+                value={motivoAnulacion}
+                placeholder="Ej.: Se digitó una cantidad incorrecta."
+                disabled={anulando}
+                onChange={(event) =>
+                  setMotivoAnulacion(
+                    event.target.value,
+                  )
+                }
+              />
+            </label>
+
+            <div className="entregas-annul-actions">
+              <button
+                type="button"
+                disabled={anulando}
+                onClick={() => {
+                  setMostrarAnulacion(false);
+                  setMotivoAnulacion("");
+                }}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="danger"
+                disabled={
+                  anulando
+                  || motivoAnulacion.trim().length < 5
+                }
+                onClick={() =>
+                  void confirmarAnulacionEntrega()
+                }
+              >
+                <IconAnular size={17} />
+
+                {anulando
+                  ? "Anulando..."
+                  : "Confirmar anulación"}
+              </button>
+            </div>
+          </div>
+        )}
+
+      {entregaAnulada && (
+        <div className="entregas-annulled">
+          <IconAnular size={20} />
+
+          <div>
+            <strong>
+              Entrega anulada ? stock restaurado
+            </strong>
+
+            <span>
+              Movimiento #
+              {entregaAnulada.movimiento_id}
+              {" ? "}
+              Motivo: {entregaAnulada.motivo}
             </span>
           </div>
 

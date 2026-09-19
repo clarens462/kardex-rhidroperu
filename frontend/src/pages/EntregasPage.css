@@ -819,3 +819,182 @@ button:hover {
 .entregas-line > div > small {
   font-size: var(--font-sm);
 }
+
+
+/* ANULACION DE ENTREGA */
+
+.entregas-success-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+}
+
+.entregas-success-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.entregas-success-actions
+.entregas-annul-trigger {
+  border-color: #e0bcbc;
+  color: #9a4545;
+}
+
+.entregas-success-actions
+.entregas-annul-trigger:hover {
+  background: #fff6f6;
+}
+
+.entregas-annul-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e4c7c7;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+.entregas-annul-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #8f4646;
+}
+
+.entregas-annul-heading > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.entregas-annul-heading > div {
+  display: grid;
+  gap: 3px;
+}
+
+.entregas-annul-heading span {
+  color: #756767;
+  font-size: var(--font-sm);
+}
+
+.entregas-annul-panel > label {
+  display: grid;
+  gap: 6px;
+  color: #42505c;
+  font-size: var(--font-sm);
+  font-weight: 700;
+}
+
+.entregas-annul-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid #d7dfe5;
+  border-radius: 8px;
+  background: #fff;
+  color: #263744;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+}
+
+.entregas-annul-panel textarea:focus {
+  border-color: #b77777;
+  box-shadow: 0 0 0 3px rgb(154 69 69 / 10%);
+}
+
+.entregas-annul-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.entregas-annul-actions button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid #d4dde3;
+  border-radius: 8px;
+  background: #fff;
+  color: #455663;
+  font-size: var(--font-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.entregas-annul-actions .danger {
+  border-color: #a94e4e;
+  background: #a94e4e;
+  color: #fff;
+}
+
+.entregas-annul-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.entregas-annulled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #e5d4b2;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #775d2f;
+  font-size: var(--font-sm);
+}
+
+.entregas-annulled > svg {
+  flex: 0 0 auto;
+}
+
+.entregas-annulled > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.entregas-annulled > button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d8c69f;
+  border-radius: 7px;
+  background: #fff;
+  color: #775d2f;
+  font-size: var(--font-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .entregas-success,
+  .entregas-annulled {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .entregas-success-actions {
+    width: 100%;
+  }
+
+  .entregas-success-actions button {
+    flex: 1;
+  }
+
+  .entregas-annul-actions {
+    flex-direction: column-reverse;
+  }
+
+  .entregas-annul-actions button {
+    width: 100%;
+  }
+}

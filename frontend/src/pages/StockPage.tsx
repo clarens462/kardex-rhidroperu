@@ -1,4 +1,4 @@
-﻿import {
+import {
   IconActualizar,
   IconAlmacen,
   IconAnterior,
@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import {
+  actualizarStockMinimo,
   obtenerAlmacenesStock,
   obtenerStock,
 } from "../api/stock";
@@ -45,6 +46,27 @@ function formatearCantidad(
 }
 
 
+function formatearMoneda(
+  valor: string | number,
+): string {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "S/ 0.00";
+  }
+
+  return new Intl.NumberFormat(
+    "es-PE",
+    {
+      style: "currency",
+      currency: "PEN",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  ).format(numero);
+}
+
+
 export function StockPage() {
   const [stock, setStock] =
     useState<StockListado | null>(null);
@@ -66,6 +88,11 @@ export function StockPage() {
     setSoloDisponibles,
   ] = useState(false);
 
+  const [
+    soloBajoMinimo,
+    setSoloBajoMinimo,
+  ] = useState(false);
+
   const [pagina, setPagina] =
     useState(1);
 
@@ -74,6 +101,15 @@ export function StockPage() {
 
   const [error, setError] =
     useState<string | null>(null);
+
+  const [editandoMinimo, setEditandoMinimo] =
+    useState<number | null>(null);
+
+  const [minimoInput, setMinimoInput] =
+    useState("");
+
+  const [guardandoMinimo, setGuardandoMinimo] =
+    useState(false);
 
 
   const cargarStock = useCallback(
@@ -90,6 +126,8 @@ export function StockPage() {
               almacen || undefined,
             solo_disponibles:
               soloDisponibles,
+            solo_bajo_minimo:
+              soloBajoMinimo,
             pagina,
             limite: LIMITE,
           });
@@ -108,6 +146,7 @@ export function StockPage() {
       buscar,
       almacen,
       soloDisponibles,
+      soloBajoMinimo,
       pagina,
     ],
   );
@@ -165,11 +204,74 @@ export function StockPage() {
   };
 
 
+  const abrirEdicionMinimo = (
+    stockId: number,
+    valor: string,
+  ) => {
+    setEditandoMinimo(stockId);
+
+    const numero = Number(valor);
+
+    setMinimoInput(
+      Number.isFinite(numero)
+        ? String(numero)
+        : "",
+    );
+  };
+
+
+  const cancelarEdicionMinimo = () => {
+    setEditandoMinimo(null);
+    setMinimoInput("");
+  };
+
+
+  const guardarStockMinimo = async (
+    stockId: number,
+  ) => {
+    const valor = Number(
+      minimoInput.replace(",", "."),
+    );
+
+    if (
+      !Number.isFinite(valor) ||
+      valor < 0
+    ) {
+      setError(
+        "El stock mínimo debe ser un número mayor o igual a cero.",
+      );
+      return;
+    }
+
+    setGuardandoMinimo(true);
+    setError(null);
+
+    try {
+      await actualizarStockMinimo(
+        stockId,
+        valor,
+      );
+
+      setEditandoMinimo(null);
+      setMinimoInput("");
+
+      await cargarStock();
+    } catch {
+      setError(
+        "No se pudo actualizar el stock mínimo.",
+      );
+    } finally {
+      setGuardandoMinimo(false);
+    }
+  };
+
+
   const limpiarFiltros = () => {
     setBuscarInput("");
     setBuscar("");
     setAlmacen("");
     setSoloDisponibles(false);
+    setSoloBajoMinimo(false);
     setPagina(1);
   };
 
@@ -211,6 +313,26 @@ export function StockPage() {
       </div>
 
       <section className="stock-summary">
+        <article className="stock-summary-card is-value">
+          <div className="stock-summary-icon">
+            <IconStockBuscar size={21} />
+          </div>
+
+          <div>
+            <span>Valor inventario</span>
+            <strong>
+              {stock
+                ? formatearMoneda(
+                    stock.valor_inventario,
+                  )
+                : "—"}
+            </strong>
+            <small>
+              Valorizado por lotes actuales
+            </small>
+          </div>
+        </article>
+
         <article className="stock-summary-card">
           <div className="stock-summary-icon">
             <IconStockBuscar size={21} />
@@ -221,6 +343,80 @@ export function StockPage() {
             <strong>
               {stock?.total ?? "—"}
             </strong>
+            <small>
+              Productos por almacén
+            </small>
+          </div>
+        </article>
+
+        <article className="stock-summary-card is-available">
+          <div className="stock-summary-icon">
+            <IconAlmacen size={21} />
+          </div>
+
+          <div>
+            <span>Productos con stock</span>
+            <strong>
+              {stock?.registros_con_disponibilidad ??
+                "—"}
+            </strong>
+            <small>
+              Existencia actual mayor a cero
+            </small>
+          </div>
+        </article>
+
+        <article className="stock-summary-card is-empty">
+          <div className="stock-summary-icon">
+            <IconAlmacen size={21} />
+          </div>
+
+          <div>
+            <span>Productos agotados</span>
+            <strong>
+              {stock?.registros_sin_disponibilidad ??
+                "—"}
+            </strong>
+            <small>
+              Sin existencia actual
+            </small>
+          </div>
+        </article>
+
+        <article className="stock-summary-card is-warning">
+          <div className="stock-summary-icon">
+            <IconStockBuscar size={21} />
+          </div>
+
+          <div>
+            <span>Bajo mínimo</span>
+            <strong>
+              {stock?.productos_bajo_minimo ??
+                "—"}
+            </strong>
+            <small>
+              Requieren revisión de reposición
+            </small>
+          </div>
+        </article>
+
+        <article className="stock-summary-card">
+          <div className="stock-summary-icon">
+            <IconStockBuscar size={21} />
+          </div>
+
+          <div>
+            <span>Unidades en inventario</span>
+            <strong>
+              {stock
+                ? formatearCantidad(
+                    stock.cantidad_total,
+                  )
+                : "—"}
+            </strong>
+            <small>
+              Existencia física total
+            </small>
           </div>
         </article>
 
@@ -234,6 +430,9 @@ export function StockPage() {
             <strong>
               {almacen || "Todos"}
             </strong>
+            <small>
+              Alcance del filtro actual
+            </small>
           </div>
         </article>
       </section>
@@ -292,7 +491,24 @@ export function StockPage() {
                 )
               }
             />
-            Solo disponibles
+            Solo con stock
+          </label>
+
+          <label className="stock-check stock-check-warning">
+            <input
+              type="checkbox"
+              checked={soloBajoMinimo}
+              onChange={(event) => {
+                setSoloBajoMinimo(
+                  event.target.checked,
+                );
+                setPagina(1);
+              }}
+            />
+
+            <span>
+              Requiere reposición
+            </span>
           </label>
 
           <button
@@ -310,6 +526,17 @@ export function StockPage() {
           </div>
         )}
 
+        <div className="stock-valuation-note">
+          <strong>
+            Valorización actual:
+          </strong>
+          {" "}
+          el costo promedio se calcula con
+          los lotes que conservan saldo y el
+          valor de stock corresponde a la
+          existencia física actual.
+        </div>
+
         <div className="stock-table-wrap">
           <table className="stock-table">
             <thead>
@@ -325,11 +552,27 @@ export function StockPage() {
                 </th>
 
                 <th className="stock-number">
-                  Reservado
+                  Cantidad actual
                 </th>
 
                 <th className="stock-number">
-                  Disponible
+                  Stock mínimo
+                </th>
+
+                <th>
+                  Estado
+                </th>
+
+                <th className="stock-number">
+                  Reposición
+                </th>
+
+                <th className="stock-number">
+                  Costo promedio
+                </th>
+
+                <th className="stock-number">
+                  Valor stock
                 </th>
               </tr>
             </thead>
@@ -338,7 +581,7 @@ export function StockPage() {
               {cargando ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={11}
                     className="stock-empty"
                   >
                     Cargando stock...
@@ -377,12 +620,6 @@ export function StockPage() {
                       )}
                     </td>
 
-                    <td className="stock-number">
-                      {formatearCantidad(
-                        item.reservado,
-                      )}
-                    </td>
-
                     <td
                       className={
                         "stock-number " +
@@ -390,7 +627,137 @@ export function StockPage() {
                       }
                     >
                       {formatearCantidad(
-                        item.disponible,
+                        item.cantidad,
+                      )}
+                    </td>
+
+                    <td className="stock-number">
+                      {editandoMinimo ===
+                      item.stock_id ? (
+                        <div className="stock-minimum-editor">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={minimoInput}
+                            autoFocus
+                            onFocus={(event) =>
+                              event.currentTarget.select()
+                            }
+                            onChange={(event) =>
+                              setMinimoInput(
+                                event.target.value,
+                              )
+                            }
+                            aria-label={
+                              `Stock mínimo de ${item.codigo}`
+                            }
+                          />
+
+                          <button
+                            type="button"
+                            disabled={guardandoMinimo}
+                            onClick={() =>
+                              void guardarStockMinimo(
+                                item.stock_id,
+                              )
+                            }
+                          >
+                            Guardar
+                          </button>
+
+                          <button
+                            type="button"
+                            className="is-cancel"
+                            disabled={guardandoMinimo}
+                            onClick={
+                              cancelarEdicionMinimo
+                            }
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="stock-minimum-button"
+                          onClick={() =>
+                            abrirEdicionMinimo(
+                              item.stock_id,
+                              item.stock_minimo,
+                            )
+                          }
+                        >
+                          {formatearCantidad(
+                            item.stock_minimo,
+                          )}
+                        </button>
+                      )}
+                    </td>
+
+                    <td>
+                      <span
+                        className={
+                          "stock-status " +
+                          (
+                            item.estado_stock ===
+                            "AGOTADO"
+                              ? "is-empty"
+                              : item.estado_stock ===
+                                  "BAJO_MINIMO"
+                                ? "is-warning"
+                                : "is-ok"
+                          )
+                        }
+                      >
+                        {item.estado_stock ===
+                        "AGOTADO"
+                          ? "Agotado"
+                          : item.estado_stock ===
+                              "BAJO_MINIMO"
+                            ? "Bajo mínimo"
+                            : "OK"}
+                      </span>
+
+                      {Number(
+                        item.faltante_minimo,
+                      ) > 0 && (
+                        <small className="stock-shortage">
+                          Faltan{" "}
+                          {formatearCantidad(
+                            item.faltante_minimo,
+                          )}{" "}
+                          para el mínimo
+                        </small>
+                      )}
+                    </td>
+
+                    <td className="stock-number">
+                      {Number(
+                        item.faltante_minimo,
+                      ) > 0 ? (
+                        <span className="stock-replenishment">
+                          Reponer{" "}
+                          {formatearCantidad(
+                            item.faltante_minimo,
+                          )}
+                        </span>
+                      ) : (
+                        <span className="stock-replenishment is-none">
+                          —
+                        </span>
+                      )}
+                    </td>
+
+                    <td className="stock-number stock-cost">
+                      {formatearMoneda(
+                        item.costo_promedio_actual,
+                      )}
+                    </td>
+
+                    <td className="stock-number stock-value">
+                      {formatearMoneda(
+                        item.valor_stock,
                       )}
                     </td>
                   </tr>
@@ -398,7 +765,7 @@ export function StockPage() {
               ) : (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={11}
                     className="stock-empty"
                   >
                     No se encontraron productos

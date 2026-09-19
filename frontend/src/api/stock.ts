@@ -1,7 +1,8 @@
-﻿import { api } from "./client";
+import { api } from "./client";
 import type {
   AlmacenStock,
   StockFiltros,
+  StockItem,
   StockListado,
 } from "../types/stock";
 
@@ -23,6 +24,22 @@ export async function obtenerAlmacenesStock(): Promise<
 > {
   const response = await api.get<AlmacenStock[]>(
     "/api/stock/almacenes",
+  );
+
+  return response.data;
+}
+
+
+
+export async function actualizarStockMinimo(
+  stockId: number,
+  stockMinimo: number,
+): Promise<StockItem> {
+  const response = await api.patch<StockItem>(
+    `/api/stock/${stockId}/minimo`,
+    {
+      stock_minimo: stockMinimo,
+    },
   );
 
   return response.data;

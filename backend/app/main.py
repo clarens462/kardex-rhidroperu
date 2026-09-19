@@ -32,6 +32,9 @@ from app.api.integridad import (
 from app.api.movimientos import (
     router as movimientos_router,
 )
+from app.api.reportes import (
+    router as reportes_router,
+)
 from app.api.proyectos import (
     router as proyectos_router,
 )
@@ -100,6 +103,9 @@ app.include_router(
 )
 app.include_router(
     movimientos_router
+)
+app.include_router(
+    reportes_router
 )
 app.include_router(
     proyectos_router

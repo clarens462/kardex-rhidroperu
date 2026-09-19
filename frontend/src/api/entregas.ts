@@ -1,6 +1,8 @@
 import { api } from "./client";
 
 import type {
+  EntregaAnular,
+  EntregaAnulacionRespuesta,
   EntregaCrear,
   EntregaRespuesta,
   EntregaStockListado,
@@ -50,6 +52,21 @@ export async function registrarEntrega(
   const response =
     await api.post<EntregaRespuesta>(
       "/api/entregas",
+      datos,
+    );
+
+  return response.data;
+}
+
+
+
+export async function anularEntrega(
+  movimientoId: number,
+  datos: EntregaAnular,
+): Promise<EntregaAnulacionRespuesta> {
+  const response =
+    await api.post<EntregaAnulacionRespuesta>(
+      `/api/entregas/${movimientoId}/anular`,
       datos,
     );
 

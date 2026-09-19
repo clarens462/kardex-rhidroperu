@@ -71,6 +71,7 @@ export {
 export {
   ClipboardCheck as IconSimular,
   CircleCheck as IconConfirmar,
+  Ban as IconAnular,
   Send as IconEnviar,
   Upload as IconSubir,
   Download as IconDescargar,

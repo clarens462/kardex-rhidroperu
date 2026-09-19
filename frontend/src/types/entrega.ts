@@ -88,3 +88,21 @@ export interface EntregaRespuesta {
 
   detalles: EntregaDetalleRespuesta[];
 }
+
+
+
+export interface EntregaAnular {
+  motivo: string;
+}
+
+export interface EntregaAnulacionRespuesta {
+  movimiento_id: number;
+  numero_documento: string | null;
+
+  estado: string;
+  motivo: string;
+
+  total_productos: number;
+  cantidad_reintegrada: string;
+  costo_total: string;
+}

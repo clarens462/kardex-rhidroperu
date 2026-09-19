@@ -86,3 +86,23 @@ class EntregaRespuesta(BaseModel):
     costo_total: Decimal
 
     detalles: list[EntregaDetalleRespuesta]
+
+
+class EntregaAnular(BaseModel):
+    motivo: str = Field(
+        min_length=5,
+        max_length=500,
+    )
+
+
+class EntregaAnulacionRespuesta(BaseModel):
+    movimiento_id: int
+    numero_documento: str | None
+
+    estado: str
+    motivo: str
+
+    total_productos: int
+
+    cantidad_reintegrada: Decimal
+    costo_total: Decimal

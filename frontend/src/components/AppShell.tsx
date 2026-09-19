@@ -113,6 +113,11 @@ const grupos: NavGroup[] = [
         path: "/almacen/movimientos",
         icon: IconMovimientos,
       },
+      {
+        label: "Reportes",
+        path: "/almacen/reportes",
+        icon: IconDashboard,
+      },
     ],
   },
   {

@@ -9,6 +9,9 @@ class MovimientoResumen(BaseModel):
     fecha: date
     tipo: str
 
+    almacen_codigo: str
+    almacen_nombre: str
+
     proyecto: str | None
     proveedor: str | None
 
@@ -135,3 +138,9 @@ class MovimientoCompleto(BaseModel):
     costo_total: Decimal
 
     detalles: list[MovimientoDetalleItem]
+
+
+class MovimientoProveedorCatalogo(BaseModel):
+    id: int
+    razon_social: str
+    estado: str

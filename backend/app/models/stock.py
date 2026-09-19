@@ -35,6 +35,10 @@ class StockAlmacen(Base):
             "reservado <= cantidad",
             name="ck_stock_reservado_no_supera_cantidad",
         ),
+        CheckConstraint(
+            "stock_minimo >= 0",
+            name="ck_stock_minimo",
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -67,6 +71,13 @@ class StockAlmacen(Base):
     )
 
     reservado: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4),
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+
+    stock_minimo: Mapped[Decimal] = mapped_column(
         Numeric(18, 4),
         nullable=False,
         default=0,

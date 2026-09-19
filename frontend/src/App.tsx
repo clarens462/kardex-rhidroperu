@@ -61,6 +61,29 @@ const EntregasPage = lazy(() =>
   ),
 );
 
+const DevolucionesPage = lazy(() =>
+  import("./pages/DevolucionesPage"),
+);
+
+
+const MovimientosPage = lazy(() =>
+  import("./pages/MovimientosPage").then(
+    (module) => ({
+      default: module.MovimientosPage,
+    }),
+  ),
+);
+
+
+const ReportesPage = lazy(() =>
+  import("./pages/ReportesPage").then(
+    (module) => ({
+      default: module.ReportesPage,
+    }),
+  ),
+);
+
+
 const DocumentosPage = lazy(() =>
   import("./pages/DocumentosPage").then(
     (module) => ({
@@ -127,10 +150,31 @@ function App() {
                 <Route
                   path="/almacen/movimientos"
                   element={
-                    <ModulePlaceholder
-                      title="Movimientos"
-                      description="Historial trazable de operaciones de almacén."
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="screen-center">
+                          <div className="loader" />
+                          <p>Cargando movimientos...</p>
+                        </div>
+                      }
+                    >
+                      <MovimientosPage />
+                    </Suspense>
+                  }
+                />
+
+                <Route
+                  path="/almacen/reportes"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <ReportesPage />
+                    </Suspense>
                   }
                 />
               </Route>
@@ -178,10 +222,15 @@ function App() {
                 <Route
                   path="/almacen/devoluciones"
                   element={
-                    <ModulePlaceholder
-                      title="Devoluciones"
-                      description="Registro de devoluciones y retorno de stock."
-                    />
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <DevolucionesPage />
+                    </Suspense>
                   }
                 />
               </Route>
