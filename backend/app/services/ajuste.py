@@ -75,6 +75,7 @@ def _obtener_almacen(
     permitidos = {
         "ALM-001",
         "HSE-EPP",
+        "HSE-BOT",
     }
 
     if (
@@ -86,7 +87,7 @@ def _obtener_almacen(
             detail=(
                 "El ajuste de inventario solo "
                 "esta habilitado para ALM-001 "
-                "y HSE-EPP."
+                "y HSE-EPP y HSE-BOT."
             ),
         )
 

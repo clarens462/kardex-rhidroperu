@@ -944,3 +944,217 @@ def intentar_encolar_entrega_epp(
         inventario,
         almacen,
     )
+
+def intentar_encolar_reposicion_hse(
+    db,
+    *,
+    datos,
+    usuario_id: int,
+    usuario_rol: str,
+):
+    from decimal import Decimal
+
+    from fastapi import HTTPException
+    from sqlalchemy import select
+
+    from app.models.almacen import Almacen
+    from app.models.inventario_fisico import (
+        OperacionPendienteInventario,
+    )
+    from app.services.inventario_fisico import (
+        buscar_inventario_activo_por_almacen,
+        encolar_operacion_pendiente,
+    )
+    from app.services.reposicion_hse import (
+        obtener_estado_reposicion_hse,
+    )
+
+    rol = usuario_rol.strip().upper()
+
+    if rol not in {
+        "ADMIN",
+        "HSE",
+    }:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Solo HSE o Administracion "
+                "pueden registrar reposiciones."
+            ),
+        )
+
+    estado = obtener_estado_reposicion_hse(
+        db=db,
+        inspeccion_detalle_id=(
+            datos.inspeccion_detalle_id
+        ),
+    )
+
+    almacen_por_tipo = {
+        "BOTIQUIN": "HSE-BOT",
+        "KIT_ANTIDERRAME": "HSE-KIT",
+    }
+
+    almacen_codigo = almacen_por_tipo.get(
+        estado.activo_tipo
+    )
+
+    if almacen_codigo is None:
+        return None
+
+    almacen = db.scalar(
+        select(Almacen)
+        .where(
+            Almacen.codigo == almacen_codigo
+        )
+        .with_for_update()
+    )
+
+    if almacen is None:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                f"No existe el almacen "
+                f"{almacen_codigo}."
+            ),
+        )
+
+    if not almacen.activo:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"El almacen {almacen_codigo} "
+                "esta inactivo."
+            ),
+        )
+
+    inventario = (
+        buscar_inventario_activo_por_almacen(
+            db,
+            almacen.id,
+        )
+    )
+
+    if inventario is None:
+        return None
+
+    pendiente_real = Decimal(
+        estado.cantidad_pendiente
+    )
+
+    operaciones = db.scalars(
+        select(
+            OperacionPendienteInventario
+        )
+        .where(
+            OperacionPendienteInventario.inventario_id
+            == inventario.id,
+            OperacionPendienteInventario.tipo
+            == "REPOSICION_HSE",
+            OperacionPendienteInventario.estado.in_(
+                (
+                    "PENDIENTE",
+                    "APLICANDO",
+                    "ERROR",
+                )
+            ),
+        )
+        .order_by(
+            OperacionPendienteInventario.id
+        )
+    ).all()
+
+    reservado = Decimal("0")
+
+    for operacion in operaciones:
+        payload = operacion.payload or {}
+
+        try:
+            detalle_id = int(
+                payload.get(
+                    "inspeccion_detalle_id"
+                )
+            )
+        except (
+            TypeError,
+            ValueError,
+        ):
+            continue
+
+        if (
+            detalle_id
+            != datos.inspeccion_detalle_id
+        ):
+            continue
+
+        cantidad_payload = payload.get(
+            "cantidad"
+        )
+
+        if cantidad_payload is None:
+            reservado = pendiente_real
+            break
+
+        reservado += Decimal(
+            str(cantidad_payload)
+        )
+
+    disponible_necesidad = max(
+        pendiente_real - reservado,
+        Decimal("0"),
+    )
+
+    if disponible_necesidad <= 0:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La necesidad de reposicion ya "
+                "esta cubierta por operaciones "
+                "pendientes del inventario."
+            ),
+        )
+
+    cantidad_solicitada = (
+        Decimal(datos.cantidad)
+        if datos.cantidad is not None
+        else disponible_necesidad
+    )
+
+    if (
+        cantidad_solicitada
+        > disponible_necesidad
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La cantidad solicitada supera "
+                "el saldo disponible considerando "
+                "las reposiciones pendientes. "
+                f"Disponible: "
+                f"{disponible_necesidad}. "
+                f"Solicitado: "
+                f"{cantidad_solicitada}."
+            ),
+        )
+
+    pendiente = encolar_operacion_pendiente(
+        db,
+        inventario=inventario,
+        almacen_id=almacen.id,
+        tipo="REPOSICION_HSE",
+        fecha=datos.fecha,
+        usuario_id=usuario_id,
+        payload=datos.model_dump(
+            mode="json"
+        ),
+        tipo_documento=(
+            "REPOSICION_HSE"
+        ),
+        numero_documento=None,
+    )
+
+    return _respuesta_pendiente(
+        pendiente,
+        inventario,
+        almacen,
+    )

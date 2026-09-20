@@ -40,6 +40,8 @@ from app.services.inventario_fisico import (
 )
 from app.schemas.entrega_epp import EntregaEPPCrear
 from app.services.entrega_epp import registrar_entrega_epp
+from app.schemas.reposicion_hse import ReposicionHSECrear
+from app.services.reposicion_hse import registrar_reposicion_hse
 
 
 def _ahora() -> datetime:
@@ -315,13 +317,13 @@ def _aplicar_ajustes(
     # Los servicios actuales de ajuste trabajan
     # sobre ALM-001. Se protege explicitamente
     # hasta generalizar esos servicios para HSE.
-    if almacen.codigo not in {"ALM-001", "HSE-EPP"}:
+    if almacen.codigo not in {"ALM-001", "HSE-EPP", "HSE-BOT"}:
         raise HTTPException(
             status_code=409,
             detail=(
                 "El cierre automatico con ajustes "
                 "esta habilitado por ahora para "
-                "ALM-001 y HSE-EPP."
+                "ALM-001, HSE-EPP y HSE-BOT."
             ),
         )
 
@@ -483,6 +485,37 @@ def _aplicar_operacion_pendiente(
                 usuario_rol=usuario.rol,
             )
 
+        elif pendiente.tipo == "REPOSICION_HSE":
+            datos = (
+                ReposicionHSECrear.model_validate(
+                    pendiente.payload
+                )
+            )
+
+            usuario = db.get(
+                Usuario,
+                pendiente.usuario_id,
+            )
+
+            if usuario is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "El usuario que registro "
+                        "la reposicion HSE pendiente "
+                        "ya no existe."
+                    ),
+                )
+
+            respuesta = registrar_reposicion_hse(
+                db=db,
+                datos=datos,
+                usuario_id=(
+                    pendiente.usuario_id
+                ),
+                usuario_rol=usuario.rol,
+            )
+
         elif pendiente.tipo == "ENTREGA":
             datos = EntregaCrear.model_validate(
                 pendiente.payload
@@ -551,6 +584,11 @@ def _liberar_cola(
                     OperacionPendienteInventario.tipo
                     == "COMPRA",
                     1,
+                ),
+                (
+                    OperacionPendienteInventario.tipo
+                    == "REPOSICION_HSE",
+                    2,
                 ),
                 (
                     OperacionPendienteInventario.tipo

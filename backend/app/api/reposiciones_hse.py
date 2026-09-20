@@ -24,6 +24,8 @@ from app.services.reposicion_hse import (
     obtener_estado_reposicion_hse,
     registrar_reposicion_hse,
 )
+from app.schemas.inventario_fisico import OperacionPendienteInventarioRespuesta
+from app.services.cola_inventario import intentar_encolar_reposicion_hse
 
 
 router = APIRouter(
@@ -39,7 +41,10 @@ router = APIRouter(
 
 @router.post(
     "",
-    response_model=ReposicionHSERespuesta,
+    response_model=(
+        ReposicionHSERespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
     status_code=201,
 )
 def crear_reposicion_hse(
@@ -55,6 +60,19 @@ def crear_reposicion_hse(
     ),
 ):
     try:
+        pendiente = (
+            intentar_encolar_reposicion_hse(
+                db=db,
+                datos=datos,
+                usuario_id=usuario.id,
+                usuario_rol=usuario.rol,
+            )
+        )
+
+        if pendiente is not None:
+            db.commit()
+            return pendiente
+
         respuesta = registrar_reposicion_hse(
             db=db,
             datos=datos,

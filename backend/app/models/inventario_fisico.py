@@ -292,7 +292,7 @@ class OperacionPendienteInventario(Base):
                 "'COMPRA', "
                 "'ENTREGA', "
                 "'DEVOLUCION', "
-                "'ENTREGA_EPP'"
+                "'ENTREGA_EPP', 'REPOSICION_HSE'"
                 ")"
             ),
             name="ck_op_pend_inv_tipo",
