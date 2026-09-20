@@ -5,6 +5,10 @@ import {
 } from "react";
 
 import {
+  useLocation,
+} from "react-router-dom";
+
+import {
   analizarInventarioFisico,
   cancelarInventarioFisico,
   cerrarInventarioFisico,
@@ -306,6 +310,18 @@ function imprimirChecklist(
 
 
 export default function InventarioFisicoPage() {
+  const location = useLocation();
+
+  const esContextoHse =
+    location.pathname.startsWith(
+      "/hse/",
+    );
+
+  const almacenCodigo =
+    esContextoHse
+      ? "HSE-EPP"
+      : "ALM-001";
+
   const [
     inventarios,
     setInventarios,
@@ -448,7 +464,7 @@ export default function InventarioFisicoPage() {
       try {
         const resultado =
           await listarInventariosFisicos({
-            almacen_codigo: "ALM-001",
+            almacen_codigo: almacenCodigo,
           });
 
         setInventarios(resultado.items);
@@ -596,7 +612,7 @@ export default function InventarioFisicoPage() {
 
       const continuar = window.confirm(
         "Al iniciar el ajuste se congelará el stock actual "
-        + "de ALM-001 para compararlo con el conteo físico. "
+        + "de " + almacenCodigo + " para compararlo con el conteo físico. "
         + "Las operaciones registradas durante el proceso "
         + "se aplicarán automáticamente al finalizar. "
         + "¿Deseas continuar?",
@@ -613,7 +629,7 @@ export default function InventarioFisicoPage() {
       try {
         const creado =
           await crearInventarioFisico({
-            almacen_codigo: "ALM-001",
+            almacen_codigo: almacenCodigo,
             fecha_ajuste: fechaAjuste,
             responsable_nombre:
               responsableLimpio,
@@ -1049,8 +1065,7 @@ export default function InventarioFisicoPage() {
       <header className="inventario-heading">
         <div>
           <span className="inventario-eyebrow">
-            ALMACÉN
-          </span>
+            {esContextoHse ? "HSE" : "ALMACÉN"}</span>
 
           <h1>Ajuste de inventario</h1>
 
@@ -1139,7 +1154,7 @@ export default function InventarioFisicoPage() {
         {hayAjusteActivo && (
           <p className="ajuste-active-note">
             Ya existe un ajuste de inventario
-            en curso para ALM-001.
+            en curso para {almacenCodigo}.
           </p>
         )}
       </section>

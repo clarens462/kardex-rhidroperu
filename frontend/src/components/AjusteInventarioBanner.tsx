@@ -33,13 +33,32 @@ export function AjusteInventarioBanner() {
       "/almacen/",
     );
 
+  const esPaginaHse =
+    location.pathname.startsWith(
+      "/hse/",
+    );
+
+  const almacenCodigo =
+    esPaginaHse
+      ? "HSE-EPP"
+      : esPaginaAlmacen
+        ? "ALM-001"
+        : null;
+
+  const rutaAjuste =
+    esPaginaHse
+      ? "/hse/inventario-fisico"
+      : esPaginaAlmacen
+        ? "/almacen/inventario-fisico"
+        : null;
+
   const esPaginaAjuste =
-    location.pathname
-    === "/almacen/inventario-fisico";
+    rutaAjuste !== null
+    && location.pathname === rutaAjuste;
 
   useEffect(() => {
     if (
-      !esPaginaAlmacen
+      almacenCodigo === null
       || esPaginaAjuste
     ) {
       setActivo(null);
@@ -52,7 +71,7 @@ export function AjusteInventarioBanner() {
       try {
         const respuesta =
           await listarInventariosFisicos({
-            almacen_codigo: "ALM-001",
+            almacen_codigo: almacenCodigo,
           });
 
         if (!vigente) {
@@ -88,7 +107,7 @@ export function AjusteInventarioBanner() {
       window.clearInterval(timer);
     };
   }, [
-    esPaginaAlmacen,
+    almacenCodigo,
     esPaginaAjuste,
     location.pathname,
   ]);
@@ -103,7 +122,7 @@ export function AjusteInventarioBanner() {
       role="status"
     >
       <strong>
-        Almacén en ajuste de inventario
+        {"Almacén en ajuste de inventario"}
       </strong>
 
       <span>
@@ -111,10 +130,21 @@ export function AjusteInventarioBanner() {
         {" · "}
         {activo.responsable_nombre}
         {". "}
-        Las compras, entregas y devoluciones
-        registradas durante este proceso
-        quedarán pendientes y se aplicarán
-        automáticamente al finalizar el ajuste.
+        {esPaginaHse
+          ? (
+            "Las compras y entregas EPP "
+            + "registradas durante este proceso "
+            + "quedarán pendientes y se "
+            + "aplicarán automáticamente "
+            + "al finalizar el ajuste."
+          )
+          : (
+            "Las compras, entregas y devoluciones "
+            + "registradas durante este proceso "
+            + "quedarán pendientes y se "
+            + "aplicarán automáticamente "
+            + "al finalizar el ajuste."
+          )}
       </span>
     </div>
   );

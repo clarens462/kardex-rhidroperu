@@ -153,6 +153,11 @@ const grupos: NavGroup[] = [
         icon: IconEpp,
       },
       {
+        label: "Ajuste de inventario",
+        path: "/hse/inventario-fisico",
+        icon: IconStockEvolucion,
+      },
+      {
         label: "Trabajadores",
         path: "/hse/trabajadores",
         icon: IconTrabajadores,

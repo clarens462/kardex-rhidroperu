@@ -286,6 +286,21 @@ function App() {
                 }
               >
                 <Route
+                  path="/hse/inventario-fisico"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <InventarioFisicoPage />
+                    </Suspense>
+                  }
+                />
+
+                <Route
                   path="/hse/epp"
                   element={
                     <ModulePlaceholder
