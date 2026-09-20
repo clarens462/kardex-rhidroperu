@@ -960,6 +960,7 @@ def encolar_operacion_pendiente(
         "COMPRA",
         "ENTREGA",
         "DEVOLUCION",
+        "ENTREGA_EPP",
     ):
         raise ValueError(
             "Tipo de operacion pendiente invalido."

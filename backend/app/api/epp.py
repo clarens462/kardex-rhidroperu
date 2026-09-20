@@ -38,6 +38,8 @@ from app.services.entrega_epp import (
 from app.services.historial_epp import (
     listar_historial_epp_trabajador,
 )
+from app.schemas.inventario_fisico import OperacionPendienteInventarioRespuesta
+from app.services.cola_inventario import intentar_encolar_entrega_epp
 
 
 router = APIRouter(
@@ -53,7 +55,10 @@ router = APIRouter(
 
 @router.post(
     "/entregas",
-    response_model=EntregaEPPRespuesta,
+    response_model=(
+        EntregaEPPRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
     status_code=201,
 )
 def crear_entrega_epp(
@@ -69,6 +74,17 @@ def crear_entrega_epp(
     ),
 ):
     try:
+        pendiente = intentar_encolar_entrega_epp(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+
+        if pendiente is not None:
+            db.commit()
+            return pendiente
+
         respuesta = registrar_entrega_epp(
             db=db,
             datos=datos,

@@ -28,6 +28,7 @@ from app.services.inventario_fisico import (
     buscar_inventario_activo_por_almacen,
     encolar_operacion_pendiente,
 )
+from app.schemas.entrega_epp import EntregaEPPCrear
 
 
 def _bloquear_almacen(
@@ -648,6 +649,294 @@ def intentar_encolar_devolucion(
         proyecto_id=proyecto.id,
         tipo_documento=tipo_documento,
         numero_documento=numero_documento,
+    )
+
+    return _respuesta_pendiente(
+        pendiente,
+        inventario,
+        almacen,
+    )
+
+
+def intentar_encolar_entrega_epp(
+    db: Session,
+    *,
+    datos: EntregaEPPCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> (
+    OperacionPendienteInventarioRespuesta
+    | None
+):
+    from app.models.movimiento import (
+        Movimiento,
+    )
+    from app.models.producto import (
+        Producto,
+    )
+    from app.models.producto_epp import (
+        ProductoEPP,
+    )
+    from app.models.proyecto import (
+        Proyecto,
+    )
+    from app.models.trabajador import (
+        Trabajador,
+    )
+
+    rol = (
+        usuario_rol.strip().upper()
+    )
+
+    if rol not in {
+        "ADMIN",
+        "HSE",
+    }:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Solo HSE o Administracion "
+                "pueden registrar entregas "
+                "de EPP."
+            ),
+        )
+
+    almacen = _bloquear_almacen(
+        db,
+        "HSE-EPP",
+    )
+
+    inventario = (
+        buscar_inventario_activo_por_almacen(
+            db,
+            almacen.id,
+        )
+    )
+
+    if inventario is None:
+        return None
+
+    trabajador = db.scalar(
+        select(Trabajador)
+        .where(
+            Trabajador.id
+            == datos.trabajador_id
+        )
+    )
+
+    if trabajador is None:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Trabajador no encontrado."
+            ),
+        )
+
+    if not trabajador.activo:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "El trabajador esta inactivo."
+            ),
+        )
+
+    if datos.proyecto_id is not None:
+        proyecto = db.scalar(
+            select(Proyecto)
+            .where(
+                Proyecto.id
+                == datos.proyecto_id
+            )
+        )
+
+        if proyecto is None:
+            raise HTTPException(
+                status_code=404,
+                detail=(
+                    "Proyecto no encontrado."
+                ),
+            )
+
+        if (
+            proyecto.estado.upper()
+            != "ACTIVO"
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "El proyecto esta inactivo."
+                ),
+            )
+
+    ids_producto_epp = [
+        item.producto_epp_id
+        for item in datos.detalles
+    ]
+
+    if (
+        len(ids_producto_epp)
+        != len(
+            set(ids_producto_epp)
+        )
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "No puede repetirse el "
+                "mismo producto EPP dentro "
+                "de una entrega."
+            ),
+        )
+
+    for producto_epp_id in (
+        ids_producto_epp
+    ):
+        producto_epp = db.scalar(
+            select(ProductoEPP)
+            .where(
+                ProductoEPP.id
+                == producto_epp_id
+            )
+        )
+
+        if (
+            producto_epp is None
+            or not producto_epp.activo
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Producto EPP "
+                    f"{producto_epp_id} "
+                    "no existe o esta "
+                    "inactivo."
+                ),
+            )
+
+        producto = db.scalar(
+            select(Producto)
+            .where(
+                Producto.id
+                == producto_epp.producto_id
+            )
+        )
+
+        if (
+            producto is None
+            or not producto.activo
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "El producto base del "
+                    "EPP no existe o esta "
+                    "inactivo."
+                ),
+            )
+
+    tipo_documento = (
+        datos.tipo_documento
+        .strip()
+        .upper()
+    )
+
+    numero_documento = (
+        datos.numero_documento.strip()
+        if datos.numero_documento
+        and datos.numero_documento.strip()
+        else None
+    )
+
+    if numero_documento is not None:
+        confirmado = db.scalar(
+            select(Movimiento.id)
+            .where(
+                Movimiento.tipo
+                == "ENTREGA",
+                Movimiento.almacen_id
+                == almacen.id,
+                Movimiento.tipo_documento
+                == tipo_documento,
+                Movimiento.numero_documento
+                == numero_documento,
+                Movimiento.estado
+                == "CONFIRMADO",
+            )
+            .limit(1)
+        )
+
+        if confirmado is not None:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ya existe una entrega "
+                    "EPP confirmada con ese "
+                    "documento."
+                ),
+            )
+
+        pendiente_existente = (
+            db.scalar(
+                select(
+                    OperacionPendienteInventario.id
+                )
+                .where(
+                    OperacionPendienteInventario.almacen_id
+                    == almacen.id,
+                    OperacionPendienteInventario.tipo
+                    == "ENTREGA_EPP",
+                    OperacionPendienteInventario.estado.in_(
+                        (
+                            "PENDIENTE",
+                            "APLICANDO",
+                            "ERROR",
+                        )
+                    ),
+                    OperacionPendienteInventario.tipo_documento
+                    == tipo_documento,
+                    OperacionPendienteInventario.numero_documento
+                    == numero_documento,
+                )
+                .limit(1)
+            )
+        )
+
+        if (
+            pendiente_existente
+            is not None
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Ya existe una entrega "
+                    "EPP pendiente con ese "
+                    "documento."
+                ),
+            )
+
+    pendiente = (
+        encolar_operacion_pendiente(
+            db,
+            inventario=inventario,
+            almacen_id=almacen.id,
+            tipo="ENTREGA_EPP",
+            fecha=datos.fecha,
+            usuario_id=usuario_id,
+            payload=(
+                datos.model_dump(
+                    mode="json"
+                )
+            ),
+            proyecto_id=(
+                datos.proyecto_id
+            ),
+            tipo_documento=(
+                tipo_documento
+            ),
+            numero_documento=(
+                numero_documento
+            ),
+        )
     )
 
     return _respuesta_pendiente(

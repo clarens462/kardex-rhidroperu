@@ -38,6 +38,8 @@ from app.services.integridad import validar_integridad_kardex
 from app.services.inventario_fisico import (
     _inventario_a_dict,
 )
+from app.schemas.entrega_epp import EntregaEPPCrear
+from app.services.entrega_epp import registrar_entrega_epp
 
 
 def _ahora() -> datetime:
@@ -313,14 +315,13 @@ def _aplicar_ajustes(
     # Los servicios actuales de ajuste trabajan
     # sobre ALM-001. Se protege explicitamente
     # hasta generalizar esos servicios para HSE.
-    if almacen.codigo != "ALM-001":
+    if almacen.codigo not in {"ALM-001", "HSE-EPP"}:
         raise HTTPException(
             status_code=409,
             detail=(
                 "El cierre automatico con ajustes "
                 "esta habilitado por ahora para "
-                "ALM-001. Los inventarios HSE "
-                "se habilitaran en el siguiente paso."
+                "ALM-001 y HSE-EPP."
             ),
         )
 
@@ -359,6 +360,7 @@ def _aplicar_ajustes(
                     detalles=positivos,
                 ),
                 usuario_id=usuario_id,
+                almacen_codigo=almacen.codigo,
             )
         )
 
@@ -386,6 +388,7 @@ def _aplicar_ajustes(
                     detalles=negativos,
                 ),
                 usuario_id=usuario_id,
+                almacen_codigo=almacen.codigo,
             )
         )
 
@@ -446,6 +449,37 @@ def _aplicar_operacion_pendiente(
                 db=db,
                 datos=datos,
                 usuario_id=pendiente.usuario_id,
+                usuario_rol=usuario.rol,
+            )
+
+        elif pendiente.tipo == "ENTREGA_EPP":
+            datos = (
+                EntregaEPPCrear.model_validate(
+                    pendiente.payload
+                )
+            )
+
+            usuario = db.get(
+                Usuario,
+                pendiente.usuario_id,
+            )
+
+            if usuario is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "El usuario que registro "
+                        "la entrega EPP pendiente "
+                        "ya no existe."
+                    ),
+                )
+
+            respuesta = registrar_entrega_epp(
+                db=db,
+                datos=datos,
+                usuario_id=(
+                    pendiente.usuario_id
+                ),
                 usuario_rol=usuario.rol,
             )
 
@@ -520,13 +554,18 @@ def _liberar_cola(
                 ),
                 (
                     OperacionPendienteInventario.tipo
-                    == "ENTREGA",
+                    == "ENTREGA_EPP",
                     2,
                 ),
                 (
                     OperacionPendienteInventario.tipo
-                    == "DEVOLUCION",
+                    == "ENTREGA",
                     3,
+                ),
+                (
+                    OperacionPendienteInventario.tipo
+                    == "DEVOLUCION",
+                    4,
                 ),
                 else_=99,
             ),

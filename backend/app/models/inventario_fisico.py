@@ -291,7 +291,8 @@ class OperacionPendienteInventario(Base):
                 "tipo IN ("
                 "'COMPRA', "
                 "'ENTREGA', "
-                "'DEVOLUCION'"
+                "'DEVOLUCION', "
+                "'ENTREGA_EPP'"
                 ")"
             ),
             name="ck_op_pend_inv_tipo",

@@ -66,30 +66,46 @@ def _costo(valor: Any) -> Decimal:
 
 def _obtener_almacen(
     db: Session,
+    codigo: str = "ALM-001",
 ) -> Almacen:
+    codigo_normalizado = (
+        codigo.strip().upper()
+    )
+
+    permitidos = {
+        "ALM-001",
+        "HSE-EPP",
+    }
+
+    if (
+        codigo_normalizado
+        not in permitidos
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "El ajuste de inventario solo "
+                "esta habilitado para ALM-001 "
+                "y HSE-EPP."
+            ),
+        )
+
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == CODIGO_ALMACEN
+            Almacen.codigo
+            == codigo_normalizado,
+            Almacen.activo.is_(True),
         )
+        .with_for_update()
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=409,
+            status_code=404,
             detail=(
-                f"No existe el almacén "
-                f"{CODIGO_ALMACEN}."
-            ),
-        )
-
-    if not almacen.activo:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                f"El almacén "
-                f"{CODIGO_ALMACEN} "
-                f"se encuentra inactivo."
+                f"Almacen {codigo_normalizado} "
+                "no encontrado o inactivo."
             ),
         )
 
@@ -314,6 +330,7 @@ def registrar_ajuste_positivo(
     db: Session,
     datos: Any,
     usuario_id: int,
+    almacen_codigo: str = "ALM-001",
 ):
     """
     Registra un AJUSTE_POSITIVO.
@@ -336,7 +353,8 @@ def registrar_ajuste_positivo(
     )
 
     almacen = _obtener_almacen(
-        db
+        db,
+        almacen_codigo,
     )
 
     numero_documento = (
@@ -674,6 +692,7 @@ def registrar_ajuste_negativo(
     db: Session,
     datos: Any,
     usuario_id: int,
+    almacen_codigo: str = "ALM-001",
 ):
     """
     Registra un AJUSTE_NEGATIVO.
@@ -693,7 +712,8 @@ def registrar_ajuste_negativo(
     )
 
     almacen = _obtener_almacen(
-        db
+        db,
+        almacen_codigo,
     )
 
     numero_documento = (
