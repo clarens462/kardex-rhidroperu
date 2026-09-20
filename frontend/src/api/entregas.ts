@@ -6,6 +6,7 @@ import type {
   EntregaCrear,
   EntregaRespuesta,
   EntregaStockListado,
+  EntregaRegistroRespuesta,
 } from "../types/entrega";
 
 
@@ -48,9 +49,9 @@ export async function simularEntrega(
 
 export async function registrarEntrega(
   datos: EntregaCrear,
-): Promise<EntregaRespuesta> {
+): Promise<EntregaRegistroRespuesta> {
   const response =
-    await api.post<EntregaRespuesta>(
+    await api.post<EntregaRegistroRespuesta>(
       "/api/entregas",
       datos,
     );

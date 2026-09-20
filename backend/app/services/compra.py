@@ -1,3 +1,4 @@
+from app.services.cantidades import validar_cantidad_por_unidad
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -359,7 +360,11 @@ def registrar_compra(
             entrada.producto_id
         ]
 
-        cantidad = entrada.cantidad
+        cantidad = validar_cantidad_por_unidad(
+            entrada.cantidad,
+            producto.unidad,
+            codigo=producto.codigo,
+        )
         costo_unitario = entrada.costo_unitario
 
         costo_total = (

@@ -1,4 +1,4 @@
-﻿import {
+import {
   lazy,
   Suspense,
 } from "react";
@@ -63,6 +63,14 @@ const EntregasPage = lazy(() =>
 
 const DevolucionesPage = lazy(() =>
   import("./pages/DevolucionesPage"),
+);
+
+const AjustesPage = lazy(() =>
+  import("./pages/AjustesPage"),
+);
+
+const InventarioFisicoPage = lazy(() =>
+  import("./pages/InventarioFisicoPage"),
 );
 
 
@@ -147,6 +155,7 @@ function App() {
                   }
                 />
 
+
                 <Route
                   path="/almacen/movimientos"
                   element={
@@ -189,6 +198,22 @@ function App() {
                   />
                 }
               >
+
+                <Route
+                  path="/almacen/inventario-fisico"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <InventarioFisicoPage />
+                    </Suspense>
+                  }
+                />
+
                 <Route
                   path="/almacen/compras"
                   element={
@@ -230,6 +255,21 @@ function App() {
                       }
                     >
                       <DevolucionesPage />
+                    </Suspense>
+                  }
+                />
+
+                <Route
+                  path="/almacen/ajustes"
+                  element={
+                    <Suspense
+                      fallback={
+                        <div className="app-route-loading">
+                          Cargando...
+                        </div>
+                      }
+                    >
+                      <AjustesPage />
                     </Suspense>
                   }
                 />

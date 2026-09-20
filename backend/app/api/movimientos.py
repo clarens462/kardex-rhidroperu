@@ -62,8 +62,8 @@ def listar_movimientos(
         default=None,
         max_length=100,
         description=(
-            "Busca por documento, motivo, "
-            "observacion o usuario."
+            "Busca por documento, motivo, usuario, "
+            "codigo, producto o marca."
         ),
     ),
     tipo: str | None = Query(
@@ -115,10 +115,6 @@ def listar_movimientos(
 ):
     filtros = []
 
-    # =====================================================
-    # BUSQUEDA
-    # =====================================================
-
     if buscar:
         buscar = buscar.strip()
 
@@ -145,12 +141,17 @@ def listar_movimientos(
                     Movimiento.usuario_legacy.ilike(
                         patron
                     ),
+                    Producto.codigo.ilike(
+                        patron
+                    ),
+                    MovimientoDetalle.descripcion_snapshot.ilike(
+                        patron
+                    ),
+                    MovimientoDetalle.marca_snapshot.ilike(
+                        patron
+                    ),
                 )
             )
-
-    # =====================================================
-    # PROYECTO
-    # =====================================================
 
     if proyecto_id:
         filtros.append(
@@ -158,19 +159,11 @@ def listar_movimientos(
             == proyecto_id
         )
 
-    # =====================================================
-    # PROVEEDOR
-    # =====================================================
-
     if proveedor_id:
         filtros.append(
             Movimiento.proveedor_id
             == proveedor_id
         )
-
-    # =====================================================
-    # TIPO
-    # =====================================================
 
     if tipo:
         tipo = tipo.strip().upper()
@@ -179,10 +172,6 @@ def listar_movimientos(
             filtros.append(
                 Movimiento.tipo == tipo
             )
-
-    # =====================================================
-    # FECHAS
-    # =====================================================
 
     if fecha_desde:
         filtros.append(
@@ -196,38 +185,49 @@ def listar_movimientos(
             <= fecha_hasta
         )
 
-    # =====================================================
-    # TOTAL
-    # =====================================================
-
-    stmt_total = (
-        select(
-            func.count(
+    def aplicar_joins(stmt):
+        return (
+            stmt
+            .select_from(
+                MovimientoDetalle
+            )
+            .join(
+                Movimiento,
                 Movimiento.id
+                == MovimientoDetalle.movimiento_id,
+            )
+            .join(
+                Producto,
+                Producto.id
+                == MovimientoDetalle.producto_id,
+            )
+            .join(
+                Almacen,
+                Almacen.id
+                == Movimiento.almacen_id,
+            )
+            .outerjoin(
+                Proyecto,
+                Proyecto.id
+                == Movimiento.proyecto_id,
+            )
+            .outerjoin(
+                Proveedor,
+                Proveedor.id
+                == Movimiento.proveedor_id,
+            )
+            .outerjoin(
+                Usuario,
+                Usuario.id
+                == Movimiento.usuario_id,
             )
         )
-        .select_from(
-            Movimiento
-        )
-        .join(
-            Almacen,
-            Almacen.id
-            == Movimiento.almacen_id,
-        )
-        .outerjoin(
-            Proyecto,
-            Proyecto.id
-            == Movimiento.proyecto_id,
-        )
-        .outerjoin(
-            Proveedor,
-            Proveedor.id
-            == Movimiento.proveedor_id,
-        )
-        .outerjoin(
-            Usuario,
-            Usuario.id
-            == Movimiento.usuario_id,
+
+    stmt_total = aplicar_joins(
+        select(
+            func.count(
+                MovimientoDetalle.id
+            )
         )
     )
 
@@ -245,13 +245,12 @@ def listar_movimientos(
         or 0
     )
 
-    # =====================================================
-    # CONSULTA PRINCIPAL
-    # =====================================================
-
-    stmt = (
+    stmt = aplicar_joins(
         select(
             Movimiento.id,
+            MovimientoDetalle.id.label(
+                "detalle_id"
+            ),
             Movimiento.fecha,
             Movimiento.tipo,
 
@@ -265,7 +264,6 @@ def listar_movimientos(
             Proyecto.nombre.label(
                 "proyecto"
             ),
-
             Proveedor.razon_social.label(
                 "proveedor"
             ),
@@ -297,57 +295,39 @@ def listar_movimientos(
             Movimiento.estado,
             Movimiento.origen,
 
-            func.count(
-                MovimientoDetalle.id
-            ).label(
-                "productos"
+            MovimientoDetalle.producto_id,
+
+            Producto.codigo.label(
+                "codigo"
             ),
 
-            func.coalesce(
-                func.sum(
-                    MovimientoDetalle.cantidad
-                ),
-                0,
-            ).label(
-                "cantidad_total"
+            MovimientoDetalle.descripcion_snapshot.label(
+                "descripcion"
             ),
 
-            func.coalesce(
-                func.sum(
-                    MovimientoDetalle.costo_total
-                ),
-                0,
-            ).label(
+            MovimientoDetalle.marca_snapshot.label(
+                "marca"
+            ),
+
+            MovimientoDetalle.unidad_snapshot.label(
+                "unidad"
+            ),
+
+            MovimientoDetalle.cantidad.label(
+                "cantidad"
+            ),
+
+            MovimientoDetalle.costo_unitario.label(
+                "costo_unitario"
+            ),
+
+            MovimientoDetalle.costo_total.label(
                 "costo_total"
             ),
-        )
-        .select_from(
-            Movimiento
-        )
-        .join(
-            Almacen,
-            Almacen.id
-            == Movimiento.almacen_id,
-        )
-        .outerjoin(
-            Proyecto,
-            Proyecto.id
-            == Movimiento.proyecto_id,
-        )
-        .outerjoin(
-            Proveedor,
-            Proveedor.id
-            == Movimiento.proveedor_id,
-        )
-        .outerjoin(
-            Usuario,
-            Usuario.id
-            == Movimiento.usuario_id,
-        )
-        .join(
-            MovimientoDetalle,
-            MovimientoDetalle.movimiento_id
-            == Movimiento.id,
+
+            MovimientoDetalle.metodo_valorizacion.label(
+                "metodo_valorizacion"
+            ),
         )
     )
 
@@ -358,21 +338,10 @@ def listar_movimientos(
 
     stmt = (
         stmt
-        .group_by(
-            Movimiento.id,
-            Movimiento.usuario_legacy,
-            Almacen.codigo,
-            Almacen.nombre,
-            Proyecto.nombre,
-            Proveedor.razon_social,
-            Usuario.id,
-            Usuario.username,
-            Usuario.nombre,
-            Usuario.rol,
-        )
         .order_by(
             Movimiento.fecha.desc(),
             Movimiento.id.desc(),
+            MovimientoDetalle.id.asc(),
         )
         .offset(
             (pagina - 1)
@@ -383,72 +352,65 @@ def listar_movimientos(
         )
     )
 
-    filas = (
-        db.execute(
-            stmt
-        ).all()
-    )
+    filas = db.execute(stmt).all()
 
-    items = []
+    items = [
+        MovimientoResumen(
+            id=fila.id,
+            detalle_id=fila.detalle_id,
 
-    for fila in filas:
+            fecha=fila.fecha,
+            tipo=fila.tipo,
 
-        items.append(
-            MovimientoResumen(
-                id=fila.id,
-                fecha=fila.fecha,
-                tipo=fila.tipo,
+            almacen_codigo=(
+                fila.almacen_codigo
+            ),
+            almacen_nombre=(
+                fila.almacen_nombre
+            ),
 
-                almacen_codigo=(
-                    fila.almacen_codigo
-                ),
-                almacen_nombre=(
-                    fila.almacen_nombre
-                ),
+            proyecto=fila.proyecto,
+            proveedor=fila.proveedor,
 
-                proyecto=fila.proyecto,
-                proveedor=fila.proveedor,
+            tipo_documento=(
+                fila.tipo_documento
+            ),
+            numero_documento=(
+                fila.numero_documento
+            ),
 
-                tipo_documento=(
-                    fila.tipo_documento
-                ),
+            motivo=fila.motivo,
 
-                numero_documento=(
-                    fila.numero_documento
-                ),
+            usuario_id=fila.usuario_id,
+            usuario=fila.usuario,
+            usuario_nombre=(
+                fila.usuario_nombre
+            ),
+            usuario_rol=fila.usuario_rol,
 
-                motivo=fila.motivo,
+            estado=fila.estado,
+            origen=fila.origen,
 
-                usuario_id=(
-                    fila.usuario_id
-                ),
+            producto_id=fila.producto_id,
+            codigo=fila.codigo,
+            descripcion=fila.descripcion,
+            marca=fila.marca,
+            unidad=fila.unidad,
 
-                usuario=(
-                    fila.usuario
-                ),
+            cantidad=fila.cantidad,
+            costo_unitario=(
+                fila.costo_unitario
+            ),
+            costo_total=fila.costo_total,
+            metodo_valorizacion=(
+                fila.metodo_valorizacion
+            ),
 
-                usuario_nombre=(
-                    fila.usuario_nombre
-                ),
-
-                usuario_rol=(
-                    fila.usuario_rol
-                ),
-
-                estado=fila.estado,
-                origen=fila.origen,
-
-                productos=fila.productos,
-
-                cantidad_total=(
-                    fila.cantidad_total
-                ),
-
-                costo_total=(
-                    fila.costo_total
-                ),
-            )
+            productos=1,
+            cantidad_total=fila.cantidad,
         )
+        for fila in filas
+    ]
 
     total_paginas = (
         (

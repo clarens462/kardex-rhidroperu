@@ -1,4 +1,9 @@
 import {
+  esUnidadEntera,
+  sanitizarCantidad,
+} from "../utils/cantidades";
+
+import {
   useEffect,
   useMemo,
   useState,
@@ -574,6 +579,17 @@ export default function DevolucionesPage() {
           await registrarDevolucion(
             datos,
           );
+        // INVENTARIO_FISICO_PENDIENTE
+        if (!("movimiento_id" in resultado)) {
+          window.alert(
+            resultado.mensaje
+            + "\n\nInventario: "
+            + resultado.inventario_codigo,
+          );
+
+          nuevaDevolucion();
+          return;
+        }
 
         setRegistrada(resultado);
         setSimulacion(null);
@@ -1002,14 +1018,22 @@ export default function DevolucionesPage() {
                     </span>
 
                     <input
-                      type="number"
-                      min="0.0001"
-                      step="0.0001"
+                      type="text"
+                      inputMode={
+                        esUnidadEntera(
+                          linea.producto.unidad,
+                        )
+                          ? "numeric"
+                          : "decimal"
+                      }
                       value={linea.cantidad}
                       onChange={(event) =>
                         cambiarCantidad(
                           linea.producto.id,
-                          event.target.value,
+                          sanitizarCantidad(
+                        event.target.value,
+                        linea.producto.unidad,
+                      ),
                         )
                       }
                     />

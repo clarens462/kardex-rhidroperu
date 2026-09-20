@@ -1,4 +1,4 @@
-﻿from datetime import date
+from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -64,7 +64,7 @@ class CompraDetalleCrear(BaseModel):
 
     cantidad: Decimal = Field(
         gt=0,
-        decimal_places=4,
+        decimal_places=2,
     )
 
     costo_unitario: Decimal = Field(

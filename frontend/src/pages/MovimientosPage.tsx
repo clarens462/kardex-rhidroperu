@@ -89,12 +89,20 @@ function formatearNumero(
 
 
 function formatearMoneda(
-  valor: number | string,
+  valor: number | string | null | undefined,
 ): string {
+  if (
+    valor === null ||
+    valor === undefined ||
+    valor === ""
+  ) {
+    return "—";
+  }
+
   const numero = Number(valor);
 
   if (!Number.isFinite(numero)) {
-    return "S/ 0.00";
+    return "—";
   }
 
   return new Intl.NumberFormat(
@@ -583,8 +591,8 @@ export function MovimientosPage() {
             </h1>
 
             <p>
-              Historial trazable de las
-              operaciones de inventario.
+              Historial trazable por producto.
+              Cada fila representa una línea de movimiento.
             </p>
           </div>
         </div>
@@ -625,7 +633,7 @@ export function MovimientosPage() {
             type="search"
             value={buscar}
             placeholder={
-              "Documento, motivo o usuario"
+              "Documento, código, producto, marca o usuario"
             }
             onChange={(event) =>
               setBuscar(
@@ -992,7 +1000,7 @@ export function MovimientosPage() {
       <div className="movimientos-summary">
         <div>
           <span>
-            Movimientos encontrados
+            Registros de movimiento
           </span>
 
           <strong>
@@ -1037,47 +1045,33 @@ export function MovimientosPage() {
 
       <div className="movimientos-table-card">
         <div className="movimientos-table-scroll">
-          <table className="movimientos-table">
+          <table
+            className="movimientos-table"
+            style={{ minWidth: "1550px" }}
+          >
             <thead>
               <tr>
-                <th>
-                  Fecha
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Almacén</th>
+                <th>Documento</th>
+                <th>Proyecto / proveedor</th>
+                <th>Usuario</th>
+                <th style={{ minWidth: "105px" }}>
+                  Código
                 </th>
-
-                <th>
-                  Tipo
+                <th style={{ minWidth: "260px" }}>
+                  Producto
                 </th>
-
-                <th>
-                  Almacén
-                </th>
-
-                <th>
-                  Documento
-                </th>
-
-                <th>
-                  Proyecto / proveedor
-                </th>
-
-                <th>
-                  Usuario
-                </th>
-
-                <th className="numeric">
-                  Productos
-                </th>
-
+                <th>Unidad</th>
                 <th className="numeric">
                   Cantidad
                 </th>
-
+                <th className="numeric">
+                  Costo unitario
+                </th>
                 <th className="numeric">
                   Costo total
-                </th>
-
-                <th>
-                  Estado
                 </th>
               </tr>
             </thead>
@@ -1086,26 +1080,24 @@ export function MovimientosPage() {
               {cargando ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={12}
                     className="movimientos-empty"
                   >
                     <RefreshCw
                       className="movimientos-spin"
                       size={22}
                     />
-
                     Cargando movimientos...
                   </td>
                 </tr>
               ) : datos.items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={12}
                     className="movimientos-empty"
                   >
-                    No se encontraron
-                    movimientos con los
-                    filtros seleccionados.
+                    No se encontraron movimientos
+                    con los filtros seleccionados.
                   </td>
                 </tr>
               ) : (
@@ -1113,10 +1105,8 @@ export function MovimientosPage() {
                   (movimiento) => {
                     const documento =
                       [
-                        movimiento
-                          .tipo_documento,
-                        movimiento
-                          .numero_documento,
+                        movimiento.tipo_documento,
+                        movimiento.numero_documento,
                       ]
                         .filter(Boolean)
                         .join(" ");
@@ -1127,8 +1117,7 @@ export function MovimientosPage() {
                       "—";
 
                     const usuarioRaw =
-                      movimiento
-                        .usuario_nombre ||
+                      movimiento.usuario_nombre ||
                       movimiento.usuario;
 
                     const usuarioLimpio =
@@ -1159,9 +1148,7 @@ export function MovimientosPage() {
 
                     return (
                       <tr
-                        key={
-                          movimiento.id
-                        }
+                        key={movimiento.detalle_id}
                       >
                         <td>
                           <span className="movimientos-date-value">
@@ -1169,9 +1156,8 @@ export function MovimientosPage() {
                               movimiento.fecha,
                             )}
                           </span>
-
                           <small>
-                            #{movimiento.id}
+                            Mov. #{movimiento.id}
                           </small>
                         </td>
 
@@ -1195,23 +1181,15 @@ export function MovimientosPage() {
 
                         <td>
                           <strong className="movimientos-warehouse-code">
-                            {
-                              movimiento
-                                .almacen_codigo
-                            }
+                            {movimiento.almacen_codigo}
                           </strong>
-
                           <small>
-                            {
-                              movimiento
-                                .almacen_nombre
-                            }
+                            {movimiento.almacen_nombre}
                           </small>
                         </td>
 
                         <td>
-                          {documento ||
-                            "—"}
+                          {documento || "—"}
                         </td>
 
                         <td>
@@ -1222,7 +1200,6 @@ export function MovimientosPage() {
                           <span>
                             {usuario}
                           </span>
-
                           {etiquetaUsuario && (
                             <small>
                               {etiquetaUsuario}
@@ -1230,40 +1207,43 @@ export function MovimientosPage() {
                           )}
                         </td>
 
-                        <td className="numeric">
-                          {
-                            movimiento
-                              .productos
-                          }
+                        <td>
+                          <strong>
+                            {movimiento.codigo}
+                          </strong>
+                        </td>
+
+                        <td>
+                          <span>
+                            {movimiento.descripcion}
+                          </span>
+                          {movimiento.marca && (
+                            <small>
+                              {movimiento.marca}
+                            </small>
+                          )}
+                        </td>
+
+                        <td>
+                          {movimiento.unidad}
                         </td>
 
                         <td className="numeric">
                           {formatearNumero(
-                            movimiento
-                              .cantidad_total,
+                            movimiento.cantidad,
                           )}
                         </td>
 
                         <td className="numeric money">
                           {formatearMoneda(
-                            movimiento
-                              .costo_total,
+                            movimiento.costo_unitario,
                           )}
                         </td>
 
-                        <td>
-                          <span
-                            className={
-                              "movimientos-status " +
-                              movimiento.estado
-                                .toLowerCase()
-                            }
-                          >
-                            {
-                              movimiento
-                                .estado
-                            }
-                          </span>
+                        <td className="numeric money">
+                          {formatearMoneda(
+                            movimiento.costo_total,
+                          )}
                         </td>
                       </tr>
                     );
@@ -1274,12 +1254,11 @@ export function MovimientosPage() {
           </table>
         </div>
 
-
         <footer className="movimientos-pagination">
           <span>
             Mostrando{" "}
             {datos.items.length} de{" "}
-            {datos.total} movimientos
+            {datos.total} registros
           </span>
 
           <div>
@@ -1296,9 +1275,7 @@ export function MovimientosPage() {
                 )
               }
             >
-              <ChevronLeft
-                size={17}
-              />
+              <ChevronLeft size={17} />
               Anterior
             </button>
 
@@ -1322,13 +1299,12 @@ export function MovimientosPage() {
               }
             >
               Siguiente
-              <ChevronRight
-                size={17}
-              />
+              <ChevronRight size={17} />
             </button>
           </div>
         </footer>
       </div>
+
     </section>
   );
 }

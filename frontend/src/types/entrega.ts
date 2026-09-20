@@ -1,3 +1,7 @@
+import type {
+  OperacionPendienteInventarioRespuesta,
+} from "./inventarioFisico";
+
 export interface EntregaStockItem {
   stock_id: number;
   producto_id: number;
@@ -106,3 +110,8 @@ export interface EntregaAnulacionRespuesta {
   cantidad_reintegrada: string;
   costo_total: string;
 }
+
+
+export type EntregaRegistroRespuesta =
+  | EntregaRespuesta
+  | OperacionPendienteInventarioRespuesta;

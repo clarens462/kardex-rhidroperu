@@ -74,3 +74,8 @@ __all__ = [
     "Trabajador",
     "Usuario",
 ]
+from app.models.inventario_fisico import (
+    InventarioFisico,
+    InventarioFisicoDetalle,
+    OperacionPendienteInventario,
+)

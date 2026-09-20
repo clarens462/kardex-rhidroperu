@@ -1,0 +1,657 @@
+from app.services.cantidades import validar_cantidad_por_unidad
+from typing import Any
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.almacen import Almacen
+from app.models.inventario_fisico import (
+    InventarioFisico,
+    OperacionPendienteInventario,
+)
+from app.models.movimiento import Movimiento
+from app.models.producto import Producto
+from app.models.proveedor import Proveedor
+from app.models.proyecto import Proyecto
+from app.schemas.compra import CompraCrear
+from app.schemas.devolucion import DevolucionCrear
+from app.schemas.entrega import EntregaCrear
+from app.schemas.inventario_fisico import (
+    OperacionPendienteInventarioRespuesta,
+)
+from app.services.compra import (
+    ALMACENES_COMPRA_VALIDOS,
+    ALMACENES_POR_ROL,
+)
+from app.services.inventario_fisico import (
+    buscar_inventario_activo_por_almacen,
+    encolar_operacion_pendiente,
+)
+
+
+def _bloquear_almacen(
+    db: Session,
+    codigo: str,
+) -> Almacen:
+    codigo_normalizado = codigo.strip().upper()
+
+    almacen = db.scalar(
+        select(Almacen)
+        .where(
+            Almacen.codigo == codigo_normalizado
+        )
+        .with_for_update()
+    )
+
+    if almacen is None:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                f"No existe el almacen "
+                f"{codigo_normalizado}."
+            ),
+        )
+
+    if not almacen.activo:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"El almacen "
+                f"{codigo_normalizado} esta inactivo."
+            ),
+        )
+
+    return almacen
+
+
+def _validar_permiso_compra(
+    codigo: str,
+    rol: str,
+) -> None:
+    codigo_normalizado = codigo.strip().upper()
+    rol_normalizado = rol.strip().upper()
+
+    if (
+        codigo_normalizado
+        not in ALMACENES_COMPRA_VALIDOS
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Inventario de destino no valido."
+            ),
+        )
+
+    if rol_normalizado == "ADMIN":
+        return
+
+    permitidos = ALMACENES_POR_ROL.get(
+        rol_normalizado,
+        set(),
+    )
+
+    if codigo_normalizado not in permitidos:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "No tiene permiso para registrar "
+                "operaciones en ese almacen."
+            ),
+        )
+
+
+def _validar_productos(
+    db: Session,
+    ids: list[int],
+) -> None:
+    if len(ids) != len(set(ids)):
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "No se puede repetir el mismo "
+                "producto dentro de la operacion."
+            ),
+        )
+
+    productos = db.scalars(
+        select(Producto)
+        .where(
+            Producto.id.in_(ids)
+        )
+    ).all()
+
+    encontrados = {
+        item.id: item
+        for item in productos
+    }
+
+    faltantes = [
+        producto_id
+        for producto_id in ids
+        if producto_id not in encontrados
+    ]
+
+    if faltantes:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Uno o mas productos no existen."
+            ),
+        )
+
+    inactivos = [
+        item.codigo
+        for item in productos
+        if not item.activo
+    ]
+
+    if inactivos:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Hay productos inactivos en "
+                "la operacion."
+            ),
+        )
+
+
+def _validar_cantidades_operacion(
+    db: Session,
+    detalles: list[Any],
+) -> None:
+    ids = [
+        item.producto_id
+        for item in detalles
+    ]
+
+    productos = db.scalars(
+        select(Producto)
+        .where(
+            Producto.id.in_(ids)
+        )
+    ).all()
+
+    por_id = {
+        producto.id: producto
+        for producto in productos
+    }
+
+    for item in detalles:
+        producto = por_id.get(
+            item.producto_id
+        )
+
+        if producto is None:
+            continue
+
+        validar_cantidad_por_unidad(
+            item.cantidad,
+            producto.unidad,
+            codigo=producto.codigo,
+        )
+
+
+def _validar_proveedor(
+    db: Session,
+    proveedor_id: int,
+) -> Proveedor:
+    proveedor = db.get(
+        Proveedor,
+        proveedor_id,
+    )
+
+    if proveedor is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Proveedor no encontrado.",
+        )
+
+    if proveedor.estado.upper() != "ACTIVO":
+        raise HTTPException(
+            status_code=400,
+            detail="El proveedor esta inactivo.",
+        )
+
+    return proveedor
+
+
+def _validar_proyecto(
+    db: Session,
+    proyecto_id: int,
+) -> Proyecto:
+    proyecto = db.get(
+        Proyecto,
+        proyecto_id,
+    )
+
+    if proyecto is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Proyecto no encontrado.",
+        )
+
+    if proyecto.estado.upper() != "ACTIVO":
+        raise HTTPException(
+            status_code=400,
+            detail="El proyecto esta inactivo.",
+        )
+
+    return proyecto
+
+
+def _validar_documento_confirmado(
+    db: Session,
+    *,
+    tipo: str,
+    tipo_documento: str | None,
+    numero_documento: str | None,
+    proveedor_id: int | None = None,
+    proyecto_id: int | None = None,
+) -> None:
+    if not numero_documento:
+        return
+
+    stmt = (
+        select(Movimiento.id)
+        .where(
+            Movimiento.tipo == tipo,
+            Movimiento.tipo_documento
+            == tipo_documento,
+            Movimiento.numero_documento
+            == numero_documento,
+            Movimiento.estado == "CONFIRMADO",
+        )
+        .limit(1)
+    )
+
+    if proveedor_id is not None:
+        stmt = stmt.where(
+            Movimiento.proveedor_id
+            == proveedor_id
+        )
+
+    if proyecto_id is not None:
+        stmt = stmt.where(
+            Movimiento.proyecto_id
+            == proyecto_id
+        )
+
+    existente = db.scalar(stmt)
+
+    if existente is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Ya existe una operacion confirmada "
+                "con ese documento."
+            ),
+        )
+
+
+def _validar_documento_pendiente(
+    db: Session,
+    *,
+    almacen_id: int,
+    tipo: str,
+    tipo_documento: str | None,
+    numero_documento: str | None,
+    proveedor_id: int | None = None,
+    proyecto_id: int | None = None,
+) -> None:
+    if not numero_documento:
+        return
+
+    stmt = (
+        select(
+            OperacionPendienteInventario.id
+        )
+        .where(
+            OperacionPendienteInventario.almacen_id
+            == almacen_id,
+            OperacionPendienteInventario.tipo
+            == tipo,
+            OperacionPendienteInventario.tipo_documento
+            == tipo_documento,
+            OperacionPendienteInventario.numero_documento
+            == numero_documento,
+            OperacionPendienteInventario.estado.in_(
+                (
+                    "PENDIENTE",
+                    "APLICANDO",
+                    "ERROR",
+                )
+            ),
+        )
+        .limit(1)
+    )
+
+    if proveedor_id is not None:
+        stmt = stmt.where(
+            OperacionPendienteInventario.proveedor_id
+            == proveedor_id
+        )
+
+    if proyecto_id is not None:
+        stmt = stmt.where(
+            OperacionPendienteInventario.proyecto_id
+            == proyecto_id
+        )
+
+    existente = db.scalar(stmt)
+
+    if existente is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Ya existe una operacion pendiente "
+                "con ese documento."
+            ),
+        )
+
+
+def _respuesta_pendiente(
+    pendiente: OperacionPendienteInventario,
+    inventario: InventarioFisico,
+    almacen: Almacen,
+) -> OperacionPendienteInventarioRespuesta:
+    return OperacionPendienteInventarioRespuesta(
+        id=pendiente.id,
+        inventario_id=inventario.id,
+        inventario_codigo=inventario.codigo,
+        almacen_id=almacen.id,
+        almacen_codigo=almacen.codigo,
+        tipo=pendiente.tipo,
+        estado=pendiente.estado,
+        fecha=pendiente.fecha,
+        numero_documento=(
+            pendiente.numero_documento
+        ),
+        usuario_id=pendiente.usuario_id,
+        creado_en=pendiente.creado_en,
+        mensaje=(
+            "Operacion registrada. El almacen "
+            "esta en inventario fisico, por lo "
+            "que el movimiento quedo pendiente "
+            "y todavia no modifica el stock."
+        ),
+    )
+
+
+def intentar_encolar_compra(
+    db: Session,
+    *,
+    datos: CompraCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> (
+    OperacionPendienteInventarioRespuesta
+    | None
+):
+    codigo = datos.almacen_codigo.strip().upper()
+
+    _validar_permiso_compra(
+        codigo,
+        usuario_rol,
+    )
+
+    almacen = _bloquear_almacen(
+        db,
+        codigo,
+    )
+
+    inventario = (
+        buscar_inventario_activo_por_almacen(
+            db,
+            almacen.id,
+        )
+    )
+
+    if inventario is None:
+        return None
+
+    proveedor = _validar_proveedor(
+        db,
+        datos.proveedor_id,
+    )
+
+    _validar_productos(
+        db,
+        [
+            item.producto_id
+            for item in datos.detalles
+        ],
+    )
+
+    _validar_cantidades_operacion(
+        db,
+        datos.detalles,
+    )
+
+    tipo_documento = (
+        datos.tipo_documento.strip()
+        if datos.tipo_documento
+        else None
+    )
+
+    numero_documento = (
+        datos.numero_documento.strip()
+        if datos.numero_documento
+        else None
+    )
+
+    _validar_documento_confirmado(
+        db,
+        tipo="COMPRA",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proveedor_id=proveedor.id,
+    )
+
+    _validar_documento_pendiente(
+        db,
+        almacen_id=almacen.id,
+        tipo="COMPRA",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proveedor_id=proveedor.id,
+    )
+
+    pendiente = encolar_operacion_pendiente(
+        db,
+        inventario=inventario,
+        almacen_id=almacen.id,
+        tipo="COMPRA",
+        fecha=datos.fecha,
+        usuario_id=usuario_id,
+        payload=datos.model_dump(
+            mode="json"
+        ),
+        proveedor_id=proveedor.id,
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+    )
+
+    return _respuesta_pendiente(
+        pendiente,
+        inventario,
+        almacen,
+    )
+
+
+def intentar_encolar_entrega(
+    db: Session,
+    *,
+    datos: EntregaCrear,
+    usuario_id: int,
+) -> (
+    OperacionPendienteInventarioRespuesta
+    | None
+):
+    almacen = _bloquear_almacen(
+        db,
+        "ALM-001",
+    )
+
+    inventario = (
+        buscar_inventario_activo_por_almacen(
+            db,
+            almacen.id,
+        )
+    )
+
+    if inventario is None:
+        return None
+
+    proyecto = _validar_proyecto(
+        db,
+        datos.proyecto_id,
+    )
+
+    _validar_productos(
+        db,
+        [
+            item.producto_id
+            for item in datos.detalles
+        ],
+    )
+
+    _validar_cantidades_operacion(
+        db,
+        datos.detalles,
+    )
+
+    tipo_documento = (
+        datos.tipo_documento.strip()
+    )
+
+    numero_documento = (
+        datos.numero_documento.strip()
+    )
+
+    _validar_documento_confirmado(
+        db,
+        tipo="ENTREGA",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proyecto_id=proyecto.id,
+    )
+
+    _validar_documento_pendiente(
+        db,
+        almacen_id=almacen.id,
+        tipo="ENTREGA",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proyecto_id=proyecto.id,
+    )
+
+    pendiente = encolar_operacion_pendiente(
+        db,
+        inventario=inventario,
+        almacen_id=almacen.id,
+        tipo="ENTREGA",
+        fecha=datos.fecha,
+        usuario_id=usuario_id,
+        payload=datos.model_dump(
+            mode="json"
+        ),
+        proyecto_id=proyecto.id,
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+    )
+
+    return _respuesta_pendiente(
+        pendiente,
+        inventario,
+        almacen,
+    )
+
+
+def intentar_encolar_devolucion(
+    db: Session,
+    *,
+    datos: DevolucionCrear,
+    usuario_id: int,
+) -> (
+    OperacionPendienteInventarioRespuesta
+    | None
+):
+    almacen = _bloquear_almacen(
+        db,
+        "ALM-001",
+    )
+
+    inventario = (
+        buscar_inventario_activo_por_almacen(
+            db,
+            almacen.id,
+        )
+    )
+
+    if inventario is None:
+        return None
+
+    proyecto = _validar_proyecto(
+        db,
+        datos.proyecto_id,
+    )
+
+    _validar_productos(
+        db,
+        [
+            item.producto_id
+            for item in datos.detalles
+        ],
+    )
+
+    _validar_cantidades_operacion(
+        db,
+        datos.detalles,
+    )
+
+    tipo_documento = (
+        datos.tipo_documento.strip()
+    )
+
+    numero_documento = (
+        datos.numero_documento.strip()
+    )
+
+    _validar_documento_confirmado(
+        db,
+        tipo="DEVOLUCION",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proyecto_id=proyecto.id,
+    )
+
+    _validar_documento_pendiente(
+        db,
+        almacen_id=almacen.id,
+        tipo="DEVOLUCION",
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+        proyecto_id=proyecto.id,
+    )
+
+    pendiente = encolar_operacion_pendiente(
+        db,
+        inventario=inventario,
+        almacen_id=almacen.id,
+        tipo="DEVOLUCION",
+        fecha=datos.fecha,
+        usuario_id=usuario_id,
+        payload=datos.model_dump(
+            mode="json"
+        ),
+        proyecto_id=proyecto.id,
+        tipo_documento=tipo_documento,
+        numero_documento=numero_documento,
+    )
+
+    return _respuesta_pendiente(
+        pendiente,
+        inventario,
+        almacen,
+    )

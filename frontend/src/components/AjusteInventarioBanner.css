@@ -1,0 +1,29 @@
+.ajuste-inventario-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #e7c96b;
+  border-radius: 10px;
+  background: #fff8dc;
+  color: #6f5410;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ajuste-inventario-banner strong {
+  flex: 0 0 auto;
+  color: #664b08;
+}
+
+.ajuste-inventario-banner span {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .ajuste-inventario-banner {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

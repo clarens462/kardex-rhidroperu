@@ -1,4 +1,4 @@
-﻿import { api } from "./client";
+import { api } from "./client";
 
 import type {
   CompraAlmacen,
@@ -8,6 +8,7 @@ import type {
   CompraProveedor,
   CompraProveedorCrear,
   CompraRespuesta,
+  CompraRegistroRespuesta,
 } from "../types/compra";
 
 
@@ -75,8 +76,8 @@ export async function simularCompra(
 
 export async function registrarCompra(
   datos: CompraCrear,
-): Promise<CompraRespuesta> {
-  const response = await api.post<CompraRespuesta>(
+): Promise<CompraRegistroRespuesta> {
+  const response = await api.post<CompraRegistroRespuesta>(
     "/api/compras",
     datos,
   );

@@ -9,7 +9,7 @@ class DevolucionDetalleCrear(BaseModel):
 
     cantidad: Decimal = Field(
         gt=0,
-        decimal_places=4,
+        decimal_places=2,
     )
 
 

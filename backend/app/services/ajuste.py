@@ -1,3 +1,4 @@
+from app.services.cantidades import validar_cantidad_por_unidad
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
@@ -393,6 +394,12 @@ def registrar_ajuste_positivo(
             item.cantidad
         )
 
+        cantidad = validar_cantidad_por_unidad(
+            cantidad,
+            producto.unidad,
+            codigo=producto.codigo,
+        )
+
         preparados.append(
             {
                 "producto": producto,
@@ -734,6 +741,12 @@ def registrar_ajuste_negativo(
 
         cantidad = _cantidad(
             item.cantidad
+        )
+
+        cantidad = validar_cantidad_por_unidad(
+            cantidad,
+            producto.unidad,
+            codigo=producto.codigo,
         )
 
         stock_anterior = _cantidad(

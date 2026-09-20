@@ -1,3 +1,7 @@
+import type {
+  OperacionPendienteInventarioRespuesta,
+} from "./inventarioFisico";
+
 export type DevolucionDecimal =
   string | number;
 
@@ -61,3 +65,8 @@ export interface DevolucionRespuesta {
 
   detalles: DevolucionDetalleRespuesta[];
 }
+
+
+export type DevolucionRegistroRespuesta =
+  | DevolucionRespuesta
+  | OperacionPendienteInventarioRespuesta;

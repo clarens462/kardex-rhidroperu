@@ -29,6 +29,9 @@ from app.api.entregas import (
 from app.api.integridad import (
     router as integridad_router,
 )
+from app.api.inventarios_fisicos import (
+    router as inventarios_fisicos_router,
+)
 from app.api.movimientos import (
     router as movimientos_router,
 )
@@ -112,6 +115,9 @@ app.include_router(
 )
 app.include_router(
     integridad_router
+)
+app.include_router(
+    inventarios_fisicos_router
 )
 app.include_router(
     compras_router

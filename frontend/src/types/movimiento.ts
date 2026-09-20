@@ -1,5 +1,7 @@
 export interface MovimientoResumen {
   id: number;
+  detalle_id: number;
+
   fecha: string;
   tipo: string;
 
@@ -22,9 +24,19 @@ export interface MovimientoResumen {
   estado: string;
   origen: string;
 
+  producto_id: number;
+  codigo: string;
+  descripcion: string;
+  marca: string | null;
+  unidad: string;
+
+  cantidad: number | string;
+  costo_unitario: number | string | null;
+  costo_total: number | string | null;
+  metodo_valorizacion: string | null;
+
   productos: number;
   cantidad_total: number | string;
-  costo_total: number | string;
 }
 
 export interface MovimientoProveedor {

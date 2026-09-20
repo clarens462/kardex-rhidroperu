@@ -8,9 +8,15 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
+from app.schemas.inventario_fisico import (
+    OperacionPendienteInventarioRespuesta,
+)
 from app.schemas.devolucion import (
     DevolucionCrear,
     DevolucionRespuesta,
+)
+from app.services.cola_inventario import (
+    intentar_encolar_devolucion,
 )
 from app.services.devolucion import (
     registrar_devolucion,
@@ -87,7 +93,10 @@ def simular_devolucion(
 
 @router.post(
     "",
-    response_model=DevolucionRespuesta,
+    response_model=(
+        DevolucionRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
     status_code=201,
 )
 def crear_devolucion(
@@ -120,6 +129,16 @@ def crear_devolucion(
     """
 
     try:
+        pendiente = intentar_encolar_devolucion(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+        )
+
+        if pendiente is not None:
+            db.commit()
+            return pendiente
+
         respuesta = registrar_devolucion(
             db=db,
             datos=datos,

@@ -28,6 +28,7 @@ import {
   IconMovimientos,
   IconReposiciones,
   IconStock,
+  IconStockEvolucion,
   IconTrabajadores,
 } from "../ui/iconBank";
 
@@ -36,6 +37,7 @@ import type {
 } from "../ui/iconBank";
 
 import { useAuth } from "../auth/AuthContext";
+import { AjusteInventarioBanner } from "./AjusteInventarioBanner";
 
 import type {
   RolUsuario,
@@ -103,6 +105,24 @@ const grupos: NavGroup[] = [
         label: "Devoluciones",
         path: "/almacen/devoluciones",
         icon: IconDevoluciones,
+        roles: [
+          "ADMIN",
+          "ALMACEN",
+        ],
+      },
+      {
+        label: "Ajustes",
+        path: "/almacen/ajustes",
+        icon: IconStockEvolucion,
+        roles: [
+          "ADMIN",
+          "ALMACEN",
+        ],
+      },
+      {
+        label: "Ajuste de inventario",
+        path: "/almacen/inventario-fisico",
+        icon: IconStockEvolucion,
         roles: [
           "ADMIN",
           "ALMACEN",
@@ -439,6 +459,7 @@ export function AppShell() {
           className="content-area"
           key={location.pathname}
         >
+          <AjusteInventarioBanner />
           <Outlet />
         </section>
       </main>

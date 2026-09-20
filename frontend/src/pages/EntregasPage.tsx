@@ -1,4 +1,9 @@
 import {
+  esUnidadEntera,
+  sanitizarCantidad,
+} from "../utils/cantidades";
+
+import {
   IconActualizar,
   IconAgregar,
   IconAnular,
@@ -90,7 +95,7 @@ function formatearNumero(
   return new Intl.NumberFormat(
     "es-PE",
     {
-      maximumFractionDigits: 4,
+      maximumFractionDigits: 2,
     },
   ).format(n);
 }
@@ -686,6 +691,17 @@ export function EntregasPage() {
           await registrarEntrega(
             datos,
           );
+        // INVENTARIO_FISICO_PENDIENTE
+        if (!("movimiento_id" in respuesta)) {
+          window.alert(
+            respuesta.mensaje
+            + "\n\nInventario: "
+            + respuesta.inventario_codigo,
+          );
+
+          nuevaEntrega();
+          return;
+        }
 
         setEntregaRegistrada(
           respuesta,
@@ -1667,9 +1683,14 @@ export function EntregasPage() {
                   </div>
 
                   <input
-                    type="number"
-                    min="0.0001"
-                    step="0.0001"
+                    type="text"
+                    inputMode={
+                      esUnidadEntera(
+                        linea.producto.unidad,
+                      )
+                        ? "numeric"
+                        : "decimal"
+                    }
                     max={
                       linea.producto
                         .disponible
@@ -1679,7 +1700,10 @@ export function EntregasPage() {
                       cambiarCantidad(
                         linea.producto
                           .producto_id,
-                        event.target.value,
+                        sanitizarCantidad(
+                      event.target.value,
+                      linea.producto.unidad,
+                    ),
                       )
                     }
                   />

@@ -1,4 +1,8 @@
-﻿export interface CompraProveedor {
+import type {
+  OperacionPendienteInventarioRespuesta,
+} from "./inventarioFisico";
+
+export interface CompraProveedor {
   id: number;
   razon_social: string;
 }
@@ -94,3 +98,8 @@ export interface CompraRespuesta {
 
   detalles: CompraDetalleRespuesta[];
 }
+
+
+export type CompraRegistroRespuesta =
+  | CompraRespuesta
+  | OperacionPendienteInventarioRespuesta;

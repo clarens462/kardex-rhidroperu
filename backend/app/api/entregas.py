@@ -8,11 +8,17 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
+from app.schemas.inventario_fisico import (
+    OperacionPendienteInventarioRespuesta,
+)
 from app.schemas.entrega import (
     EntregaAnular,
     EntregaAnulacionRespuesta,
     EntregaCrear,
     EntregaRespuesta,
+)
+from app.services.cola_inventario import (
+    intentar_encolar_entrega,
 )
 from app.services.entrega import (
     anular_entrega,
@@ -89,7 +95,10 @@ def simular_entrega(
 
 @router.post(
     "",
-    response_model=EntregaRespuesta,
+    response_model=(
+        EntregaRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
     status_code=201,
 )
 def crear_entrega(
@@ -122,6 +131,16 @@ def crear_entrega(
     """
 
     try:
+        pendiente = intentar_encolar_entrega(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+        )
+
+        if pendiente is not None:
+            db.commit()
+            return pendiente
+
         respuesta = registrar_entrega(
             db=db,
             datos=datos,

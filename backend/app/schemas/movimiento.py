@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 class MovimientoResumen(BaseModel):
     id: int
+    detalle_id: int
+
     fecha: date
     tipo: str
 
@@ -20,7 +22,6 @@ class MovimientoResumen(BaseModel):
 
     motivo: str | None
 
-    # Usuario nuevo de la aplicación
     usuario_id: int | None
     usuario: str | None
     usuario_nombre: str | None
@@ -29,9 +30,20 @@ class MovimientoResumen(BaseModel):
     estado: str
     origen: str
 
+    producto_id: int
+    codigo: str
+    descripcion: str
+    marca: str | None
+    unidad: str
+
+    cantidad: Decimal
+    costo_unitario: Decimal | None
+    costo_total: Decimal | None
+    metodo_valorizacion: str | None
+
+    # Compatibilidad con el contrato anterior.
     productos: int
     cantidad_total: Decimal
-    costo_total: Decimal
 
 
 class MovimientoListado(BaseModel):

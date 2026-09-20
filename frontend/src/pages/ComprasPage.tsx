@@ -1,4 +1,9 @@
-﻿import {
+import {
+  esUnidadEntera,
+  sanitizarCantidad,
+} from "../utils/cantidades";
+
+import {
   IconActualizar,
   IconAgregar,
   IconAdvertencia,
@@ -752,6 +757,17 @@ export function ComprasPage() {
           await registrarCompra(
             payload,
           );
+        // INVENTARIO_FISICO_PENDIENTE
+        if (!("movimiento_id" in resultado)) {
+          window.alert(
+            resultado.mensaje
+            + "\n\nInventario: "
+            + resultado.inventario_codigo,
+          );
+
+          nuevaCompra();
+          return;
+        }
 
         setCompraRegistrada(
           resultado,
@@ -1304,9 +1320,14 @@ export function ComprasPage() {
 
                         <td>
                           <input
-                            type="number"
-                            min="0.0001"
-                            step="0.0001"
+                            type="text"
+                            inputMode={
+                              esUnidadEntera(
+                                linea.producto.unidad,
+                              )
+                                ? "numeric"
+                                : "decimal"
+                            }
                             value={
                               linea.cantidad
                             }
@@ -1318,9 +1339,10 @@ export function ComprasPage() {
                                   .producto
                                   .id,
                                 "cantidad",
-                                event
-                                  .target
-                                  .value,
+                                sanitizarCantidad(
+                              event.target.value,
+                              linea.producto.unidad,
+                            ),
                               )
                             }
                           />

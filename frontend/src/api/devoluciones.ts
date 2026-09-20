@@ -5,6 +5,7 @@ import {
 import type {
   DevolucionCrear,
   DevolucionRespuesta,
+  DevolucionRegistroRespuesta,
 } from "../types/devolucion";
 
 
@@ -23,9 +24,9 @@ export async function simularDevolucion(
 
 export async function registrarDevolucion(
   datos: DevolucionCrear,
-): Promise<DevolucionRespuesta> {
+): Promise<DevolucionRegistroRespuesta> {
   const response =
-    await api.post<DevolucionRespuesta>(
+    await api.post<DevolucionRegistroRespuesta>(
       "/api/devoluciones",
       datos,
     );

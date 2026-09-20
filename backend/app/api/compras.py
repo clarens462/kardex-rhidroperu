@@ -1,4 +1,4 @@
-﻿from fastapi import (
+from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
@@ -16,6 +16,9 @@ from app.models.almacen import Almacen
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
+from app.schemas.inventario_fisico import (
+    OperacionPendienteInventarioRespuesta,
+)
 from app.schemas.compra import (
     CompraAlmacenCatalogoItem,
     CompraCrear,
@@ -28,6 +31,9 @@ from app.schemas.compra import (
 from app.services.catalogos_compra import (
     crear_producto_compra,
     crear_proveedor_compra,
+)
+from app.services.cola_inventario import (
+    intentar_encolar_compra,
 )
 from app.services.compra import (
     ALMACENES_COMPRA_VALIDOS,
@@ -405,7 +411,10 @@ def simular_compra(
 
 @router.post(
     "",
-    response_model=CompraRespuesta,
+    response_model=(
+        CompraRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
     status_code=201,
 )
 def crear_compra(
@@ -420,6 +429,17 @@ def crear_compra(
     ),
 ):
     try:
+        pendiente = intentar_encolar_compra(
+            db=db,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+
+        if pendiente is not None:
+            db.commit()
+            return pendiente
+
         respuesta = registrar_compra(
             db=db,
             datos=datos,

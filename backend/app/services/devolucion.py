@@ -1,3 +1,4 @@
+from app.services.cantidades import validar_cantidad_por_unidad
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import HTTPException
@@ -268,7 +269,11 @@ def registrar_devolucion(
             producto_id
         ]
 
-        cantidad = entrada.cantidad
+        cantidad = validar_cantidad_por_unidad(
+            entrada.cantidad,
+            producto.unidad,
+            codigo=producto.codigo,
+        )
 
         costo_unitario = costos_historicos[
             producto_id
