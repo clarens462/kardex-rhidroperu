@@ -22,6 +22,8 @@ from app.schemas.compra import (
     CompraProveedorCrear,
 )
 from app.schemas.cotizacion import (
+    CotizacionAprobarPagoCrear,
+    CotizacionAprobarPagoRespuesta,
     CotizacionArchivoRespuesta,
     CotizacionCrear,
     CotizacionRespuesta,
@@ -31,6 +33,7 @@ from app.schemas.cotizacion import (
 )
 from app.services.catalogos_compra import crear_proveedor_compra
 from app.services.cotizacion import (
+    aprobar_cotizacion_pago,
     crear_cotizacion,
     enviar_cotizaciones_revision,
     guardar_archivo_cotizacion,
@@ -42,6 +45,7 @@ from app.services.cotizacion import (
 router = APIRouter(tags=["Cotizaciones"])
 ROLES_LECTURA = ("ADMIN", "ALMACEN", "HSE", "CONTABILIDAD", "CONSULTA")
 ROLES_GESTION = ("ADMIN", "ALMACEN", "HSE")
+ROLES_REVISION = ("ADMIN", "CONTABILIDAD")
 
 
 @router.get(
@@ -248,3 +252,38 @@ def ver_archivo(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.post(
+    "/api/cotizaciones/{cotizacion_id}/aprobar-pago",
+    response_model=CotizacionAprobarPagoRespuesta,
+)
+def aprobar_para_pago(
+    cotizacion_id: int,
+    datos: CotizacionAprobarPagoCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            *ROLES_REVISION
+        )
+    ),
+):
+    try:
+        out = aprobar_cotizacion_pago(
+            db,
+            cotizacion_id=cotizacion_id,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+
+        db.commit()
+        return out
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise

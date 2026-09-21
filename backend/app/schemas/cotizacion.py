@@ -94,3 +94,19 @@ class CotizacionesRevisionRespuesta(BaseModel):
     requerimiento_codigo: str
     estado_requerimiento: str
     cotizaciones_enviadas: int
+
+
+class CotizacionAprobarPagoCrear(BaseModel):
+    comentario: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
+class CotizacionAprobarPagoRespuesta(BaseModel):
+    requerimiento_id: int
+    requerimiento_codigo: str
+    estado_requerimiento: str
+    cotizacion_id: int
+    estado_cotizacion: str
+    cotizaciones_descartadas: int

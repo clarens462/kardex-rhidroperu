@@ -19,6 +19,8 @@ from app.models.requerimiento import (
 )
 from app.models.usuario import Usuario
 from app.schemas.cotizacion import (
+    CotizacionAprobarPagoCrear,
+    CotizacionAprobarPagoRespuesta,
     CotizacionArchivoRespuesta,
     CotizacionCrear,
     CotizacionDetalleRespuesta,
@@ -715,4 +717,139 @@ def enviar_cotizaciones_revision(
         requerimiento_codigo=req.codigo,
         estado_requerimiento=req.estado_actual,
         cotizaciones_enviadas=len(cotizaciones),
+    )
+
+
+def aprobar_cotizacion_pago(
+    db: Session,
+    *,
+    cotizacion_id: int,
+    datos: CotizacionAprobarPagoCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> CotizacionAprobarPagoRespuesta:
+    rol = _normalizar_codigo(
+        usuario_rol
+    )
+
+    if rol not in {
+        "ADMIN",
+        "CONTABILIDAD",
+    }:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Solo Contabilidad o Administracion "
+                "pueden aprobar una cotizacion para pago."
+            ),
+        )
+
+    cotizacion, requerimiento, _almacen = (
+        _cot_contexto(
+            db,
+            cotizacion_id,
+            usuario_id,
+            usuario_rol,
+            bloquear=True,
+        )
+    )
+
+    if (
+        requerimiento.estado_actual
+        != "PENDIENTE_APROBACION"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El requerimiento debe estar "
+                "PENDIENTE_APROBACION."
+            ),
+        )
+
+    if (
+        cotizacion.estado
+        != "PENDIENTE_REVISION"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La cotizacion seleccionada debe estar "
+                "PENDIENTE_REVISION."
+            ),
+        )
+
+    otras = db.scalars(
+        select(Cotizacion)
+        .where(
+            Cotizacion.requerimiento_id
+            == requerimiento.id,
+            Cotizacion.id
+            != cotizacion.id,
+            Cotizacion.estado
+            == "PENDIENTE_REVISION",
+        )
+        .order_by(
+            Cotizacion.id
+        )
+        .with_for_update()
+    ).all()
+
+    cotizacion.estado = "APROBADA_PAGO"
+
+    for otra in otras:
+        otra.estado = "RECHAZADA"
+
+    anterior = requerimiento.estado_actual
+    requerimiento.estado_actual = "APROBADO_PAGO"
+
+    comentario = _texto_opcional(
+        datos.comentario
+    )
+
+    db.flush()
+
+    _crear_evento(
+        db,
+        requerimiento_id=requerimiento.id,
+        tipo_evento="COTIZACION_APROBADA_PAGO",
+        usuario_id=usuario_id,
+        estado_anterior=anterior,
+        estado_nuevo=requerimiento.estado_actual,
+        comentario=(
+            comentario
+            or (
+                f"Cotizacion {cotizacion.id} "
+                "seleccionada para pago. "
+                f"{len(otras)} cotizacion(es) "
+                "no seleccionada(s)."
+            )
+        ),
+        entidad_tipo="COTIZACION",
+        entidad_id=cotizacion.id,
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion="APROBAR_COTIZACION_PAGO",
+        entidad="COTIZACION",
+        entidad_id=cotizacion.id,
+        detalle=(
+            f"{requerimiento.codigo}: "
+            f"cotizacion {cotizacion.id} "
+            "aprobada para pago; "
+            f"{len(otras)} alternativa(s) "
+            "no seleccionada(s)."
+        ),
+    )
+
+    db.flush()
+
+    return CotizacionAprobarPagoRespuesta(
+        requerimiento_id=requerimiento.id,
+        requerimiento_codigo=requerimiento.codigo,
+        estado_requerimiento=requerimiento.estado_actual,
+        cotizacion_id=cotizacion.id,
+        estado_cotizacion=cotizacion.estado,
+        cotizaciones_descartadas=len(otras),
     )
