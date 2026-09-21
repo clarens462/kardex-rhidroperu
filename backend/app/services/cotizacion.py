@@ -334,7 +334,7 @@ def crear_cotizacion(
 
         precio = Decimal(entrada.precio_unitario)
         subtotal = (cantidad * precio).quantize(
-            Decimal("0.0001"),
+            Decimal("0.01"),
             rounding=ROUND_HALF_UP,
         )
 
@@ -350,7 +350,7 @@ def crear_cotizacion(
         total += subtotal
 
     cot.importe_total = total.quantize(
-        Decimal("0.0001"),
+        Decimal("0.01"),
         rounding=ROUND_HALF_UP,
     )
 

@@ -467,7 +467,7 @@ class Cotizacion(Base):
     )
 
     importe_total: Mapped[Decimal] = mapped_column(
-        Numeric(18, 4),
+        Numeric(18, 2),
         nullable=False,
         default=Decimal("0"),
         server_default="0",
@@ -578,7 +578,7 @@ class CotizacionDetalle(Base):
     )
 
     subtotal: Mapped[Decimal] = mapped_column(
-        Numeric(18, 4),
+        Numeric(18, 2),
         nullable=False,
     )
 
