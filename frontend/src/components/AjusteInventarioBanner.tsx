@@ -65,6 +65,7 @@ export function AjusteInventarioBanner() {
             : [
               "HSE-EPP",
               "HSE-BOT",
+              "HSE-KIT",
             ]
         )
         : [];
@@ -185,13 +186,21 @@ export function AjusteInventarioBanner() {
                   + "aplicarán automáticamente "
                   + "al finalizar el ajuste."
                 )
-                : (
-                  "Las compras, entregas y devoluciones "
-                  + "registradas durante este proceso "
-                  + "quedarán pendientes y se "
-                  + "aplicarán automáticamente "
-                  + "al finalizar el ajuste."
-                )}
+                : activo.almacenCodigo === "HSE-KIT"
+                  ? (
+                    "Las reposiciones HSE de kits antiderrame "
+                    + "registradas durante este proceso "
+                    + "quedarán pendientes y se "
+                    + "aplicarán automáticamente "
+                    + "al finalizar el ajuste."
+                  )
+                  : (
+                    "Las compras, entregas y devoluciones "
+                    + "registradas durante este proceso "
+                    + "quedarán pendientes y se "
+                    + "aplicarán automáticamente "
+                    + "al finalizar el ajuste."
+                  )}
           </span>
         </div>
       ))}

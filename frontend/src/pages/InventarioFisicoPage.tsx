@@ -321,7 +321,7 @@ export default function InventarioFisicoPage() {
     almacenHseSeleccionado,
     setAlmacenHseSeleccionado,
   ] = useState<
-    "HSE-EPP" | "HSE-BOT"
+    "HSE-EPP" | "HSE-BOT" | "HSE-KIT"
   >("HSE-EPP");
 
   const almacenCodigo =
@@ -532,7 +532,7 @@ export default function InventarioFisicoPage() {
   );
 
   const cambiarAlmacenHse = (
-    nuevoAlmacen: "HSE-EPP" | "HSE-BOT",
+    nuevoAlmacen: "HSE-EPP" | "HSE-BOT" | "HSE-KIT",
   ) => {
     if (
       !esContextoHse
@@ -1219,11 +1219,22 @@ export default function InventarioFisicoPage() {
 
             <button
               type="button"
-              className="hse-almacen-card is-disabled"
-              disabled
-              title={
-                "Se habilitará cuando finalice "
-                + "la implementación de HSE-KIT."
+              className={
+                "hse-almacen-card"
+                + (
+                  almacenCodigo === "HSE-KIT"
+                    ? " is-active"
+                    : ""
+                )
+              }
+              aria-pressed={
+                almacenCodigo === "HSE-KIT"
+              }
+              disabled={procesando}
+              onClick={() =>
+                cambiarAlmacenHse(
+                  "HSE-KIT",
+                )
               }
             >
               <span className="hse-almacen-card-title">
@@ -1233,7 +1244,9 @@ export default function InventarioFisicoPage() {
               <small>
                 Inventario de kits antiderrame
               </small>
-              <em>Próximamente</em>
+              {almacenCodigo === "HSE-KIT" && (
+                <em>Seleccionado</em>
+              )}
             </button>
           </div>
         </section>
