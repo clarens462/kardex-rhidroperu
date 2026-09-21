@@ -19,6 +19,10 @@ from app.models.movimiento import (
     Movimiento,
     MovimientoDetalle,
 )
+from app.models.movimiento_financiero import (
+    MovimientoFinanciero,
+    MovimientoFinancieroArchivo,
+)
 from app.models.producto import Producto
 from app.models.producto_epp import ProductoEPP
 from app.models.proveedor import Proveedor
@@ -65,6 +69,8 @@ __all__ = [
     "MatrizEPPDetalle",
     "Movimiento",
     "MovimientoDetalle",
+    "MovimientoFinanciero",
+    "MovimientoFinancieroArchivo",
     "Producto",
     "ProductoEPP",
     "Proveedor",
