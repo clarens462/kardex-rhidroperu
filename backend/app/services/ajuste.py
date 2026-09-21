@@ -76,6 +76,7 @@ def _obtener_almacen(
         "ALM-001",
         "HSE-EPP",
         "HSE-BOT",
+        "HSE-KIT",
     }
 
     if (
@@ -86,8 +87,8 @@ def _obtener_almacen(
             status_code=400,
             detail=(
                 "El ajuste de inventario solo "
-                "esta habilitado para ALM-001 "
-                "y HSE-EPP y HSE-BOT."
+                "esta habilitado para ALM-001, "
+                "HSE-EPP, HSE-BOT y HSE-KIT."
             ),
         )
 

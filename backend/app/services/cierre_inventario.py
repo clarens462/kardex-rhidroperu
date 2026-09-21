@@ -317,13 +317,18 @@ def _aplicar_ajustes(
     # Los servicios actuales de ajuste trabajan
     # sobre ALM-001. Se protege explicitamente
     # hasta generalizar esos servicios para HSE.
-    if almacen.codigo not in {"ALM-001", "HSE-EPP", "HSE-BOT"}:
+    if almacen.codigo not in {
+        "ALM-001",
+        "HSE-EPP",
+        "HSE-BOT",
+        "HSE-KIT",
+    }:
         raise HTTPException(
             status_code=409,
             detail=(
                 "El cierre automatico con ajustes "
-                "esta habilitado por ahora para "
-                "ALM-001, HSE-EPP y HSE-BOT."
+                "esta habilitado para ALM-001, "
+                "HSE-EPP, HSE-BOT y HSE-KIT."
             ),
         )
 
