@@ -35,6 +35,9 @@ from app.api.inventarios_fisicos import (
 from app.api.movimientos import (
     router as movimientos_router,
 )
+from app.api.requerimientos import (
+    router as requerimientos_router,
+)
 from app.api.reportes import (
     router as reportes_router,
 )
@@ -121,6 +124,9 @@ app.include_router(
 )
 app.include_router(
     compras_router
+)
+app.include_router(
+    requerimientos_router
 )
 app.include_router(
     documentos_compra_router
