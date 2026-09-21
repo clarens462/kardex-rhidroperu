@@ -1,0 +1,124 @@
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class MovimientoFinancieroCrear(BaseModel):
+    tipo: Literal["INGRESO", "SALIDA"]
+    fecha: date
+
+    categoria: str = Field(
+        min_length=1,
+        max_length=100,
+    )
+
+    descripcion: str = Field(
+        min_length=1,
+        max_length=2000,
+    )
+
+    tipo_tercero: Literal[
+        "CLIENTE",
+        "PROVEEDOR",
+        "BENEFICIARIO",
+        "OTRO",
+    ]
+
+    tercero_nombre: str = Field(
+        min_length=1,
+        max_length=200,
+    )
+
+    proveedor_id: int | None = None
+
+    medio_pago: str = Field(
+        min_length=1,
+        max_length=50,
+    )
+
+    numero_documento: str | None = Field(
+        default=None,
+        max_length=100,
+    )
+
+    numero_operacion: str | None = Field(
+        default=None,
+        max_length=100,
+    )
+
+    moneda: Literal["PEN", "USD"] = "PEN"
+
+    monto: Decimal = Field(
+        gt=0,
+        decimal_places=2,
+    )
+
+    observacion: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+
+class MovimientoFinancieroArchivoRespuesta(BaseModel):
+    id: int
+    movimiento_financiero_id: int
+    nombre_original: str
+    mime_type: str
+    tamano_bytes: int
+    version: int
+    activo: bool
+    usuario_subida_id: int | None
+    fecha_subida: datetime
+    observacion: str | None
+
+
+class MovimientoFinancieroRespuesta(BaseModel):
+    id: int
+    tipo: str
+    fecha: date
+    categoria: str
+    descripcion: str
+    tipo_tercero: str
+    tercero_nombre: str
+    proveedor_id: int | None
+    medio_pago: str
+    numero_documento: str | None
+    numero_operacion: str | None
+    moneda: str
+    monto: Decimal
+    observacion: str | None
+    cotizacion_id: int | None
+    compra_movimiento_id: int | None
+    estado: str
+    usuario_registro_id: int | None
+    usuario_registro: str | None
+    creado_en: datetime
+    actualizado_en: datetime
+    evidencia_actual: MovimientoFinancieroArchivoRespuesta | None
+
+
+class MovimientosFinancierosListadoRespuesta(BaseModel):
+    total: int
+    items: list[MovimientoFinancieroRespuesta]
+
+
+class SaldoMonedaRespuesta(BaseModel):
+    moneda: str
+    ingresos: Decimal
+    salidas: Decimal
+    saldo: Decimal
+
+
+class SaldosFinancierosRespuesta(BaseModel):
+    items: list[SaldoMonedaRespuesta]
+
+
+class PagoCotizacionRespuesta(BaseModel):
+    movimiento: MovimientoFinancieroRespuesta
+    requerimiento_id: int
+    requerimiento_codigo: str
+    estado_requerimiento: str
+    cotizacion_id: int
+    estado_cotizacion: str
