@@ -11,6 +11,9 @@ from app.api.auditoria import (
 from app.api.auth import (
     router as auth_router,
 )
+from app.api.cotizaciones import (
+    router as cotizaciones_router,
+)
 from app.api.compras import (
     router as compras_router,
 )
@@ -127,6 +130,9 @@ app.include_router(
 )
 app.include_router(
     requerimientos_router
+)
+app.include_router(
+    cotizaciones_router
 )
 app.include_router(
     documentos_compra_router
