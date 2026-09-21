@@ -621,3 +621,127 @@
     flex: 1 1 210px;
   }
 }
+.hse-almacen-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hse-almacen-selector-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hse-almacen-selector-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hse-almacen-selector-head strong {
+  color: #26362c;
+  font-size: 14px;
+}
+
+.hse-almacen-selector-head span {
+  color: #66736b;
+  font-size: 12px;
+}
+
+.hse-almacen-current {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #cfdcd3;
+  border-radius: 999px;
+  background: #f4f8f5;
+  color: #3f6f50 !important;
+  font-weight: 800;
+}
+
+.hse-almacen-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hse-almacen-card {
+  min-height: 116px;
+  padding: 14px;
+  border: 1px solid #d9e2dc;
+  border-radius: 12px;
+  background: #fff;
+  color: #26362c;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.hse-almacen-card:hover:not(:disabled) {
+  border-color: #7ea48a;
+  box-shadow:
+    0 6px 18px rgba(25, 52, 35, 0.08);
+  transform: translateY(-1px);
+}
+
+.hse-almacen-card.is-active {
+  border-color: #5d8c6b;
+  box-shadow:
+    0 0 0 3px rgba(70, 125, 87, 0.1);
+}
+
+.hse-almacen-card.is-disabled {
+  background: #f5f6f5;
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.hse-almacen-card-title,
+.hse-almacen-card strong,
+.hse-almacen-card small,
+.hse-almacen-card em {
+  display: block;
+}
+
+.hse-almacen-card-title {
+  margin-bottom: 7px;
+  color: #477859;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hse-almacen-card strong {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.hse-almacen-card small {
+  color: #66736b;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.hse-almacen-card em {
+  margin-top: 10px;
+  color: #477859;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .hse-almacen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hse-almacen-selector-head {
+    flex-direction: column;
+  }
+}

@@ -317,9 +317,16 @@ export default function InventarioFisicoPage() {
       "/hse/",
     );
 
+  const [
+    almacenHseSeleccionado,
+    setAlmacenHseSeleccionado,
+  ] = useState<
+    "HSE-EPP" | "HSE-BOT"
+  >("HSE-EPP");
+
   const almacenCodigo =
     esContextoHse
-      ? "HSE-EPP"
+      ? almacenHseSeleccionado
       : "ALM-001";
 
   const [
@@ -503,10 +510,19 @@ export default function InventarioFisicoPage() {
 
 
   useEffect(() => {
+    setInventarios([]);
+    setInventario(null);
+    setConteos({});
+    setObservaciones({});
+    setBusqueda("");
+    setFiltroCambio("TODOS");
+    setError(null);
+    setMensaje(null);
+
     void cargarInventarios();
-    // Carga inicial única.
+    // Recarga al cambiar de almacén HSE.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [almacenCodigo]);
 
 
   const hayAjusteActivo = inventarios.some(
@@ -514,6 +530,38 @@ export default function InventarioFisicoPage() {
       item.estado === "EN_CONTEO"
       || item.estado === "EN_REVISION",
   );
+
+  const cambiarAlmacenHse = (
+    nuevoAlmacen: "HSE-EPP" | "HSE-BOT",
+  ) => {
+    if (
+      !esContextoHse
+      || nuevoAlmacen === almacenHseSeleccionado
+      || procesando
+    ) {
+      return;
+    }
+
+    if (
+      inventario?.estado === "EN_CONTEO"
+      || inventario?.estado === "EN_REVISION"
+    ) {
+      const continuar = window.confirm(
+        "Vas a cambiar de almacén HSE. "
+        + "Cualquier dato de conteo que aún no hayas "
+        + "guardado dejará de mostrarse. "
+        + "¿Deseas continuar?",
+      );
+
+      if (!continuar) {
+        return;
+      }
+    }
+
+    setAlmacenHseSeleccionado(
+      nuevoAlmacen,
+    );
+  };
 
 
   const detallesConteo = useMemo(
@@ -1065,9 +1113,16 @@ export default function InventarioFisicoPage() {
       <header className="inventario-heading">
         <div>
           <span className="inventario-eyebrow">
-            {esContextoHse ? "HSE" : "ALMACÉN"}</span>
+            {esContextoHse
+              ? "HSE"
+              : "ALMACÉN"}
+          </span>
 
-          <h1>Ajuste de inventario</h1>
+          <h1>
+            {esContextoHse
+              ? "Ajuste de inventario HSE"
+              : "Ajuste de inventario"}
+          </h1>
 
           <p>
             Registra el conteo físico, revisa las
@@ -1076,7 +1131,114 @@ export default function InventarioFisicoPage() {
         </div>
       </header>
 
-      <section className="inventario-card ajuste-create-card">
+      {esContextoHse && (
+        <section
+          className="inventario-card hse-almacen-selector"
+        >
+          <div className="hse-almacen-selector-head">
+            <div>
+              <strong>
+                Selecciona el almacén HSE
+              </strong>
+              <span>
+                El historial, conteo y operaciones
+                pendientes corresponden únicamente
+                al almacén seleccionado.
+              </span>
+            </div>
+
+            <span className="hse-almacen-current">
+              {almacenCodigo}
+            </span>
+          </div>
+
+          <div className="hse-almacen-grid">
+            <button
+              type="button"
+              className={
+                "hse-almacen-card"
+                + (
+                  almacenCodigo === "HSE-EPP"
+                    ? " is-active"
+                    : ""
+                )
+              }
+              aria-pressed={
+                almacenCodigo === "HSE-EPP"
+              }
+              disabled={procesando}
+              onClick={() =>
+                cambiarAlmacenHse(
+                  "HSE-EPP",
+                )
+              }
+            >
+              <span className="hse-almacen-card-title">
+                EPP
+              </span>
+              <strong>HSE-EPP</strong>
+              <small>
+                Equipos de protección personal
+              </small>
+              {almacenCodigo === "HSE-EPP" && (
+                <em>Seleccionado</em>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className={
+                "hse-almacen-card"
+                + (
+                  almacenCodigo === "HSE-BOT"
+                    ? " is-active"
+                    : ""
+                )
+              }
+              aria-pressed={
+                almacenCodigo === "HSE-BOT"
+              }
+              disabled={procesando}
+              onClick={() =>
+                cambiarAlmacenHse(
+                  "HSE-BOT",
+                )
+              }
+            >
+              <span className="hse-almacen-card-title">
+                Botiquines
+              </span>
+              <strong>HSE-BOT</strong>
+              <small>
+                Insumos y reposiciones de botiquines
+              </small>
+              {almacenCodigo === "HSE-BOT" && (
+                <em>Seleccionado</em>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="hse-almacen-card is-disabled"
+              disabled
+              title={
+                "Se habilitará cuando finalice "
+                + "la implementación de HSE-KIT."
+              }
+            >
+              <span className="hse-almacen-card-title">
+                Kit antiderrame
+              </span>
+              <strong>HSE-KIT</strong>
+              <small>
+                Inventario de kits antiderrame
+              </small>
+              <em>Próximamente</em>
+            </button>
+          </div>
+        </section>
+      )}
+<section className="inventario-card ajuste-create-card">
         <div className="ajuste-create-grid">
           <label>
             <span>Fecha del ajuste *</span>

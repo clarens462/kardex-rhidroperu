@@ -18,15 +18,19 @@ import type {
 import "./AjusteInventarioBanner.css";
 
 
+type AjusteActivo = {
+  almacenCodigo: string;
+  inventario: InventarioFisico;
+};
+
+
 export function AjusteInventarioBanner() {
   const location = useLocation();
 
   const [
-    activo,
-    setActivo,
-  ] = useState<InventarioFisico | null>(
-    null,
-  );
+    activos,
+    setActivos,
+  ] = useState<AjusteActivo[]>([]);
 
   const esPaginaAlmacen =
     location.pathname.startsWith(
@@ -38,30 +42,39 @@ export function AjusteInventarioBanner() {
       "/hse/",
     );
 
-  const almacenCodigo =
-    esPaginaHse
-      ? "HSE-EPP"
-      : esPaginaAlmacen
-        ? "ALM-001"
-        : null;
+  const esInventarioAlmacen =
+    location.pathname
+      === "/almacen/inventario-fisico";
 
-  const rutaAjuste =
-    esPaginaHse
-      ? "/hse/inventario-fisico"
-      : esPaginaAlmacen
-        ? "/almacen/inventario-fisico"
-        : null;
+  const esInventarioHse =
+    location.pathname.startsWith(
+      "/hse/inventario-fisico",
+    );
 
-  const esPaginaAjuste =
-    rutaAjuste !== null
-    && location.pathname === rutaAjuste;
+  const almacenesAConsultar =
+    esPaginaAlmacen
+      ? (
+        esInventarioAlmacen
+          ? []
+          : ["ALM-001"]
+      )
+      : esPaginaHse
+        ? (
+          esInventarioHse
+            ? []
+            : [
+              "HSE-EPP",
+              "HSE-BOT",
+            ]
+        )
+        : [];
+
+  const claveAlmacenes =
+    almacenesAConsultar.join("|");
 
   useEffect(() => {
-    if (
-      almacenCodigo === null
-      || esPaginaAjuste
-    ) {
-      setActivo(null);
+    if (almacenesAConsultar.length === 0) {
+      setActivos([]);
       return;
     }
 
@@ -69,26 +82,48 @@ export function AjusteInventarioBanner() {
 
     const cargar = async () => {
       try {
-        const respuesta =
-          await listarInventariosFisicos({
-            almacen_codigo: almacenCodigo,
-          });
+        const resultados =
+          await Promise.all(
+            almacenesAConsultar.map(
+              async (almacenCodigo) => {
+                const respuesta =
+                  await listarInventariosFisicos({
+                    almacen_codigo: almacenCodigo,
+                  });
+
+                const inventario =
+                  respuesta.items.find(
+                    (item) =>
+                      item.estado === "EN_CONTEO"
+                      || item.estado
+                        === "EN_REVISION",
+                  ) ?? null;
+
+                return inventario
+                  ? {
+                    almacenCodigo,
+                    inventario,
+                  }
+                  : null;
+              },
+            ),
+          );
 
         if (!vigente) {
           return;
         }
 
-        const encontrado =
-          respuesta.items.find(
-            (item) =>
-              item.estado === "EN_CONTEO"
-              || item.estado === "EN_REVISION",
-          ) ?? null;
-
-        setActivo(encontrado);
+        setActivos(
+          resultados.filter(
+            (
+              item,
+            ): item is AjusteActivo =>
+              item !== null,
+          ),
+        );
       } catch {
         if (vigente) {
-          setActivo(null);
+          setActivos([]);
         }
       }
     };
@@ -107,45 +142,59 @@ export function AjusteInventarioBanner() {
       window.clearInterval(timer);
     };
   }, [
-    almacenCodigo,
-    esPaginaAjuste,
+    claveAlmacenes,
     location.pathname,
   ]);
 
-  if (!activo) {
+  if (activos.length === 0) {
     return null;
   }
 
   return (
-    <div
-      className="ajuste-inventario-banner"
-      role="status"
-    >
-      <strong>
-        {"Almacén en ajuste de inventario"}
-      </strong>
+    <>
+      {activos.map((activo) => (
+        <div
+          className="ajuste-inventario-banner"
+          role="status"
+          key={activo.almacenCodigo}
+        >
+          <strong>
+            Almacén en ajuste de inventario
+          </strong>
 
-      <span>
-        {activo.codigo}
-        {" · "}
-        {activo.responsable_nombre}
-        {". "}
-        {esPaginaHse
-          ? (
-            "Las compras y entregas EPP "
-            + "registradas durante este proceso "
-            + "quedarán pendientes y se "
-            + "aplicarán automáticamente "
-            + "al finalizar el ajuste."
-          )
-          : (
-            "Las compras, entregas y devoluciones "
-            + "registradas durante este proceso "
-            + "quedarán pendientes y se "
-            + "aplicarán automáticamente "
-            + "al finalizar el ajuste."
-          )}
-      </span>
-    </div>
+          <span>
+            {activo.almacenCodigo}
+            {" · "}
+            {activo.inventario.codigo}
+            {" · "}
+            {activo.inventario.responsable_nombre}
+            {". "}
+            {activo.almacenCodigo === "HSE-EPP"
+              ? (
+                "Las compras y entregas EPP "
+                + "registradas durante este proceso "
+                + "quedarán pendientes y se "
+                + "aplicarán automáticamente "
+                + "al finalizar el ajuste."
+              )
+              : activo.almacenCodigo === "HSE-BOT"
+                ? (
+                  "Las reposiciones HSE de botiquines "
+                  + "registradas durante este proceso "
+                  + "quedarán pendientes y se "
+                  + "aplicarán automáticamente "
+                  + "al finalizar el ajuste."
+                )
+                : (
+                  "Las compras, entregas y devoluciones "
+                  + "registradas durante este proceso "
+                  + "quedarán pendientes y se "
+                  + "aplicarán automáticamente "
+                  + "al finalizar el ajuste."
+                )}
+          </span>
+        </div>
+      ))}
+    </>
   );
 }
