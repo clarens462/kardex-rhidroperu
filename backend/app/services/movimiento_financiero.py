@@ -11,11 +11,14 @@ from sqlalchemy.orm import Session
 from app.models.movimiento_financiero import (
     MovimientoFinanciero,
     MovimientoFinancieroArchivo,
+    MovimientoFinancieroDetalle,
 )
 from app.models.proveedor import Proveedor
 from app.models.requerimiento import (
     Cotizacion,
+    CotizacionDetalle,
     Requerimiento,
+    RequerimientoDetalle,
 )
 from app.models.usuario import Usuario
 from app.schemas.movimiento_financiero import (
@@ -23,11 +26,14 @@ from app.schemas.movimiento_financiero import (
     MovimientoFinancieroCrear,
     MovimientoFinancieroRespuesta,
     MovimientosFinancierosListadoRespuesta,
+    PagoCotizacionDetalleCrear,
+    PagoCotizacionDetalleRespuesta,
     PagoCotizacionRespuesta,
     SaldoMonedaRespuesta,
     SaldosFinancierosRespuesta,
 )
 from app.services.auditoria import registrar_auditoria
+from app.services.cantidades import validar_cantidad_por_unidad
 from app.services.cotizacion import _cot_contexto
 from app.services.requerimiento import (
     _crear_evento,
@@ -953,6 +959,7 @@ async def registrar_pago_cotizacion(
     numero_operacion: str,
     numero_documento: str | None,
     observacion: str | None,
+    detalles: list[PagoCotizacionDetalleCrear],
     archivo: UploadFile,
     usuario_id: int,
     usuario_rol: str,
@@ -960,49 +967,38 @@ async def registrar_pago_cotizacion(
     PagoCotizacionRespuesta,
     Path,
 ]:
-    _validar_rol_finanzas(
-        usuario_rol
-    )
+    _validar_rol_finanzas(usuario_rol)
 
-    cotizacion, requerimiento, _almacen = (
-        _cot_contexto(
-            db,
-            cotizacion_id,
-            usuario_id,
-            usuario_rol,
-            bloquear=True,
-        )
+    cotizacion, requerimiento, _almacen = _cot_contexto(
+        db,
+        cotizacion_id,
+        usuario_id,
+        usuario_rol,
+        bloquear=True,
     )
 
     if cotizacion.estado != "APROBADA_PAGO":
         raise HTTPException(
             status_code=409,
-            detail=(
-                "La cotizacion debe estar "
-                "APROBADA_PAGO."
-            ),
+            detail="La cotizacion debe estar APROBADA_PAGO.",
         )
 
-    if (
-        requerimiento.estado_actual
-        != "APROBADO_PAGO"
-    ):
+    if requerimiento.estado_actual != "APROBADO_PAGO":
         raise HTTPException(
             status_code=409,
-            detail=(
-                "El requerimiento debe estar "
-                "APROBADO_PAGO."
-            ),
+            detail="El requerimiento debe estar APROBADO_PAGO.",
+        )
+
+    if not detalles:
+        raise HTTPException(
+            status_code=422,
+            detail="Debe seleccionar al menos un item para registrar el pago.",
         )
 
     existente = db.scalar(
-        select(
-            MovimientoFinanciero.id
-        )
+        select(MovimientoFinanciero.id)
         .where(
-            MovimientoFinanciero
-            .cotizacion_id
-            == cotizacion.id
+            MovimientoFinanciero.cotizacion_id == cotizacion.id
         )
         .limit(1)
     )
@@ -1010,40 +1006,122 @@ async def registrar_pago_cotizacion(
     if existente is not None:
         raise HTTPException(
             status_code=409,
-            detail=(
-                "La cotizacion ya tiene "
-                "un movimiento financiero asociado."
-            ),
+            detail="La cotizacion ya tiene un movimiento financiero asociado.",
         )
 
-    proveedor = db.get(
-        Proveedor,
-        cotizacion.proveedor_id,
-    )
+    proveedor = db.get(Proveedor, cotizacion.proveedor_id)
 
     if proveedor is None:
         raise HTTPException(
             status_code=409,
-            detail=(
-                "No se encontro el proveedor "
-                "de la cotizacion."
-            ),
+            detail="No se encontro el proveedor de la cotizacion.",
         )
 
-    operacion = (
-        _texto_opcional(
-            numero_operacion
-        )
-    )
-
+    operacion = _texto_opcional(numero_operacion)
     if not operacion:
         raise HTTPException(
             status_code=422,
-            detail=(
-                "El numero de operacion "
-                "es obligatorio para pagar "
-                "una cotizacion."
-            ),
+            detail="El numero de operacion es obligatorio.",
+        )
+
+    medio = medio_pago.strip()
+    if not medio:
+        raise HTTPException(
+            status_code=422,
+            detail="El medio de pago es obligatorio.",
+        )
+
+    ids = [
+        item.cotizacion_detalle_id
+        for item in detalles
+    ]
+
+    if len(ids) != len(set(ids)):
+        raise HTTPException(
+            status_code=422,
+            detail="No puede repetir un item en el detalle del pago.",
+        )
+
+    filas = db.execute(
+        select(
+            CotizacionDetalle,
+            RequerimientoDetalle,
+        )
+        .select_from(CotizacionDetalle)
+        .join(
+            RequerimientoDetalle,
+            RequerimientoDetalle.id
+            == CotizacionDetalle.requerimiento_detalle_id,
+        )
+        .where(
+            CotizacionDetalle.cotizacion_id == cotizacion.id,
+            CotizacionDetalle.id.in_(ids),
+        )
+        .with_for_update()
+    ).all()
+
+    por_id = {
+        detalle.id: (detalle, req_detalle)
+        for detalle, req_detalle in filas
+    }
+
+    if any(
+        detalle_id not in por_id
+        for detalle_id in ids
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Uno o mas items no pertenecen a la cotizacion.",
+        )
+
+    preparados = []
+    importe_pagado = Decimal("0.00")
+
+    for entrada in detalles:
+        detalle, req_detalle = por_id[
+            entrada.cotizacion_detalle_id
+        ]
+
+        cantidad = validar_cantidad_por_unidad(
+            entrada.cantidad,
+            req_detalle.unidad_snapshot,
+            codigo=None,
+        )
+
+        if cantidad > detalle.cantidad:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "La cantidad a pagar no puede "
+                    "superar la cantidad cotizada."
+                ),
+            )
+
+        precio = Decimal(detalle.precio_unitario)
+        subtotal = _monto_centimos(
+            cantidad * precio
+        )
+
+        preparados.append(
+            (
+                detalle,
+                req_detalle,
+                cantidad,
+                precio,
+                subtotal,
+            )
+        )
+
+        importe_pagado += subtotal
+
+    importe_pagado = _monto_centimos(
+        importe_pagado
+    )
+
+    if importe_pagado <= Decimal("0.00"):
+        raise HTTPException(
+            status_code=422,
+            detail="El importe a pagar debe ser mayor a cero.",
         )
 
     movimiento = MovimientoFinanciero(
@@ -1051,29 +1129,20 @@ async def registrar_pago_cotizacion(
         fecha=fecha,
         categoria="PAGO_PROVEEDOR",
         descripcion=(
-            f"Pago de cotizacion "
+            f"Pago de alcance aprobado de cotizacion "
             f"{cotizacion.numero or cotizacion.id} "
-            f"del requerimiento "
-            f"{requerimiento.codigo}."
+            f"del requerimiento {requerimiento.codigo}."
         ),
         tipo_tercero="PROVEEDOR",
-        tercero_nombre=(
-            proveedor.razon_social
-        ),
+        tercero_nombre=proveedor.razon_social,
         proveedor_id=proveedor.id,
-        medio_pago=(
-            medio_pago.strip()
-        ),
-        numero_documento=(
-            _texto_opcional(
-                numero_documento
-            )
+        medio_pago=medio,
+        numero_documento=_texto_opcional(
+            numero_documento
         ),
         numero_operacion=operacion,
         moneda=cotizacion.moneda,
-        monto=_monto_centimos(
-            cotizacion.importe_total
-        ),
+        monto=importe_pagado,
         observacion=_texto_opcional(
             observacion
         ),
@@ -1083,92 +1152,124 @@ async def registrar_pago_cotizacion(
         usuario_registro_id=usuario_id,
     )
 
-    if not movimiento.medio_pago:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                "El medio de pago es obligatorio."
-            ),
-        )
-
-    db.add(
-        movimiento
-    )
-
+    db.add(movimiento)
     db.flush()
 
-    evidencia, ruta = (
-        await guardar_evidencia_financiera(
-            db,
-            movimiento_id=movimiento.id,
-            archivo=archivo,
-            observacion=(
-                "Evidencia bancaria del pago "
-                f"de {requerimiento.codigo}."
-            ),
-            usuario_id=usuario_id,
-            usuario_rol=usuario_rol,
+    detalles_respuesta = []
+
+    for (
+        detalle,
+        req_detalle,
+        cantidad,
+        precio,
+        subtotal,
+    ) in preparados:
+        registro = MovimientoFinancieroDetalle(
+            movimiento_financiero_id=movimiento.id,
+            cotizacion_detalle_id=detalle.id,
+            producto_id=req_detalle.producto_id,
+            cantidad=cantidad,
+            precio_unitario=precio,
+            subtotal=subtotal,
         )
+
+        db.add(registro)
+        db.flush()
+
+        detalles_respuesta.append(
+            PagoCotizacionDetalleRespuesta(
+                id=registro.id,
+                cotizacion_detalle_id=detalle.id,
+                producto_id=req_detalle.producto_id,
+                cantidad_cotizada=detalle.cantidad,
+                cantidad_pagada=cantidad,
+                precio_unitario=precio,
+                subtotal_pagado=subtotal,
+            )
+        )
+
+    evidencia, ruta = await guardar_evidencia_financiera(
+        db,
+        movimiento_id=movimiento.id,
+        archivo=archivo,
+        observacion=(
+            "Evidencia bancaria del pago "
+            f"de {requerimiento.codigo}."
+        ),
+        usuario_id=usuario_id,
+        usuario_rol=usuario_rol,
     )
 
     if evidencia.id is None:
         raise HTTPException(
             status_code=500,
-            detail=(
-                "No se pudo registrar "
-                "la evidencia del pago."
-            ),
+            detail="No se pudo registrar la evidencia del pago.",
         )
 
-    anterior = (
-        requerimiento.estado_actual
-    )
+    anterior = requerimiento.estado_actual
 
     cotizacion.estado = "PAGADA"
-    requerimiento.estado_actual = (
-        "PAGADO"
-    )
+    requerimiento.estado_actual = "PAGADO"
 
     db.flush()
 
+    total_items_cotizados = (
+        db.scalar(
+            select(func.count(CotizacionDetalle.id))
+            .where(
+                CotizacionDetalle.cotizacion_id
+                == cotizacion.id
+            )
+        )
+        or 0
+    )
+
+    items_eliminados = (
+        total_items_cotizados
+        - len(detalles_respuesta)
+    )
+
+    items_reducidos = sum(
+        1
+        for item in detalles_respuesta
+        if (
+            item.cantidad_pagada
+            < item.cantidad_cotizada
+        )
+    )
+
     _crear_evento(
         db,
-        requerimiento_id=(
-            requerimiento.id
-        ),
-        tipo_evento=(
-            "PAGO_COTIZACION_REGISTRADO"
-        ),
+        requerimiento_id=requerimiento.id,
+        tipo_evento="PAGO_COTIZACION_REGISTRADO",
         usuario_id=usuario_id,
         estado_anterior=anterior,
-        estado_nuevo=(
-            requerimiento.estado_actual
-        ),
+        estado_nuevo=requerimiento.estado_actual,
         comentario=(
-            f"Pago registrado por "
-            f"{movimiento.moneda} "
-            f"{movimiento.monto}. "
+            f"Pago registrado por {movimiento.moneda} "
+            f"{movimiento.monto}. Importe cotizado original "
+            f"{cotizacion.importe_total}. "
+            f"Items reducidos: {items_reducidos}; "
+            f"items no pagados: {items_eliminados}. "
             f"Operacion {operacion}."
         ),
-        entidad_tipo=(
-            "MOVIMIENTO_FINANCIERO"
-        ),
+        entidad_tipo="MOVIMIENTO_FINANCIERO",
         entidad_id=movimiento.id,
     )
 
     registrar_auditoria(
         db=db,
         usuario_id=usuario_id,
-        accion=(
-            "REGISTRAR_PAGO_COTIZACION"
-        ),
+        accion="REGISTRAR_PAGO_COTIZACION",
         entidad="MOVIMIENTO_FINANCIERO",
         entidad_id=movimiento.id,
         detalle=(
-            f"{requerimiento.codigo}: "
-            f"cotizacion {cotizacion.id} pagada "
-            f"por {movimiento.moneda} "
-            f"{movimiento.monto}."
+            f"{requerimiento.codigo}: cotizacion {cotizacion.id}; "
+            f"importe original {cotizacion.moneda} "
+            f"{cotizacion.importe_total}; "
+            f"importe pagado {movimiento.moneda} "
+            f"{movimiento.monto}; "
+            f"{len(detalles_respuesta)} item(s) pagado(s)."
         ),
     )
 
@@ -1180,25 +1281,17 @@ async def registrar_pago_cotizacion(
                 db,
                 movimiento,
             ),
-            requerimiento_id=(
-                requerimiento.id
-            ),
-            requerimiento_codigo=(
-                requerimiento.codigo
-            ),
-            estado_requerimiento=(
-                requerimiento.estado_actual
-            ),
-            cotizacion_id=(
-                cotizacion.id
-            ),
-            estado_cotizacion=(
-                cotizacion.estado
-            ),
+            requerimiento_id=requerimiento.id,
+            requerimiento_codigo=requerimiento.codigo,
+            estado_requerimiento=requerimiento.estado_actual,
+            cotizacion_id=cotizacion.id,
+            estado_cotizacion=cotizacion.estado,
+            importe_cotizado=cotizacion.importe_total,
+            importe_pagado=movimiento.monto,
+            detalles_pagados=detalles_respuesta,
         ),
         ruta,
     )
-
 
 def obtener_pago_cotizacion(
     db: Session,

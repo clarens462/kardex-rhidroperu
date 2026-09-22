@@ -283,3 +283,67 @@ class MovimientoFinancieroArchivo(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+class MovimientoFinancieroDetalle(Base):
+    __tablename__ = "movimiento_financiero_detalles"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "movimiento_financiero_id",
+            "cotizacion_detalle_id",
+            name="uq_mov_fin_detalle_cotizacion_detalle",
+        ),
+        CheckConstraint(
+            "cantidad > 0",
+            name="ck_mov_fin_detalle_cantidad",
+        ),
+        CheckConstraint(
+            "precio_unitario >= 0",
+            name="ck_mov_fin_detalle_precio",
+        ),
+        CheckConstraint(
+            "subtotal >= 0",
+            name="ck_mov_fin_detalle_subtotal",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    movimiento_financiero_id: Mapped[int] = mapped_column(
+        ForeignKey("movimientos_financieros.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    cotizacion_detalle_id: Mapped[int] = mapped_column(
+        ForeignKey("cotizacion_detalles.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    producto_id: Mapped[int] = mapped_column(
+        ForeignKey("productos.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    cantidad: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4),
+        nullable=False,
+    )
+
+    precio_unitario: Mapped[Decimal] = mapped_column(
+        Numeric(18, 6),
+        nullable=False,
+    )
+
+    subtotal: Mapped[Decimal] = mapped_column(
+        Numeric(18, 2),
+        nullable=False,
+    )
+
+    creado_en: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )

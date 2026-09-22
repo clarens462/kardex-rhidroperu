@@ -115,6 +115,25 @@ class SaldosFinancierosRespuesta(BaseModel):
     items: list[SaldoMonedaRespuesta]
 
 
+class PagoCotizacionDetalleCrear(BaseModel):
+    cotizacion_detalle_id: int
+
+    cantidad: Decimal = Field(
+        gt=0,
+        decimal_places=4,
+    )
+
+
+class PagoCotizacionDetalleRespuesta(BaseModel):
+    id: int
+    cotizacion_detalle_id: int
+    producto_id: int
+    cantidad_cotizada: Decimal
+    cantidad_pagada: Decimal
+    precio_unitario: Decimal
+    subtotal_pagado: Decimal
+
+
 class PagoCotizacionRespuesta(BaseModel):
     movimiento: MovimientoFinancieroRespuesta
     requerimiento_id: int
@@ -122,3 +141,6 @@ class PagoCotizacionRespuesta(BaseModel):
     estado_requerimiento: str
     cotizacion_id: int
     estado_cotizacion: str
+    importe_cotizado: Decimal
+    importe_pagado: Decimal
+    detalles_pagados: list[PagoCotizacionDetalleRespuesta]

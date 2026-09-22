@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from app.schemas.movimiento_financiero import (
     MovimientoFinancieroCrear,
     MovimientoFinancieroRespuesta,
     MovimientosFinancierosListadoRespuesta,
+    PagoCotizacionDetalleCrear,
     PagoCotizacionRespuesta,
     SaldosFinancierosRespuesta,
 )
@@ -287,6 +289,7 @@ async def pagar_cotizacion(
     observacion: str | None = Form(
         default=None,
     ),
+    detalles_json: str = Form(...),
     archivo: UploadFile = File(...),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
@@ -298,6 +301,35 @@ async def pagar_cotizacion(
     ruta_guardada: Path | None = None
 
     try:
+        try:
+            raw_detalles = json.loads(
+                detalles_json
+            )
+
+            if not isinstance(
+                raw_detalles,
+                list,
+            ):
+                raise ValueError(
+                    "detalles_json debe ser una lista."
+                )
+
+            detalles = [
+                PagoCotizacionDetalleCrear.model_validate(
+                    item
+                )
+                for item in raw_detalles
+            ]
+
+        except Exception as exc:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "detalles_json no es valido: "
+                    + str(exc)
+                ),
+            ) from exc
+
         out, ruta_guardada = (
             await registrar_pago_cotizacion(
                 db,
@@ -307,6 +339,7 @@ async def pagar_cotizacion(
                 numero_operacion=numero_operacion,
                 numero_documento=numero_documento,
                 observacion=observacion,
+                detalles=detalles,
                 archivo=archivo,
                 usuario_id=usuario.id,
                 usuario_rol=usuario.rol,
