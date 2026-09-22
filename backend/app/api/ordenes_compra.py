@@ -1,8 +1,12 @@
+from io import BytesIO
+
 from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Query,
 )
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
@@ -17,6 +21,9 @@ from app.services.orden_compra import (
     crear_orden_compra_desde_cotizacion,
     listar_ordenes_cotizacion,
     obtener_orden_compra,
+)
+from app.services.orden_compra_pdf import (
+    generar_pdf_orden_compra,
 )
 
 
@@ -105,4 +112,42 @@ def consultar_orden_compra(
         orden_compra_id=orden_compra_id,
         usuario_id=usuario.id,
         usuario_rol=usuario.rol,
+    )
+
+@router.get(
+    "/api/ordenes-compra/{orden_compra_id}/pdf",
+)
+def descargar_pdf_orden_compra(
+    orden_compra_id: int,
+    descargar: bool = Query(
+        default=False
+    ),
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(*ROLES_LECTURA)
+    ),
+):
+    contenido, nombre = generar_pdf_orden_compra(
+        db,
+        orden_compra_id=orden_compra_id,
+        usuario_id=usuario.id,
+        usuario_rol=usuario.rol,
+    )
+
+    disposicion = (
+        "attachment"
+        if descargar
+        else "inline"
+    )
+
+    return StreamingResponse(
+        BytesIO(contenido),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'{disposicion}; filename="{nombre}"'
+            ),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
     )
