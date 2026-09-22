@@ -108,6 +108,27 @@ class CompraCrear(BaseModel):
     )
 
 
+
+class CompraDesdePagoCrear(BaseModel):
+    fecha: date
+
+    documento_pendiente: bool = False
+
+    tipo_documento: str | None = Field(
+        default=None,
+        max_length=30,
+    )
+
+    numero_documento: str | None = Field(
+        default=None,
+        max_length=60,
+    )
+
+    motivo_factura_pendiente: str | None = None
+
+    observacion: str | None = None
+
+
 class CompraDetalleRespuesta(BaseModel):
     detalle_id: int
     lote_id: int

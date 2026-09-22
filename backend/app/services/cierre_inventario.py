@@ -30,6 +30,9 @@ from app.services.ajuste import (
     registrar_ajuste_positivo,
 )
 from app.services.compra import registrar_compra
+from app.services.compra_requerimiento import (
+    finalizar_compra_requerimiento_desde_cola,
+)
 from app.services.devolucion import (
     registrar_devolucion,
 )
@@ -425,6 +428,7 @@ def _movimiento_id(
 def _aplicar_operacion_pendiente(
     db: Session,
     pendiente: OperacionPendienteInventario,
+    usuario_aplicacion_id: int | None = None,
 ) -> int:
     pendiente.estado = "APLICANDO"
     pendiente.intentos += 1
@@ -556,6 +560,18 @@ def _aplicar_operacion_pendiente(
             respuesta
         )
 
+        if pendiente.tipo == "COMPRA":
+            finalizar_compra_requerimiento_desde_cola(
+                db,
+                pendiente=pendiente,
+                movimiento_id=movimiento_id,
+                usuario_id=(
+                    usuario_aplicacion_id
+                    if usuario_aplicacion_id is not None
+                    else pendiente.usuario_id
+                ),
+            )
+
         pendiente.movimiento_id = movimiento_id
         pendiente.estado = "APLICADO"
         pendiente.aplicado_en = _ahora()
@@ -574,6 +590,7 @@ def _aplicar_operacion_pendiente(
 def _liberar_cola(
     db: Session,
     inventario: InventarioFisico,
+    usuario_aplicacion_id: int | None = None,
 ) -> list[int]:
     pendientes = db.scalars(
         select(OperacionPendienteInventario)
@@ -625,6 +642,9 @@ def _liberar_cola(
             _aplicar_operacion_pendiente(
                 db,
                 pendiente,
+                usuario_aplicacion_id=(
+                    usuario_aplicacion_id
+                ),
             )
         )
 
@@ -698,6 +718,7 @@ def cerrar_inventario_fisico(
     _liberar_cola(
         db,
         inventario,
+        usuario_aplicacion_id=usuario_id,
     )
 
     inventario.movimiento_ajuste_positivo_id = (

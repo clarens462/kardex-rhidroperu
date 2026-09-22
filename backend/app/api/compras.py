@@ -22,6 +22,7 @@ from app.schemas.inventario_fisico import (
 from app.schemas.compra import (
     CompraAlmacenCatalogoItem,
     CompraCrear,
+    CompraDesdePagoCrear,
     CompraProductoCatalogoItem,
     CompraProductoCrear,
     CompraProveedorCatalogoItem,
@@ -39,6 +40,9 @@ from app.services.compra import (
     ALMACENES_COMPRA_VALIDOS,
     ALMACENES_POR_ROL,
     registrar_compra,
+)
+from app.services.compra_requerimiento import (
+    registrar_compra_desde_pago,
 )
 
 
@@ -363,6 +367,48 @@ def crear_producto_catalogo_compra(
             marca=producto.marca,
             unidad=producto.unidad,
         )
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.post(
+    "/desde-cotizacion/{cotizacion_id}",
+    response_model=(
+        CompraRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
+    status_code=201,
+)
+def crear_compra_desde_cotizacion_pagada(
+    cotizacion_id: int,
+    datos: CompraDesdePagoCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "HSE",
+        )
+    ),
+):
+    try:
+        respuesta = registrar_compra_desde_pago(
+            db=db,
+            cotizacion_id=cotizacion_id,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+
+        db.commit()
+
+        return respuesta
 
     except HTTPException:
         db.rollback()
