@@ -13,12 +13,17 @@ from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.orden_compra import (
+    OrdenCompraAccionCrear,
+    OrdenCompraAccionRespuesta,
     OrdenCompraCrear,
     OrdenCompraListadoRespuesta,
     OrdenCompraRespuesta,
 )
 from app.services.orden_compra import (
+    aprobar_orden_compra,
     crear_orden_compra_desde_cotizacion,
+    enviar_orden_compra_aprobacion,
+    enviar_orden_compra_proveedor,
     listar_ordenes_cotizacion,
     obtener_orden_compra,
 )
@@ -151,3 +156,103 @@ def descargar_pdf_orden_compra(
             "Cache-Control": "private, no-store",
         },
     )
+
+@router.post(
+    "/api/ordenes-compra/{orden_compra_id}/enviar-aprobacion",
+    response_model=OrdenCompraAccionRespuesta,
+)
+def enviar_oc_aprobacion(
+    orden_compra_id: int,
+    datos: OrdenCompraAccionCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "HSE",
+        )
+    ),
+):
+    try:
+        out = enviar_orden_compra_aprobacion(
+            db,
+            orden_compra_id=orden_compra_id,
+            comentario=datos.comentario,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+        db.commit()
+        return out
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.post(
+    "/api/ordenes-compra/{orden_compra_id}/aprobar",
+    response_model=OrdenCompraAccionRespuesta,
+)
+def aprobar_oc(
+    orden_compra_id: int,
+    datos: OrdenCompraAccionCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "CONTABILIDAD",
+        )
+    ),
+):
+    try:
+        out = aprobar_orden_compra(
+            db,
+            orden_compra_id=orden_compra_id,
+            comentario=datos.comentario,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+        db.commit()
+        return out
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.post(
+    "/api/ordenes-compra/{orden_compra_id}/enviar-proveedor",
+    response_model=OrdenCompraAccionRespuesta,
+)
+def enviar_oc_proveedor(
+    orden_compra_id: int,
+    datos: OrdenCompraAccionCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "HSE",
+        )
+    ),
+):
+    try:
+        out = enviar_orden_compra_proveedor(
+            db,
+            orden_compra_id=orden_compra_id,
+            comentario=datos.comentario,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+        db.commit()
+        return out
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise

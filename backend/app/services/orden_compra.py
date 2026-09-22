@@ -759,3 +759,336 @@ def listar_ordenes_cotizacion(
             for item in ordenes
         ],
     )
+
+def _cargar_orden_para_accion(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    usuario_id: int,
+    usuario_rol: str,
+    roles_permitidos: set[str],
+) -> tuple[
+    OrdenCompra,
+    Requerimiento,
+    Almacen,
+]:
+    rol = usuario_rol.strip().upper()
+
+    if rol not in roles_permitidos:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "No tiene permiso para realizar "
+                "esta accion sobre la orden de compra."
+            ),
+        )
+
+    orden = db.scalar(
+        select(OrdenCompra)
+        .where(
+            OrdenCompra.id == orden_compra_id
+        )
+        .with_for_update()
+    )
+
+    if orden is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Orden de compra no encontrada.",
+        )
+
+    requerimiento = db.scalar(
+        select(Requerimiento)
+        .where(
+            Requerimiento.id
+            == orden.requerimiento_id
+        )
+        .with_for_update()
+    )
+
+    almacen = db.get(
+        Almacen,
+        orden.almacen_destino_id,
+    )
+
+    if requerimiento is None or almacen is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden de compra tiene "
+                "referencias incompletas."
+            ),
+        )
+
+    if rol in {"ALMACEN", "HSE"}:
+        _validar_visibilidad(
+            requerimiento=requerimiento,
+            almacen=almacen,
+            usuario_id=usuario_id,
+            usuario_rol=usuario_rol,
+            escritura=True,
+        )
+
+    if not orden.es_actual:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Solo la version actual de la orden "
+                "de compra puede cambiar de estado."
+            ),
+        )
+
+    return (
+        orden,
+        requerimiento,
+        almacen,
+    )
+
+
+def _registrar_cambio_estado_oc(
+    db: Session,
+    *,
+    orden: OrdenCompra,
+    requerimiento: Requerimiento,
+    usuario_id: int,
+    estado_anterior: str,
+    estado_nuevo: str,
+    tipo_evento: str,
+    accion_auditoria: str,
+    comentario: str | None,
+) -> None:
+    _crear_evento(
+        db,
+        requerimiento_id=requerimiento.id,
+        tipo_evento=tipo_evento,
+        usuario_id=usuario_id,
+        estado_anterior=(
+            requerimiento.estado_actual
+        ),
+        estado_nuevo=(
+            requerimiento.estado_actual
+        ),
+        comentario=(
+            comentario
+            or (
+                f"Orden {orden.codigo} v{orden.version}: "
+                f"{estado_anterior} -> {estado_nuevo}."
+            )
+        ),
+        entidad_tipo="ORDEN_COMPRA",
+        entidad_id=orden.id,
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion=accion_auditoria,
+        entidad="ORDEN_COMPRA",
+        entidad_id=orden.id,
+        detalle=(
+            f"{orden.codigo} v{orden.version}: "
+            f"{estado_anterior} -> {estado_nuevo}. "
+            f"Requerimiento {requerimiento.codigo}."
+        ),
+    )
+
+
+def enviar_orden_compra_aprobacion(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    comentario: str | None,
+    usuario_id: int,
+    usuario_rol: str,
+):
+    from datetime import datetime, timezone
+    from app.schemas.orden_compra import (
+        OrdenCompraAccionRespuesta,
+    )
+
+    orden, requerimiento, _almacen = (
+        _cargar_orden_para_accion(
+            db,
+            orden_compra_id=orden_compra_id,
+            usuario_id=usuario_id,
+            usuario_rol=usuario_rol,
+            roles_permitidos={
+                "ADMIN",
+                "ALMACEN",
+                "HSE",
+            },
+        )
+    )
+
+    if orden.estado != "BORRADOR":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Solo una orden BORRADOR puede "
+                "enviarse a aprobacion."
+            ),
+        )
+
+    anterior = orden.estado
+    orden.estado = "PENDIENTE_APROBACION"
+    ahora = datetime.now(timezone.utc)
+
+    _registrar_cambio_estado_oc(
+        db,
+        orden=orden,
+        requerimiento=requerimiento,
+        usuario_id=usuario_id,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        tipo_evento="ORDEN_COMPRA_ENVIADA_APROBACION",
+        accion_auditoria="ENVIAR_ORDEN_COMPRA_APROBACION",
+        comentario=_texto(comentario),
+    )
+
+    db.flush()
+
+    return OrdenCompraAccionRespuesta(
+        orden_compra_id=orden.id,
+        codigo=orden.codigo,
+        version=orden.version,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        comentario=_texto(comentario),
+        usuario_id=usuario_id,
+        fecha=ahora,
+    )
+
+
+def aprobar_orden_compra(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    comentario: str | None,
+    usuario_id: int,
+    usuario_rol: str,
+):
+    from datetime import datetime, timezone
+    from app.schemas.orden_compra import (
+        OrdenCompraAccionRespuesta,
+    )
+
+    orden, requerimiento, _almacen = (
+        _cargar_orden_para_accion(
+            db,
+            orden_compra_id=orden_compra_id,
+            usuario_id=usuario_id,
+            usuario_rol=usuario_rol,
+            roles_permitidos={
+                "ADMIN",
+                "CONTABILIDAD",
+            },
+        )
+    )
+
+    if orden.estado != "PENDIENTE_APROBACION":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden debe estar "
+                "PENDIENTE_APROBACION."
+            ),
+        )
+
+    anterior = orden.estado
+    orden.estado = "APROBADA"
+    ahora = datetime.now(timezone.utc)
+    orden.aprobado_por_id = usuario_id
+    orden.aprobado_en = ahora
+
+    _registrar_cambio_estado_oc(
+        db,
+        orden=orden,
+        requerimiento=requerimiento,
+        usuario_id=usuario_id,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        tipo_evento="ORDEN_COMPRA_APROBADA",
+        accion_auditoria="APROBAR_ORDEN_COMPRA",
+        comentario=_texto(comentario),
+    )
+
+    db.flush()
+
+    return OrdenCompraAccionRespuesta(
+        orden_compra_id=orden.id,
+        codigo=orden.codigo,
+        version=orden.version,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        comentario=_texto(comentario),
+        usuario_id=usuario_id,
+        fecha=ahora,
+    )
+
+
+def enviar_orden_compra_proveedor(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    comentario: str | None,
+    usuario_id: int,
+    usuario_rol: str,
+):
+    from datetime import datetime, timezone
+    from app.schemas.orden_compra import (
+        OrdenCompraAccionRespuesta,
+    )
+
+    orden, requerimiento, _almacen = (
+        _cargar_orden_para_accion(
+            db,
+            orden_compra_id=orden_compra_id,
+            usuario_id=usuario_id,
+            usuario_rol=usuario_rol,
+            roles_permitidos={
+                "ADMIN",
+                "ALMACEN",
+                "HSE",
+            },
+        )
+    )
+
+    if orden.estado != "APROBADA":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Solo una orden APROBADA puede "
+                "enviarse al proveedor."
+            ),
+        )
+
+    anterior = orden.estado
+    orden.estado = "ENVIADA_PROVEEDOR"
+    ahora = datetime.now(timezone.utc)
+    orden.enviado_proveedor_por_id = usuario_id
+    orden.enviado_proveedor_en = ahora
+
+    _registrar_cambio_estado_oc(
+        db,
+        orden=orden,
+        requerimiento=requerimiento,
+        usuario_id=usuario_id,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        tipo_evento="ORDEN_COMPRA_ENVIADA_PROVEEDOR",
+        accion_auditoria="ENVIAR_ORDEN_COMPRA_PROVEEDOR",
+        comentario=_texto(comentario),
+    )
+
+    db.flush()
+
+    return OrdenCompraAccionRespuesta(
+        orden_compra_id=orden.id,
+        codigo=orden.codigo,
+        version=orden.version,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        comentario=_texto(comentario),
+        usuario_id=usuario_id,
+        fecha=ahora,
+    )

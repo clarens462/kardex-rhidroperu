@@ -282,6 +282,39 @@ class OrdenCompra(Base):
         index=True,
     )
 
+    aprobado_por_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "usuarios.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    aprobado_en: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    enviado_proveedor_por_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "usuarios.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    enviado_proveedor_en: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    visto_proveedor_en: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

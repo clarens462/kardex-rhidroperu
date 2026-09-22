@@ -210,3 +210,20 @@ class OrdenCompraRespuesta(BaseModel):
 class OrdenCompraListadoRespuesta(BaseModel):
     total: int
     items: list[OrdenCompraRespuesta]
+
+class OrdenCompraAccionCrear(BaseModel):
+    comentario: str | None = Field(
+        default=None,
+        max_length=3000,
+    )
+
+
+class OrdenCompraAccionRespuesta(BaseModel):
+    orden_compra_id: int
+    codigo: str
+    version: int
+    estado_anterior: str
+    estado_nuevo: str
+    comentario: str | None
+    usuario_id: int
+    fecha: datetime
