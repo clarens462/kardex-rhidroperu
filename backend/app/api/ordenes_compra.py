@@ -1,0 +1,108 @@
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+)
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import requerir_roles
+from app.database.connection import get_db
+from app.models.usuario import Usuario
+from app.schemas.orden_compra import (
+    OrdenCompraCrear,
+    OrdenCompraListadoRespuesta,
+    OrdenCompraRespuesta,
+)
+from app.services.orden_compra import (
+    crear_orden_compra_desde_cotizacion,
+    listar_ordenes_cotizacion,
+    obtener_orden_compra,
+)
+
+
+router = APIRouter(
+    tags=["Ordenes de compra"],
+)
+
+ROLES_GESTION = (
+    "ADMIN",
+    "ALMACEN",
+    "HSE",
+)
+
+ROLES_LECTURA = (
+    "ADMIN",
+    "ALMACEN",
+    "HSE",
+    "CONTABILIDAD",
+    "CONSULTA",
+)
+
+
+@router.post(
+    "/api/cotizaciones/{cotizacion_id}/orden-compra",
+    response_model=OrdenCompraRespuesta,
+    status_code=201,
+)
+def crear_orden_compra(
+    cotizacion_id: int,
+    datos: OrdenCompraCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(*ROLES_GESTION)
+    ),
+):
+    try:
+        respuesta = crear_orden_compra_desde_cotizacion(
+            db,
+            cotizacion_id=cotizacion_id,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+        db.commit()
+        return respuesta
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.get(
+    "/api/cotizaciones/{cotizacion_id}/ordenes-compra",
+    response_model=OrdenCompraListadoRespuesta,
+)
+def listar_ordenes_compra(
+    cotizacion_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(*ROLES_LECTURA)
+    ),
+):
+    return listar_ordenes_cotizacion(
+        db,
+        cotizacion_id=cotizacion_id,
+        usuario_id=usuario.id,
+        usuario_rol=usuario.rol,
+    )
+
+
+@router.get(
+    "/api/ordenes-compra/{orden_compra_id}",
+    response_model=OrdenCompraRespuesta,
+)
+def consultar_orden_compra(
+    orden_compra_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(*ROLES_LECTURA)
+    ),
+):
+    return obtener_orden_compra(
+        db,
+        orden_compra_id=orden_compra_id,
+        usuario_id=usuario.id,
+        usuario_rol=usuario.rol,
+    )

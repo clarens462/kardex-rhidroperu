@@ -24,6 +24,10 @@ from app.models.movimiento_financiero import (
     MovimientoFinancieroArchivo,
     MovimientoFinancieroDetalle,
 )
+from app.models.orden_compra import (
+    OrdenCompra,
+    OrdenCompraDetalle,
+)
 from app.models.producto import Producto
 from app.models.producto_epp import ProductoEPP
 from app.models.proveedor import Proveedor
@@ -73,6 +77,8 @@ __all__ = [
     "MovimientoFinanciero",
     "MovimientoFinancieroArchivo",
     "MovimientoFinancieroDetalle",
+    "OrdenCompra",
+    "OrdenCompraDetalle",
     "Producto",
     "ProductoEPP",
     "Proveedor",
