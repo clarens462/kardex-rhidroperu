@@ -18,9 +18,11 @@ from app.schemas.orden_compra import (
     OrdenCompraCrear,
     OrdenCompraListadoRespuesta,
     OrdenCompraRespuesta,
+    OrdenCompraVersionCrear,
 )
 from app.services.orden_compra import (
     aprobar_orden_compra,
+    crear_nueva_version_orden_compra,
     crear_orden_compra_desde_cotizacion,
     enviar_orden_compra_aprobacion,
     enviar_orden_compra_proveedor,
@@ -253,6 +255,44 @@ def enviar_oc_proveedor(
     except HTTPException:
         db.rollback()
         raise
+    except Exception:
+        db.rollback()
+        raise
+
+@router.post(
+    "/api/ordenes-compra/{orden_compra_id}/nueva-version",
+    response_model=OrdenCompraRespuesta,
+    status_code=201,
+)
+def crear_nueva_version_oc(
+    orden_compra_id: int,
+    datos: OrdenCompraVersionCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(*ROLES_GESTION)
+    ),
+):
+    try:
+        respuesta = (
+            crear_nueva_version_orden_compra(
+                db,
+                orden_compra_id=(
+                    orden_compra_id
+                ),
+                datos=datos,
+                usuario_id=usuario.id,
+                usuario_rol=usuario.rol,
+            )
+        )
+
+        db.commit()
+
+        return respuesta
+
+    except HTTPException:
+        db.rollback()
+        raise
+
     except Exception:
         db.rollback()
         raise

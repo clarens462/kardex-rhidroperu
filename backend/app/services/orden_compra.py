@@ -9,6 +9,9 @@ from app.models.orden_compra import (
     OrdenCompra,
     OrdenCompraDetalle,
 )
+from app.models.orden_compra_respuesta_proveedor import (
+    OrdenCompraRespuestaProveedor,
+)
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.models.proyecto import Proyecto
@@ -24,6 +27,8 @@ from app.schemas.orden_compra import (
     OrdenCompraDetalleRespuesta,
     OrdenCompraListadoRespuesta,
     OrdenCompraRespuesta,
+    OrdenCompraRespuestaProveedorInterna,
+    OrdenCompraVersionCrear,
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
@@ -257,6 +262,16 @@ def _respuesta(
             ),
         )
 
+    respuesta_proveedor = db.scalar(
+        select(
+            OrdenCompraRespuestaProveedor
+        ).where(
+            OrdenCompraRespuestaProveedor
+            .orden_compra_id
+            == orden.id
+        )
+    )
+
     detalles = db.scalars(
         select(OrdenCompraDetalle)
         .where(
@@ -273,6 +288,7 @@ def _respuesta(
         codigo=orden.codigo,
         version=orden.version,
         es_actual=orden.es_actual,
+        orden_origen_id=orden.orden_origen_id,
         requerimiento_id=orden.requerimiento_id,
         requerimiento_codigo=requerimiento.codigo,
         cotizacion_id=orden.cotizacion_id,
@@ -312,6 +328,22 @@ def _respuesta(
         garantia=orden.garantia,
         lugar_entrega=orden.lugar_entrega,
         observacion=orden.observacion,
+        respuesta_proveedor=(
+            OrdenCompraRespuestaProveedorInterna(
+                tipo=respuesta_proveedor.tipo,
+                comentario=(
+                    respuesta_proveedor.comentario
+                ),
+                propuesta=(
+                    respuesta_proveedor.propuesta
+                ),
+                creado_en=(
+                    respuesta_proveedor.creado_en
+                ),
+            )
+            if respuesta_proveedor is not None
+            else None
+        ),
         creado_por_id=orden.creado_por_id,
         creado_en=orden.creado_en,
         actualizado_en=orden.actualizado_en,
@@ -1091,4 +1123,535 @@ def enviar_orden_compra_proveedor(
         comentario=_texto(comentario),
         usuario_id=usuario_id,
         fecha=ahora,
+    )
+
+def crear_nueva_version_orden_compra(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    datos: OrdenCompraVersionCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> OrdenCompraRespuesta:
+    rol = usuario_rol.strip().upper()
+
+    if rol not in ROLES_GESTION:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "No tiene permiso para crear "
+                "una nueva version de la orden."
+            ),
+        )
+
+    orden_actual = db.scalar(
+        select(OrdenCompra)
+        .where(
+            OrdenCompra.id == orden_compra_id
+        )
+        .with_for_update()
+    )
+
+    if orden_actual is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Orden de compra no encontrada.",
+        )
+
+    if not orden_actual.es_actual:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Solo la version actual puede "
+                "generar una nueva version."
+            ),
+        )
+
+    if (
+        orden_actual.estado
+        != "OBSERVADA_PROVEEDOR"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Solo una orden "
+                "OBSERVADA_PROVEEDOR puede "
+                "generar una nueva version."
+            ),
+        )
+
+    respuesta_proveedor = db.scalar(
+        select(
+            OrdenCompraRespuestaProveedor
+        ).where(
+            OrdenCompraRespuestaProveedor
+            .orden_compra_id
+            == orden_actual.id
+        )
+    )
+
+    if (
+        respuesta_proveedor is None
+        or respuesta_proveedor.tipo
+        != "OBSERVAR"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden no tiene una observacion "
+                "de proveedor valida para versionar."
+            ),
+        )
+
+    requerimiento = db.scalar(
+        select(Requerimiento)
+        .where(
+            Requerimiento.id
+            == orden_actual.requerimiento_id
+        )
+        .with_for_update()
+    )
+
+    almacen = db.get(
+        Almacen,
+        orden_actual.almacen_destino_id,
+    )
+
+    if (
+        requerimiento is None
+        or almacen is None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden tiene referencias "
+                "incompletas."
+            ),
+        )
+
+    _validar_visibilidad(
+        requerimiento=requerimiento,
+        almacen=almacen,
+        usuario_id=usuario_id,
+        usuario_rol=usuario_rol,
+        escritura=True,
+    )
+
+    cotizacion = db.scalar(
+        select(Cotizacion)
+        .where(
+            Cotizacion.id
+            == orden_actual.cotizacion_id
+        )
+        .with_for_update()
+    )
+
+    if cotizacion is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La cotizacion asociada "
+                "ya no existe."
+            ),
+        )
+
+    if cotizacion.estado != "APROBADA_PAGO":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La cotizacion debe continuar "
+                "APROBADA_PAGO."
+            ),
+        )
+
+    if (
+        requerimiento.estado_actual
+        != "APROBADO_PAGO"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El requerimiento debe continuar "
+                "APROBADO_PAGO."
+            ),
+        )
+
+    ids = [
+        item.cotizacion_detalle_id
+        for item in datos.detalles
+    ]
+
+    if len(ids) != len(set(ids)):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "No puede repetir un item "
+                "de la cotizacion."
+            ),
+        )
+
+    filas = db.execute(
+        select(
+            CotizacionDetalle,
+            RequerimientoDetalle,
+            Producto,
+        )
+        .select_from(CotizacionDetalle)
+        .join(
+            RequerimientoDetalle,
+            RequerimientoDetalle.id
+            == CotizacionDetalle
+            .requerimiento_detalle_id,
+        )
+        .join(
+            Producto,
+            Producto.id
+            == RequerimientoDetalle.producto_id,
+        )
+        .where(
+            CotizacionDetalle.cotizacion_id
+            == cotizacion.id,
+            CotizacionDetalle.id.in_(ids),
+        )
+        .with_for_update()
+    ).all()
+
+    por_id = {
+        cot_det.id: (
+            cot_det,
+            req_det,
+            producto,
+        )
+        for (
+            cot_det,
+            req_det,
+            producto,
+        ) in filas
+    }
+
+    if any(
+        item_id not in por_id
+        for item_id in ids
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Uno o mas items no pertenecen "
+                "a la cotizacion."
+            ),
+        )
+
+    anteriores = {
+        item.cotizacion_detalle_id: item
+        for item in db.scalars(
+            select(OrdenCompraDetalle)
+            .where(
+                OrdenCompraDetalle
+                .orden_compra_id
+                == orden_actual.id
+            )
+        ).all()
+    }
+
+    preparados = []
+    subtotal = Decimal("0.00")
+
+    for numero, entrada in enumerate(
+        datos.detalles,
+        start=1,
+    ):
+        (
+            cot_det,
+            req_det,
+            producto,
+        ) = por_id[
+            entrada.cotizacion_detalle_id
+        ]
+
+        cantidad = validar_cantidad_por_unidad(
+            entrada.cantidad,
+            req_det.unidad_snapshot,
+            codigo=producto.codigo,
+        )
+
+        if cantidad > cot_det.cantidad:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "La cantidad de la nueva "
+                    "version no puede superar "
+                    "la cantidad cotizada."
+                ),
+            )
+
+        anterior = anteriores.get(
+            cot_det.id
+        )
+
+        if (
+            entrada.precio_unitario
+            is not None
+        ):
+            precio = Decimal(
+                entrada.precio_unitario
+            )
+        elif anterior is not None:
+            precio = Decimal(
+                anterior.precio_unitario
+            )
+        else:
+            precio = Decimal(
+                cot_det.precio_unitario
+            )
+
+        importe = _centimos(
+            cantidad * precio
+        )
+
+        descripcion = (
+            _texto(entrada.descripcion)
+            or (
+                anterior.descripcion_snapshot
+                if anterior is not None
+                else req_det.descripcion_snapshot
+            )
+        )
+
+        preparados.append(
+            (
+                numero,
+                cot_det,
+                req_det,
+                descripcion,
+                cantidad,
+                precio,
+                importe,
+            )
+        )
+
+        subtotal += importe
+
+    subtotal = _centimos(
+        subtotal
+    )
+
+    if subtotal <= Decimal("0.00"):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "El subtotal de la nueva version "
+                "debe ser mayor a cero."
+            ),
+        )
+
+    igv_porcentaje = Decimal(
+        datos.igv_porcentaje
+    )
+
+    igv_monto = _centimos(
+        subtotal
+        * igv_porcentaje
+        / Decimal("100")
+    )
+
+    total = _centimos(
+        subtotal + igv_monto
+    )
+
+    version_nueva = (
+        orden_actual.version + 1
+    )
+
+    existente_version = db.scalar(
+        select(OrdenCompra.id)
+        .where(
+            OrdenCompra.cotizacion_id
+            == orden_actual.cotizacion_id,
+            OrdenCompra.version
+            == version_nueva,
+        )
+        .limit(1)
+    )
+
+    if existente_version is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La siguiente version de la orden "
+                "ya existe."
+            ),
+        )
+
+    origen_id = (
+        orden_actual.orden_origen_id
+        or orden_actual.id
+    )
+
+    orden_actual.es_actual = False
+
+    # Importante con el indice parcial: primero
+    # libera la version actual y luego inserta la nueva.
+    db.flush()
+
+    nueva = OrdenCompra(
+        codigo=orden_actual.codigo,
+        anio=orden_actual.anio,
+        mes=orden_actual.mes,
+        correlativo=orden_actual.correlativo,
+        version=version_nueva,
+        es_actual=True,
+        orden_origen_id=origen_id,
+        requerimiento_id=(
+            orden_actual.requerimiento_id
+        ),
+        cotizacion_id=(
+            orden_actual.cotizacion_id
+        ),
+        proveedor_id=(
+            orden_actual.proveedor_id
+        ),
+        proyecto_id=(
+            orden_actual.proyecto_id
+        ),
+        almacen_destino_id=(
+            orden_actual.almacen_destino_id
+        ),
+        fecha_emision=datos.fecha_emision,
+        moneda=orden_actual.moneda,
+        proveedor_razon_social_snapshot=(
+            orden_actual
+            .proveedor_razon_social_snapshot
+        ),
+        proveedor_ruc_snapshot=(
+            orden_actual.proveedor_ruc_snapshot
+        ),
+        cotizacion_numero_snapshot=(
+            orden_actual
+            .cotizacion_numero_snapshot
+        ),
+        proyecto_nombre_snapshot=(
+            orden_actual
+            .proyecto_nombre_snapshot
+        ),
+        datos_pdf=datos.datos_pdf.model_dump(
+            mode="json"
+        ),
+        subtotal=subtotal,
+        igv_porcentaje=igv_porcentaje,
+        igv_monto=igv_monto,
+        total=total,
+        condiciones_generales=_texto(
+            datos.condiciones_generales
+        ),
+        condiciones_pago=_texto(
+            datos.condiciones_pago
+        ),
+        plazo_entrega=_texto(
+            datos.plazo_entrega
+        ),
+        garantia=_texto(
+            datos.garantia
+        ),
+        lugar_entrega=_texto(
+            datos.lugar_entrega
+        ),
+        observacion=_texto(
+            datos.observacion
+        ),
+        estado="BORRADOR",
+        creado_por_id=usuario_id,
+    )
+
+    db.add(nueva)
+    db.flush()
+
+    for (
+        numero,
+        cot_det,
+        req_det,
+        descripcion,
+        cantidad,
+        precio,
+        importe,
+    ) in preparados:
+        db.add(
+            OrdenCompraDetalle(
+                orden_compra_id=nueva.id,
+                cotizacion_detalle_id=(
+                    cot_det.id
+                ),
+                producto_id=(
+                    req_det.producto_id
+                ),
+                item_numero=numero,
+                descripcion_snapshot=descripcion,
+                unidad_snapshot=(
+                    req_det.unidad_snapshot
+                ),
+                cantidad_cotizada_snapshot=(
+                    cot_det.cantidad
+                ),
+                cantidad=cantidad,
+                precio_unitario=precio,
+                subtotal=importe,
+            )
+        )
+
+    db.flush()
+
+    comentario = (
+        _texto(
+            datos.comentario_version
+        )
+        or (
+            f"Nueva version v{version_nueva} "
+            f"creada desde v"
+            f"{orden_actual.version} luego de "
+            "observacion del proveedor."
+        )
+    )
+
+    _crear_evento(
+        db,
+        requerimiento_id=(
+            requerimiento.id
+        ),
+        tipo_evento=(
+            "ORDEN_COMPRA_VERSION_CREADA"
+        ),
+        usuario_id=usuario_id,
+        estado_anterior=(
+            requerimiento.estado_actual
+        ),
+        estado_nuevo=(
+            requerimiento.estado_actual
+        ),
+        comentario=comentario,
+        entidad_tipo="ORDEN_COMPRA",
+        entidad_id=nueva.id,
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion=(
+            "CREAR_VERSION_ORDEN_COMPRA"
+        ),
+        entidad="ORDEN_COMPRA",
+        entidad_id=nueva.id,
+        detalle=(
+            f"{nueva.codigo}: "
+            f"v{orden_actual.version} "
+            f"-> v{nueva.version}; "
+            f"origen {origen_id}; "
+            f"total {nueva.moneda} "
+            f"{nueva.total}."
+        ),
+    )
+
+    db.flush()
+
+    return _respuesta(
+        db,
+        nueva,
     )

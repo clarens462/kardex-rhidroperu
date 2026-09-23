@@ -13,6 +13,7 @@ from app.models.movimiento_financiero import (
     MovimientoFinancieroArchivo,
     MovimientoFinancieroDetalle,
 )
+from app.models.orden_compra import OrdenCompra
 from app.models.proveedor import Proveedor
 from app.models.requerimiento import (
     Cotizacion,
@@ -233,6 +234,9 @@ def _respuesta(
         observacion=movimiento.observacion,
         cotizacion_id=(
             movimiento.cotizacion_id
+        ),
+        orden_compra_id=(
+            movimiento.orden_compra_id
         ),
         compra_movimiento_id=(
             movimiento.compra_movimiento_id
@@ -977,6 +981,30 @@ async def registrar_pago_cotizacion(
         bloquear=True,
     )
 
+    # PAGO_LEGACY_BLOQUEADO_POR_OC
+    orden_actual = db.scalar(
+        select(
+            OrdenCompra.id
+        )
+        .where(
+            OrdenCompra.cotizacion_id
+            == cotizacion.id,
+            OrdenCompra.es_actual.is_(True),
+        )
+        .limit(1)
+    )
+
+    if orden_actual is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La cotizacion ya tiene una "
+                "orden de compra. Registre "
+                "el pago desde la orden "
+                "de compra."
+            ),
+        )
+
     if cotizacion.estado != "APROBADA_PAGO":
         raise HTTPException(
             status_code=409,
@@ -1320,8 +1348,13 @@ def obtener_pago_cotizacion(
         .where(
             MovimientoFinanciero
             .cotizacion_id
-            == cotizacion.id
+            == cotizacion.id,
+            # SOLO_PAGO_LEGACY_SIN_OC
+            MovimientoFinanciero
+            .orden_compra_id
+            .is_(None),
         )
+        .limit(1)
     )
 
     if movimiento is None:

@@ -42,6 +42,7 @@ from app.services.compra import (
     registrar_compra,
 )
 from app.services.compra_requerimiento import (
+    registrar_compra_desde_cotizacion_legacy,
     registrar_compra_desde_pago,
 )
 
@@ -398,9 +399,57 @@ def crear_compra_desde_cotizacion_pagada(
     ),
 ):
     try:
-        respuesta = registrar_compra_desde_pago(
+        # 36C3_ENDPOINT_LEGACY_COTIZACION
+        respuesta = registrar_compra_desde_cotizacion_legacy(
             db=db,
             cotizacion_id=cotizacion_id,
+            datos=datos,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+
+        db.commit()
+
+        return respuesta
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
+
+
+
+
+# BLOQUE_36C3_ENDPOINT_DESDE_PAGO
+@router.post(
+    "/desde-pago/{movimiento_financiero_id}",
+    response_model=(
+        CompraRespuesta
+        | OperacionPendienteInventarioRespuesta
+    ),
+    status_code=201,
+)
+def crear_compra_desde_pago_oc(
+    movimiento_financiero_id: int,
+    datos: CompraDesdePagoCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "HSE",
+        )
+    ),
+):
+    try:
+        respuesta = registrar_compra_desde_pago(
+            db=db,
+            movimiento_financiero_id=(
+                movimiento_financiero_id
+            ),
             datos=datos,
             usuario_id=usuario.id,
             usuario_rol=usuario.rol,

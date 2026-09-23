@@ -90,6 +90,7 @@ class MovimientoFinancieroRespuesta(BaseModel):
     monto: Decimal
     observacion: str | None
     cotizacion_id: int | None
+    orden_compra_id: int | None
     compra_movimiento_id: int | None
     estado: str
     usuario_registro_id: int | None
@@ -144,3 +145,74 @@ class PagoCotizacionRespuesta(BaseModel):
     importe_cotizado: Decimal
     importe_pagado: Decimal
     detalles_pagados: list[PagoCotizacionDetalleRespuesta]
+
+
+
+# BLOQUE_36C2_PAGOS_OC
+
+class PagoOrdenCompraDetalleCrear(BaseModel):
+    cotizacion_detalle_id: int
+
+    cantidad: Decimal = Field(
+        gt=0,
+        decimal_places=4,
+    )
+
+
+class PagoOrdenCompraDetalleRespuesta(BaseModel):
+    cotizacion_detalle_id: int
+    producto_id: int
+
+    cantidad_orden: Decimal
+    cantidad_pagada_este_pago: Decimal
+    cantidad_pagada_acumulada: Decimal
+    cantidad_pendiente: Decimal
+
+    precio_unitario: Decimal
+    subtotal_base_pago: Decimal
+
+
+class PagoOrdenCompraRespuesta(BaseModel):
+    movimiento: MovimientoFinancieroRespuesta
+
+    orden_compra_id: int
+    orden_compra_codigo: str
+    orden_compra_version: int
+
+    moneda: str
+
+    total_oc: Decimal
+    importe_pago: Decimal
+    importe_pagado_acumulado: Decimal
+    saldo_pendiente: Decimal
+
+    estado_pago: Literal[
+        "SIN_PAGO",
+        "PAGO_PARCIAL",
+        "PAGADA",
+    ]
+
+    detalles_pagados: list[
+        PagoOrdenCompraDetalleRespuesta
+    ]
+
+
+class PagosOrdenCompraResumenRespuesta(BaseModel):
+    orden_compra_id: int
+    orden_compra_codigo: str
+    orden_compra_version: int
+
+    moneda: str
+
+    total_oc: Decimal
+    importe_pagado: Decimal
+    saldo_pendiente: Decimal
+
+    estado_pago: Literal[
+        "SIN_PAGO",
+        "PAGO_PARCIAL",
+        "PAGADA",
+    ]
+
+    cantidad_pagos: int
+    pagos: list[MovimientoFinancieroRespuesta]

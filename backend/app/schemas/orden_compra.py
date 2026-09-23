@@ -165,6 +165,7 @@ class OrdenCompraRespuesta(BaseModel):
     codigo: str
     version: int
     es_actual: bool
+    orden_origen_id: int | None = None
 
     requerimiento_id: int
     requerimiento_codigo: str
@@ -200,6 +201,11 @@ class OrdenCompraRespuesta(BaseModel):
     lugar_entrega: str | None
     observacion: str | None
 
+    respuesta_proveedor: (
+        OrdenCompraRespuestaProveedorInterna
+        | None
+    ) = None
+
     creado_por_id: int | None
     creado_en: datetime
     actualizado_en: datetime
@@ -227,3 +233,85 @@ class OrdenCompraAccionRespuesta(BaseModel):
     comentario: str | None
     usuario_id: int
     fecha: datetime
+
+class OrdenCompraVersionDetalleCrear(BaseModel):
+    cotizacion_detalle_id: int
+
+    cantidad: Decimal = Field(
+        gt=0,
+        decimal_places=4,
+    )
+
+    precio_unitario: Decimal | None = Field(
+        default=None,
+        ge=0,
+        decimal_places=6,
+    )
+
+    descripcion: str | None = Field(
+        default=None,
+        max_length=5000,
+    )
+
+
+class OrdenCompraVersionCrear(BaseModel):
+    fecha_emision: date
+
+    igv_porcentaje: Decimal = Field(
+        default=Decimal("18.0000"),
+        ge=0,
+        le=100,
+        decimal_places=4,
+    )
+
+    datos_pdf: OrdenCompraDatosPdf
+
+    condiciones_generales: str | None = Field(
+        default=None,
+        max_length=5000,
+    )
+
+    condiciones_pago: str | None = Field(
+        default=None,
+        max_length=3000,
+    )
+
+    plazo_entrega: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+    garantia: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+    lugar_entrega: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+
+    observacion: str | None = Field(
+        default=None,
+        max_length=5000,
+    )
+
+    comentario_version: str | None = Field(
+        default=None,
+        max_length=3000,
+    )
+
+    detalles: list[
+        OrdenCompraVersionDetalleCrear
+    ] = Field(
+        min_length=1,
+    )
+
+
+class OrdenCompraRespuestaProveedorInterna(
+    BaseModel
+):
+    tipo: str
+    comentario: str | None
+    propuesta: dict | None
+    creado_en: datetime

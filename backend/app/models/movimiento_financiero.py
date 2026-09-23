@@ -49,10 +49,6 @@ class MovimientoFinanciero(Base):
             name="ck_mov_fin_estado",
         ),
         UniqueConstraint(
-            "cotizacion_id",
-            name="uq_mov_fin_cotizacion",
-        ),
-        UniqueConstraint(
             "compra_movimiento_id",
             name="uq_mov_fin_compra_movimiento",
         ),
@@ -144,6 +140,15 @@ class MovimientoFinanciero(Base):
     cotizacion_id: Mapped[int | None] = mapped_column(
         ForeignKey(
             "cotizaciones.id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
+    )
+
+    orden_compra_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "ordenes_compra.id",
             ondelete="RESTRICT",
         ),
         nullable=True,

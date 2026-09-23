@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.orden_compra import OrdenCompra
 from app.models.almacen import Almacen
 from app.models.inventario_fisico import (
     OperacionPendienteInventario,
@@ -101,7 +102,11 @@ def _cargar_contexto_pagado(
         select(MovimientoFinanciero)
         .where(
             MovimientoFinanciero.cotizacion_id
-            == cotizacion.id
+            == cotizacion.id,
+            # 36C3_SOLO_PAGO_LEGACY_SIN_OC
+            MovimientoFinanciero
+            .orden_compra_id
+            .is_(None),
         )
         .with_for_update()
     )
@@ -201,6 +206,201 @@ def _cargar_contexto_pagado(
         movimiento_financiero,
         almacen,
         detalles_pagados,
+    )
+
+
+
+
+# BLOQUE_36C3_CONTEXTO_PAGO_OC
+def _cargar_contexto_pago_oc(
+    db: Session,
+    movimiento_financiero_id: int,
+) -> tuple[
+    OrdenCompra,
+    Cotizacion,
+    Requerimiento,
+    MovimientoFinanciero,
+    Almacen,
+    list[MovimientoFinancieroDetalle],
+]:
+    movimiento = db.scalar(
+        select(MovimientoFinanciero)
+        .where(
+            MovimientoFinanciero.id
+            == movimiento_financiero_id
+        )
+        .with_for_update()
+    )
+
+    if movimiento is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Pago no encontrado.",
+        )
+
+    if (
+        movimiento.tipo != "SALIDA"
+        or movimiento.categoria
+        != "PAGO_PROVEEDOR"
+        or movimiento.estado != "ACTIVO"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El movimiento financiero "
+                "no es un pago activo "
+                "a proveedor."
+            ),
+        )
+
+    if movimiento.orden_compra_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El pago no pertenece a una "
+                "orden de compra. Use el flujo "
+                "legacy por cotizacion."
+            ),
+        )
+
+    if movimiento.compra_movimiento_id is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El pago ya esta vinculado "
+                "a una compra."
+            ),
+        )
+
+    orden = db.scalar(
+        select(OrdenCompra)
+        .where(
+            OrdenCompra.id
+            == movimiento.orden_compra_id
+        )
+        .with_for_update()
+    )
+
+    if orden is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden de compra del pago "
+                "ya no existe."
+            ),
+        )
+
+    if not orden.es_actual:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "No se puede registrar compra "
+                "desde un pago de una version "
+                "historica de la orden."
+            ),
+        )
+
+    if orden.estado != "ACEPTADA_PROVEEDOR":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden vinculada debe estar "
+                "ACEPTADA_PROVEEDOR."
+            ),
+        )
+
+    cotizacion = db.scalar(
+        select(Cotizacion)
+        .where(
+            Cotizacion.id
+            == orden.cotizacion_id
+        )
+        .with_for_update()
+    )
+
+    requerimiento = db.scalar(
+        select(Requerimiento)
+        .where(
+            Requerimiento.id
+            == orden.requerimiento_id
+        )
+        .with_for_update()
+    )
+
+    almacen = db.scalar(
+        select(Almacen)
+        .where(
+            Almacen.id
+            == orden.almacen_destino_id
+        )
+        .with_for_update()
+    )
+
+    if (
+        cotizacion is None
+        or requerimiento is None
+        or almacen is None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La trazabilidad de la orden "
+                "de compra esta incompleta."
+            ),
+        )
+
+    if (
+        movimiento.cotizacion_id
+        != cotizacion.id
+        or cotizacion.requerimiento_id
+        != requerimiento.id
+        or orden.requerimiento_id
+        != requerimiento.id
+        or orden.proveedor_id
+        != cotizacion.proveedor_id
+        or movimiento.proveedor_id
+        != orden.proveedor_id
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La trazabilidad "
+                "pago-orden-cotizacion-"
+                "requerimiento no coincide."
+            ),
+        )
+
+    detalles = db.scalars(
+        select(
+            MovimientoFinancieroDetalle
+        )
+        .where(
+            MovimientoFinancieroDetalle
+            .movimiento_financiero_id
+            == movimiento.id
+        )
+        .order_by(
+            MovimientoFinancieroDetalle.id
+        )
+        .with_for_update()
+    ).all()
+
+    if not detalles:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El pago no tiene detalles "
+                "financieros asociados."
+            ),
+        )
+
+    return (
+        orden,
+        cotizacion,
+        requerimiento,
+        movimiento,
+        almacen,
+        detalles,
     )
 
 
@@ -476,6 +676,212 @@ def _validar_compra_contra_pago(
     return movimiento
 
 
+
+
+# BLOQUE_36C3_FINALIZAR_PAGO_OC
+def _finalizar_vinculo_compra_pago_oc(
+    db: Session,
+    *,
+    requerimiento: Requerimiento,
+    cotizacion: Cotizacion,
+    movimiento_financiero: MovimientoFinanciero,
+    compra_movimiento_id: int,
+    usuario_id: int,
+) -> None:
+    orden = db.scalar(
+        select(OrdenCompra)
+        .where(
+            OrdenCompra.id
+            == movimiento_financiero
+            .orden_compra_id
+        )
+        .with_for_update()
+    )
+
+    if orden is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "No se pudo recuperar la "
+                "orden del pago."
+            ),
+        )
+
+    if (
+        not orden.es_actual
+        or orden.estado
+        != "ACEPTADA_PROVEEDOR"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden del pago ya no "
+                "esta vigente y aceptada."
+            ),
+        )
+
+    if (
+        orden.cotizacion_id
+        != cotizacion.id
+        or orden.requerimiento_id
+        != requerimiento.id
+        or movimiento_financiero
+        .cotizacion_id
+        != cotizacion.id
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La trazabilidad del pago "
+                "no coincide con la orden."
+            ),
+        )
+
+    if movimiento_financiero.estado != "ACTIVO":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El pago vinculado ya no "
+                "esta ACTIVO."
+            ),
+        )
+
+    if (
+        movimiento_financiero.tipo
+        != "SALIDA"
+        or movimiento_financiero.categoria
+        != "PAGO_PROVEEDOR"
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El movimiento financiero "
+                "no corresponde a un pago "
+                "a proveedor."
+            ),
+        )
+
+    if (
+        movimiento_financiero
+        .compra_movimiento_id
+        is not None
+    ):
+        if (
+            movimiento_financiero
+            .compra_movimiento_id
+            == compra_movimiento_id
+        ):
+            return
+
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El pago ya esta vinculado "
+                "a otra compra."
+            ),
+        )
+
+    _validar_compra_contra_pago(
+        db,
+        compra_movimiento_id=(
+            compra_movimiento_id
+        ),
+        requerimiento=requerimiento,
+        cotizacion=cotizacion,
+        movimiento_financiero=(
+            movimiento_financiero
+        ),
+    )
+
+    movimiento_financiero.compra_movimiento_id = (
+        compra_movimiento_id
+    )
+
+    db.flush()
+
+    pago_sin_compra = db.scalar(
+        select(
+            MovimientoFinanciero.id
+        )
+        .where(
+            MovimientoFinanciero
+            .orden_compra_id
+            == orden.id,
+            MovimientoFinanciero.estado
+            == "ACTIVO",
+            MovimientoFinanciero.tipo
+            == "SALIDA",
+            MovimientoFinanciero.categoria
+            == "PAGO_PROVEEDOR",
+            MovimientoFinanciero
+            .compra_movimiento_id
+            .is_(None),
+        )
+        .limit(1)
+    )
+
+    estado_anterior = (
+        requerimiento.estado_actual
+    )
+
+    if (
+        pago_sin_compra is None
+        and cotizacion.estado == "PAGADA"
+    ):
+        requerimiento.estado_actual = (
+            "COMPRA_REGISTRADA"
+        )
+
+    db.flush()
+
+    _crear_evento(
+        db,
+        requerimiento_id=(
+            requerimiento.id
+        ),
+        tipo_evento=(
+            "COMPRA_DESDE_PAGO_OC_REGISTRADA"
+        ),
+        usuario_id=usuario_id,
+        estado_anterior=estado_anterior,
+        estado_nuevo=(
+            requerimiento.estado_actual
+        ),
+        comentario=(
+            f"Compra {compra_movimiento_id} "
+            f"vinculada al pago "
+            f"{movimiento_financiero.id} "
+            f"de la orden {orden.codigo} "
+            f"v{orden.version}."
+        ),
+        entidad_tipo="MOVIMIENTO",
+        entidad_id=(
+            compra_movimiento_id
+        ),
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion=(
+            "VINCULAR_COMPRA_PAGO_OC"
+        ),
+        entidad="MOVIMIENTO",
+        entidad_id=(
+            compra_movimiento_id
+        ),
+        detalle=(
+            f"Compra {compra_movimiento_id}; "
+            f"pago "
+            f"{movimiento_financiero.id}; "
+            f"orden {orden.codigo} "
+            f"v{orden.version}."
+        ),
+    )
+
+    db.flush()
+
+
 def finalizar_vinculo_compra_requerimiento(
     db: Session,
     *,
@@ -523,6 +929,25 @@ def finalizar_vinculo_compra_requerimiento(
                 "requerimiento-cotizacion-pago."
             ),
         )
+
+    # 36C3_BRANCH_PAGO_OC
+    if (
+        movimiento_financiero.orden_compra_id
+        is not None
+    ):
+        _finalizar_vinculo_compra_pago_oc(
+            db,
+            requerimiento=requerimiento,
+            cotizacion=cotizacion,
+            movimiento_financiero=(
+                movimiento_financiero
+            ),
+            compra_movimiento_id=(
+                compra_movimiento_id
+            ),
+            usuario_id=usuario_id,
+        )
+        return
 
     if (
         cotizacion.requerimiento_id
@@ -698,28 +1123,25 @@ def finalizar_compra_requerimiento_desde_cola(
     )
 
 
-def registrar_compra_desde_pago(
+# BLOQUE_36C3_REGISTRAR_COMPRA_DESDE_PAGO
+def _procesar_compra_desde_pago(
     db: Session,
     *,
-    cotizacion_id: int,
+    cotizacion: Cotizacion,
+    requerimiento: Requerimiento,
+    movimiento_financiero: MovimientoFinanciero,
+    almacen: Almacen,
+    detalles_pagados: list[
+        MovimientoFinancieroDetalle
+    ],
     datos: CompraDesdePagoCrear,
     usuario_id: int,
     usuario_rol: str,
+    orden_compra_id: int | None,
 ) -> (
     CompraRespuesta
     | OperacionPendienteInventarioRespuesta
 ):
-    (
-        cotizacion,
-        requerimiento,
-        movimiento_financiero,
-        almacen,
-        detalles_pagados,
-    ) = _cargar_contexto_pagado(
-        db,
-        cotizacion_id,
-    )
-
     pendiente_existente = (
         _buscar_compra_pendiente_del_pago(
             db,
@@ -773,8 +1195,9 @@ def registrar_compra_desde_pago(
             raise HTTPException(
                 status_code=500,
                 detail=(
-                    "No se pudo recuperar la compra "
-                    "pendiente recien creada."
+                    "No se pudo recuperar la "
+                    "compra pendiente recien "
+                    "creada."
                 ),
             )
 
@@ -782,8 +1205,13 @@ def registrar_compra_desde_pago(
             operacion.payload or {}
         )
 
-        payload[META_INTEGRACION] = {
-            "version": 1,
+        metadata = {
+            "version": (
+                2
+                if orden_compra_id
+                is not None
+                else 1
+            ),
             "requerimiento_id": (
                 requerimiento.id
             ),
@@ -794,6 +1222,15 @@ def registrar_compra_desde_pago(
                 movimiento_financiero.id
             ),
         }
+
+        if orden_compra_id is not None:
+            metadata[
+                "orden_compra_id"
+            ] = orden_compra_id
+
+        payload[META_INTEGRACION] = (
+            metadata
+        )
 
         operacion.payload = payload
 
@@ -815,9 +1252,11 @@ def registrar_compra_desde_pago(
             comentario=(
                 f"Compra del pago "
                 f"{movimiento_financiero.id} "
-                f"encolada por inventario fisico "
+                f"encolada por inventario "
+                f"fisico "
                 f"{pendiente.inventario_codigo}. "
-                "El stock aun no fue modificado."
+                "El stock aun no fue "
+                "modificado."
             ),
             entidad_tipo=(
                 "OPERACION_PENDIENTE_INVENTARIO"
@@ -836,10 +1275,11 @@ def registrar_compra_desde_pago(
             ),
             entidad_id=operacion.id,
             detalle=(
-                f"{requerimiento.codigo}: "
-                f"compra del pago "
-                f"{movimiento_financiero.id} "
-                "encolada por inventario fisico."
+                f"Pago "
+                f"{movimiento_financiero.id}; "
+                f"cotizacion {cotizacion.id}; "
+                f"requerimiento "
+                f"{requerimiento.codigo}."
             ),
         )
 
@@ -868,3 +1308,84 @@ def registrar_compra_desde_pago(
     )
 
     return respuesta
+
+
+def registrar_compra_desde_cotizacion_legacy(
+    db: Session,
+    *,
+    cotizacion_id: int,
+    datos: CompraDesdePagoCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> (
+    CompraRespuesta
+    | OperacionPendienteInventarioRespuesta
+):
+    (
+        cotizacion,
+        requerimiento,
+        movimiento_financiero,
+        almacen,
+        detalles_pagados,
+    ) = _cargar_contexto_pagado(
+        db,
+        cotizacion_id,
+    )
+
+    return _procesar_compra_desde_pago(
+        db,
+        cotizacion=cotizacion,
+        requerimiento=requerimiento,
+        movimiento_financiero=(
+            movimiento_financiero
+        ),
+        almacen=almacen,
+        detalles_pagados=(
+            detalles_pagados
+        ),
+        datos=datos,
+        usuario_id=usuario_id,
+        usuario_rol=usuario_rol,
+        orden_compra_id=None,
+    )
+
+
+def registrar_compra_desde_pago(
+    db: Session,
+    *,
+    movimiento_financiero_id: int,
+    datos: CompraDesdePagoCrear,
+    usuario_id: int,
+    usuario_rol: str,
+) -> (
+    CompraRespuesta
+    | OperacionPendienteInventarioRespuesta
+):
+    (
+        orden,
+        cotizacion,
+        requerimiento,
+        movimiento_financiero,
+        almacen,
+        detalles_pagados,
+    ) = _cargar_contexto_pago_oc(
+        db,
+        movimiento_financiero_id,
+    )
+
+    return _procesar_compra_desde_pago(
+        db,
+        cotizacion=cotizacion,
+        requerimiento=requerimiento,
+        movimiento_financiero=(
+            movimiento_financiero
+        ),
+        almacen=almacen,
+        detalles_pagados=(
+            detalles_pagados
+        ),
+        datos=datos,
+        usuario_id=usuario_id,
+        usuario_rol=usuario_rol,
+        orden_compra_id=orden.id,
+    )
