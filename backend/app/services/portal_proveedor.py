@@ -8,6 +8,9 @@ from app.models.orden_compra import (
     OrdenCompra,
     OrdenCompraDetalle,
 )
+from app.models.orden_compra_respuesta_proveedor import (
+    OrdenCompraRespuestaProveedor,
+)
 from app.models.requerimiento import (
     Requerimiento,
 )
@@ -17,10 +20,13 @@ from app.schemas.orden_compra import (
     OrdenCompraDetalleRespuesta,
 )
 from app.schemas.portal_proveedor import (
+    OrdenCompraProveedorAccionRespuesta,
     OrdenCompraProveedorListadoItem,
     OrdenCompraProveedorListadoRespuesta,
     OrdenCompraProveedorRespuesta,
+    OrdenCompraProveedorRespuestaCrear,
     OrdenCompraProveedorVistaRespuesta,
+    RespuestaProveedorResumen,
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.cotizacion import _crear_evento
@@ -28,6 +34,25 @@ from app.services.orden_compra import _respuesta
 from app.services.orden_compra_pdf import (
     construir_pdf_orden_compra,
 )
+
+
+ESTADO_POR_ACCION = {
+    "ACEPTAR": "ACEPTADA_PROVEEDOR",
+    "OBSERVAR": "OBSERVADA_PROVEEDOR",
+    "RECHAZAR": "RECHAZADA_PROVEEDOR",
+}
+
+EVENTO_POR_ACCION = {
+    "ACEPTAR": "ORDEN_COMPRA_ACEPTADA_PROVEEDOR",
+    "OBSERVAR": "ORDEN_COMPRA_OBSERVADA_PROVEEDOR",
+    "RECHAZAR": "ORDEN_COMPRA_RECHAZADA_PROVEEDOR",
+}
+
+AUDITORIA_POR_ACCION = {
+    "ACEPTAR": "ACEPTAR_ORDEN_COMPRA_PROVEEDOR",
+    "OBSERVAR": "OBSERVAR_ORDEN_COMPRA_PROVEEDOR",
+    "RECHAZAR": "RECHAZAR_ORDEN_COMPRA_PROVEEDOR",
+}
 
 
 def _validar_usuario_proveedor(
@@ -88,6 +113,101 @@ def _orden_visible_proveedor(
         )
 
     return orden
+
+
+def _obtener_requerimiento_orden(
+    db: Session,
+    orden: OrdenCompra,
+) -> Requerimiento:
+    requerimiento = db.get(
+        Requerimiento,
+        orden.requerimiento_id,
+    )
+
+    if requerimiento is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El requerimiento asociado "
+                "ya no existe."
+            ),
+        )
+
+    return requerimiento
+
+
+def _marcar_vista_si_falta(
+    db: Session,
+    *,
+    orden: OrdenCompra,
+    usuario: Usuario,
+) -> datetime:
+    if orden.visto_proveedor_en is not None:
+        return orden.visto_proveedor_en
+
+    ahora = datetime.now(
+        timezone.utc
+    )
+
+    orden.visto_proveedor_en = ahora
+
+    if orden.estado == "ENVIADA_PROVEEDOR":
+        orden.estado = "VISTA_PROVEEDOR"
+
+    requerimiento = _obtener_requerimiento_orden(
+        db,
+        orden,
+    )
+
+    _crear_evento(
+        db,
+        requerimiento_id=requerimiento.id,
+        tipo_evento=(
+            "ORDEN_COMPRA_VISTA_PROVEEDOR"
+        ),
+        usuario_id=usuario.id,
+        estado_anterior=(
+            requerimiento.estado_actual
+        ),
+        estado_nuevo=(
+            requerimiento.estado_actual
+        ),
+        comentario=(
+            f"Proveedor visualizo "
+            f"{orden.codigo} v{orden.version}."
+        ),
+        entidad_tipo="ORDEN_COMPRA",
+        entidad_id=orden.id,
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario.id,
+        accion="VER_ORDEN_COMPRA_PROVEEDOR",
+        entidad="ORDEN_COMPRA",
+        entidad_id=orden.id,
+        detalle=(
+            f"Proveedor asociado al usuario "
+            f"{usuario.username} visualizo "
+            f"{orden.codigo} v{orden.version}."
+        ),
+    )
+
+    return ahora
+
+
+def _respuesta_registrada(
+    db: Session,
+    orden_compra_id: int,
+) -> OrdenCompraRespuestaProveedor | None:
+    return db.scalar(
+        select(
+            OrdenCompraRespuestaProveedor
+        ).where(
+            OrdenCompraRespuestaProveedor.orden_compra_id
+            == orden_compra_id
+        )
+    )
 
 
 def listar_ordenes_proveedor(
@@ -165,6 +285,11 @@ def obtener_orden_proveedor(
         )
     ).all()
 
+    respuesta = _respuesta_registrada(
+        db,
+        orden.id,
+    )
+
     return OrdenCompraProveedorRespuesta(
         id=orden.id,
         codigo=orden.codigo,
@@ -209,6 +334,17 @@ def obtener_orden_proveedor(
         visto_proveedor_en=(
             orden.visto_proveedor_en
         ),
+        respuesta_proveedor=(
+            RespuestaProveedorResumen(
+                id=respuesta.id,
+                tipo=respuesta.tipo,
+                comentario=respuesta.comentario,
+                propuesta=respuesta.propuesta,
+                creado_en=respuesta.creado_en,
+            )
+            if respuesta is not None
+            else None
+        ),
         detalles=[
             OrdenCompraDetalleRespuesta(
                 id=item.id,
@@ -250,73 +386,144 @@ def marcar_orden_vista_proveedor(
 
     anterior = orden.estado
 
-    if orden.visto_proveedor_en is None:
-        ahora = datetime.now(
-            timezone.utc
-        )
-        orden.visto_proveedor_en = ahora
+    visto_en = _marcar_vista_si_falta(
+        db,
+        orden=orden,
+        usuario=usuario,
+    )
 
-        if orden.estado == "ENVIADA_PROVEEDOR":
-            orden.estado = "VISTA_PROVEEDOR"
-
-        requerimiento = db.get(
-            Requerimiento,
-            orden.requerimiento_id,
-        )
-
-        if requerimiento is None:
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "El requerimiento asociado "
-                    "ya no existe."
-                ),
-            )
-
-        _crear_evento(
-            db,
-            requerimiento_id=requerimiento.id,
-            tipo_evento=(
-                "ORDEN_COMPRA_VISTA_PROVEEDOR"
-            ),
-            usuario_id=usuario.id,
-            estado_anterior=(
-                requerimiento.estado_actual
-            ),
-            estado_nuevo=(
-                requerimiento.estado_actual
-            ),
-            comentario=(
-                f"Proveedor visualizo "
-                f"{orden.codigo} v{orden.version}."
-            ),
-            entidad_tipo="ORDEN_COMPRA",
-            entidad_id=orden.id,
-        )
-
-        registrar_auditoria(
-            db=db,
-            usuario_id=usuario.id,
-            accion="VER_ORDEN_COMPRA_PROVEEDOR",
-            entidad="ORDEN_COMPRA",
-            entidad_id=orden.id,
-            detalle=(
-                f"Proveedor asociado al usuario "
-                f"{usuario.username} visualizo "
-                f"{orden.codigo} v{orden.version}."
-            ),
-        )
-
-        db.flush()
-    else:
-        ahora = orden.visto_proveedor_en
+    db.flush()
 
     return OrdenCompraProveedorVistaRespuesta(
         orden_compra_id=orden.id,
         codigo=orden.codigo,
         estado_anterior=anterior,
         estado_nuevo=orden.estado,
-        visto_proveedor_en=ahora,
+        visto_proveedor_en=visto_en,
+    )
+
+
+def responder_orden_proveedor(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    datos: OrdenCompraProveedorRespuestaCrear,
+    usuario: Usuario,
+) -> OrdenCompraProveedorAccionRespuesta:
+    orden = _orden_visible_proveedor(
+        db,
+        orden_compra_id=orden_compra_id,
+        usuario=usuario,
+        bloquear=True,
+    )
+
+    if orden.estado not in {
+        "ENVIADA_PROVEEDOR",
+        "VISTA_PROVEEDOR",
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "La orden ya no esta pendiente "
+                "de respuesta del proveedor."
+            ),
+        )
+
+    existente = _respuesta_registrada(
+        db,
+        orden.id,
+    )
+
+    if existente is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Esta version de la orden ya tiene "
+                "una respuesta del proveedor."
+            ),
+        )
+
+    _marcar_vista_si_falta(
+        db,
+        orden=orden,
+        usuario=usuario,
+    )
+
+    estado_anterior = orden.estado
+    estado_nuevo = ESTADO_POR_ACCION[
+        datos.accion
+    ]
+
+    respuesta = OrdenCompraRespuestaProveedor(
+        orden_compra_id=orden.id,
+        proveedor_id=orden.proveedor_id,
+        usuario_id=usuario.id,
+        tipo=datos.accion,
+        comentario=datos.comentario,
+        propuesta=datos.propuesta,
+    )
+
+    db.add(respuesta)
+
+    orden.estado = estado_nuevo
+
+    requerimiento = _obtener_requerimiento_orden(
+        db,
+        orden,
+    )
+
+    _crear_evento(
+        db,
+        requerimiento_id=requerimiento.id,
+        tipo_evento=EVENTO_POR_ACCION[
+            datos.accion
+        ],
+        usuario_id=usuario.id,
+        estado_anterior=(
+            requerimiento.estado_actual
+        ),
+        estado_nuevo=(
+            requerimiento.estado_actual
+        ),
+        comentario=(
+            datos.comentario
+            or (
+                f"Proveedor {datos.accion.lower()} "
+                f"{orden.codigo} v{orden.version}."
+            )
+        ),
+        entidad_tipo="ORDEN_COMPRA",
+        entidad_id=orden.id,
+    )
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario.id,
+        accion=AUDITORIA_POR_ACCION[
+            datos.accion
+        ],
+        entidad="ORDEN_COMPRA",
+        entidad_id=orden.id,
+        detalle=(
+            f"Proveedor {datos.accion.lower()} "
+            f"{orden.codigo} v{orden.version}. "
+            f"Estado {estado_anterior} "
+            f"-> {estado_nuevo}."
+        ),
+    )
+
+    db.flush()
+
+    return OrdenCompraProveedorAccionRespuesta(
+        respuesta_id=respuesta.id,
+        orden_compra_id=orden.id,
+        codigo=orden.codigo,
+        accion=respuesta.tipo,
+        estado_anterior=estado_anterior,
+        estado_nuevo=estado_nuevo,
+        comentario=respuesta.comentario,
+        propuesta=respuesta.propuesta,
+        creado_en=respuesta.creado_en,
     )
 
 

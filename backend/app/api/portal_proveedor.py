@@ -14,8 +14,10 @@ from app.core.dependencies import (
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.portal_proveedor import (
+    OrdenCompraProveedorAccionRespuesta,
     OrdenCompraProveedorListadoRespuesta,
     OrdenCompraProveedorRespuesta,
+    OrdenCompraProveedorRespuestaCrear,
     OrdenCompraProveedorVistaRespuesta,
 )
 from app.services.portal_proveedor import (
@@ -23,6 +25,7 @@ from app.services.portal_proveedor import (
     listar_ordenes_proveedor,
     marcar_orden_vista_proveedor,
     obtener_orden_proveedor,
+    responder_orden_proveedor,
 )
 
 
@@ -85,6 +88,37 @@ def marcar_mi_orden_vista(
         respuesta = marcar_orden_vista_proveedor(
             db,
             orden_compra_id=orden_compra_id,
+            usuario=usuario,
+        )
+        db.commit()
+        return respuesta
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.post(
+    "/ordenes-compra/{orden_compra_id}/responder",
+    response_model=(
+        OrdenCompraProveedorAccionRespuesta
+    ),
+)
+def responder_mi_orden(
+    orden_compra_id: int,
+    datos: OrdenCompraProveedorRespuestaCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_usuario_proveedor
+    ),
+):
+    try:
+        respuesta = responder_orden_proveedor(
+            db,
+            orden_compra_id=orden_compra_id,
+            datos=datos,
             usuario=usuario,
         )
         db.commit()
