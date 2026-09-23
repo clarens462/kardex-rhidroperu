@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import verificar_password
+from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
 
 
@@ -66,5 +67,33 @@ def autenticar_usuario(
                 "El usuario se encuentra inactivo."
             ),
         )
+
+    if usuario.rol == "PROVEEDOR":
+        if usuario.proveedor_id is None:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "El usuario proveedor no tiene "
+                    "un proveedor asociado."
+                ),
+            )
+
+        proveedor = db.get(
+            Proveedor,
+            usuario.proveedor_id,
+        )
+
+        if (
+            proveedor is None
+            or proveedor.estado.strip().upper()
+            != "ACTIVO"
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "El acceso del proveedor "
+                    "se encuentra inactivo."
+                ),
+            )
 
     return usuario

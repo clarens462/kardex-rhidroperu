@@ -41,6 +41,9 @@ from app.api.movimientos import (
 from app.api.movimientos_financieros import (
     router as movimientos_financieros_router,
 )
+from app.api.portal_proveedor import (
+    router as portal_proveedor_router,
+)
 from app.api.ordenes_compra import (
     router as ordenes_compra_router,
 )
@@ -142,6 +145,9 @@ app.include_router(
 )
 app.include_router(
     cotizaciones_router
+)
+app.include_router(
+    portal_proveedor_router
 )
 app.include_router(
     ordenes_compra_router

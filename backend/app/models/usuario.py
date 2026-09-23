@@ -4,6 +4,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     String,
     func,
 )
@@ -19,8 +20,31 @@ class Usuario(Base):
     __tablename__ = "usuarios"
     __table_args__ = (
         CheckConstraint(
-            "rol IN ('ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA')",
+            (
+                "rol IN ("
+                "'ADMIN', "
+                "'ALMACEN', "
+                "'HSE', "
+                "'CONTABILIDAD', "
+                "'CONSULTA', "
+                "'PROVEEDOR'"
+                ")"
+            ),
             name="ck_usuarios_rol_valido",
+        ),
+        CheckConstraint(
+            (
+                "("
+                "rol = 'PROVEEDOR' "
+                "AND proveedor_id IS NOT NULL"
+                ") "
+                "OR "
+                "("
+                "rol <> 'PROVEEDOR' "
+                "AND proveedor_id IS NULL"
+                ")"
+            ),
+            name="ck_usuarios_proveedor_consistencia",
         ),
     )
 
@@ -55,6 +79,15 @@ class Usuario(Base):
         String(30),
         nullable=False,
         default="CONSULTA",
+    )
+
+    proveedor_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "proveedores.id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+        index=True,
     )
 
     activo: Mapped[bool] = mapped_column(

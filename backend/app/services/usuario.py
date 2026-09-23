@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.security import (
     generar_hash_password,
 )
+from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
 from app.schemas.usuario import (
     UsuarioCrear,
@@ -82,6 +83,50 @@ def crear_usuario(
     )
 
     # =====================================================
+    # PROVEEDOR
+    # =====================================================
+
+    proveedor_id = datos.proveedor_id
+
+    if datos.rol == "PROVEEDOR":
+        if proveedor_id is None:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "Un usuario PROVEEDOR debe "
+                    "tener proveedor_id."
+                ),
+            )
+
+        proveedor = db.get(
+            Proveedor,
+            proveedor_id,
+        )
+
+        if proveedor is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Proveedor no encontrado.",
+            )
+
+        if proveedor.estado.strip().upper() != "ACTIVO":
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "El proveedor se encuentra "
+                    "inactivo."
+                ),
+            )
+    elif proveedor_id is not None:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Solo un usuario PROVEEDOR puede "
+                "tener proveedor_id."
+            ),
+        )
+
+    # =====================================================
     # USUARIO
     # =====================================================
 
@@ -91,6 +136,7 @@ def crear_usuario(
         email=email,
         password_hash=hash_generado,
         rol=datos.rol,
+        proveedor_id=proveedor_id,
         activo=True,
     )
 

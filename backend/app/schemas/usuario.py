@@ -4,6 +4,7 @@ from pydantic import (
     BaseModel,
     Field,
     field_validator,
+    model_validator,
 )
 
 
@@ -13,6 +14,7 @@ ROLES_VALIDOS = {
     "HSE",
     "CONTABILIDAD",
     "CONSULTA",
+    "PROVEEDOR",
 }
 
 
@@ -39,6 +41,11 @@ class UsuarioCrear(BaseModel):
 
     rol: str = Field(
         default="CONSULTA",
+    )
+
+    proveedor_id: int | None = Field(
+        default=None,
+        ge=1,
     )
 
     @field_validator("username")
@@ -99,11 +106,34 @@ class UsuarioCrear(BaseModel):
 
         if valor not in ROLES_VALIDOS:
             raise ValueError(
-                "Rol inválido. Use ADMIN, ALMACEN, "
-                "HSE, CONTABILIDAD o CONSULTA."
+                "Rol invalido. Use ADMIN, ALMACEN, "
+                "HSE, CONTABILIDAD, CONSULTA "
+                "o PROVEEDOR."
             )
 
         return valor
+
+    @model_validator(mode="after")
+    def validar_proveedor(self):
+        if (
+            self.rol == "PROVEEDOR"
+            and self.proveedor_id is None
+        ):
+            raise ValueError(
+                "Un usuario PROVEEDOR debe tener "
+                "proveedor_id."
+            )
+
+        if (
+            self.rol != "PROVEEDOR"
+            and self.proveedor_id is not None
+        ):
+            raise ValueError(
+                "Solo un usuario PROVEEDOR puede "
+                "tener proveedor_id."
+            )
+
+        return self
 
 
 class UsuarioRespuesta(BaseModel):
@@ -112,6 +142,7 @@ class UsuarioRespuesta(BaseModel):
     nombre: str
     email: str | None
     rol: str
+    proveedor_id: int | None
     activo: bool
     creado_en: datetime
 

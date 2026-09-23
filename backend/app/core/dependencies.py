@@ -14,6 +14,7 @@ from app.core.security import (
     decodificar_access_token,
 )
 from app.database.connection import get_db
+from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
 
 
@@ -156,3 +157,43 @@ def requerir_roles(
         return usuario
 
     return verificar_rol
+
+def requerir_usuario_proveedor(
+    usuario: Usuario = Depends(
+        requerir_roles("PROVEEDOR")
+    ),
+    db: Session = Depends(get_db),
+) -> Usuario:
+    if usuario.proveedor_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "El usuario proveedor no tiene "
+                "un proveedor asociado."
+            ),
+        )
+
+    proveedor = db.get(
+        Proveedor,
+        usuario.proveedor_id,
+    )
+
+    if proveedor is None:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "El proveedor asociado "
+                "ya no existe."
+            ),
+        )
+
+    if proveedor.estado.strip().upper() != "ACTIVO":
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "El proveedor asociado "
+                "se encuentra inactivo."
+            ),
+        )
+
+    return usuario
