@@ -127,8 +127,13 @@ def anular_movimiento(
 
 
         elif tipo == "AJUSTE":
-
             stock.cantidad -= d.cantidad
+
+        elif tipo == "AJUSTE_POSITIVO":
+            stock.cantidad -= d.cantidad
+
+        elif tipo == "AJUSTE_NEGATIVO":
+            stock.cantidad += d.cantidad
 
 
         else:
