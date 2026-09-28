@@ -5,6 +5,9 @@ from sqlalchemy import text
 from app.api.ajustes import (
     router as ajustes_router,
 )
+from app.api.anulaciones import (
+    router as anulaciones_router,
+)
 from app.api.auditoria import (
     router as auditoria_router,
 )
@@ -181,6 +184,10 @@ app.include_router(
 )
 app.include_router(
     auditoria_router
+)
+
+app.include_router(
+    anulaciones_router
 )
 
 

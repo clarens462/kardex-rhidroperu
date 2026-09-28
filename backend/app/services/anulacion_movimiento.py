@@ -1,0 +1,169 @@
+from decimal import Decimal
+
+from sqlalchemy.orm import Session
+
+from app.models.movimiento import Movimiento, MovimientoDetalle
+from app.models.lote import Lote
+from app.models.stock import StockAlmacen
+from app.models.consumo_fifo import ConsumoFIFO
+from app.services.auditoria import registrar_auditoria
+
+
+class AnulacionMovimientoError(Exception):
+    pass
+
+
+
+def anular_movimiento(
+    db: Session,
+    movimiento_id: int,
+    usuario_id: int | None,
+    motivo: str,
+):
+
+    movimiento = (
+        db.query(Movimiento)
+        .filter(
+            Movimiento.id == movimiento_id
+        )
+        .first()
+    )
+
+    if not movimiento:
+        raise AnulacionMovimientoError(
+            "Movimiento no encontrado"
+        )
+
+
+    if movimiento.estado != "CONFIRMADO":
+        raise AnulacionMovimientoError(
+            "Solo se pueden anular movimientos CONFIRMADOS"
+        )
+
+
+    detalles = (
+        db.query(MovimientoDetalle)
+        .filter(
+            MovimientoDetalle.movimiento_id == movimiento_id
+        )
+        .all()
+    )
+
+
+    if not detalles:
+        raise AnulacionMovimientoError(
+            "Movimiento sin detalles"
+        )
+
+
+    tipo = movimiento.tipo.upper()
+
+
+    # ============================
+    # VALIDACION FIFO
+    # ============================
+
+    if tipo in [
+        "COMPRA",
+        "DEVOLUCION",
+        "AJUSTE"
+    ]:
+
+        for d in detalles:
+
+            lote = (
+                db.query(Lote)
+                .filter(
+                    Lote.movimiento_detalle_origen_id == d.id
+                )
+                .first()
+            )
+
+            if lote:
+
+                consumo = (
+                    db.query(ConsumoFIFO)
+                    .filter(
+                        ConsumoFIFO.lote_id == lote.id
+                    )
+                    .count()
+                )
+
+                if consumo > 0:
+                    raise AnulacionMovimientoError(
+                        "El movimiento tiene consumos FIFO posteriores"
+                    )
+
+
+    # ============================
+    # REVERSA STOCK
+    # ============================
+
+    for d in detalles:
+
+        stock = (
+            db.query(StockAlmacen)
+            .filter(
+                StockAlmacen.producto_id == d.producto_id
+            )
+            .first()
+        )
+
+
+        if not stock:
+            continue
+
+
+        if tipo == "COMPRA":
+            stock.cantidad -= d.cantidad
+
+
+        elif tipo == "ENTREGA":
+            stock.cantidad += d.cantidad
+
+
+        elif tipo == "DEVOLUCION":
+            stock.cantidad -= d.cantidad
+
+
+        elif tipo == "AJUSTE":
+
+            stock.cantidad -= d.cantidad
+
+
+        else:
+            raise AnulacionMovimientoError(
+                f"Tipo no soportado: {tipo}"
+            )
+
+
+        lote = (
+            db.query(Lote)
+            .filter(
+                Lote.movimiento_detalle_origen_id == d.id
+            )
+            .first()
+        )
+
+        if lote:
+            lote.cantidad_disponible = Decimal("0")
+
+
+    movimiento.estado = "ANULADO"
+    movimiento.motivo = motivo
+
+
+    registrar_auditoria(
+        db=db,
+        usuario_id=usuario_id,
+        accion="ANULACION_MOVIMIENTO",
+        entidad="MOVIMIENTO",
+        entidad_id=movimiento.id,
+        detalle=motivo,
+    )
+
+
+    db.commit()
+
+
+    return movimiento
