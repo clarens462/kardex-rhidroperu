@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.models.usuario import Usuario
-from app.core.dependencies import obtener_usuario_actual
+from app.core.dependencies import requerir_roles
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
@@ -23,7 +23,10 @@ def anular_movimiento_api(
     motivo: str,
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        obtener_usuario_actual
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+        )
     ),
 ):
 
