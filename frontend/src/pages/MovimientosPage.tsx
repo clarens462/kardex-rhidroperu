@@ -22,6 +22,11 @@ import {
   listarProveedoresMovimiento,
 } from "../api/movimientos";
 
+
+import {
+  anularMovimiento,
+} from "../api/anulaciones";
+
 import {
   listarProyectos,
 } from "../api/proyectos";
@@ -280,6 +285,57 @@ export function MovimientosPage() {
     version,
     setVersion,
   ] = useState(0);
+
+
+  const [
+    movimientoAnular,
+    setMovimientoAnular,
+  ] = useState<number | null>(null);
+
+
+  const [
+    motivoAnulacion,
+    setMotivoAnulacion,
+  ] = useState("");
+
+
+
+  async function ejecutarAnulacion() {
+
+    if (!movimientoAnular) {
+      return;
+    }
+
+    if (!motivoAnulacion.trim()) {
+      setError(
+        "Debe ingresar un motivo de anulación."
+      );
+      return;
+    }
+
+    try {
+
+      await anularMovimiento(
+        movimientoAnular,
+        motivoAnulacion.trim(),
+      );
+
+      setMovimientoAnular(null);
+
+      setMotivoAnulacion("");
+
+      setVersion(
+        (valor) => valor + 1
+      );
+
+    } catch (err) {
+
+      setError(
+        mensajeError(err)
+      );
+
+    }
+  }
 
 
   const cargar = useCallback(
@@ -1073,6 +1129,9 @@ export function MovimientosPage() {
                 <th className="numeric">
                   Costo total
                 </th>
+                <th>
+                  Acción
+                </th>
               </tr>
             </thead>
 
@@ -1080,7 +1139,7 @@ export function MovimientosPage() {
               {cargando ? (
                 <tr>
                   <td
-                    colSpan={12}
+                    colSpan={13}
                     className="movimientos-empty"
                   >
                     <RefreshCw
@@ -1093,7 +1152,7 @@ export function MovimientosPage() {
               ) : datos.items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={12}
+                    colSpan={13}
                     className="movimientos-empty"
                   >
                     No se encontraron movimientos
@@ -1245,6 +1304,26 @@ export function MovimientosPage() {
                             movimiento.costo_total,
                           )}
                         </td>
+
+                        <td>
+                          {movimiento.estado?.trim().toUpperCase() === "CONFIRMADO" ? (
+                            <button
+                              type="button"
+                              className="movimientos-action-button danger"
+                              onClick={() =>
+                                setMovimientoAnular(
+                                  movimiento.id,
+                                )
+                              }
+                            >
+                              Anular
+                            </button>
+                          ) : (
+                            <span className="movimientos-status-anulado">
+                              {movimiento.estado}
+                            </span>
+                          )}
+                        </td>
                       </tr>
                     );
                   },
@@ -1304,6 +1383,67 @@ export function MovimientosPage() {
           </div>
         </footer>
       </div>
+
+
+      {movimientoAnular && (
+        <div className="movimientos-modal-overlay">
+
+          <div className="movimientos-modal">
+
+            <div className="movimientos-modal-header">
+              <h3>
+                Anular movimiento #{movimientoAnular}
+              </h3>
+            </div>
+
+            <div className="movimientos-modal-body">
+
+              <p>
+                Esta acción revertirá el movimiento seleccionado.
+              </p>
+
+              <textarea
+                className="movimientos-modal-textarea"
+                value={motivoAnulacion}
+                onChange={(e) =>
+                  setMotivoAnulacion(
+                    e.target.value
+                  )
+                }
+                placeholder="Motivo de anulación"
+              />
+
+            </div>
+
+            <div className="movimientos-modal-actions">
+
+              <button
+                type="button"
+                className="movimientos-modal-button secondary"
+                onClick={() => {
+                  setMovimientoAnular(null);
+                  setMotivoAnulacion("");
+                }}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="movimientos-modal-button danger"
+                onClick={ejecutarAnulacion}
+              >
+                Confirmar anulación
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+
 
     </section>
   );
