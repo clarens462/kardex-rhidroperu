@@ -172,6 +172,15 @@ function obtenerMensajeError(
 export function ComprasPage() {
   const { usuario } = useAuth();
 
+  const [seccion, setSeccion] =
+    useState<
+      "registro" |
+      "historial" |
+      "cotizaciones" |
+      "ordenes" |
+      "pagos"
+    >("registro");
+
   const puedeCrearMaestros =
     usuario?.rol === "ADMIN" ||
     usuario?.rol === "ALMACEN";
@@ -822,6 +831,84 @@ export function ComprasPage() {
 
   return (
     <div className="compras-page">
+
+      <div className="compras-tabs">
+
+        <button
+          type="button"
+          className={
+            seccion === "registro"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("registro")
+          }
+        >
+          Nueva compra
+        </button>
+
+
+        <button
+          type="button"
+          className={
+            seccion === "historial"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("historial")
+          }
+        >
+          Historial
+        </button>
+
+
+        <button
+          type="button"
+          className={
+            seccion === "cotizaciones"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("cotizaciones")
+          }
+        >
+          Cotizaciones
+        </button>
+
+
+        <button
+          type="button"
+          className={
+            seccion === "ordenes"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("ordenes")
+          }
+        >
+          Órdenes
+        </button>
+
+
+        <button
+          type="button"
+          className={
+            seccion === "pagos"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("pagos")
+          }
+        >
+          Pagos
+        </button>
+
+      </div>
       <div className="compras-heading">
         <div>
           <div className="compras-eyebrow">

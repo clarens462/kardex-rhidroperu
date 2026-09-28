@@ -795,3 +795,30 @@
   margin-left: auto !important;
   margin-right: auto !important;
 }
+
+.compras-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compras-tabs button {
+  border: 1px solid #d8e1db;
+  background: #fff;
+  color: #284c35;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compras-tabs button:hover {
+  background: #f2f7f3;
+}
+
+.compras-tabs button.active {
+  background: #3d6c4b;
+  color: #fff;
+  border-color: #3d6c4b;
+}
+
