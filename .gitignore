@@ -41,3 +41,20 @@ data/
 # Archivos documentarios cargados por usuarios
 backend/storage/
 .ai/
+
+# Contextos generados para IA
+.ai/
+
+# Evidencias y artefactos E2E
+*.pdf
+*.zip
+*.txt
+
+# Backups generados por scripts
+*.bak_*
+
+# Scripts temporales de aplicación
+aplicar_bloque_*.ps1
+diagnostico_*.ps1
+fix_*.ps1
+test_versionado_*.ps1
