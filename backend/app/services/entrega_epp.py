@@ -393,6 +393,22 @@ def registrar_entrega_epp(
     """
 
     # =====================================================
+    # 0. VALIDAR FECHA DE ENTREGA
+    # =====================================================
+
+    hoy = date.today()
+
+    if datos.fecha > hoy:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "La fecha de entrega no puede ser futura. "
+                f"Fecha recibida: {datos.fecha}. "
+                f"Fecha actual: {hoy}."
+            ),
+        )
+
+    # =====================================================
     # 1. PERMISOS
     # =====================================================
 

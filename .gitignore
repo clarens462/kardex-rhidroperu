@@ -40,3 +40,4 @@ data/
 
 # Archivos documentarios cargados por usuarios
 backend/storage/
+.ai/
