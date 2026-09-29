@@ -1,76 +1,83 @@
 import { api } from "./client";
 
-import type {
-  Proyecto,
-  ProyectoCrear,
-} from "../types/proyecto";
 
+export async function listarProyectos(
+  params?: {
+    buscar?: string;
+    soloActivos?: boolean;
+  }
+): Promise<any[]> {
 
-interface ListarProyectosParams {
-  buscar?: string;
-  soloActivos?: boolean;
+  const respuesta =
+    await api.get(
+      "/api/proyectos",
+      {
+        params
+      }
+    );
+
+  return respuesta.data;
+
 }
 
 
-export async function listarProyectos(
-  parametros: ListarProyectosParams = {},
-): Promise<Proyecto[]> {
-  const response = await api.get<Proyecto[]>(
-    "/api/proyectos",
-    {
-      params: {
-        buscar:
-          parametros.buscar ||
-          undefined,
-        solo_activos:
-          parametros.soloActivos ??
-          false,
-      },
-    },
-  );
+export async function obtenerProyectos(){
 
-  return response.data;
+  return listarProyectos();
+
 }
 
 
 export async function crearProyecto(
-  datos: ProyectoCrear,
-): Promise<Proyecto> {
-  const response = await api.post<Proyecto>(
-    "/api/proyectos",
-    datos,
-  );
+  datos:any
+){
 
-  return response.data;
+  const respuesta =
+    await api.post(
+      "/api/proyectos",
+      datos
+    );
+
+  return respuesta.data;
+
 }
-
-
-export async function cambiarEstadoProyecto(
-  proyectoId: number,
-  activo: boolean,
-): Promise<Proyecto> {
-  const response = await api.patch<Proyecto>(
-    `/api/proyectos/${proyectoId}/estado`,
-    {
-      activo,
-    },
-  );
-
-  return response.data;
-}
-
 
 
 export async function editarNombreProyecto(
-  proyectoId: number,
-  nombre: string,
-): Promise<Proyecto> {
-  const response = await api.patch<Proyecto>(
-    `/api/proyectos/${proyectoId}`,
-    {
-      nombre,
-    },
-  );
+  id:number,
+  nombre:string
+){
 
-  return response.data;
+  const respuesta =
+    await api.patch(
+      `/api/proyectos/${id}/nombre`,
+      {
+        nombre,
+      }
+    );
+
+  return respuesta.data;
+
 }
+
+
+
+export async function cambiarEstadoProyecto(
+  id:number,
+  estado:string | boolean
+){
+
+  const respuesta =
+    await api.patch(
+      `/api/proyectos/${id}/estado`,
+      {
+        estado,
+      }
+    );
+
+  return respuesta.data;
+
+}
+
+
+

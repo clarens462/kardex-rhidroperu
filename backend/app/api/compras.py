@@ -5,6 +5,7 @@ from fastapi import (
     Query,
 )
 from sqlalchemy import (
+    func,
     or_,
     select,
 )
@@ -13,6 +14,10 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 from app.models.almacen import Almacen
+from app.models.movimiento import (
+    Movimiento,
+    MovimientoDetalle,
+)
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
@@ -28,6 +33,8 @@ from app.schemas.compra import (
     CompraProveedorCatalogoItem,
     CompraProveedorCrear,
     CompraRespuesta,
+    CompraHistorialListado,
+    CompraHistorialItem,
 )
 from app.services.catalogos_compra import (
     crear_producto_compra,
@@ -51,6 +58,177 @@ router = APIRouter(
     prefix="/api/compras",
     tags=["Compras"],
 )
+
+
+# =========================================================
+# HISTORIAL DE COMPRAS
+# =========================================================
+
+
+@router.get(
+    "/historial",
+    response_model=CompraHistorialListado,
+)
+def listar_historial_compras(
+    pagina: int = Query(
+        default=1,
+        ge=1,
+    ),
+    limite: int = Query(
+        default=25,
+        ge=1,
+        le=100,
+    ),
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(
+        requerir_roles(
+            "ADMIN",
+            "ALMACEN",
+            "CONSULTA",
+        )
+    ),
+):
+
+    base = (
+        select(
+            Movimiento.id
+        )
+        .select_from(
+            Movimiento
+        )
+        .where(
+            Movimiento.tipo == "COMPRA"
+        )
+    )
+
+
+    total = (
+        db.scalar(
+            select(
+                func.count()
+            )
+            .select_from(
+                base.subquery()
+            )
+        )
+        or 0
+    )
+
+
+    total_paginas = (
+        (total + limite - 1)
+        // limite
+        if total
+        else 1
+    )
+
+
+    stmt = (
+        select(
+            Movimiento.id,
+            Movimiento.fecha,
+
+            Movimiento.proveedor_id,
+
+            Proveedor.razon_social.label(
+                "proveedor"
+            ),
+
+            Movimiento.tipo_documento,
+            Movimiento.numero_documento,
+
+            Movimiento.estado,
+
+            func.count(
+                MovimientoDetalle.id
+            ).label(
+                "total_productos"
+            ),
+
+            func.coalesce(
+                func.sum(
+                    MovimientoDetalle.cantidad
+                ),
+                0,
+            ).label(
+                "cantidad_total"
+            ),
+
+            func.coalesce(
+                func.sum(
+                    MovimientoDetalle.costo_total
+                ),
+                0,
+            ).label(
+                "costo_total"
+            ),
+        )
+        .select_from(
+            Movimiento
+        )
+        .join(
+            MovimientoDetalle,
+            MovimientoDetalle.movimiento_id
+            == Movimiento.id,
+        )
+        .outerjoin(
+            Proveedor,
+            Proveedor.id
+            == Movimiento.proveedor_id,
+        )
+        .where(
+            Movimiento.tipo == "COMPRA"
+        )
+        .group_by(
+            Movimiento.id,
+            Movimiento.fecha,
+            Movimiento.proveedor_id,
+            Proveedor.razon_social,
+            Movimiento.tipo_documento,
+            Movimiento.numero_documento,
+            Movimiento.estado,
+        )
+        .order_by(
+            Movimiento.fecha.desc(),
+            Movimiento.id.desc(),
+        )
+        .offset(
+            (pagina - 1)
+            * limite
+        )
+        .limit(
+            limite
+        )
+    )
+
+
+    filas = db.execute(
+        stmt
+    ).all()
+
+
+    return CompraHistorialListado(
+        total=total,
+        pagina=pagina,
+        limite=limite,
+        total_paginas=total_paginas,
+        items=[
+            CompraHistorialItem(
+                id=fila.id,
+                fecha=fila.fecha,
+                proveedor_id=fila.proveedor_id,
+                proveedor=fila.proveedor,
+                tipo_documento=fila.tipo_documento,
+                numero_documento=fila.numero_documento,
+                estado=fila.estado,
+                total_productos=fila.total_productos,
+                cantidad_total=fila.cantidad_total,
+                costo_total=fila.costo_total,
+            )
+            for fila in filas
+        ],
+    )
+
 
 
 def almacenes_permitidos(

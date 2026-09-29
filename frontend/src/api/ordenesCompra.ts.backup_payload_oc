@@ -1,0 +1,78 @@
+import { api } from "./client";
+
+import type {
+  OrdenCompra,
+  OrdenCompraListado,
+} from "../types/ordenCompra";
+
+
+export async function obtenerOrdenesCompraCotizacion(
+  cotizacionId: number,
+): Promise<OrdenCompraListado> {
+
+  const response =
+    await api.get<OrdenCompraListado>(
+      `/api/cotizaciones/${cotizacionId}/ordenes-compra`,
+    );
+
+  return response.data;
+}
+
+
+
+export interface OrdenCompraDetalleCrear {
+  cotizacion_detalle_id: number;
+  cantidad: number;
+  descripcion?: string | null;
+}
+
+
+
+export async function crearOrdenCompra(
+  cotizacionId: number,
+  detalles: OrdenCompraDetalleCrear[],
+): Promise<OrdenCompra> {
+
+  const response =
+    await api.post<OrdenCompra>(
+      `/api/cotizaciones/${cotizacionId}/orden-compra`,
+      {
+        fecha_emision:
+          new Date()
+            .toISOString()
+            .slice(0, 10),
+
+        igv_porcentaje: 18,
+
+        detalles,
+
+        datos_pdf: {},
+
+        condiciones_generales: null,
+
+        condiciones_pago: null,
+
+        plazo_entrega: null,
+
+        garantia: null,
+
+        lugar_entrega: null,
+      },
+    );
+
+  return response.data;
+}
+
+
+
+export async function obtenerOrdenCompra(
+  ordenCompraId: number,
+): Promise<OrdenCompra> {
+
+  const response =
+    await api.get<OrdenCompra>(
+      `/api/ordenes-compra/${ordenCompraId}`,
+    );
+
+  return response.data;
+}

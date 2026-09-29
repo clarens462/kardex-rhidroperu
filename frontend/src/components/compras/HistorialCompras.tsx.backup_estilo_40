@@ -1,0 +1,145 @@
+import type {
+  CompraHistorialItem,
+} from "../../types/compra";
+
+
+interface HistorialComprasProps {
+  items: CompraHistorialItem[];
+  cargando: boolean;
+}
+
+
+function dinero(
+  valor: string | number,
+): string {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "S/ 0.00";
+  }
+
+  return new Intl.NumberFormat(
+    "es-PE",
+    {
+      style: "currency",
+      currency: "PEN",
+      minimumFractionDigits: 2,
+    },
+  ).format(numero);
+}
+
+
+export function HistorialCompras(
+  {
+    items,
+    cargando,
+  }: HistorialComprasProps,
+) {
+
+  if (cargando) {
+    return (
+      <section className="compras-card">
+        <div className="compras-empty">
+          Cargando historial...
+        </div>
+      </section>
+    );
+  }
+
+
+  if (items.length === 0) {
+    return (
+      <section className="compras-card">
+        <div className="compras-empty">
+          No existen compras registradas.
+        </div>
+      </section>
+    );
+  }
+
+
+  return (
+    <section className="compras-card">
+
+      <div className="compras-section-title">
+        <div>
+          <h2>
+            Historial de compras
+          </h2>
+
+          <p>
+            Compras registradas y estado actual.
+          </p>
+        </div>
+      </div>
+
+
+      <div className="compras-table-wrapper">
+
+        <table className="compras-table">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Proveedor</th>
+              <th>Documento</th>
+              <th>Estado</th>
+              <th>Productos</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+
+
+          <tbody>
+
+            {items.map(
+              (compra) => (
+                <tr key={compra.id}>
+
+                  <td>
+                    {compra.id}
+                  </td>
+
+                  <td>
+                    {compra.fecha}
+                  </td>
+
+                  <td>
+                    {compra.proveedor ?? "-"}
+                  </td>
+
+                  <td>
+                    {
+                      compra.numero_documento
+                      ?? "Sin documento"
+                    }
+                  </td>
+
+                  <td>
+                    {compra.estado}
+                  </td>
+
+                  <td>
+                    {compra.total_productos}
+                  </td>
+
+                  <td>
+                    {dinero(
+                      compra.costo_total,
+                    )}
+                  </td>
+
+                </tr>
+              ),
+            )}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+  );
+}

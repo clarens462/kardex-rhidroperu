@@ -1,0 +1,498 @@
+import { useEffect, useState } from "react";
+
+import {
+  obtenerRequerimientos,
+} from "../../api/requerimientos";
+
+import {
+  obtenerCotizacionesRequerimiento,
+  aprobarCotizacionPago,
+} from "../../api/cotizaciones";
+
+import type {
+  RequerimientoResumen,
+} from "../../types/requerimiento";
+
+import type {
+  Cotizacion,
+} from "../../types/cotizacion";
+
+
+import {
+  NuevaCotizacion,
+} from "./NuevaCotizacion";
+
+
+import "./Cotizaciones.css";
+
+
+function dinero(
+  valor: string | number,
+): string {
+
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "S/ 0.00";
+  }
+
+  return new Intl.NumberFormat(
+    "es-PE",
+    {
+      style: "currency",
+      currency: "PEN",
+      minimumFractionDigits: 2,
+    },
+  ).format(numero);
+}
+
+
+interface CotizacionesProps {
+
+  onSeleccionarCotizacion?: (
+    cotizacion: Cotizacion,
+  ) => void;
+  onCotizacionesCargadas?: (
+    items: Cotizacion[],
+  ) => void;
+}
+
+
+export function Cotizaciones(
+  {
+    onCotizacionesCargadas,
+    onSeleccionarCotizacion,
+  }: CotizacionesProps,
+) {
+
+  const [
+    requerimientos,
+    setRequerimientos,
+  ] = useState<RequerimientoResumen[]>([]);
+
+
+  const [
+    requerimientoId,
+    setRequerimientoId,
+  ] = useState<number | null>(null);
+
+
+  const [
+    cotizaciones,
+    setCotizaciones,
+  ] = useState<Cotizacion[]>([]);
+
+
+  const [
+    cargando,
+    setCargando,
+  ] = useState(false);
+
+
+  const [
+    mostrarNuevaCotizacion,
+    setMostrarNuevaCotizacion,
+  ] = useState(false);
+
+
+  useEffect(() => {
+
+    void cargarRequerimientos();
+
+  }, []);
+
+
+
+  async function cargarRequerimientos() {
+
+    try {
+
+      const respuesta =
+        await obtenerRequerimientos();
+
+
+      setRequerimientos(
+        respuesta.items,
+      );
+
+
+      if (respuesta.items.length > 0) {
+
+        setRequerimientoId(
+          respuesta.items[0].id,
+        );
+
+      }
+
+    } catch {
+
+      setRequerimientos([]);
+
+    }
+
+  }
+
+
+
+  useEffect(() => {
+
+    if (!requerimientoId) {
+      setCotizaciones([]);
+      return;
+    }
+
+
+    void cargarCotizaciones();
+
+  }, [
+    requerimientoId,
+    onCotizacionesCargadas,
+  ]);
+
+
+
+  async function aprobarPago(
+    cotizacionId: number,
+  ) {
+
+    try {
+
+      await aprobarCotizacionPago(
+        cotizacionId,
+      );
+
+
+      await cargarCotizaciones();
+
+
+    } catch {
+
+      alert(
+        "No se pudo aprobar el pago de la cotización."
+      );
+
+    }
+
+  }
+
+
+
+  async function cargarCotizaciones() {
+
+    setCargando(true);
+
+    try {
+
+      const respuesta =
+        await obtenerCotizacionesRequerimiento(
+          requerimientoId!,
+        );
+
+
+      setCotizaciones(
+        respuesta.items,
+      );
+
+
+      onCotizacionesCargadas?.(
+        respuesta.items,
+      );
+
+
+    } catch {
+
+      setCotizaciones([]);
+
+    } finally {
+
+      setCargando(false);
+
+    }
+
+  }
+
+
+
+  return (
+
+    <section className="compras-card">
+
+
+      <div className="compras-section-title">
+
+        <div>
+
+          <h2>
+            Cotizaciones
+          </h2>
+
+          <p>
+            Seguimiento de propuestas de compra.
+          </p>
+
+        </div>
+
+      </div>
+
+
+
+      <div className="cotizaciones-actions">
+
+        <button
+          type="button"
+          onClick={() =>
+            setMostrarNuevaCotizacion(
+              !mostrarNuevaCotizacion,
+            )
+          }
+        >
+          Nueva cotización
+        </button>
+
+      </div>
+
+
+      {
+        mostrarNuevaCotizacion &&
+        requerimientoId && (
+
+          <NuevaCotizacion
+            requerimientoId={
+              requerimientoId
+            }
+            onCreada={() => {
+              setMostrarNuevaCotizacion(
+                false,
+              );
+
+              void cargarCotizaciones();
+            }}
+          />
+
+        )
+      }
+
+
+
+      <div className="cotizaciones-selector">
+
+        <label>
+
+          <span>
+            Requerimiento
+          </span>
+
+
+          <select
+
+            value={
+              requerimientoId ?? ""
+            }
+
+            onChange={
+              (event) =>
+                setRequerimientoId(
+                  Number(event.target.value),
+                )
+            }
+
+          >
+
+            {
+              requerimientos.map(
+                (item) => (
+
+                  <option
+                    key={item.id}
+                    value={item.id}
+                  >
+                    {item.codigo}
+                  </option>
+
+                ),
+              )
+            }
+
+          </select>
+
+        </label>
+
+      </div>
+
+
+
+      {
+        cargando ? (
+
+          <div className="compras-empty">
+            Cargando cotizaciones...
+          </div>
+
+
+        ) : cotizaciones.length === 0 ? (
+
+          <div className="compras-empty">
+            No existen cotizaciones registradas.
+          </div>
+
+
+        ) : (
+
+          <div className="compras-table-wrapper">
+
+
+            <table className="compras-table">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    Proveedor
+                  </th>
+
+                  <th>
+                    Documento
+                  </th>
+
+                  <th>
+                    Fecha
+                  </th>
+
+                  <th>
+                    Prioridad
+                  </th>
+
+                  <th>
+                    Estado
+                  </th>
+
+                  <th>
+                    Total
+                  </th>
+
+                  <th>
+                    Acción
+                  </th>
+
+                  <th>
+                    Acciones
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                {
+                  cotizaciones.map(
+                    (item) => (
+
+                      <tr
+                        key={item.id}
+                      >
+
+                        <td>
+                          {item.proveedor}
+                        </td>
+
+
+                        <td>
+                          {
+                            item.numero
+                            ?? "-"
+                          }
+                        </td>
+
+
+                        <td>
+                          {item.fecha}
+                        </td>
+
+
+                        <td>
+                          {item.prioridad}
+                        </td>
+
+
+                        <td>
+                          {item.estado}
+                        </td>
+
+
+                        <td>
+                          {
+                            dinero(
+                              item.importe_total,
+                            )
+                          }
+                        </td>
+
+
+                        <td>
+                          {
+                            item.estado === "APROBADO_PAGO" &&
+                            onSeleccionarCotizacion && (
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSeleccionarCotizacion(
+                                    item,
+                                  )
+                                }
+                              >
+                                Usar para OC
+                              </button>
+
+                            )
+                          }
+                        </td>
+
+
+                        <td>
+
+                          {
+                            item.estado === "PAGADA" && (
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void aprobarPago(
+                                    item.id,
+                                  )
+                                }
+                              >
+                                Aprobar pago
+                              </button>
+
+                            )
+                          }
+
+                        </td>
+
+
+                      </tr>
+
+                    ),
+                  )
+                }
+
+              </tbody>
+
+            </table>
+
+
+          </div>
+
+        )
+      }
+
+
+    </section>
+
+  );
+
+}

@@ -100,6 +100,37 @@ export interface CompraRespuesta {
 }
 
 
+
+export interface CompraHistorialItem {
+  id: number;
+
+  fecha: string;
+
+  proveedor_id: number | null;
+  proveedor: string | null;
+
+  tipo_documento: string | null;
+  numero_documento: string | null;
+
+  estado: string;
+
+  total_productos: number;
+  cantidad_total: string | number;
+  costo_total: string | number;
+}
+
+
+export interface CompraHistorialListado {
+  total: number;
+
+  pagina: number;
+  limite: number;
+  total_paginas: number;
+
+  items: CompraHistorialItem[];
+}
+
+
 export type CompraRegistroRespuesta =
   | CompraRespuesta
   | OperacionPendienteInventarioRespuesta;

@@ -1,0 +1,696 @@
+
+
+.nuevo-requerimiento-card {
+
+  margin-top:24px;
+
+  padding:28px;
+
+  background:#ffffff;
+
+  border:1px solid #dce5df;
+
+  border-radius:16px;
+
+}
+
+
+
+.nuevo-requerimiento-card h3 {
+
+  margin:0 0 26px;
+
+  color:#193b7a;
+
+  font-size:22px;
+
+}
+
+
+
+.nuevo-grid {
+
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:22px;
+
+}
+
+
+
+.nuevo-field {
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:8px;
+
+}
+
+
+
+.nuevo-field label {
+
+  color:#50647a;
+
+  font-size:13px;
+
+  font-weight:700;
+
+  text-transform:uppercase;
+
+}
+
+
+
+.nuevo-field input,
+.nuevo-field select,
+.nuevo-field textarea {
+
+
+  width:100%;
+
+  box-sizing:border-box;
+
+  border:1px solid #cfd8dc;
+
+  border-radius:10px;
+
+  font-size:14px;
+
+  padding:0 12px;
+
+  height:42px;
+
+  background:#fff;
+
+}
+
+
+
+.nuevo-field textarea {
+
+  margin-top:10px;
+
+  min-height:100px;
+
+  resize:vertical;
+
+  padding-top:12px;
+
+}
+
+
+
+.nuevo-products {
+
+  margin-top:28px;
+
+}
+
+
+
+.nuevo-products h4 {
+
+  margin-bottom:14px;
+
+  color:#193b7a;
+
+  font-size:16px;
+
+}
+
+
+
+.nuevo-products input {
+
+  width:320px;
+
+  height:42px;
+
+  padding:0 12px;
+
+  border-radius:10px;
+
+  border:1px solid #cfd8dc;
+
+  font-size:14px;
+
+}
+
+
+
+.nuevo-products button {
+
+
+  margin-left:10px;
+
+  height:42px;
+
+  padding:0 18px;
+
+  border:none;
+
+  border-radius:10px;
+
+  background:#39704c;
+
+  color:white;
+
+  font-weight:600;
+
+  cursor:pointer;
+
+}
+
+
+
+.nuevo-products button:hover {
+
+  background:#2f603f;
+
+}
+
+
+
+.nuevo-product-row {
+
+
+  margin-top:12px;
+
+  padding:12px 16px;
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  background:#f7faf8;
+
+  border-radius:10px;
+
+  border:1px solid #e1e8e3;
+
+}
+
+
+
+.nuevo-detail-row {
+
+
+  margin-top:10px;
+
+  padding:12px 16px;
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  background:#f8fafc;
+
+  border-radius:10px;
+
+
+}
+
+
+
+.nuevo-detail-row input {
+
+
+  width:90px;
+
+  height:38px;
+
+  border-radius:8px;
+
+  border:1px solid #cfd8dc;
+
+  padding-left:10px;
+
+
+}
+
+
+
+.nuevo-actions {
+
+
+  display:flex;
+
+  justify-content:flex-end;
+
+  margin-top:28px;
+
+
+}
+
+
+
+.nuevo-actions button {
+
+
+  background:#39704c;
+
+  color:white;
+
+  border:none;
+
+  padding:12px 26px;
+
+  border-radius:10px;
+
+  font-weight:700;
+
+  cursor:pointer;
+
+
+}
+
+
+
+.nuevo-actions button:hover {
+
+  background:#2f603f;
+
+}
+
+
+
+@media(max-width:900px){
+
+
+.nuevo-grid{
+
+grid-template-columns:1fr;
+
+}
+
+
+.nuevo-products input{
+
+width:100%;
+
+}
+
+
+}
+
+
+
+
+.productos-resultados{
+
+  margin-top:14px;
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:10px;
+
+  max-width:650px;
+
+}
+
+
+
+.producto-item{
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  padding:14px 16px;
+
+  border:1px solid #dfe7e2;
+
+  border-radius:12px;
+
+  background:#ffffff;
+
+  transition:.15s ease;
+
+}
+
+
+
+.producto-item:hover{
+
+  border-color:#39724d;
+
+  background:#f8fbf8;
+
+}
+
+
+
+.producto-info{
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:4px;
+
+}
+
+
+
+.producto-info strong{
+
+  color:#193b7a;
+
+  font-size:15px;
+
+}
+
+
+
+.producto-codigo,
+.producto-unidad{
+
+  color:#64748b;
+
+  font-size:13px;
+
+}
+
+
+
+.producto-item button{
+
+  background:#39724c;
+
+  color:white;
+
+  border:none;
+
+  border-radius:8px;
+
+  padding:9px 18px;
+
+  font-weight:600;
+
+  cursor:pointer;
+
+}
+
+
+
+.producto-item button:hover{
+
+  background:#2f603f;
+
+}
+
+
+
+.buscando-texto{
+
+  margin-top:10px;
+
+  color:#64748b;
+
+  font-size:14px;
+
+}
+
+
+.productos-header h4{
+
+  font-size:20px;
+  color:#193b7a;
+
+}
+
+
+.productos-header p{
+
+  color:#64748b;
+  margin-top:5px;
+
+}
+
+
+
+.productos-grid{
+
+  display:grid;
+
+  grid-template-columns:repeat(2,1fr);
+
+  gap:12px;
+
+  margin-top:16px;
+
+}
+
+
+
+.producto-card{
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  padding:16px;
+
+  border:1px solid #d8e1ec;
+
+  border-radius:12px;
+
+  background:white;
+
+}
+
+
+
+.producto-card strong{
+
+  color:#193b7a;
+
+  font-size:16px;
+
+}
+
+
+
+.producto-card span{
+
+  display:block;
+
+  color:#64748b;
+
+  font-size:13px;
+
+  margin-top:5px;
+
+}
+
+
+
+.producto-card button{
+
+  background:none;
+
+  border:none;
+
+  font-size:28px;
+
+  cursor:pointer;
+
+  color:#111;
+
+}
+
+
+.producto-card:hover{
+
+  border-color:#39724d;
+
+}
+
+
+
+.requerimientos-section-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+
+
+.requerimientos-section-title > div {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+
+
+.requerimientos-section-title strong {
+  color:#304238;
+  font-size:13px;
+}
+
+
+.requerimientos-section-title span {
+  color:#849087;
+  font-size:var(--font-sm);
+}
+
+
+
+.requerimientos-search {
+
+  display:grid;
+
+  grid-template-columns:
+    auto
+    minmax(0,1fr);
+
+  align-items:center;
+
+  gap:8px;
+
+  padding:8px 10px;
+
+  border:1px solid #d8e0da;
+
+  border-radius:9px;
+
+}
+
+
+
+.requerimientos-search input {
+
+  height:32px;
+
+  border:0;
+
+  outline:0;
+
+  font:inherit;
+
+}
+
+
+
+.requerimientos-product-list {
+
+  display:grid;
+
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+
+  gap:8px;
+
+  max-height:280px;
+
+  margin-top:10px;
+
+  overflow-y:auto;
+
+}
+
+
+
+.requerimientos-product {
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:space-between;
+
+  gap:13px;
+
+  min-width:0;
+
+  padding:10px 12px;
+
+  border:1px solid #e0e7e2;
+
+  border-radius:9px;
+
+  background:#fff;
+
+  text-align:left;
+
+  cursor:pointer;
+
+}
+
+
+
+.requerimientos-product:hover {
+
+  border-color:#9bb5a3;
+
+  background:#f8fbf9;
+
+}
+
+
+
+.requerimientos-product > div:first-child {
+
+  display:flex;
+
+  min-width:0;
+
+  flex-direction:column;
+
+  gap:2px;
+
+}
+
+
+
+.requerimientos-product strong {
+
+  color:#35483c;
+
+  font-size:var(--font-sm);
+
+}
+
+
+
+.requerimientos-product span {
+
+  overflow:hidden;
+
+  color:#657269;
+
+  font-size:var(--font-sm);
+
+  text-overflow:ellipsis;
+
+  white-space:nowrap;
+
+}
+
+
+
+.requerimientos-product small {
+
+  color:#929a95;
+
+  font-size:var(--font-xs);
+
+}
+
+
+

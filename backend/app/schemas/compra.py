@@ -169,3 +169,32 @@ class CompraRespuesta(BaseModel):
     costo_total: Decimal
 
     detalles: list[CompraDetalleRespuesta]
+
+
+class CompraHistorialItem(BaseModel):
+    id: int
+
+    fecha: date
+
+    proveedor_id: int | None
+    proveedor: str | None
+
+    tipo_documento: str | None
+    numero_documento: str | None
+
+    estado: str
+
+    total_productos: int
+    cantidad_total: Decimal
+    costo_total: Decimal
+
+
+class CompraHistorialListado(BaseModel):
+    total: int
+
+    pagina: int
+    limite: int
+    total_paginas: int
+
+    items: list[CompraHistorialItem]
+

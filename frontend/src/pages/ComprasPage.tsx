@@ -1,4 +1,8 @@
 import {
+  Requerimientos,
+} from "../components/compras/Requerimientos";
+
+import {
   esUnidadEntera,
   sanitizarCantidad,
 } from "../utils/cantidades";
@@ -32,6 +36,14 @@ import {
 } from "../components/compras/HistorialCompras";
 
 import {
+  Cotizaciones,
+} from "../components/compras/Cotizaciones";
+
+import {
+  OrdenesCompra,
+} from "../components/compras/OrdenesCompra";
+
+import {
   NuevoProductoModal,
   NuevoProveedorModal,
 } from "../components/ComprasAltaRapida";
@@ -54,6 +66,10 @@ import type {
   CompraRespuesta,
   CompraHistorialItem,
 } from "../types/compra";
+
+import type {
+  Cotizacion,
+} from "../types/cotizacion";
 
 import {
   useAuth,
@@ -183,6 +199,7 @@ export function ComprasPage() {
     useState<
       "registro" |
       "historial" |
+      "requerimientos" |
       "cotizaciones" |
       "ordenes" |
       "pagos"
@@ -319,6 +336,18 @@ export function ComprasPage() {
     cargandoHistorial,
     setCargandoHistorial,
   ] = useState(false);
+
+
+  const [
+    cotizacionesDisponibles,
+    setCotizacionesDisponibles,
+  ] = useState<Cotizacion[]>([]);
+
+
+  const [
+    cotizacionSeleccionadaOC,
+    setCotizacionSeleccionadaOC,
+  ] = useState<Cotizacion | null>(null);
 
 
 
@@ -921,6 +950,22 @@ export function ComprasPage() {
         <button
           type="button"
           className={
+            seccion === "requerimientos"
+              ? "active"
+              : ""
+          }
+          onClick={() =>
+            setSeccion("requerimientos")
+          }
+        >
+          Requerimientos
+        </button>
+
+
+
+        <button
+          type="button"
+          className={
             seccion === "cotizaciones"
               ? "active"
               : ""
@@ -972,6 +1017,38 @@ export function ComprasPage() {
         />
       )}
 
+
+      {seccion === "requerimientos" && (
+        <Requerimientos />
+      )}
+
+
+
+      {seccion === "cotizaciones" && (
+        <Cotizaciones
+          onCotizacionesCargadas={
+            setCotizacionesDisponibles
+          }
+          onSeleccionarCotizacion={
+            setCotizacionSeleccionadaOC
+          }
+        />
+      )}
+
+
+      {seccion === "ordenes" && (
+        <OrdenesCompra
+          cotizaciones={
+            cotizacionSeleccionadaOC
+              ? [cotizacionSeleccionadaOC]
+              : cotizacionesDisponibles
+          }
+        />
+      )}
+
+
+      {seccion === "registro" && (
+        <>
 
       <div className="compras-heading">
         <div>
@@ -1758,6 +1835,10 @@ export function ComprasPage() {
             Nueva compra
           </button>
         </div>
+      )}
+
+
+        </>
       )}
 
 

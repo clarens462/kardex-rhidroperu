@@ -1,0 +1,339 @@
+
+
+/* ================================
+   NUEVA COTIZACION ERP V2
+================================ */
+
+
+.nueva-cotizacion-card {
+
+  margin-top: 18px;
+
+  padding: 30px;
+
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  border: 1px solid #dce5df;
+
+}
+
+
+
+.nueva-cotizacion-header {
+
+  margin-bottom: 28px;
+
+}
+
+
+.nueva-cotizacion-header h3 {
+
+  margin:0;
+
+  color:#193b7a;
+
+  font-size:24px;
+
+  font-weight:800;
+
+}
+
+
+
+.nueva-cotizacion-header p {
+
+  margin-top:8px;
+
+  color:#64748b;
+
+}
+
+
+
+
+
+/* DATOS GENERALES */
+
+
+.nueva-cotizacion-grid {
+
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:20px;
+
+  padding:20px;
+
+  background:#f8fafc;
+
+  border-radius:14px;
+
+  border:1px solid #e2e8f0;
+
+  margin-bottom:28px;
+
+}
+
+
+
+.nueva-cotizacion-field {
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:8px;
+
+}
+
+
+
+.nueva-cotizacion-field span {
+
+  font-size:.8rem;
+
+  font-weight:800;
+
+  color:#475569;
+
+  text-transform:uppercase;
+
+}
+
+
+
+.nueva-cotizacion-field input,
+
+.nueva-cotizacion-field select,
+
+.nueva-cotizacion-item input {
+
+
+  height:44px;
+
+  padding:0 14px;
+
+  border-radius:10px;
+
+  border:1px solid #cbd5e1;
+
+  background:white;
+
+  font-size:.9rem;
+
+}
+
+
+
+.nueva-cotizacion-field input:focus,
+
+.nueva-cotizacion-field select:focus,
+
+.nueva-cotizacion-item input:focus {
+
+  outline:none;
+
+  border-color:#39704c;
+
+  box-shadow:0 0 0 3px rgba(57,112,76,.12);
+
+}
+
+
+
+
+
+/* PRODUCTOS */
+
+
+.nueva-cotizacion-section h4 {
+
+  margin-bottom:16px;
+
+  color:#193b7a;
+
+  font-size:18px;
+
+  font-weight:800;
+
+}
+
+
+
+.nueva-cotizacion-item {
+
+  display:grid;
+
+  grid-template-columns:1fr 180px;
+
+  align-items:center;
+
+  gap:20px;
+
+  padding:18px;
+
+  border-radius:14px;
+
+  background:#f8fafc;
+
+  border:1px solid #e2e8f0;
+
+  margin-bottom:12px;
+
+}
+
+
+
+.nueva-cotizacion-producto {
+
+  color:#243b53;
+
+  font-weight:600;
+
+}
+
+
+
+.nueva-cotizacion-producto::first-line {
+
+  font-size:.95rem;
+
+}
+
+
+
+.nueva-cotizacion-item input {
+
+  background:white;
+
+}
+
+
+
+
+
+/* BOTON */
+
+
+.nueva-cotizacion-actions {
+
+  display:flex;
+
+  justify-content:flex-end;
+
+  margin-top:28px;
+
+}
+
+
+
+.nueva-cotizacion-actions button {
+
+  border:none;
+
+  background:#39704c;
+
+  color:white;
+
+  padding:12px 24px;
+
+  border-radius:10px;
+
+  font-weight:800;
+
+  cursor:pointer;
+
+}
+
+
+
+.nueva-cotizacion-actions button:hover {
+
+  background:#2f603f;
+
+}
+
+
+
+.nueva-cotizacion-actions button:disabled {
+
+  opacity:.6;
+
+  cursor:not-allowed;
+
+}
+
+
+
+
+
+/* MENSAJES */
+
+
+.nueva-cotizacion-success,
+
+.nueva-cotizacion-error {
+
+  margin-top:18px;
+
+  padding:14px 18px;
+
+  border-radius:12px;
+
+  font-weight:700;
+
+}
+
+
+
+.nueva-cotizacion-success {
+
+  background:#dcfce7;
+
+  color:#166534;
+
+}
+
+
+
+.nueva-cotizacion-error {
+
+  background:#fee2e2;
+
+  color:#991b1b;
+
+}
+
+
+
+
+
+@media(max-width:800px){
+
+
+  .nueva-cotizacion-grid {
+
+    grid-template-columns:1fr;
+
+  }
+
+
+  .nueva-cotizacion-item {
+
+    grid-template-columns:1fr;
+
+  }
+
+
+  .nueva-cotizacion-card {
+
+    padding:18px;
+
+  }
+
+
+}
+

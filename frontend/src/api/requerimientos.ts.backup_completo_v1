@@ -1,0 +1,79 @@
+
+import { api } from "./client";
+
+
+export async function obtenerRequerimientos() {
+
+  const respuesta =
+    await api.get(
+      "/api/requerimientos",
+    );
+
+  return respuesta.data;
+
+}
+
+
+
+export async function obtenerCatalogosRequerimientos() {
+
+  const respuesta =
+    await api.get(
+      "/api/requerimientos/catalogos",
+    );
+
+  return respuesta.data;
+
+}
+
+
+
+export async function buscarProductos(
+  params: {
+    busqueda?: string;
+    area_codigo?: string;
+    almacen_codigo?: string;
+  },
+) {
+
+  const respuesta =
+    await api.get(
+      "/api/requerimientos/catalogos/productos",
+      {
+        params,
+      },
+    );
+
+  return respuesta.data;
+
+}
+
+
+
+export async function obtenerRequerimiento(
+  id:number,
+){
+
+  const respuesta =
+    await api.get(
+      `/api/requerimientos/${id}`,
+    );
+
+  return respuesta.data;
+
+}
+
+
+
+export async function enviarRequerimiento(
+  id:number,
+){
+
+  const respuesta =
+    await api.post(
+      `/api/requerimientos/${id}/enviar`,
+    );
+
+  return respuesta.data;
+
+}

@@ -1,0 +1,18 @@
+import { api } from "./client";
+
+import type {
+  CotizacionesListadoRespuesta,
+} from "../types/cotizacion";
+
+
+export async function obtenerCotizacionesRequerimiento(
+  requerimientoId: number,
+): Promise<CotizacionesListadoRespuesta> {
+
+  const response =
+    await api.get<CotizacionesListadoRespuesta>(
+      `/api/requerimientos/${requerimientoId}/cotizaciones`,
+    );
+
+  return response.data;
+}

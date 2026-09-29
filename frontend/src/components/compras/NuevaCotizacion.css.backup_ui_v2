@@ -1,0 +1,149 @@
+.nueva-cotizacion-card {
+  margin-top: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dce5df;
+}
+
+
+.nueva-cotizacion-header {
+  margin-bottom: 20px;
+}
+
+
+.nueva-cotizacion-header h3 {
+  margin: 0;
+  color: #193b7a;
+  font-size: 22px;
+}
+
+
+.nueva-cotizacion-header p {
+  margin-top: 6px;
+  color: #6b7280;
+}
+
+
+.nueva-cotizacion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+
+.nueva-cotizacion-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.nueva-cotizacion-field span {
+  font-weight: 600;
+  color: #253858;
+}
+
+
+.nueva-cotizacion-field input,
+.nueva-cotizacion-field select,
+.nueva-cotizacion-item input {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cfd8dc;
+  font-size: 14px;
+}
+
+
+.nueva-cotizacion-section {
+  margin-top: 10px;
+}
+
+
+.nueva-cotizacion-section h4 {
+  margin-bottom: 12px;
+  color: #193b7a;
+}
+
+
+.nueva-cotizacion-item {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f7faf8;
+  margin-bottom: 10px;
+}
+
+
+.nueva-cotizacion-producto {
+  color: #334155;
+}
+
+
+.nueva-cotizacion-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+
+.nueva-cotizacion-actions button {
+  border: none;
+  background: #39704c;
+  color: white;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+.nueva-cotizacion-actions button:hover {
+  background: #2f603f;
+}
+
+
+@media(max-width:800px){
+
+  .nueva-cotizacion-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  .nueva-cotizacion-item {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+.nueva-cotizacion-success {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #e7f6ed;
+  color: #276749;
+  font-weight: 600;
+}
+
+
+.nueva-cotizacion-error {
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #b42318;
+  font-weight: 600;
+}
+
+
+.nueva-cotizacion-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+

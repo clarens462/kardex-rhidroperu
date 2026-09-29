@@ -1,0 +1,15 @@
+﻿import api from "./api";
+
+
+export async function obtenerProyectos(){
+
+  const respuesta =
+    await api.get(
+      "/api/proyectos"
+    );
+
+
+  return respuesta.data;
+
+}
+

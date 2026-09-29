@@ -1,0 +1,24 @@
+import { api } from "./client";
+
+import type {
+  RequerimientosListadoRespuesta,
+} from "../types/requerimiento";
+
+
+export async function obtenerRequerimientos(): Promise<
+  RequerimientosListadoRespuesta
+> {
+
+  const response =
+    await api.get<RequerimientosListadoRespuesta>(
+      "/api/requerimientos",
+      {
+        params: {
+          limite: 50,
+          offset: 0,
+        },
+      },
+    );
+
+  return response.data;
+}

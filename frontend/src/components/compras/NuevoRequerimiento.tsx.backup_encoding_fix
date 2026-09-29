@@ -1,0 +1,541 @@
+﻿import {
+  useEffect,
+  useState,
+} from "react";
+
+
+import {
+  obtenerCatalogosRequerimiento,
+  buscarProductosRequerimiento,
+  crearRequerimiento,
+} from "../../api/requerimientos";
+
+
+import {
+  obtenerProyectos,
+} from "../../api/proyectos";
+
+
+import "./NuevoRequerimiento.css";
+
+
+
+interface Props {
+
+  onGuardado: () => void;
+
+}
+
+
+
+export function NuevoRequerimiento(
+  {
+    onGuardado,
+  }: Props
+){
+
+
+  const [
+    catalogos,
+    setCatalogos,
+  ] = useState<any[]>([]);
+
+
+
+  const [
+    proyectos,
+    setProyectos,
+  ] = useState<any[]>([]);
+
+
+
+  const [
+    area,
+    setArea,
+  ] = useState("");
+
+
+
+  const [
+    almacen,
+    setAlmacen,
+  ] = useState("");
+
+
+
+  const [
+    proyecto,
+    setProyecto,
+  ] = useState<number | null>(null);
+
+
+
+  const [
+    fecha,
+    setFecha,
+  ] = useState(
+    new Date()
+      .toISOString()
+      .slice(0,10)
+  );
+
+
+
+  const [
+    observacion,
+    setObservacion,
+  ] = useState("");
+
+
+
+  const [
+    productos,
+    setProductos,
+  ] = useState<any[]>([]);
+
+
+
+  const [
+    buscar,
+    setBuscar,
+  ] = useState("");
+
+
+
+  const [
+    detalles,
+    setDetalles,
+  ] = useState<any[]>([]);
+
+
+
+  useEffect(()=>{
+
+    void cargarInicial();
+
+  },[]);
+
+
+
+  async function cargarInicial(){
+
+    const c =
+      await obtenerCatalogosRequerimiento();
+
+    setCatalogos(
+      c.areas ?? []
+    );
+
+
+    const p =
+      await obtenerProyectos();
+
+    setProyectos(p ?? []);
+
+  }
+
+
+
+  async function buscarProductos(){
+
+    if(!area || !almacen){
+      return;
+    }
+
+
+    const resultado =
+      await buscarProductosRequerimiento(
+        area,
+        almacen,
+        buscar
+      );
+
+
+    setProductos(
+      resultado ?? []
+    );
+
+  }
+
+
+
+  function agregarProducto(
+    producto:any
+  ){
+
+    setDetalles([
+      ...detalles,
+      {
+        producto_id:producto.id,
+        descripcion:
+          producto.descripcion,
+        cantidad:1
+      }
+    ]);
+
+  }
+
+
+
+  function cambiarCantidad(
+    index:number,
+    cantidad:number
+  ){
+
+    const copia=[
+      ...detalles
+    ];
+
+
+    copia[index].cantidad =
+      cantidad;
+
+
+    setDetalles(
+      copia
+    );
+
+  }
+
+
+
+  function eliminar(
+    index:number
+  ){
+
+    setDetalles(
+      detalles.filter(
+        (_,i)=>i!==index
+      )
+    );
+
+  }
+
+
+
+  async function guardar(){
+
+    await crearRequerimiento({
+
+      area_codigo:area,
+
+      almacen_codigo:almacen,
+
+      fecha,
+
+      proyecto_id:
+        proyecto,
+
+      obra_frente:null,
+
+      observacion,
+
+      detalles,
+
+    });
+
+
+    onGuardado();
+
+  }
+
+
+
+  const almacenes =
+    catalogos.find(
+      x=>x.codigo===area
+    )?.almacenes ?? [];
+
+
+
+return (
+
+<div className="nuevo-requerimiento-card">
+
+
+<h3>
+Nuevo requerimiento
+</h3>
+
+
+<div className="nuevo-grid">
+
+
+<label>
+Ãrea
+
+<select
+value={area}
+onChange={
+e=>{
+ setArea(e.target.value);
+ setAlmacen("");
+}
+}
+>
+
+<option value="">
+Seleccione
+</option>
+
+{
+catalogos.map(
+x=>(
+
+<option
+key={x.codigo}
+value={x.codigo}
+>
+{x.nombre}
+</option>
+
+)
+)
+}
+
+</select>
+
+</label>
+
+
+
+<label>
+Almacén
+
+<select
+value={almacen}
+onChange={
+e=>setAlmacen(
+e.target.value
+)
+}
+>
+
+<option value="">
+Seleccione
+</option>
+
+
+{
+almacenes.map(
+x=>(
+
+<option
+key={x.codigo}
+value={x.codigo}
+>
+{x.nombre}
+</option>
+
+)
+)
+}
+
+</select>
+
+</label>
+
+
+
+<label>
+Proyecto
+
+<select
+value={
+proyecto ?? ""
+}
+onChange={
+e=>setProyecto(
+Number(e.target.value)
+)
+}
+>
+
+<option value="">
+Sin proyecto
+</option>
+
+
+{
+proyectos.map(
+p=>(
+
+<option
+key={p.id}
+value={p.id}
+>
+{p.nombre}
+</option>
+
+)
+)
+}
+
+</select>
+
+</label>
+
+
+
+<label>
+Fecha
+
+<input
+type="date"
+value={fecha}
+onChange={
+e=>setFecha(
+e.target.value
+)
+}
+/>
+
+</label>
+
+
+</div>
+
+
+
+<textarea
+placeholder="Observación"
+value={observacion}
+onChange={
+e=>setObservacion(
+e.target.value
+)
+}
+/>
+
+
+
+<div className="productos-busqueda">
+
+<input
+placeholder="Buscar producto"
+value={buscar}
+onChange={
+e=>setBuscar(
+e.target.value
+)
+}
+/>
+
+
+<button
+type="button"
+onClick={
+buscarProductos
+}
+>
+Buscar
+</button>
+
+
+</div>
+
+
+
+<div>
+
+{
+productos.map(
+p=>(
+
+<div
+key={p.id}
+className="producto-item"
+>
+
+<span>
+{p.descripcion}
+</span>
+
+<button
+type="button"
+onClick={
+()=>agregarProducto(p)
+}
+>
+Agregar
+</button>
+
+
+</div>
+
+)
+)
+}
+
+</div>
+
+
+
+<h4>
+Detalle
+</h4>
+
+
+{
+detalles.map(
+(d,i)=>(
+
+<div
+key={i}
+className="detalle-item"
+>
+
+<span>
+{d.descripcion}
+</span>
+
+
+<input
+type="number"
+value={d.cantidad}
+onChange={
+e=>cambiarCantidad(
+i,
+Number(
+e.target.value
+)
+)
+}
+/>
+
+
+<button
+type="button"
+onClick={
+()=>eliminar(i)
+}
+>
+X
+</button>
+
+
+</div>
+
+)
+)
+}
+
+
+
+<button
+className="guardar-requerimiento"
+type="button"
+onClick={
+guardar
+}
+>
+Guardar requerimiento
+</button>
+
+
+</div>
+
+);
+
+
+}

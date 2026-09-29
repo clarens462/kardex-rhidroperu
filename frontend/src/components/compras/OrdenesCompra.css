@@ -1,0 +1,335 @@
+.ordenes-compra-card {
+
+  margin-top: 18px;
+
+  padding: 24px;
+
+  border-radius: 16px;
+
+  background: #ffffff;
+
+  border: 1px solid #dce5df;
+
+}
+
+
+
+.ordenes-compra-header {
+
+  margin-bottom: 22px;
+
+}
+
+
+
+.ordenes-compra-header h2 {
+
+  margin: 0;
+
+  color: #193b7a;
+
+  font-size: 22px;
+
+}
+
+
+
+.ordenes-compra-header p {
+
+  margin-top: 6px;
+
+  color: #64748b;
+
+}
+
+
+
+
+.ordenes-compra-selector {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+  max-width: 420px;
+
+  margin-bottom: 20px;
+
+}
+
+
+
+.ordenes-compra-selector span {
+
+  font-size: .75rem;
+
+  font-weight: 700;
+
+  color: #50647a;
+
+  text-transform: uppercase;
+
+}
+
+
+
+.ordenes-compra-selector select {
+
+  height: 42px;
+
+  padding: 0 12px;
+
+  border-radius: 10px;
+
+  border: 1px solid #dce4ed;
+
+  background: white;
+
+  color: #334e68;
+
+}
+
+
+
+
+
+.ordenes-compra-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  margin-top: 20px;
+
+}
+
+
+
+.ordenes-compra-button {
+
+  border: none;
+
+  border-radius: 10px;
+
+  padding: 11px 22px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  background: #39704c;
+
+  color: white;
+
+}
+
+
+
+.ordenes-compra-button:hover {
+
+  background: #2f603f;
+
+}
+
+
+
+.ordenes-compra-button:disabled {
+
+  opacity: .6;
+
+  cursor: not-allowed;
+
+}
+
+
+
+
+
+.ordenes-compra-table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  margin-top: 24px;
+
+}
+
+
+
+.ordenes-compra-table th {
+
+  text-align: left;
+
+  padding: 12px;
+
+  background: #f5f7f9;
+
+  color: #50647a;
+
+  font-size: .8rem;
+
+}
+
+
+
+.ordenes-compra-table td {
+
+  padding: 12px;
+
+  border-bottom: 1px solid #edf2f7;
+
+}
+
+
+
+
+
+/* ESTADOS */
+
+
+.orden-compra-badge {
+
+  display: inline-flex;
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  font-size: .75rem;
+
+  font-weight: 700;
+
+}
+
+
+
+.orden-compra-badge-aprobado {
+
+  background: #dcfce7;
+
+  color: #166534;
+
+}
+
+
+
+.orden-compra-badge-pendiente {
+
+  background: #dbeafe;
+
+  color: #1d4ed8;
+
+}
+
+
+
+.orden-compra-badge-aceptado {
+
+  background: #e5e7eb;
+
+  color: #374151;
+
+}
+
+
+
+
+@media(max-width:800px){
+
+  .ordenes-compra-card {
+
+    padding: 16px;
+
+  }
+
+
+  .ordenes-compra-actions {
+
+    justify-content: stretch;
+
+  }
+
+
+  .ordenes-compra-button {
+
+    width: 100%;
+
+  }
+
+}
+
+
+
+.ordenes-compra-feedback {
+
+  margin-top: 16px;
+
+  padding: 12px 16px;
+
+  border-radius: 10px;
+
+  font-weight: 600;
+
+}
+
+
+.ordenes-compra-feedback-success {
+
+  background: #dcfce7;
+
+  color: #166534;
+
+}
+
+
+.ordenes-compra-feedback-error {
+
+  background: #fee2e2;
+
+  color: #991b1b;
+
+}
+
+
+
+.ordenes-compra-table-wrapper {
+
+  overflow-x: auto;
+
+  margin-top: 20px;
+
+}
+
+
+
+
+.ordenes-compra-action-button {
+
+  border: none;
+
+  background: #315d89;
+
+  color: white;
+
+  padding: 7px 14px;
+
+  border-radius: 8px;
+
+  font-size: .8rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+}
+
+
+.ordenes-compra-action-button:hover {
+
+  background: #264a6d;
+
+}
+

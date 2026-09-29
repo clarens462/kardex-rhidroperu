@@ -148,7 +148,7 @@ function obtenerError(
 
     if (Array.isArray(detail)) {
       return detail
-        .map((item) => {
+        .map((item:any) => {
           if (
             typeof item === "object" &&
             item !== null &&
@@ -328,7 +328,7 @@ export function EntregasPage() {
     if (
       seleccionarId &&
       respuesta.some(
-        (item) =>
+        (item:any) =>
           item.id === seleccionarId,
       )
     ) {
@@ -344,7 +344,7 @@ export function EntregasPage() {
         if (
           actual &&
           respuesta.some(
-            (item) =>
+            (item:any) =>
               String(item.id) === actual,
           )
         ) {

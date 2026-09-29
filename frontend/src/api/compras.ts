@@ -9,6 +9,7 @@ import type {
   CompraProveedorCrear,
   CompraRespuesta,
   CompraRegistroRespuesta,
+  CompraHistorialListado,
 } from "../types/compra";
 
 
@@ -106,6 +107,27 @@ export async function crearProductoCompra(
     await api.post<CompraProducto>(
       "/api/compras/catalogos/productos",
       datos,
+    );
+
+  return response.data;
+}
+
+
+
+
+export async function obtenerHistorialCompras(
+  pagina = 1,
+  limite = 25,
+): Promise<CompraHistorialListado> {
+  const response =
+    await api.get<CompraHistorialListado>(
+      "/api/compras/historial",
+      {
+        params: {
+          pagina,
+          limite,
+        },
+      },
     );
 
   return response.data;

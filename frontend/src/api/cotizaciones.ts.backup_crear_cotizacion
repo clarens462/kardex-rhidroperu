@@ -1,0 +1,55 @@
+import { api } from "./client";
+
+import type {
+  CotizacionesListadoRespuesta,
+} from "../types/cotizacion";
+
+
+export async function obtenerCotizacionesRequerimiento(
+  requerimientoId: number,
+): Promise<CotizacionesListadoRespuesta> {
+
+  const response =
+    await api.get<CotizacionesListadoRespuesta>(
+      `/api/requerimientos/${requerimientoId}/cotizaciones`,
+    );
+
+  return response.data;
+}
+
+
+
+
+export async function obtenerCotizacion(
+  cotizacionId: number,
+) {
+
+  const response =
+    await api.get(
+      `/api/cotizaciones/${cotizacionId}`,
+    );
+
+
+  return response.data;
+}
+
+
+
+
+
+export async function aprobarCotizacionPago(
+  cotizacionId: number,
+) {
+
+  const response =
+    await api.post(
+      `/api/cotizaciones/${cotizacionId}/aprobar-pago`,
+      {
+        comentario: null,
+      },
+    );
+
+
+  return response.data;
+}
+
