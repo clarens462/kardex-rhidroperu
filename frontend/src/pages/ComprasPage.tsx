@@ -26,6 +26,11 @@ import {
   CompraDocumentosPanel,
 } from "../components/CompraDocumentosPanel";
 
+
+import {
+  HistorialCompras,
+} from "../components/compras/HistorialCompras";
+
 import {
   NuevoProductoModal,
   NuevoProveedorModal,
@@ -38,6 +43,7 @@ import {
   obtenerUnidadesCompra,
   registrarCompra,
   simularCompra,
+  obtenerHistorialCompras,
 } from "../api/compras";
 
 import type {
@@ -46,6 +52,7 @@ import type {
   CompraProducto,
   CompraProveedor,
   CompraRespuesta,
+  CompraHistorialItem,
 } from "../types/compra";
 
 import {
@@ -302,6 +309,19 @@ export function ComprasPage() {
   );
 
 
+  const [
+    historialCompras,
+    setHistorialCompras,
+  ] = useState<CompraHistorialItem[]>([]);
+
+
+  const [
+    cargandoHistorial,
+    setCargandoHistorial,
+  ] = useState(false);
+
+
+
   const totalCompra = useMemo(
     () => {
       return lineas.reduce(
@@ -413,6 +433,17 @@ export function ComprasPage() {
   useEffect(() => {
     void cargarCatalogos();
   }, []);
+
+
+  useEffect(() => {
+    if (seccion !== "historial") {
+      return;
+    }
+
+    void cargarHistorialCompras();
+
+  }, [seccion]);
+
 
 
   useEffect(() => {
@@ -793,6 +824,29 @@ export function ComprasPage() {
     };
 
 
+  const cargarHistorialCompras = async () => {
+    setCargandoHistorial(true);
+
+    try {
+      const respuesta =
+        await obtenerHistorialCompras();
+
+      setHistorialCompras(
+        respuesta.items,
+      );
+
+    } catch {
+      setError(
+        "No se pudo cargar el historial de compras."
+      );
+
+    } finally {
+      setCargandoHistorial(false);
+    }
+  };
+
+
+
   const nuevaCompra = () => {
     setFecha(
       fechaLocalActual(),
@@ -909,6 +963,16 @@ export function ComprasPage() {
         </button>
 
       </div>
+
+
+      {seccion === "historial" && (
+        <HistorialCompras
+          items={historialCompras}
+          cargando={cargandoHistorial}
+        />
+      )}
+
+
       <div className="compras-heading">
         <div>
           <div className="compras-eyebrow">

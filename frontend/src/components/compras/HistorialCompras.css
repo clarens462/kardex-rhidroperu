@@ -1,0 +1,124 @@
+
+.historial-compras-card {
+  overflow: hidden;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(20 42 70 / 4%);
+}
+
+
+.historial-compras-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid #e7ece8;
+}
+
+
+.historial-compras-header h2 {
+  margin: 0;
+  color: #233328;
+  font-size: 16px;
+}
+
+
+.historial-compras-header p {
+  margin: 4px 0 0;
+  color: #778178;
+  font-size: 12px;
+}
+
+
+.historial-compras-table-scroll {
+  overflow-x: auto;
+}
+
+
+.historial-compras-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  color: #334e68;
+  font-size: 0.82rem;
+}
+
+
+.historial-compras-table thead {
+  background: #f6f8fb;
+}
+
+
+.historial-compras-table th {
+  padding: 11px 12px;
+  border-bottom: 1px solid #dce4ed;
+  color: #50647a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+
+.historial-compras-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #edf1f5;
+  vertical-align: middle;
+}
+
+
+.historial-compras-table tbody tr:hover {
+  background: #fafcff;
+}
+
+
+.historial-compras-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+.historial-compras-table .numeric {
+  text-align: right;
+}
+
+
+.historial-compras-table .money {
+  color: #173b63;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+
+.historial-compras-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+
+.historial-compras-status.confirmado {
+  background: #e9f6ef;
+  color: #28734d;
+}
+
+
+.historial-compras-status.anulado {
+  background: #fff0ef;
+  color: #9d403c;
+}
+
+
+.historial-compras-empty {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #718096;
+}
