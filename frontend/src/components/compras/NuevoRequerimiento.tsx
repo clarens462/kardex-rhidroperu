@@ -4,26 +4,22 @@ import {
   useState,
 } from "react";
 
-
 import {
   obtenerCatalogosRequerimiento,
   buscarProductosRequerimiento,
   crearRequerimiento,
 } from "../../api/requerimientos";
 
-
 import {
   obtenerProyectos,
 } from "../../api/proyectos";
 
-
 import {
   IconBuscar,
+  IconEliminar
 } from "../../ui/iconBank";
 
-
 import "./NuevoRequerimiento.css";
-
 
 
 interface Props {
@@ -31,681 +27,925 @@ interface Props {
 }
 
 
+interface DetalleRequerimiento {
+  producto_id: number;
+  codigo: string;
+  descripcion: string;
+  unidad: string;
+  cantidad: number;
+}
+
 
 export function NuevoRequerimiento(
-{
- onGuardado,
-}:Props
-){
+  {
+    onGuardado,
+  }: Props,
+) {
 
+  const [
+    catalogos,
+    setCatalogos,
+  ] = useState<any[]>([]);
 
-const [catalogos,setCatalogos]=useState<any[]>([]);
 
-const [proyectos,setProyectos]=useState<any[]>([]);
+  const [
+    proyectos,
+    setProyectos,
+  ] = useState<any[]>([]);
 
-const [area,setArea]=useState("");
 
-const [almacen,setAlmacen]=useState("");
+  const [
+    area,
+    setArea,
+  ] = useState("");
 
-const [proyecto,setProyecto]=useState<number|null>(null);
 
-const [fecha,setFecha]=useState(
- new Date().toISOString().slice(0,10)
-);
+  const [
+    almacen,
+    setAlmacen,
+  ] = useState("");
 
-const [observacion,setObservacion]=useState("");
 
-const [buscar,setBuscar]=useState("");
+  const [
+    proyecto,
+    setProyecto,
+  ] = useState<number | null>(null);
 
-const [productos,setProductos]=useState<any[]>([]);
 
-const [detalles,setDetalles]=useState<any[]>([]);
+  const [
+    fecha,
+    setFecha,
+  ] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
 
-const [buscando,setBuscando]=useState(false);
 
+  const [
+    observacion,
+    setObservacion,
+  ] = useState("");
 
 
-useEffect(()=>{
+  const [
+    buscar,
+    setBuscar,
+  ] = useState("");
 
- void cargar();
 
-},[]);
+  const [
+    productos,
+    setProductos,
+  ] = useState<any[]>([]);
 
 
+  const [
+    detalles,
+    setDetalles,
+  ] = useState<DetalleRequerimiento[]>([]);
 
-async function cargar(){
 
- const c =
- await obtenerCatalogosRequerimiento();
+  const [
+    buscando,
+    setBuscando,
+  ] = useState(false);
 
 
- setCatalogos(
-  c.areas ?? []
- );
+  useEffect(() => {
 
+    void cargarCatalogos();
 
- const p =
- await obtenerProyectos();
+  }, []);
 
 
- setProyectos(
-  p ?? []
- );
+  async function cargarCatalogos() {
 
-}
+    const catalogosRespuesta =
+      await obtenerCatalogosRequerimiento();
 
+    setCatalogos(
+      catalogosRespuesta.areas ?? [],
+    );
 
 
-useEffect(()=>{
+    const proyectosRespuesta =
+      await obtenerProyectos();
 
+    setProyectos(
+      proyectosRespuesta ?? [],
+    );
 
- if(
-  !buscar.trim() ||
-  !area ||
-  !almacen
- ){
+  }
 
-  setProductos([]);
 
-  return;
+  /*
+   * Mismo patrón de Entregas:
+   *
+   * 1. Área + almacén seleccionados
+   * 2. Carga inicial con búsqueda vacía
+   * 3. Al escribir, vuelve a consultar
+   * 4. Debounce de 250 ms
+   */
 
- }
+  useEffect(() => {
 
+    if (
+      !area ||
+      !almacen
+    ) {
 
+      setProductos([]);
 
- const timer =
- setTimeout(()=>{
+      setBuscando(false);
 
-  void buscarProductos();
+      return;
 
- },400);
+    }
 
 
+    let cancelado = false;
 
- return ()=>clearTimeout(timer);
 
+    const temporizador =
+      window.setTimeout(
+        async () => {
 
+          if (!cancelado) {
+            setBuscando(true);
+          }
 
-},[
- buscar,
- area,
- almacen
-]);
 
+          try {
 
+            const resultado =
+              await buscarProductosRequerimiento(
+                area,
+                almacen,
+                buscar.trim(),
+              );
 
 
+            if (!cancelado) {
 
-async function buscarProductos(){
+              setProductos(
+                resultado ?? [],
+              );
 
+            }
 
- setBuscando(true);
+          } catch {
 
+            if (!cancelado) {
 
- try{
+              setProductos([]);
 
+            }
 
- const resultado =
- await buscarProductosRequerimiento(
-  area,
-  almacen,
-  buscar
- );
+          } finally {
 
+            if (!cancelado) {
 
- setProductos(
-  resultado ?? []
- );
+              setBuscando(false);
 
+            }
 
- }
- finally{
+          }
 
- setBuscando(false);
+        },
+        250,
+      );
 
- }
 
+    return () => {
 
-}
+      cancelado = true;
 
+      window.clearTimeout(
+        temporizador,
+      );
 
+    };
 
+  }, [
+    area,
+    almacen,
+    buscar,
+  ]);
 
 
-function agregarProducto(
- producto:any
-){
+  function cambiarArea(
+    valor: string,
+  ) {
 
+    setArea(valor);
 
- const existe =
- detalles.some(
- x=>x.producto_id===producto.id
- );
+    setAlmacen("");
 
+    setBuscar("");
 
- if(existe){
-  return;
- }
+    setProductos([]);
 
+    setDetalles([]);
 
+  }
 
- setDetalles([
 
- ...detalles,
+  function cambiarAlmacen(
+    valor: string,
+  ) {
 
- {
+    setAlmacen(valor);
 
- producto_id:producto.id,
+    setBuscar("");
 
- codigo:producto.codigo,
+    setDetalles([]);
 
- descripcion:producto.descripcion,
+  }
 
- unidad:producto.unidad,
 
- cantidad:1
+  function agregarProducto(
+    producto: any,
+  ) {
 
- }
+    const existe =
+      detalles.some(
+        (detalle) =>
+          detalle.producto_id ===
+          producto.id,
+      );
 
- ]);
 
+    if (existe) {
 
-}
+      return;
 
+    }
 
 
+    setDetalles(
+      (actuales) => [
+        ...actuales,
+        {
+          producto_id: producto.id,
+          codigo: producto.codigo,
+          descripcion: producto.descripcion,
+          unidad: producto.unidad,
+          cantidad: 1,
+        },
+      ],
+    );
 
+  }
 
-async function guardar(){
 
+  function cambiarCantidad(
+    indice: number,
+    cantidad: number,
+  ) {
 
- await crearRequerimiento({
+    setDetalles(
+      (actuales) =>
+        actuales.map(
+          (detalle, posicion) =>
+            posicion === indice
+              ? {
+                  ...detalle,
+                  cantidad,
+                }
+              : detalle,
+        ),
+    );
 
- area_codigo:area,
+  }
 
- almacen_codigo:almacen,
 
- fecha,
+  function eliminarDetalle(
+    productoId: number,
+  ) {
 
- proyecto_id:proyecto,
+    setDetalles(
+      (actuales) =>
+        actuales.filter(
+          (detalle) =>
+            detalle.producto_id !==
+            productoId,
+        ),
+    );
 
- obra_frente:null,
+  }
 
- observacion,
 
- detalles
+  async function guardar() {
 
- });
+    if (
+      !area ||
+      !almacen ||
+      detalles.length === 0
+    ) {
 
+      return;
 
+    }
 
- onGuardado();
 
-}
+    await crearRequerimiento({
 
+      area_codigo: area,
 
+      almacen_codigo: almacen,
 
-const almacenes =
-catalogos.find(
-x=>x.codigo===area
-)?.almacenes ?? [];
+      fecha,
 
+      proyecto_id: proyecto,
 
+      obra_frente: null,
 
+      observacion,
 
+      detalles:
+        detalles.map(
+          (detalle) => ({
+            producto_id:
+              detalle.producto_id,
 
-return (
+            cantidad:
+              detalle.cantidad,
+          }),
+        ),
 
-<div className="nuevo-requerimiento-card">
+    });
 
 
-<h3>
-Nuevo requerimiento
-</h3>
+    onGuardado();
 
+  }
 
 
+  const almacenes =
+    catalogos.find(
+      (item: any) =>
+        item.codigo === area,
+    )?.almacenes ?? [];
 
-<div className="nuevo-grid">
 
+  const puedeGuardar =
+    Boolean(
+      area &&
+      almacen &&
+      detalles.length > 0 &&
+      detalles.every(
+        (detalle) =>
+          detalle.cantidad > 0,
+      ),
+    );
 
-<label>
 
-Área
+  return (
 
-<select
-value={area}
-onChange={
-e=>{
- setArea(e.target.value);
- setAlmacen("");
-}
-}
->
+    <div
+      className="nuevo-requerimiento-card"
+    >
 
-<option value="">
-Seleccione
-</option>
+      <div className="nuevo-header">
 
+        <div>
 
-{
-catalogos.map(
-x=>(
+          <h3>
+            Nuevo requerimiento
+          </h3>
 
-<option
-key={x.codigo}
-value={x.codigo}
->
+          <p>
+            Registra una solicitud interna
+            de productos.
+          </p>
 
-{x.nombre}
+        </div>
 
-</option>
+      </div>
 
-)
-)
-}
 
+      <section className="nuevo-card">
 
-</select>
+        <div className="nuevo-section-title">
 
-</label>
+          <div>
 
+            <strong>
+              Datos del requerimiento
+            </strong>
 
+            <span>
+              Define el área, almacén,
+              proyecto y fecha.
+            </span>
 
+          </div>
 
+        </div>
 
-<label>
 
-Almacén
+        <div className="nuevo-grid">
 
-<select
 
-value={almacen}
+          <label>
 
-onChange={
-e=>setAlmacen(
-e.target.value
-)
-}
+            <span>
+              Área
+            </span>
 
->
+            <select
+              value={area}
+              onChange={
+                (event) =>
+                  cambiarArea(
+                    event.target.value,
+                  )
+              }
+            >
 
-<option value="">
-Seleccione
-</option>
+              <option value="">
+                Seleccione
+              </option>
 
 
-{
-almacenes.map(
-(x:any)=>(
+              {
+                catalogos.map(
+                  (item: any) => (
 
-<option
-key={x.codigo}
-value={x.codigo}
->
+                    <option
+                      key={item.codigo}
+                      value={item.codigo}
+                    >
+                      {item.nombre}
+                    </option>
 
-{x.nombre}
+                  ),
+                )
+              }
 
-</option>
+            </select>
 
-)
-)
-}
+          </label>
 
-</select>
 
+          <label>
 
-</label>
+            <span>
+              Almacén
+            </span>
 
+            <select
+              value={almacen}
+              onChange={
+                (event) =>
+                  cambiarAlmacen(
+                    event.target.value,
+                  )
+              }
+              disabled={!area}
+            >
 
+              <option value="">
+                Seleccione
+              </option>
 
 
+              {
+                almacenes.map(
+                  (item: any) => (
 
-<label>
+                    <option
+                      key={item.codigo}
+                      value={item.codigo}
+                    >
+                      {item.nombre}
+                    </option>
 
-Proyecto
+                  ),
+                )
+              }
 
+            </select>
 
-<select
+          </label>
 
-value={
-proyecto ?? ""
-}
 
-onChange={
-e=>setProyecto(
-Number(e.target.value)
-)
-}
+          <label>
 
->
+            <span>
+              Proyecto
+            </span>
 
+            <select
+              value={
+                proyecto ?? ""
+              }
+              onChange={
+                (event) => {
 
-<option value="">
-Sin proyecto
-</option>
+                  const valor =
+                    event.target.value;
 
+                  setProyecto(
+                    valor
+                      ? Number(valor)
+                      : null,
+                  );
 
-{
-proyectos.map(
-p=>(
+                }
+              }
+            >
 
-<option
-key={p.id}
-value={p.id}
->
+              <option value="">
+                Sin proyecto
+              </option>
 
-{p.nombre}
 
-</option>
+              {
+                proyectos.map(
+                  (item: any) => (
 
-)
-)
-}
+                    <option
+                      key={item.id}
+                      value={item.id}
+                    >
+                      {item.nombre}
+                    </option>
 
+                  ),
+                )
+              }
 
-</select>
+            </select>
 
-</label>
+          </label>
 
 
+          <label>
 
+            <span>
+              Fecha
+            </span>
 
+            <input
+              type="date"
+              value={fecha}
+              onChange={
+                (event) =>
+                  setFecha(
+                    event.target.value,
+                  )
+              }
+            />
 
-<label>
+          </label>
 
-Fecha
 
 
-<input
 
-type="date"
 
-value={fecha}
+        </div>
 
-onChange={
-e=>setFecha(
-e.target.value
-)
-}
+      </section>
 
-/>
 
+      <section className="nuevo-card">
 
-</label>
+        <div className="nuevo-section-title">
 
+          <div>
 
-</div>
+            <strong>
+              Buscar productos
+            </strong>
 
+            <span>
+              Selecciona productos del
+              almacén para agregarlos.
+            </span>
 
+          </div>
 
+        </div>
 
 
-<label className="nuevo-full">
+        <div className="requerimientos-search">
 
-Observación
+          <IconBuscar size={18} />
 
 
-<textarea
+          <input
+            type="search"
+            value={buscar}
+            onChange={
+              (event) =>
+                setBuscar(
+                  event.target.value,
+                )
+            }
+            disabled={
+              !area ||
+              !almacen
+            }
+            placeholder={
+              area && almacen
+                ? "Buscar por código, descripción o marca"
+                : "Seleccione área y almacén para cargar productos"
+            }
+          />
 
-value={observacion}
 
-onChange={
-e=>setObservacion(
-e.target.value
-)
-}
+          {
+            buscando && (
 
-/>
+              <span
+                className="requerimientos-search-status"
+              >
+                Buscando...
+              </span>
 
+            )
+          }
 
-</label>
+        </div>
 
 
+        {
+          !area || !almacen ? (
 
+            <div className="requerimientos-empty">
 
+              Seleccione un área y un almacén
+              para cargar los productos.
 
+            </div>
 
-<section className="requerimiento-productos">
+          ) : productos.length === 0 && !buscando ? (
 
+            <div className="requerimientos-empty">
 
-<div className="requerimientos-section-title">
+              No se encontraron productos
+              para el contexto seleccionado.
 
-<div>
+            </div>
 
-<strong>
-Productos solicitados
-</strong>
+          ) : (
 
-<span>
-Busca y agrega productos al requerimiento.
-</span>
+            <div
+              className="requerimientos-product-list"
+            >
 
+              {
+                productos.map(
+                  (producto: any) => {
 
-</div>
+                    const agregado =
+                      detalles.some(
+                        (detalle) =>
+                          detalle.producto_id ===
+                          producto.id,
+                      );
 
-</div>
 
+                    return (
 
+                      <button
+                        type="button"
+                        key={producto.id}
+                        className={
+                          "requerimientos-product " +
+                          (
+                            agregado
+                              ? "selected"
+                              : ""
+                          )
+                        }
+                        disabled={agregado}
+                        onClick={
+                          () =>
+                            agregarProducto(
+                              producto,
+                            )
+                        }
+                      >
 
+                        <div>
 
+                          <strong>
+                            {producto.codigo}
+                          </strong>
 
-<div className="requerimientos-search">
+                          <span>
+                            {producto.descripcion}
+                          </span>
 
-<IconBuscar size={18}/>
+                          <small>
+                            {
+                              producto.marca ||
+                              "Sin marca"
+                            }
+                            {" · "}
+                            {producto.unidad}
+                          </small>
 
+                        </div>
 
-<input
 
-type="search"
+                        <span
+                          className="requerimientos-product-add"
+                        >
+                          +
+                        </span>
 
-value={buscar}
+                      </button>
 
-disabled={
- !area || !almacen
-}
+                    );
 
-placeholder={
-  area && almacen
-    ? "Buscar por código, descripción o marca"
-    : "Seleccione área y almacén para buscar productos"
-}
+                  },
+                )
+              }
 
+            </div>
 
-onChange={
-e=>setBuscar(
-e.target.value
-)
-}
+          )
+        }
 
-/>
+      </section>
 
 
-</div>
+      <section className="nuevo-card">
 
+        <div className="nuevo-section-title">
 
+          <div>
 
+            <strong>
+              Productos solicitados
+            </strong>
 
+            <span>
+              {detalles.length}
+              {" producto(s)"}
+            </span>
 
-{
-buscando && (
+          </div>
 
-<span>
-Buscando...
-</span>
+        </div>
 
-)
 
-}
+        {
+          detalles.length === 0 ? (
 
+            <div className="requerimientos-empty">
 
+              Aún no has agregado productos
+              al requerimiento.
 
+            </div>
 
+          ) : (
 
+            <div className="requerimientos-lines">
 
-<div className="requerimientos-product-list">
+              <div className="requerimientos-lines-head">
 
+                <span>
+                  Producto
+                </span>
 
-{
-productos.map(
-producto=>(
+                <span>
+                  Unidad
+                </span>
 
+                <span>
+                  Cantidad
+                </span>
 
-<button
+                <span>
+                </span>
 
-type="button"
+              </div>
 
-key={producto.id}
 
-className="requerimientos-product"
+              {
+                detalles.map(
+                  (
+                    detalle,
+                    indice,
+                  ) => (
 
-onClick={
-()=>agregarProducto(producto)
-}
+                    <div
+                      className="requerimientos-line"
+                      key={
+                        detalle.producto_id
+                      }
+                    >
 
->
+                      <div>
 
+                        <strong>
+                          {detalle.codigo}
+                        </strong>
 
-<div>
+                        <span>
+                          {detalle.descripcion}
+                        </span>
 
-<strong>
-{producto.codigo}
-</strong>
+                      </div>
 
 
-<span>
-{producto.descripcion}
-</span>
+                      <span>
+                        {detalle.unidad}
+                      </span>
 
 
-<small>
-{producto.marca || "Sin marca"}
-{" · "}
-{producto.unidad}
-</small>
+                      <input
+                        type="number"
+                        min="0.0001"
+                        step="0.0001"
+                        value={
+                          detalle.cantidad
+                        }
+                        onChange={
+                          (event) =>
+                            cambiarCantidad(
+                              indice,
+                              Number(
+                                event.target.value,
+                              ),
+                            )
+                        }
+                      />
 
 
-</div>
+                      <button
+                        type="button"
+                        className="requerimientos-line-remove"
+                        onClick={
+                          () =>
+                            eliminarDetalle(
+                              detalle.producto_id,
+                            )
+                        }
+                        aria-label={
+                          "Eliminar " +
+                          detalle.descripcion
+                        }
+                      >
+                        <IconEliminar size={18} />
+                      </button>
 
+                    </div>
 
-<strong className="producto-add">
-+
-</strong>
+                  ),
+                )
+              }
 
+            </div>
 
-</button>
+          )
+        }
 
+      </section>
 
-)
-)
-}
 
+      
 
+      <label className="nuevo-full">
 
-</div>
+                  <span>
+                    Observación
+                  </span>
 
+                  <textarea
+                    value={observacion}
+                    onChange={
+                      (event) =>
+                        setObservacion(
+                          event.target.value,
+                        )
+                    }
+                    placeholder="Ingrese una observación opcional"
+                  />
 
+                </label>
 
-</section>
+<div className="nuevo-actions">
 
+        <button
+          type="button"
+          className="nuevo-guardar"
+          disabled={!puedeGuardar}
+          onClick={guardar}
+        >
+          Guardar requerimiento
+        </button>
 
+      </div>
 
 
+    </div>
 
-<section>
-
-
-<h4>
-Detalle
-</h4>
-
-
-
-{
-detalles.map(
-(d,i)=>(
-
-
-<div
-className="detalle-requerimiento"
-key={i}
->
-
-
-<div>
-
-<strong>
-{d.codigo}
-</strong>
-
-
-<span>
-{d.descripcion}
-</span>
-
-
-</div>
-
-
-
-<input
-
-type="number"
-
-value={d.cantidad}
-
-onChange={
-e=>{
-
-const copia=[...detalles];
-
-copia[i].cantidad=
-Number(e.target.value);
-
-setDetalles(copia);
-
-}
-
-}
-
-/>
-
-
-</div>
-
-
-)
-)
-
-}
-
-
-
-</section>
-
-
-
-
-<button
-
-type="button"
-
-className="nuevo-guardar"
-
-onClick={guardar}
-
->
-
-Guardar requerimiento
-
-</button>
-
-
-
-</div>
-
-);
-
+  );
 
 }
 
