@@ -58,3 +58,6 @@ aplicar_bloque_*.ps1
 diagnostico_*.ps1
 fix_*.ps1
 test_versionado_*.ps1
+/.kardex-ai/diagnostics/
+/.kardex-ai/context/
+/.kardex-ai/*.before_*.md
