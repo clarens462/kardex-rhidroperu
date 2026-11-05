@@ -18,6 +18,7 @@ from app.models.gre_externa import GreExterna
 from app.models.proyecto import Proyecto
 from app.services.auditoria import registrar_auditoria
 from app.services.cotizacion import _detectar_archivo
+from app.services.instancia_ensayo import instancia_sintetica
 from app.services.proyecto_scope import contexto_operativo_verificado, modulo_contratado
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -34,6 +35,11 @@ def modo_salida():
     if os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') == '1' and os.environ.get('KARDEX_GRE_EXTERNA_ENSAYO') == '1':
         return 'GRE_EXTERNA_ENSAYO'
     return None
+
+
+def ensayo_habilitado(db):
+    """Las variables no bastan: el ensayo solo corre en una instancia sintética comprobada por el servidor."""
+    return modo_salida() == 'GRE_EXTERNA_ENSAYO' and instancia_sintetica(db)
 
 
 def _actor(db, usuario, permiso):
@@ -68,6 +74,22 @@ def _lineas(detalles):
 
 def vista(f):
     return dict(id=f.id, numero=f'{f.serie}-{f.correlativo}', ruc_emisor=f.ruc_emisor, serie=f.serie, correlativo=f.correlativo, proyecto_id=f.proyecto_id, fecha_emision=f.fecha_emision.isoformat(), fecha_traslado=f.fecha_traslado.isoformat(), materiales=f.materiales, estado=f.estado, tiene_evidencia=f.evidencia_ruta is not None, consulta_resultado=f.consulta_resultado, consulta_observacion=f.consulta_observacion, consulta_fecha=f.consulta_fecha.isoformat() if f.consulta_fecha else None, emisor_contrastado=f.emisor_contrastado, traslado_contrastado=f.traslado_contrastado, registrado_por_id=f.registrado_por_id, verificado_por_id=f.verificado_por_id, verificado_en=f.verificado_en.isoformat() if f.verificado_en else None, movimiento_id=f.movimiento_id, tipo_verificacion='MANUAL_SEE_SOL', equivale_a_cdr=False, despacho_real_autorizado=DESPACHO_REAL_AUTORIZADO)
+
+
+def vistas_lista(db, filas):
+    """Lo que la pantalla de entregas necesita para mostrar la GRE antes de confirmar. Solo lectura, sobre filas ya filtradas por empresa y permiso."""
+    from app.models.entrega_operacion import EntregaOperacion
+    from app.models.producto import Producto
+    from app.models.usuario import Usuario
+    ensayo = ensayo_habilitado(db)
+    ids_usuarios = {f.verificado_por_id for f in filas if f.verificado_por_id}; ids_productos = {int(m[0]) for f in filas for m in f.materiales}
+    nombres = dict(db.execute(select(Usuario.id, Usuario.nombre).where(Usuario.id.in_(ids_usuarios))).all()) if ids_usuarios else {}
+    productos = {p.id: p for p in db.scalars(select(Producto).where(Producto.id.in_(ids_productos)))} if ids_productos else {}
+    con_operacion = set(db.scalars(select(EntregaOperacion.gre_externa_id).where(EntregaOperacion.gre_externa_id.in_([f.id for f in filas])))) if filas else set()
+    def material(m):
+        p = productos.get(int(m[0]))
+        return dict(producto_id=int(m[0]), cantidad=m[1], codigo=p.codigo if p else None, descripcion=p.descripcion if p else None, unidad=p.unidad if p else None)
+    return [dict(vista(f), verificado_por_nombre=nombres.get(f.verificado_por_id), materiales_detalle=[material(m) for m in f.materiales], salida_registrada=f.movimiento_id is not None or f.id in con_operacion, salida_ensayo_disponible=ensayo) for f in filas]
 
 
 def registrar(db, usuario, datos):
@@ -172,6 +194,8 @@ def comprobar_para_salida(db, usuario, id_, datos):
     """Con la fila bloqueada. Devuelve la GRE solo si todo cuadra; la protección contra doble salida es su movimiento_id único."""
     _exigir_sin_gre_integrada(db, usuario)
     if modo_salida() is None:
+        raise HTTPException(409, PENDIENTE_AUTORIZACION)
+    if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):
         raise HTTPException(409, PENDIENTE_AUTORIZACION)
     fila = _fila(db, usuario, id_, bloquear=True)
     if fila.estado != 'VERIFICADA_MANUAL':

@@ -32,7 +32,7 @@ class GreExternaCrear(BaseModel):
 
 @router.get('')
 def listar(db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
-    return [servicio.vista(f) for f in servicio.listar(db, usuario)]
+    return servicio.vistas_lista(db, servicio.listar(db, usuario))
 
 
 @router.post('', status_code=201)

@@ -41,6 +41,7 @@ export interface EntregaCrear {
   clave_idempotencia?: string;
   guia_id?: number;
   excepcion_gre?: { codigo: string; motivo: string };
+  gre_externa_id?: number;
 }
 
 export interface EntregaFIFO {

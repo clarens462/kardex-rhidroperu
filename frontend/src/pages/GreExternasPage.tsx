@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, mensajeApi } from '../api/client';
 import { ErpField, ErpFormActions, ErpFormSection } from '../components/erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
@@ -7,7 +8,7 @@ import { ErpDataTable } from '../components/erp/ErpDataTable';
 import type { ErpColumn } from '../components/erp/ErpDataTable';
 import './MaestrosAlmacenesPage.css';
 
-interface GreExterna { id: number; numero: string; ruc_emisor: string; proyecto_id: number; fecha_emision: string; fecha_traslado: string; estado: string; tiene_evidencia: boolean; consulta_resultado: string | null; consulta_observacion: string | null; registrado_por_id: number; verificado_por_id: number | null }
+interface GreExterna { salida_registrada?: boolean; salida_ensayo_disponible?: boolean; id: number; numero: string; ruc_emisor: string; proyecto_id: number; fecha_emision: string; fecha_traslado: string; estado: string; tiene_evidencia: boolean; consulta_resultado: string | null; consulta_observacion: string | null; registrado_por_id: number; verificado_por_id: number | null }
 interface Proyecto { id: number; nombre: string }
 interface Producto { id: number; codigo: string; descripcion: string }
 const ESTADOS: Record<string, [string, 'success' | 'neutral' | 'warning' | 'danger']> = { PENDIENTE: ['Pendiente', 'neutral'], PENDIENTE_VERIFICACION: ['Pendiente de verificación', 'warning'], VERIFICADA_MANUAL: ['Verificada manualmente', 'success'], INCIERTA: ['Incierta', 'warning'], RECHAZADA: ['Rechazada', 'danger'] };
@@ -49,6 +50,8 @@ export function GreExternasPage() {
     { key: 'traslado', label: 'Traslado', value: g => g.fecha_traslado, render: g => g.fecha_traslado },
     { key: 'estado', label: 'Estado', value: g => g.estado, render: g => <ErpStatusBadge tone={ESTADOS[g.estado]?.[1] ?? 'neutral'}>{ESTADOS[g.estado]?.[0] ?? g.estado}</ErpStatusBadge> },
     { key: 'acciones', label: 'Acciones', render: g => <div className="almacenes-acciones">
+      {g.estado === 'VERIFICADA_MANUAL' && g.salida_ensayo_disponible && !g.salida_registrada && registra && <Link className="erp-button erp-button-primary" to={`/almacen/entregas?gre=${g.id}`}>Revisar salida de ensayo</Link>}
+      {g.salida_registrada && <small>Salida registrada</small>}
       {registra && ['PENDIENTE', 'INCIERTA'].includes(g.estado) && <label className="erp-button">Adjuntar documento<input type="file" accept="application/pdf,image/png,image/jpeg" hidden disabled={busy} onChange={e => { const f = e.target.files?.[0]; if (f) subir(g, f); e.target.value = ''; }} /></label>}
       {registra && ['PENDIENTE', 'INCIERTA'].includes(g.estado) && g.tiene_evidencia && <button className="erp-button" disabled={busy} onClick={() => void ejecutar(() => api.post(`/api/gre-externas/${g.id}/solicitar-verificacion`), 'Verificación solicitada.')}>Solicitar verificación</button>}
       {verificador && g.estado === 'PENDIENTE_VERIFICACION' && usuario?.id !== g.registrado_por_id && <button className="erp-button erp-button-primary" disabled={busy} onClick={() => setVerif({ g, resultado: 'VALIDA', observacion: '', fecha: hoy(), propia: false, emisor: false, traslado: false, archivo: null })}>Verificar</button>}

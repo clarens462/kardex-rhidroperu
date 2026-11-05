@@ -1,6 +1,6 @@
 import { almacenesOperativos } from '../api/almacenes';
 import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   esUnidadEntera,
@@ -21,8 +21,12 @@ import {
   anularEntrega,
   buscarStockEntrega,
   registrarEntrega,
+  listarGreExternasParaSalida,
   simularEntrega,
 } from "../api/entregas";
+import type { GreExternaParaSalida } from "../api/entregas";
+import { GreExternaSalida } from "../components/GreExternaSalida";
+import { useModulosOrganizacion } from "../hooks/useModulosOrganizacion";
 
 import {
   listarProyectos,
@@ -191,6 +195,10 @@ export function EntregasPage() {
   const [almacenPrincipal, setAlmacenPrincipal] = useState('');
   useEffect(() => { void almacenesOperativos().then(o => setAlmacenPrincipal(o.PRINCIPAL?.codigo ?? '')).catch(() => setAlmacenPrincipal('')); }, []);
   const [greActiva, setGreActiva] = useState(false);
+  const modulosContratados = useModulosOrganizacion();
+  const [parametros] = useSearchParams();
+  const [greExternas, setGreExternas] = useState<GreExternaParaSalida[]>([]);
+  const [greExterna, setGreExterna] = useState<GreExternaParaSalida | null>(null);
   const guiaDeEntrega = useRef<number | null>(null);
   const [entregaVersion, setEntregaVersion] = useState(0);
   const prepararGuia = useRef<(() => Promise<GuiaGre | null>) | null>(null);
@@ -366,6 +374,35 @@ export function EntregasPage() {
   useEffect(() => {
     void cargarInicial();
   }, []);
+  // GRE integrada y GRE emitida en SUNAT se excluyen: solo se consulta si la organización no tiene la integrada.
+  const sinGreIntegrada = modulosContratados?.gre === false;
+  const cargarGreExternas = () => listarGreExternasParaSalida().then(lista => { setGreExternas(lista); return lista; }).catch(() => { setGreExternas([]); return []; });
+  const elegirGreExterna = async (gre: GreExternaParaSalida) => {
+    const proyecto = proyectos.find(item => item.id === gre.proyecto_id);
+    if (!proyecto) { setError(`No tienes acceso al proyecto de la GRE ${gre.numero}.`); return; }
+    try {
+      const nuevas: LineaEntrega[] = [];
+      for (const m of gre.materiales_detalle) {
+        const stock = (await buscarStockEntrega(m.codigo ?? '')).items.find(item => item.producto_id === m.producto_id);
+        // Sin stock visible queda en cero: la pantalla avisa y el servidor sigue siendo la autoridad.
+        nuevas.push({ producto: stock ?? { stock_id: 0, producto_id: m.producto_id, almacen_id: 0, almacen_codigo: '', almacen_nombre: '', codigo: m.codigo ?? '', descripcion: m.descripcion ?? '', marca: null, unidad: m.unidad ?? '', cantidad: '0', reservado: '0', disponible: '0' }, cantidad: m.cantidad });
+      }
+      invalidarSimulacion();
+      setProyectoId(String(proyecto.id)); setBusquedaProyecto(proyecto.nombre); setFecha(gre.fecha_traslado); setLineas(nuevas); setGreExterna(gre); setExcepcionCodigo(''); setExcepcionMotivo(''); setError(null); setIntentado(false);
+    } catch (e) {
+      setError(obtenerError(e));
+    }
+  };
+  useEffect(() => {
+    if (!sinGreIntegrada || cargando) return;
+    let vigente = true;
+    void cargarGreExternas().then(lista => {
+      const pedida = lista.find(g => g.id === Number(parametros.get('gre')));
+      if (vigente && pedida?.salida_ensayo_disponible) void elegirGreExterna(pedida);
+    });
+    return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una sola carga al conocer el módulo y los proyectos
+  }, [sinGreIntegrada, cargando]);
 
 
   useEffect(() => {
@@ -608,7 +645,7 @@ export function EntregasPage() {
   const revisarYConfirmar = async () => {
     if (envioEnCurso.current) return;
     setIntentado(true);
-    if (!proyectoId || !fecha || lineas.length === 0 || lineas.some(errorDeLinea) || (!greActiva && !excepcionValida)) return;
+    if (!proyectoId || !fecha || lineas.length === 0 || lineas.some(errorDeLinea) || (!greActiva && !greExterna && !excepcionValida)) return;
     const datos = construirPayload();
     if (!datos) return;
     let revisada = simulacion;
@@ -625,9 +662,9 @@ export function EntregasPage() {
       }
     }
     const continuar = await confirmarOperacion({
-      title: 'Confirmar entrega', confirmLabel: 'Confirmar y descontar stock', cancelLabel: 'Volver a revisar',
+      title: greExterna ? 'Confirmar salida de ensayo' : 'Confirmar entrega', confirmLabel: greExterna ? 'Confirmar salida de ensayo' : 'Confirmar y descontar stock', cancelLabel: 'Volver a revisar',
       body: <>{tablaResumen(filas)}
-        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
+        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greExterna ? <><dt>GRE</dt><dd>{greExterna.numero}, verificada manualmente por {greExterna.verificado_por_nombre ?? 'otra persona'}. No equivale a una CDR.</dd><dt>Ensayo</dt><dd>Mueve el stock de esta instancia de prueba. No es un despacho real.</dd></> : greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
         <p>Se descontará el stock de {almacen}. Podrás anularla después indicando el motivo.</p></>,
     });
     if (continuar) await confirmarEntrega(revisada);
@@ -677,7 +714,7 @@ export function EntregasPage() {
           await registrarEntrega({
             ...datos,
             clave_idempotencia: claveOperacion.current,
-            ...(guia ? { guia_id: guia.id } : { excepcion_gre: { codigo: excepcionCodigo, motivo: excepcionMotivo.trim() } }),
+            ...(greExterna ? { gre_externa_id: greExterna.id } : guia ? { guia_id: guia.id } : { excepcion_gre: { codigo: excepcionCodigo, motivo: excepcionMotivo.trim() } }),
           });
         guiaDeEntrega.current = guia?.id ?? null;
         // INVENTARIO_FISICO_PENDIENTE
@@ -799,6 +836,8 @@ export function EntregasPage() {
     setFecha(fechaHoy());
     setProyectoId("");
     setBusquedaProyecto("");
+    setGreExterna(null);
+    if (sinGreIntegrada) void cargarGreExternas();
     claveOperacion.current = nuevaClaveOperacion();
     setExcepcionCodigo('');
     setExcepcionMotivo('');
@@ -925,7 +964,7 @@ export function EntregasPage() {
   const conInvalida = lineas.filter(linea => errorDeLinea(linea) === 'invalida').length;
   const faltaProyecto = intentado && !proyectoId;
   const faltaFecha = intentado && !fecha;
-  const faltaExcepcion = intentado && !greActiva && !excepcionValida;
+  const faltaExcepcion = intentado && !greActiva && !greExterna && !excepcionValida;
   const problemas = intentado && !post ? [
     ...(faltaProyecto ? ['falta el proyecto'] : []), ...(faltaFecha ? ['falta la fecha'] : []), ...(faltaExcepcion ? ['falta justificar la salida sin GRE'] : []),
     ...(lineas.length === 0 ? ['falta agregar materiales'] : []),
@@ -934,7 +973,7 @@ export function EntregasPage() {
   ] : [];
   const sinStock = !cargando && !hayLineas && !busqueda.trim() && !buscando && productos.length === 0;
   const bloqueoGre = greActiva && greEstado.faltantes.length > 0;
-  const textoPrincipal = procesando ? 'Procesando...' : fallaSalida ? 'Reintentar entrega' : greActiva ? 'Revisar y confirmar con GRE' : 'Revisar y confirmar';
+  const textoPrincipal = procesando ? 'Procesando...' : fallaSalida ? 'Reintentar entrega' : greExterna ? 'Revisar y confirmar salida de ensayo' : greActiva ? 'Revisar y confirmar con GRE' : 'Revisar y confirmar';
   const motivoCosto = conExceso || conInvalida ? 'El costo se calcula al corregir la cantidad.' : simulando ? 'Calculando costo…' : errorSimulacion ?? 'El costo se calcula al elegir el proyecto.';
   const pieGre = post && !entregaAnulada ? greEstado.pie : null;
 
@@ -969,7 +1008,7 @@ export function EntregasPage() {
               ? <p><b>No se pudo confirmar si la salida se registró.</b> Reintenta: esta misma operación nunca crea una segunda salida. Los datos quedan bloqueados hasta saberlo.</p>
               : <p><b>La salida no se registró y no salió stock.</b> {error}{error && !/[.!?]$/.test(error) ? '.' : ''} {fallaSalida.conGuia ? 'La GRE preparada se conserva: reintentar no crea otra ni duplica la salida. Si cambias proyecto o materiales, la GRE se prepara de nuevo.' : ''}</p>}</div></div>}
             {cargando && <div role="status" style={{ padding: '16px 20px', color: 'var(--txt2)' }}>Cargando proyectos y stock…</div>}
-            <fieldset className="entregas-campos" disabled={bloqueado}>{post ? <div className="sc entregas-datos"><dl className="grd2 kv"><div><dt>Proyecto</dt><dd>{busquedaProyecto}</dd></div><div><dt>Fecha</dt><dd>{fechaCorta(fecha)}</dd></div><div><dt>Almacén</dt><dd>{almacen}</dd></div><div><dt>Movimiento</dt><dd>#{entregaRegistrada.movimiento_id}</dd></div></dl></div> : <>
+            <fieldset className="entregas-campos" disabled={bloqueado}>{post || greExterna ? <div className="sc entregas-datos"><dl className="grd2 kv"><div><dt>Proyecto</dt><dd>{busquedaProyecto}</dd></div><div><dt>Fecha</dt><dd>{fechaCorta(fecha)}</dd></div><div><dt>Almacén</dt><dd>{almacen}</dd></div>{entregaRegistrada && <div><dt>Movimiento</dt><dd>#{entregaRegistrada.movimiento_id}</dd></div>}</dl></div> : <>
               <div className="entregas-cabecera">
                 <div className="entregas-proyecto">
                   <CompraCombobox label="Proyecto" required value={busquedaProyecto} placeholder="Busca por nombre"
@@ -1001,9 +1040,9 @@ export function EntregasPage() {
               { key: 'material', label: 'Material', className: 'c-material', render: fila => <><span className="cod">{fila.codigo}</span> <span className="nom">{fila.descripcion}</span><small className="solo-movil">Hay {formatearNumero(fila.disponible)} {fila.unidad}. {fila.error === 'exceso' ? <span className="falta">Faltan {formatearNumero(Number(fila.cantidad) - fila.disponible)} {fila.unidad}.</span> : `Quedan ${formatearNumero(fila.queda)} ${fila.unidad}.`}</small></> },
               { key: 'unidad', label: 'Unidad', className: 'c-oculta', render: fila => fila.unidad },
               { key: 'disponible', label: 'Disponible', className: 'n c-oculta', render: fila => formatearNumero(fila.disponible) },
-              { key: 'cantidad', label: 'Cantidad', className: 'n c-cantidad', render: fila => post ? <>{formatearNumero(fila.cantidad)}</> : <span className="qu"><input className="in q" type="text" aria-label={`Cantidad de ${fila.descripcion} en ${fila.unidad}`} aria-invalid={fila.error ? true : undefined} inputMode={esUnidadEntera(fila.unidad) ? 'numeric' : 'decimal'} value={fila.cantidad} onChange={event => cambiarCantidad(fila.id, sanitizarCantidad(event.target.value, fila.unidad))} /><span className="solo-movil">{fila.unidad}</span></span> },
+              { key: 'cantidad', label: 'Cantidad', className: 'n c-cantidad', render: fila => post || greExterna ? <>{formatearNumero(fila.cantidad)}</> : <span className="qu"><input className="in q" type="text" aria-label={`Cantidad de ${fila.descripcion} en ${fila.unidad}`} aria-invalid={fila.error ? true : undefined} inputMode={esUnidadEntera(fila.unidad) ? 'numeric' : 'decimal'} value={fila.cantidad} onChange={event => cambiarCantidad(fila.id, sanitizarCantidad(event.target.value, fila.unidad))} /><span className="solo-movil">{fila.unidad}</span></span> },
               { key: 'queda', label: 'Queda', className: 'n c-oculta', render: fila => fila.error === 'exceso' ? <span className="falta">Faltan {formatearNumero(Number(fila.cantidad) - fila.disponible)}</span> : formatearNumero(fila.queda) },
-              ...(post ? [] : [{ key: 'accion', label: <span className="vh">Acciones</span>, className: 'n c-quitar', render: (fila: FilaEntrega) => <button type="button" className="btn bte" aria-label={`Quitar ${fila.descripcion}`} onClick={() => eliminarProducto(fila.id)}>Quitar</button> }]),
+              ...(post || greExterna ? [] : [{ key: 'accion', label: <span className="vh">Acciones</span>, className: 'n c-quitar', render: (fila: FilaEntrega) => <button type="button" className="btn bte" aria-label={`Quitar ${fila.descripcion}`} onClick={() => eliminarProducto(fila.id)}>Quitar</button> }]),
             ]} /></div>}
             {!post && hayLineas && <>
               {simulacion ? <div className="sc solo-movil">{desgloseFifo}</div> : <div className="sc solo-movil" style={{ color: 'var(--txt2)' }}>{motivoCosto}</div>}
@@ -1017,9 +1056,11 @@ export function EntregasPage() {
                 : <div className="msg mo" role="status"><p><b>Entrega registrada.</b> Movimiento #{entregaRegistrada.movimiento_id}. {yaRegistrada ? 'Ya estaba registrada: no se creó otra salida.' : 'El stock se descontó una sola vez.'}</p></div>}</div>{error && <div className="msg me" role="alert" style={{ marginTop: 8 }}><p>{error}</p></div>}</div>
               : <div className="pnh"><h2>Resumen de salida</h2><p>{hayLineas ? `${lineas.length} ${lineas.length === 1 ? 'material' : 'materiales'} desde ${almacen}.` : 'Aparecerá al agregar materiales.'}</p></div>}
             {!post && hayLineas && <div className="sc solo-escritorio">{tablaResumen(filas)}{simulacion ? desgloseFifo : <p style={{ color: 'var(--txt2)', marginTop: 8 }}>{motivoCosto}</p>}</div>}
-            {post && !greActiva && !entregaAnulada && <div className="sc"><h3>Documentos de este traslado</h3><dl className="dl"><dt>Entrega</dt><dd><span className="st so">Registrada</span></dd><dt>GRE</dt><dd><span className="st sn">Sin GRE: excepción registrada</span></dd></dl></div>}
+            {post && !greActiva && !greExterna && !entregaAnulada && <div className="sc"><h3>Documentos de este traslado</h3><dl className="dl"><dt>Entrega</dt><dd><span className="st so">Registrada</span></dd><dt>GRE</dt><dd><span className="st sn">Sin GRE: excepción registrada</span></dd></dl></div>}
             {!entregaAnulada && <GreEntregaSection key={entregaVersion} accion={prepararGuia} accionPie={accionPieGre} movimientoId={entregaRegistrada && !entregaAnulada ? entregaRegistrada.movimiento_id : null} entregaRevisada={simulacion !== null} onEstado={setGreEstado} activa={greActiva} onActivaChange={setGreActiva} proyectoId={proyectoId} proyectos={proyectos} construirMateriales={construirMateriales} disabled={procesando} />}
-            {!post && !greActiva && hayLineas && <div className="sc stk entregas-excepcion">
+            {sinGreIntegrada && !entregaAnulada && <GreExternaSalida disponibles={greExternas} elegida={greExterna} soloLectura={post} deshabilitado={bloqueado || procesando} onElegir={gre => void elegirGreExterna(gre)} onQuitar={nuevaEntrega} />}
+            {entregaAnulada && greExterna && <div className="sc"><p style={{ color: 'var(--txt2)' }}>La salida de ensayo se revirtió. La GRE {greExterna.numero} queda usada: no admite otra salida.</p></div>}
+            {!post && !greActiva && !greExterna && hayLineas && <div className="sc stk entregas-excepcion">
               <div className="f"><label htmlFor="exc-codigo">Motivo de salida sin GRE <i>*</i></label><select id="exc-codigo" className="in" disabled={bloqueado} aria-invalid={faltaExcepcion && !excepcionCodigo ? true : undefined} value={excepcionCodigo} onChange={event => { setExcepcionCodigo(event.target.value); invalidarSimulacion(); }}><option value="">Selecciona…</option>{EXCEPCIONES.map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}</select></div>
               <div className="f"><label htmlFor="exc-motivo">Justificación <i>*</i></label><textarea id="exc-motivo" className="in" maxLength={500} disabled={bloqueado} aria-invalid={faltaExcepcion && excepcionMotivo.trim().length < 10 ? true : undefined} value={excepcionMotivo} placeholder="Queda en auditoría" onChange={event => { setExcepcionMotivo(event.target.value); invalidarSimulacion(); }} /><small>Mínimo 10 caracteres. Queda en auditoría. Motivos en ensayo: pendientes de validación tributaria.</small></div>
             </div>}
