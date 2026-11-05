@@ -1,0 +1,55 @@
+{
+ "operador": "instalacion_limpia",
+ "organizacion": {
+  "codigo": "CLIENTE_A_LIMPIO",
+  "nombre": "Cliente A limpio (ficticio)",
+  "razon_social": "CLIENTE A LIMPIO SINTETICO S.A.C.",
+  "ruc": "20610001000",
+  "domicilio_fiscal": "Av. Sintetica A 10, Lima",
+  "direccion_documentos": "Av. Sintetica A 12, Lima"
+ },
+ "administrador": {
+  "usuario": "admin.a",
+  "nombre": "Admin Cliente A limpio"
+ },
+ "almacenes": [
+  {
+   "codigo": "CEN-A",
+   "nombre": "Central A",
+   "direccion": "Av. Origen A 1",
+   "ubigeo": "150101",
+   "rol_operativo": "PRINCIPAL"
+  },
+  {
+   "codigo": "EPP-A",
+   "nombre": "EPP A",
+   "direccion": "Av. Origen A 2",
+   "ubigeo": "150101",
+   "rol_operativo": "EPP"
+  }
+ ],
+ "proyectos": [
+  {
+   "nombre": "Obra Norte A",
+   "direccion": "Jr. Destino A 1",
+   "ubigeo": "150101"
+  }
+ ],
+ "areas_requerimiento": [
+  {
+   "codigo": "ALMACEN",
+   "nombre": "Almacén",
+   "almacenes": [
+    "CEN-A"
+   ],
+   "catalogo": "TODOS_ACTIVOS"
+  }
+ ],
+ "modulos": [
+  "gre",
+  "hse",
+  "inventario_fisico",
+  "portal_proveedores",
+  "adjuntos"
+ ]
+}

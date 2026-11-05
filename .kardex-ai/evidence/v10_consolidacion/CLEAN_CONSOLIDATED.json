@@ -1,0 +1,248 @@
+{
+ "etiqueta": "codex-1",
+ "minutos": 15.8,
+ "verificaciones": {
+  "a_previo": "NO_EXISTE",
+  "b_previo": "NO_EXISTE",
+  "a_base_vacia_antes": true,
+  "a_instalacion": true,
+  "a_verificacion": {
+   "cabeza": "b4c5d6e7f8a9",
+   "tablas": 88,
+   "restricciones": 1297,
+   "indices": 450,
+   "triggers": 83,
+   "esquema_md5": "d8998e1f5a89cdaac9ada7613c28465e",
+   "permisos": 139,
+   "modulos": "adjuntos,gre,hse,inventario_fisico,modulos_separados,operacion_historica,portal_proveedores,warehouse",
+   "roles": "ADMIN,ALMACEN,CONSULTA,CONTABILIDAD,HSE,PROVEEDOR",
+   "organizaciones": "CLIENTE_A_LIMPIO",
+   "empresas": "20610001000",
+   "almacenes": "CEN-A,EPP-A",
+   "usuarios": "admin.a",
+   "auditoria_inicial": 8,
+   "filas_de_negocio": {
+    "productos": 0,
+    "proveedores": 0,
+    "movimientos": 0,
+    "movimiento_detalles": 0,
+    "lotes": 0,
+    "consumos_fifo": 0,
+    "requerimientos": 0,
+    "cotizaciones": 0,
+    "ordenes_compra": 0,
+    "documentos_compra": 0,
+    "guias_remision": 0,
+    "gre_externas": 0,
+    "entrega_operaciones": 0,
+    "trabajadores": 0,
+    "adjuntos_operativos": 0,
+    "gre_outbox_5e": 0,
+    "inventarios_fisicos": 0,
+    "movimientos_financieros": 0
+   },
+   "stock_positivo": 0,
+   "rastros_ajenos": {}
+  },
+  "b_base_vacia_antes": true,
+  "b_instalacion": true,
+  "b_verificacion": {
+   "cabeza": "b4c5d6e7f8a9",
+   "tablas": 88,
+   "restricciones": 1297,
+   "indices": 450,
+   "triggers": 83,
+   "esquema_md5": "d8998e1f5a89cdaac9ada7613c28465e",
+   "permisos": 139,
+   "modulos": "adjuntos,gre,hse,inventario_fisico,modulos_separados,operacion_historica,portal_proveedores,warehouse",
+   "roles": "ADMIN,ALMACEN,CONSULTA,CONTABILIDAD,HSE,PROVEEDOR",
+   "organizaciones": "CLIENTE_B_LIMPIO",
+   "empresas": "20610001018",
+   "almacenes": "CD-AQP,SEG-01",
+   "usuarios": "admin.b",
+   "auditoria_inicial": 4,
+   "filas_de_negocio": {
+    "productos": 0,
+    "proveedores": 0,
+    "movimientos": 0,
+    "movimiento_detalles": 0,
+    "lotes": 0,
+    "consumos_fifo": 0,
+    "requerimientos": 0,
+    "cotizaciones": 0,
+    "ordenes_compra": 0,
+    "documentos_compra": 0,
+    "guias_remision": 0,
+    "gre_externas": 0,
+    "entrega_operaciones": 0,
+    "trabajadores": 0,
+    "adjuntos_operativos": 0,
+    "gre_outbox_5e": 0,
+    "inventarios_fisicos": 0,
+    "movimientos_financieros": 0
+   },
+   "stock_positivo": 0,
+   "rastros_ajenos": {}
+  },
+  "a_sin_datos_de_b": {
+   "empresa_ajena": 0
+  },
+  "b_sin_datos_de_a": {
+   "empresa_ajena": 0
+  }
+ },
+ "suites": {
+  "operar_a": {
+   "PASS": 77,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 40
+  },
+  "operar_b": {
+   "PASS": 78,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 38
+  },
+  "gre_a": {
+   "PASS": 28,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 25
+  },
+  "gre_b": {
+   "PASS": 28,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 25
+  },
+  "hse_a": {
+   "PASS": 12,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 13
+  },
+  "hse_b": {
+   "PASS": 17,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 15
+  },
+  "cola_a": {
+   "PASS": 5,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 0
+  },
+  "cola_b": {
+   "PASS": 5,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 0
+  },
+  "worker_cdr_a": {
+   "PASS": 18,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 18
+  },
+  "zona_b": {
+   "PASS": 11,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 19
+  },
+  "cruce": {
+   "PASS": 10,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 17
+  },
+  "backup_a": {
+   "PASS": 6,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 125
+  },
+  "backup_b": {
+   "PASS": 6,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 44
+  },
+  "areas": {
+   "PASS": 29,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 17
+  },
+  "externa": {
+   "PASS": 56,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 45
+  },
+  "otros": {
+   "PASS": 8,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 20
+  },
+  "reposicion_hse_a": {
+   "PASS": 8,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 12
+  }
+ },
+ "totales": {
+  "PASS": 402,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0
+ },
+ "head": "5da31280a66d6034d53e85782551fa42cfb4c70d",
+ "reintento_justificado": {
+  "suite": "zona_b",
+  "causa": "El ejecutor conectó el test del cliente B a la base A; corregido DATABASE_URL y JWT por cliente. No cambia aserciones.",
+  "intento_original": "D:\\KardexV10Local\\evidencia\\limpio\\codex-1\\RESULTADOS.json",
+  "evidencia": "D:\\KardexV10Local\\evidencia\\limpio\\codex-1\\RETRY_ZONA.json"
+ },
+ "UNEXPECTED_FAIL": 0,
+ "UNEXPECTED_ERROR": 0,
+ "UNJUSTIFIED_SKIP": 0
+}

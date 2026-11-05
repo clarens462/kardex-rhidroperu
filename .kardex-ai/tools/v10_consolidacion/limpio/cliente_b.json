@@ -1,0 +1,59 @@
+{
+ "operador": "instalacion_limpia",
+ "organizacion": {
+  "codigo": "CLIENTE_B_LIMPIO",
+  "nombre": "Cliente B limpio (ficticio)",
+  "razon_social": "CLIENTE B LIMPIO SINTETICO E.I.R.L.",
+  "ruc": "20610001018",
+  "domicilio_fiscal": "Calle Sintetica B 20, Arequipa",
+  "direccion_documentos": "Calle Sintetica B 22, Arequipa"
+ },
+ "administrador": {
+  "usuario": "admin.b",
+  "nombre": "Admin Cliente B"
+ },
+ "almacenes": [
+  {
+   "codigo": "CD-AQP",
+   "nombre": "Centro de Distribucion Arequipa",
+   "direccion": "Parque Industrial 12",
+   "ubigeo": "040101",
+   "rol_operativo": "PRINCIPAL"
+  },
+  {
+   "codigo": "SEG-01",
+   "nombre": "Seguridad Arequipa",
+   "direccion": "Parque Industrial 14",
+   "ubigeo": "040101",
+   "rol_operativo": "EPP"
+  }
+ ],
+ "proyectos": [
+  {
+   "nombre": "Montaje Cerro Verde",
+   "direccion": "Km 30 Via Yura",
+   "ubigeo": "040101"
+  }
+ ],
+ "areas_requerimiento": [
+  {
+   "codigo": "LOGISTICA",
+   "nombre": "Logística",
+   "almacenes": [
+    "CD-AQP"
+   ],
+   "catalogo": "TODOS_ACTIVOS"
+  },
+  {
+   "codigo": "SEGURIDAD",
+   "nombre": "Seguridad",
+   "almacenes": [
+    "SEG-01"
+   ],
+   "catalogo": "RESTRINGIDO"
+  }
+ ],
+ "modulos": [
+  "gre"
+ ]
+}
