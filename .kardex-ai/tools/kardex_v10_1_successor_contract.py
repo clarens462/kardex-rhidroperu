@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]; TOOLS = ROOT / '.kardex-ai/tools'; S
 ID = 'KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1'; BASE = '0223e2eb08b0c74cdeac6d50af398234ec94fbf5'; ZONAS = ('backend/app', 'backend/scripts', 'backend/migrations', 'frontend/src', 'deploy')
 sys.path.insert(0, str(TOOLS))
 sha = lambda b: hashlib.sha256(b).hexdigest()
-GE, GI, SE, DE, PS, SY, UI, UL, AS = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx'
+GE, GI, SE, DE, PS, SY, UI, UL, AS, CI = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx', 'backend/app/services/cierre_inventario.py'
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -29,8 +29,16 @@ def comprobar(s, leer, cambiados, previo):
     g = json.loads(leer(GATE)); exige(g.get('version') == 'AUTHORIZATION_GATE_V6' and 'V10' not in json.dumps(g), 'GATE_ACTIVO_CAMBIADO')
     ge, gi, se = tx(GE), tx(GI), tx(SE)
     exige('DESPACHO_REAL_AUTORIZADO = False' in ge and 'equivale_a_cdr=False' in ge, 'DESPACHO_O_CDR_ABIERTO')
-    exige("return modo_salida() == 'GRE_EXTERNA_ENSAYO' and instancia_sintetica(db)" in ge and 'if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):' in ge and 'ensayo = ensayo_habilitado(db)' in ge and 'externa = comprobar_para_salida(db, usuario, datos.gre_externa_id, datos)' in se, 'ENSAYO_SIN_GUARDIAN')
-    exige("recibo.get('datos') != 'SINTETICOS'" in gi and 'system_identifier' in gi and 'current_database()' in gi and "list(organizaciones) == [recibo.get('organizacion')]" in gi and "KARDEX_ENSAYO_RECIBO" in gi, 'GUARDIAN_DEBILITADO')
+    exige("return modo_salida() == 'GRE_EXTERNA_ENSAYO' and ensayo_salida_habilitado(db)" in ge and 'if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):' in ge and 'ensayo = ensayo_habilitado(db)' in ge and 'externa = comprobar_para_salida(db, usuario, datos.gre_externa_id, datos)' in se, 'ENSAYO_SIN_GUARDIAN')
+    exige("recibo.get('datos') != 'SINTETICOS' or recibo.get('desechable') is not True" in gi and "cluster != recibo.get('system_identifier')" in gi and "base != recibo.get('database')" in gi and "organizaciones != [recibo.get('organizacion')]" in gi and 'hmac.compare_digest(firmar(recibo, clave)' in gi and "KARDEX_ENSAYO_RECIBO" in gi, 'GUARDIAN_DEBILITADO')
+    exige("return os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') == '1' and instancia_sintetica(db)" in gi, 'HABILITACION_SIN_RECIBO')
+    # Vías antiguas: nada lee la variable por su cuenta y toda salida de ensayo pasa por el guardián, también la cola.
+    exige("KARDEX_GRE_ENSAYO_SALIDA" not in se and 'return ensayo_salida_habilitado(db)' in se and 'if _ensayo_autorizado(db):' in se and se.count('_ensayo_autorizado(db)') == 3, 'VIA_ANTIGUA_SIN_GUARDIAN')
+    exige('exigir_ensayo_en_cola(db, pendiente.id, pendiente.usuario_id)' in tx(CI) and tx(CI).index('exigir_ensayo_en_cola(db, pendiente.id') < tx(CI).index('completar_pendiente(db, pendiente.id, respuesta)'), 'COLA_SIN_GUARDIAN')
+    exige("not operacion.modo_documental.endswith('_ENSAYO')" in se, 'COLA_NO_DISTINGUE_ENSAYO')
+    exige('EXCEPCIONES_VALIDADAS = frozenset()' in se, 'EXCEPCION_REAL_ABIERTA')
+    exige("guia.estado == 'ACEPTADA':\n        exigir_cdr_confiable(db, guia)" in se, 'ACEPTADA_SIN_CDR')
+    exige('auditar_rechazo(db, usuario.id' in se and 'auditar_rechazo(db, usuario.id' in ge and "'RECHAZAR_SALIDA_ENSAYO'" in gi, 'RECHAZO_SIN_AUDITAR')
     exige('request' not in gi.lower(), 'GUARDIAN_LEE_EL_NAVEGADOR')
     exige("fila.registrado_por_id == actor.id" in ge, 'AUTOVERIFICACION_ABIERTA')
     exige("fila.movimiento_id is not None or db.scalar(select(EntregaOperacion.id)" in ge, 'GRE_REUTILIZABLE')
@@ -57,11 +65,13 @@ def controles(s, previo):
         def f(p):
             b = leer(p)
             if p != ruta: return b
-            assert viejo in b, 'MUTACION_SIN_ANCLA: ' + viejo.decode(); return b.replace(viejo, nuevo, 1)
+            if viejo not in b: raise RuntimeError('MUTACION_SIN_ANCLA: ' + viejo.decode())
+            return b.replace(viejo, nuevo, 1)
         return f
     # En cada mutación el archivo sale de la lista de hashes: se comprueba que el invariante específico la detecta por sí solo.
     casos = dict(despacho_real_abierto=(GE, b'DESPACHO_REAL_AUTORIZADO = False', b'DESPACHO_REAL_AUTORIZADO = True'), se_presenta_como_cdr=(GE, b'equivale_a_cdr=False', b'equivale_a_cdr=True'), ensayo_solo_con_variables=(GE, b" and instancia_sintetica(db)", b''), comprobacion_sin_guardian=(GE, b'if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):', b'if False:'), lista_sin_guardian_servidor=(GE, b'ensayo = ensayo_habilitado(db)', b'ensayo = True'),
-                 guardian_sin_datos_sinteticos=(GI, b"recibo.get('datos') != 'SINTETICOS'", b"recibo.get('datos') == 'x'"), guardian_sin_organizacion=(GI, b"list(organizaciones) == [recibo.get('organizacion')]", b'True'), guardian_lee_navegador=(GI, b'import json', b'import json, request'),
+                 guardian_sin_datos_sinteticos=(GI, b"recibo.get('datos') != 'SINTETICOS'", b"recibo.get('datos') == 'x'"), guardian_sin_desechable=(GI, b"recibo.get('desechable') is not True", b'False'), guardian_sin_organizacion=(GI, b"organizaciones != [recibo.get('organizacion')]", b'False'), guardian_sin_cluster=(GI, b"cluster != recibo.get('system_identifier')", b'False'), guardian_sin_base=(GI, b"base != recibo.get('database')", b'False'), guardian_sin_firma=(GI, b'hmac.compare_digest(firmar(recibo, clave)', b'True or (firmar(recibo, clave)'), habilitacion_solo_variable=(GI, b" and instancia_sintetica(db)", b''),
+                 via_antigua_lee_variable=(SE, b'return ensayo_salida_habilitado(db)', b"return os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') == '1'"), guia_sin_guardian=(SE, b'return ensayo_salida_habilitado(db)', b'return True'), cola_sin_guardian=(CI, b'exigir_ensayo_en_cola(db, pendiente.id, pendiente.usuario_id)', b'pass'), cola_trata_todo_como_real=(SE, b"not operacion.modo_documental.endswith('_ENSAYO')", b'True'), excepcion_real_abierta=(SE, b'EXCEPCIONES_VALIDADAS = frozenset()', b"EXCEPCIONES_VALIDADAS = frozenset({'SIN_TRASLADO_EXTERNO'})"), rechazo_sin_auditar=(GI, b"'RECHAZAR_SALIDA_ENSAYO'", b"'OTRA'"), guardian_lee_navegador=(GI, b'import json', b'import json, request'),
                  autoverificacion=(GE, b'fila.registrado_por_id == actor.id', b'False'), gre_reutilizable=(GE, b'fila.movimiento_id is not None or db.scalar(select(EntregaOperacion.id)', b'False and db.scalar(select(EntregaOperacion.id)'), ui_oculta_cdr=(UI, b'no equivale a una CDR', b'equivale a una CDR'), ui_sin_ensayo=(UI, b'Salida de ensayo', b'Salida'), lista_sin_guardian=(UL, b'g.salida_ensayo_disponible', b'true'),
                  consulta_recibe_stock=(SY, b"rol IN ('ADMIN','ALMACEN','HSE')", b"rol IN ('ADMIN','ALMACEN','HSE','CONSULTA')"), menu_sigue_el_rol=(AS, b"path === '/almacen/stock' && lecturaStock === false ? false", b"false ? false"), mensaje_historico_perdido=(PS, b"'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'", b"'Otro'"))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))

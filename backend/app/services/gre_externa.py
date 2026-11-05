@@ -18,7 +18,7 @@ from app.models.gre_externa import GreExterna
 from app.models.proyecto import Proyecto
 from app.services.auditoria import registrar_auditoria
 from app.services.cotizacion import _detectar_archivo
-from app.services.instancia_ensayo import instancia_sintetica
+from app.services.instancia_ensayo import auditar_rechazo, ensayo_salida_habilitado
 from app.services.proyecto_scope import contexto_operativo_verificado, modulo_contratado
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -39,7 +39,7 @@ def modo_salida():
 
 def ensayo_habilitado(db):
     """Las variables no bastan: el ensayo solo corre en una instancia sintética comprobada por el servidor."""
-    return modo_salida() == 'GRE_EXTERNA_ENSAYO' and instancia_sintetica(db)
+    return modo_salida() == 'GRE_EXTERNA_ENSAYO' and ensayo_salida_habilitado(db)
 
 
 def _actor(db, usuario, permiso):
@@ -194,8 +194,10 @@ def comprobar_para_salida(db, usuario, id_, datos):
     """Con la fila bloqueada. Devuelve la GRE solo si todo cuadra; la protección contra doble salida es su movimiento_id único."""
     _exigir_sin_gre_integrada(db, usuario)
     if modo_salida() is None:
+        auditar_rechazo(db, usuario.id, f'gre_externa={id_}')
         raise HTTPException(409, PENDIENTE_AUTORIZACION)
     if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):
+        auditar_rechazo(db, usuario.id, f'gre_externa={id_}')
         raise HTTPException(409, PENDIENTE_AUTORIZACION)
     fila = _fila(db, usuario, id_, bloquear=True)
     if fila.estado != 'VERIFICADA_MANUAL':

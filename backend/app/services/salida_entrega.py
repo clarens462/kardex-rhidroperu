@@ -18,6 +18,7 @@ from app.schemas.entrega import EntregaRespuesta
 from app.schemas.inventario_fisico import OperacionPendienteInventarioRespuesta
 from app.services.auditoria import registrar_auditoria
 from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
+from app.services.instancia_ensayo import auditar_rechazo, ensayo_salida_habilitado
 
 ENVIO_RETENIBLE = ('PREPARADA', 'PENDIENTE_ENVIO')
 # Motivos sin GRE aprobados por el responsable tributario. Ninguno todavía: fuera de ensayo se rechazan todos.
@@ -30,9 +31,9 @@ def legado_permitido() -> bool:
     return os.environ.get('KARDEX_ENTREGA_LEGADO') == '1'
 
 
-def _ensayo_autorizado() -> bool:
-    # Solo en un entorno de ensayo. Sin esta variable, una GRE necesita aceptación con CDR confiable.
-    return os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') == '1'
+def _ensayo_autorizado(db) -> bool:
+    # Solo en una instancia sintética comprobada. Fuera de ella, una GRE necesita aceptación con CDR confiable.
+    return ensayo_salida_habilitado(db)
 
 
 def _cantidad(valor) -> str:
@@ -73,7 +74,7 @@ def repetir_tras_conflicto(db, datos, usuario):
     return _repetir(operacion, hash_operacion(datos))
 
 
-def _comprobar_guia(db, guia, datos):
+def _comprobar_guia(db, guia, datos, usuario):
     from app.services.gre import exigir_cdr_confiable
     _exigir_sin_revision_historica(db, guia)
     if guia.movimiento_id is not None or guia.operacion_pendiente_id is not None:
@@ -86,16 +87,19 @@ def _comprobar_guia(db, guia, datos):
     if guia.estado == 'ACEPTADA':
         exigir_cdr_confiable(db, guia)
         return 'GRE'
-    if guia.estado in ('VALIDADA', 'CORRELATIVO_RESERVADO') and _ensayo_autorizado():
-        return 'GRE_ENSAYO'
+    if guia.estado in ('VALIDADA', 'CORRELATIVO_RESERVADO'):
+        if _ensayo_autorizado(db):
+            return 'GRE_ENSAYO'
+        auditar_rechazo(db, usuario.id, f'guia={guia.id}')
     raise HTTPException(409, f'La GRE está en estado {guia.estado} y aún no autoriza la salida. No salió stock.')
 
 
-def _modo_excepcion(codigo):
+def _modo_excepcion(db, codigo, usuario):
     if codigo in EXCEPCIONES_VALIDADAS:
         return 'EXCEPCION'
-    if _ensayo_autorizado():
+    if _ensayo_autorizado(db):
         return 'EXCEPCION_ENSAYO'
+    auditar_rechazo(db, usuario.id, f'excepcion={codigo}')
     raise HTTPException(409, 'Este motivo de salida sin GRE está pendiente de validación tributaria. No salió stock.')
 
 
@@ -125,7 +129,7 @@ def registrar_salida(db, datos, usuario):
         from app.services.gre_externa import modo_salida
         externa = comprobar_para_salida(db, usuario, datos.gre_externa_id, datos); modo = modo_salida()
     else:
-        modo = _comprobar_guia(db, guia, datos) if guia else _modo_excepcion(excepcion.codigo)
+        modo = _comprobar_guia(db, guia, datos, usuario) if guia else _modo_excepcion(db, excepcion.codigo, usuario)
     operacion = EntregaOperacion(tenant_id=usuario.tenant_id, clave_idempotencia=datos.clave_idempotencia, hash_operacion=huella, modo_documental=modo,
                                  guia_id=guia.id if guia else None, gre_externa_id=externa.id if externa else None, excepcion_codigo=excepcion.codigo if excepcion else None,
                                  excepcion_motivo=excepcion.motivo.strip() if excepcion else None, usuario_id=usuario.id, respuesta={})
@@ -151,6 +155,18 @@ def registrar_salida(db, datos, usuario):
     detalle += f'; guia={guia.id}' if guia else f'; gre_externa={externa.id}' if externa else f'; excepcion={excepcion.codigo}; motivo={excepcion.motivo.strip()}'
     registrar_auditoria(db=db, usuario_id=usuario.id, accion='CONFIRMAR_SALIDA_FISICA', entidad='MOVIMIENTO', entidad_id=respuesta.movimiento_id, detalle=detalle)
     return respuesta
+
+
+def exigir_ensayo_en_cola(db, pendiente_id, usuario_id):
+    """Antes de aplicar una salida en cola: la que entró como ensayo solo descuenta si la instancia sigue comprobada. Una copia restaurada no la aplica."""
+    from app.services.gre_externa import ensayo_habilitado
+    operacion = db.scalar(select(EntregaOperacion).where(EntregaOperacion.operacion_pendiente_id == pendiente_id))
+    if operacion is None or not operacion.modo_documental.endswith('_ENSAYO'):
+        return
+    habilitado = ensayo_habilitado(db) if operacion.modo_documental == 'GRE_EXTERNA_ENSAYO' else ensayo_salida_habilitado(db)
+    if not habilitado:
+        auditar_rechazo(db, usuario_id, f'cola={pendiente_id}')
+        raise HTTPException(409, 'Hay una salida de ensayo en cola que este entorno no puede aplicar. No salió stock ni se cerró el inventario.')
 
 
 def completar_pendiente(db, pendiente_id, respuesta):

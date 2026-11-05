@@ -8,19 +8,21 @@ Entregas V2 permite elegir una GRE `VERIFICADA_MANUAL`. La GRE trae proyecto, fe
 
 ## Quién habilita el ensayo
 
-Solo el servidor, y con tres condiciones a la vez:
+Un solo guardián, `backend/app/services/instancia_ensayo.py`, para **todas** las vías que mueven stock en ensayo: excepción, GRE sintética, GRE externa y salida en cola al cerrar inventario. Se evalúa en backend, justo antes de operar. Exige a la vez:
 
-1. `KARDEX_GRE_ENSAYO_SALIDA=1` y `KARDEX_GRE_EXTERNA_ENSAYO=1`.
-2. `KARDEX_ENSAYO_RECIBO`: archivo local con `datos=SINTETICOS`.
-3. El recibo coincide con el `system_identifier` del clúster, la base y la **única** organización conectadas.
+1. `KARDEX_GRE_ENSAYO_SALIDA=1` (la GRE externa, además, `KARDEX_GRE_EXTERNA_ENSAYO=1`).
+2. `KARDEX_ENSAYO_RECIBO`: recibo local firmado con el `JWT_SECRET_KEY` de esa instalación, con `datos=SINTETICOS` y `desechable=true`.
+3. El recibo coincide con `system_identifier`, base y **única** organización, leídos de la conexión del servidor.
 
-Falla cerrado. Una copia restaurada cambia de clúster; un clon con otra organización no coincide. El navegador no interviene: `salida_ensayo_disponible` es solo informativo y el servidor vuelve a comprobar al confirmar.
+Falla cerrado. Cada rechazo se audita como `RECHAZAR_SALIDA_ENSAYO` en transacción propia, con su causa; la respuesta no revela la causa. El navegador no interviene. Crear un recibo: `backend/scripts/recibo_ensayo.py`.
 
-`DESPACHO_REAL_AUTORIZADO` sigue en `False`.
+Un recibo solo habilita modos rotulados de ensayo: no sustituye una CDR ni autoriza despachos. `DESPACHO_REAL_AUTORIZADO` sigue en `False` y `EXCEPCIONES_VALIDADAS` vacío.
 
-**Límite:** el recibo protege contra errores, no contra un operador con acceso al servidor que lo falsifique a propósito para una base sintética.
+**Consecuencia para suites:** cualquier ejecutor que use la variable debe pasar `KARDEX_ENSAYO_RECIBO`. Una base de pruebas con dos organizaciones cierra el ensayo por diseño.
 
-**Fuera de este cambio:** `KARDEX_GRE_ENSAYO_SALIDA` sola sigue habilitando las rutas de ensayo anteriores (excepción y GRE sintética), sin recibo. No debe definirse en una instalación con datos reales.
+**Límite:** quien tenga el secreto del servidor y acceso a él puede firmar un recibo falso. El guardián evita accidentes, no a un operador malicioso.
+
+**Fuera de este cambio:** `KARDEX_ENTREGA_LEGADO=1` abre la entrega con documento propio. No es una vía de ensayo y no pasa por el guardián.
 
 ## CONSULTA
 
@@ -45,10 +47,13 @@ Scripts en `.kardex-ai/tools/v10_1_ensayo/`. Rutas fijas a la instancia desechab
 | `verificar_salida_ui_v10.py` | Navegador, 1440 y 375 |
 | `previo_piloto_v10.py` | Metadatos e integridad del respaldo, sin restaurar |
 | `ensayo_piloto_v10.py` | Cadena V10 sobre copia del respaldo del piloto. Solo imprime estados y conteos; elimina clúster, copia y logs |
+| `aceptacion_ensayo_v10.py` | Matriz de cierre de vías sobre copias desechables, incluido un clon en otro clúster |
+| `preparar_regresion_v10.py`, `correr_regresion_v10.sh`, `caso14_v10.py` | Regresiones históricas bajo el nuevo contrato, sobre copias de los ejecutores |
 
 **No revertir con downgrade.** El procedimiento es restaurar copia.
 
 ## Pendiente
 
+- Defecto previo: `validar_integridad_kardex` suma consumos FIFO de movimientos anulados, y `anular_entrega` los conserva. Tras una anulación, `/api/integridad` informa `SALDO_LOTE_FIFO` y ningún inventario físico puede cerrarse.
 - Inconsistencia visual: solo Entregas usa V2. Registrada como trabajo pendiente, sin rediseño.
 - Decisión tributaria antes de cualquier despacho real.

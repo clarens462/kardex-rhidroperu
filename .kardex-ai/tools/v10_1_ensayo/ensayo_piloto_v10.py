@@ -1,6 +1,6 @@
 """Ensayo de la cadena V10 sobre una COPIA del respaldo del piloto, autorizado por el propietario. Sin conexión a la base viva; la carpeta secrets del respaldo no se lee ni se copia.
 Clúster desechable 55512 con credenciales nuevas. Toda la salida y la evidencia son estados, conteos y nombres técnicos: ningún valor de fila, y los errores se reducen a su clase. El clúster, la copia y sus logs se eliminan al terminar.
-Sin ensayo de salidas: el servidor arranca sin habilitación y sin recibo. Resultado: evidencia/ENSAYO_PILOTO.json"""
+Sin ensayo de salidas: el servidor arranca con las variables de ensayo activadas a propósito y sin recibo, y debe rechazar. Resultado: evidencia/ENSAYO_PILOTO.json"""
 import hashlib, json, re, secrets, shutil, subprocess, sys, time, urllib.error, urllib.request, uuid, zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -125,9 +125,9 @@ try:
     if 'documentos_compra' in cols and 'ruta_relativa' in cols['documentos_compra']:
         docs = [x for x in q("SELECT string_agg(ruta_relativa,chr(10)) FROM documentos_compra").splitlines() if x]; I['documentos']['documentos_compra'] = len(docs); I['documentos']['documentos_compra_con_archivo'] = sum(existe(x) for x in docs); lista = lista + docs
     print(json.dumps(I['documentos']), flush=True); ok('C_documentos_recuperables', sum(existe(x) for x in lista) == len(lista), (len(lista), sum(existe(x) for x in lista)))
-    # Aplicación sobre el clon: solo lectura de estados; sin habilitación de ensayo ni recibo; ninguna salida posible.
+    # Aplicación sobre el clon: solo estados. Variables de ensayo activadas como por accidente, sin recibo: ninguna salida posible.
     jwt = secrets.token_urlsafe(48)
-    api = subprocess.Popen([PY, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', str(PAPI), '--log-level', 'critical'], cwd=str(BACK), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000 | 0x00000200, env=base_env(DATABASE_URL=f'postgresql+psycopg://kardex_app:{app}@127.0.0.1:{P}/{DB}', JWT_SECRET_KEY=jwt, KARDEX_STORAGE_ROOT=str(base_st), KARDEX_SECRETOS_DIR=str(ZONA / 'secretos'), KARDEX_GRE_PREPARACION_DIR=str(ZONA / 'gre'), KARDEX_ENTREGA_LEGADO='0'))
+    api = subprocess.Popen([PY, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', str(PAPI), '--log-level', 'critical'], cwd=str(BACK), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000 | 0x00000200, env=base_env(DATABASE_URL=f'postgresql+psycopg://kardex_app:{app}@127.0.0.1:{P}/{DB}', JWT_SECRET_KEY=jwt, KARDEX_STORAGE_ROOT=str(base_st), KARDEX_SECRETOS_DIR=str(ZONA / 'secretos'), KARDEX_GRE_PREPARACION_DIR=str(ZONA / 'gre'), KARDEX_ENTREGA_LEGADO='0', KARDEX_GRE_ENSAYO_SALIDA='1', KARDEX_GRE_EXTERNA_ENSAYO='1'))
     for _ in range(360):
         if abierto(PAPI): break
         time.sleep(.5)
@@ -140,7 +140,7 @@ try:
     a = req('POST', '/api/entregas?ensayo=1', dict(cuerpo, excepcion_gre=dict(codigo='SIN_TRASLADO_EXTERNO', motivo='Intento en clon, debe rechazarse')), tk); b = req('POST', '/api/entregas?ensayo=1', dict(cuerpo, clave_idempotencia=str(uuid.uuid4()), gre_externa_id=1), tk)
     ok('F2_clon_rechaza_salida_con_excepcion', a in (403, 409), a); ok('F3_clon_rechaza_salida_con_gre_externa', b in (403, 404, 409), b); ok('F4_clon_sin_movimientos_nuevos', ant == (q('SELECT count(*) FROM movimientos'), q('SELECT coalesce(sum(cantidad),0) FROM stock_almacen'), q('SELECT count(*) FROM entrega_operaciones')))
     # Guardián directo: con las variables de ensayo puestas y un recibo que copie la identidad de este clon, la organización real no coincide con uno sintético honesto.
-    rec = ZONA / 'recibo_falso.json'; rec.write_text(json.dumps(dict(datos='SINTETICOS', system_identifier=ident, database=DB, organizacion='HIDRO_DEMO_V10')), encoding='utf-8'); prog = "import os; from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom app.services.gre_externa import ensayo_habilitado\nE=create_engine(os.environ['DATABASE_URL'])\nwith Session(E) as d: print(ensayo_habilitado(d))\nE.dispose()"
+    sys.path.insert(0, str(BACK)); from app.services.instancia_ensayo import firmar; falso = dict(datos='SINTETICOS', desechable=True, system_identifier=ident, database=DB, organizacion='HIDRO_DEMO_V10'); falso['firma'] = firmar(falso, jwt); rec = ZONA / 'recibo_falso.json'; rec.write_text(json.dumps(falso), encoding='utf-8'); prog = "import os; from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom app.services.gre_externa import ensayo_habilitado\nE=create_engine(os.environ['DATABASE_URL'])\nwith Session(E) as d: print(ensayo_habilitado(d))\nE.dispose()"
     for nombre, x in (('sin_recibo', {}), ('recibo_con_identidad_copiada', dict(KARDEX_ENSAYO_RECIBO=str(rec)))):
         s = subprocess.run([PY, '-c', prog], cwd=str(BACK), env=base_env(DATABASE_URL=f'postgresql+psycopg://kardex_app:{app}@127.0.0.1:{P}/{DB}', JWT_SECRET_KEY=jwt, KARDEX_GRE_ENSAYO_SALIDA='1', KARDEX_GRE_EXTERNA_ENSAYO='1', **x), capture_output=True, text=True, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=120); ok(f'F5_guardian_{nombre}', s.stdout.strip().endswith('False'), limpio(s.stderr))
     ok('Z1_respaldo_original_intacto', all(sha(ORIGEN / n) == h for n, h in inicio.items()))

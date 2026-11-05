@@ -16,17 +16,29 @@
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
   },
+  "backend/app/services/cierre_inventario.py": {
+   "sha256": "aab4de19e8cb2585cb0671edc64f4c17712141c960fcd0bd4d6887af84fcf5a0",
+   "sha256_base": "bf779a14fe88b655d875e38940b24d9d9564653789afad31ea91a9e711ebc6d1"
+  },
   "backend/app/services/gre_externa.py": {
-   "sha256": "e21397c6a4f05d96f3d5a1d91bb434bc822b49d3854261ae92bcfe06e0f8e599",
+   "sha256": "704d202b7029a4857f8c0dd6a051edbd372c91f22426bcc76e7c2e8170f232fb",
    "sha256_base": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33"
   },
   "backend/app/services/instancia_ensayo.py": {
-   "sha256": "ca42d542e61d4d5eb1b4142693c10748e2fb76a6b9e0f37928ca85603a42bb2f",
+   "sha256": "a292685d93ef208c6c752e6a70d17fcd4a0eb71242b0d77aeb0c0e79914a290d",
    "sha256_base": null
   },
   "backend/app/services/proyecto_scope.py": {
    "sha256": "25a0de88283a6344d566c75ce4533f9d83308dfdecc4f1b856674470161b0b61",
    "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
+  },
+  "backend/app/services/salida_entrega.py": {
+   "sha256": "cb929370eaa9571143c04cfdf0b5046fa48dc8e1caf9f82eee73120b6d6bb687",
+   "sha256_base": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae"
+  },
+  "backend/scripts/recibo_ensayo.py": {
+   "sha256": "c05f7dce29c0c0e10a32bee7b038b447b974bff9679ddc2400cde6e7fcc60f47",
+   "sha256_base": null
   },
   "frontend/src/api/entregas.ts": {
    "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",

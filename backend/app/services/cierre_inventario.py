@@ -597,6 +597,9 @@ def _aplicar_operacion_pendiente(
                 pendiente.payload
             )
 
+            from app.services.salida_entrega import exigir_ensayo_en_cola
+            exigir_ensayo_en_cola(db, pendiente.id, pendiente.usuario_id)
+
             respuesta = registrar_entrega(
                 db=db,
                 datos=datos,
