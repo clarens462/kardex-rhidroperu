@@ -1,10 +1,14 @@
 from fastapi import (
+    Response,
     APIRouter,
     Depends,
     HTTPException,
 )
 from sqlalchemy.orm import Session
 
+from sqlalchemy.exc import IntegrityError
+
+from app.services import salida_entrega
 from app.core.dependencies import requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
@@ -101,6 +105,7 @@ def simular_entrega(
 )
 def crear_entrega(
     datos: EntregaCrear,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
         requerir_permiso('movimientos.entregas.crear')
@@ -126,6 +131,16 @@ def crear_entrega(
     """
 
     try:
+        if datos.numero_documento is None:
+            resultado = salida_entrega.registrar_salida(db, datos, usuario)
+            db.commit()
+            if getattr(resultado, 'repetida', False):
+                response.status_code = 200
+            return resultado
+
+        if not salida_entrega.legado_permitido():
+            raise HTTPException(status_code=422, detail='Las entregas ya no llevan guía interna.')
+
         pendiente = intentar_encolar_entrega(
             db=db,
             datos=datos,
@@ -148,6 +163,13 @@ def crear_entrega(
 
     except HTTPException:
         db.rollback()
+        raise
+
+    except IntegrityError as error:
+        db.rollback()
+        if datos.clave_idempotencia and 'uq_entrega_operaciones_clave' in str(error):
+            response.status_code = 200
+            return salida_entrega.repetir_tras_conflicto(db, datos, usuario)
         raise
 
     except Exception:

@@ -212,7 +212,7 @@ def _normalizar_imagen(contenido: bytes) -> bytes:
         if not result or len(result) > MAX_UPLOAD:
             raise ValueError('Archivo procesado demasiado grande')
         return result
-    except (ValueError, OSError, Image.DecompressionBombError, Image.DecompressionBombWarning, UnidentifiedImageError) as exc:
+    except (ValueError, OSError, SyntaxError, Image.DecompressionBombError, Image.DecompressionBombWarning, UnidentifiedImageError) as exc:
         raise HTTPException(422, 'El logotipo debe ser una imagen PNG, JPG o WebP válida, de hasta 2 MB.') from exc
 
 

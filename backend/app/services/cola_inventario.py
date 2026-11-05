@@ -20,16 +20,13 @@ from app.schemas.entrega import EntregaCrear
 from app.schemas.inventario_fisico import (
     OperacionPendienteInventarioRespuesta,
 )
-from app.services.compra import (
-    ALMACENES_COMPRA_VALIDOS,
-    ALMACENES_POR_ROL,
-)
 from app.services.inventario_fisico import (
     buscar_inventario_activo_por_almacen,
     encolar_operacion_pendiente,
 )
 from app.schemas.entrega_epp import EntregaEPPCrear
 from app.services.proyecto_scope import contexto_operativo_verificado
+from app.services.almacen_operativo import ROLES_POR_ROL_USUARIO, ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 def _bloquear_almacen(
@@ -68,16 +65,16 @@ def _bloquear_almacen(
 
 
 def _validar_permiso_compra(
+    db: Session,
     codigo: str,
     rol: str,
 ) -> None:
     codigo_normalizado = codigo.strip().upper()
     rol_normalizado = rol.strip().upper()
 
-    if (
-        codigo_normalizado
-        not in ALMACENES_COMPRA_VALIDOS
-    ):
+    rol_destino = rol_de_codigo(db, codigo_normalizado)
+
+    if rol_destino is None:
         raise HTTPException(
             status_code=400,
             detail=(
@@ -88,12 +85,12 @@ def _validar_permiso_compra(
     if rol_normalizado == "ADMIN":
         return
 
-    permitidos = ALMACENES_POR_ROL.get(
+    permitidos = ROLES_POR_ROL_USUARIO.get(
         rol_normalizado,
         set(),
     )
 
-    if codigo_normalizado not in permitidos:
+    if rol_destino not in permitidos:
         raise HTTPException(
             status_code=403,
             detail=(
@@ -391,9 +388,10 @@ def intentar_encolar_compra(
     | None
 ):
     contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='compras.crear')
-    codigo = datos.almacen_codigo.strip().upper()
+    codigo = (datos.almacen_codigo or codigo_rol(db, "PRINCIPAL")).strip().upper()
 
     _validar_permiso_compra(
+        db,
         codigo,
         usuario_rol,
     )
@@ -494,7 +492,7 @@ def intentar_encolar_entrega(
     contexto_operativo_verificado(db, usuario_id,permiso_codigo='movimientos.entregas.crear')
     almacen = _bloquear_almacen(
         db,
-        "ALM-001",
+        codigo_rol(db, "PRINCIPAL"),
     )
 
     inventario = (
@@ -526,11 +524,11 @@ def intentar_encolar_entrega(
     )
 
     tipo_documento = (
-        datos.tipo_documento.strip()
+        (datos.tipo_documento or "").strip() or None
     )
 
     numero_documento = (
-        datos.numero_documento.strip()
+        (datos.numero_documento or "").strip() or None
     )
 
     _validar_documento_confirmado(
@@ -584,7 +582,7 @@ def intentar_encolar_devolucion(
     contexto_operativo_verificado(db, usuario_id,permiso_codigo='devoluciones.crear')
     almacen = _bloquear_almacen(
         db,
-        "ALM-001",
+        codigo_rol(db, "PRINCIPAL"),
     )
 
     inventario = (
@@ -708,7 +706,7 @@ def intentar_encolar_entrega_epp(
 
     almacen = _bloquear_almacen(
         db,
-        "HSE-EPP",
+        codigo_rol(db, "EPP"),
     )
 
     inventario = (
@@ -998,16 +996,18 @@ def intentar_encolar_reposicion_hse(
     )
 
     almacen_por_tipo = {
-        "BOTIQUIN": "HSE-BOT",
-        "KIT_ANTIDERRAME": "HSE-KIT",
+        "BOTIQUIN": "BOTIQUIN",
+        "KIT_ANTIDERRAME": "KIT",
     }
 
-    almacen_codigo = almacen_por_tipo.get(
+    rol_inventario = almacen_por_tipo.get(
         estado.activo_tipo
     )
 
-    if almacen_codigo is None:
+    if rol_inventario is None:
         return None
+
+    almacen_codigo = codigo_rol(db, rol_inventario)
 
     almacen = db.scalar(
         select(Almacen)
@@ -1019,11 +1019,8 @@ def intentar_encolar_reposicion_hse(
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
-            detail=(
-                f"No existe el almacen "
-                f"{almacen_codigo}."
-            ),
+            status_code=409,
+            detail=f"La empresa no tiene configurado el almacén {almacen_codigo}. Asígnalo en Maestros > Almacenes antes de continuar.",
         )
 
     if not almacen.activo:

@@ -46,6 +46,7 @@ from app.schemas.entrega_epp import EntregaEPPCrear
 from app.services.entrega_epp import registrar_entrega_epp
 from app.schemas.reposicion_hse import ReposicionHSECrear
 from app.services.reposicion_hse import registrar_reposicion_hse
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 def _ahora() -> datetime:
@@ -113,13 +114,13 @@ def _validar_permiso(
 
     if (
         rol == "ALMACEN"
-        and codigo == "ALM-001"
+        and rol_almacen(almacen) == "PRINCIPAL"
     ):
         return
 
     if (
         rol == "HSE"
-        and codigo.startswith("HSE-")
+        and rol_almacen(almacen) in ROLES_HSE
     ):
         return
 
@@ -318,21 +319,13 @@ def _aplicar_ajustes(
     datos: InventarioCerrarCrear,
     usuario_id: int,
 ) -> tuple[int | None, int | None]:
-    # Los servicios actuales de ajuste trabajan
-    # sobre ALM-001. Se protege explicitamente
-    # hasta generalizar esos servicios para HSE.
-    if almacen.codigo not in {
-        "ALM-001",
-        "HSE-EPP",
-        "HSE-BOT",
-        "HSE-KIT",
-    }:
+    # Solo almacenes con una funcion asignada admiten el cierre con ajustes.
+    if rol_almacen(almacen) is None:
         raise HTTPException(
             status_code=409,
             detail=(
-                "El cierre automatico con ajustes "
-                "esta habilitado para ALM-001, "
-                "HSE-EPP, HSE-BOT y HSE-KIT."
+                "El cierre automatico con ajustes esta habilitado para "
+                "almacenes con una funcion asignada en Maestros > Almacenes."
             ),
         )
 
@@ -493,11 +486,11 @@ def _aplicar_operacion_pendiente(
     if pendiente.tipo=='REPOSICION_HSE':
         from app.services.reposicion_hse import _obtener_contexto, ALMACEN_POR_TIPO_ACTIVO
         _, _, activo, _ = _obtener_contexto(db,datos.inspeccion_detalle_id,actor=actor)
-        if ALMACEN_POR_TIPO_ACTIVO.get(activo.tipo)!=almacen.codigo:
+        if ALMACEN_POR_TIPO_ACTIVO.get(activo.tipo)!=rol_almacen(almacen):
             raise HTTPException(status_code=409,detail='Almacen del mensaje HSE invalido.')
-    expected_warehouse = (datos.almacen_codigo.strip().upper() if pendiente.tipo=='COMPRA'
-        else 'HSE-EPP' if pendiente.tipo=='ENTREGA_EPP'
-        else 'ALM-001' if pendiente.tipo in {'ENTREGA','DEVOLUCION'} else None)
+    expected_warehouse = ((datos.almacen_codigo or codigo_rol(db,'PRINCIPAL')).strip().upper() if pendiente.tipo=='COMPRA'
+        else codigo_rol(db,'EPP') if pendiente.tipo=='ENTREGA_EPP'
+        else codigo_rol(db,'PRINCIPAL') if pendiente.tipo in {'ENTREGA','DEVOLUCION'} else None)
     if expected_warehouse is not None and expected_warehouse!=almacen.codigo:
         raise HTTPException(status_code=409,detail='Almacen del mensaje pendiente invalido.')
     for field in ('proveedor_id','proyecto_id'):
@@ -609,6 +602,8 @@ def _aplicar_operacion_pendiente(
                 datos=datos,
                 usuario_id=pendiente.usuario_id,
             )
+            from app.services.salida_entrega import completar_pendiente
+            completar_pendiente(db, pendiente.id, respuesta)
 
         elif pendiente.tipo == "DEVOLUCION":
             datos = DevolucionCrear.model_validate(

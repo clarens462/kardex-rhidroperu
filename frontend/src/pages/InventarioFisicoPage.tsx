@@ -1,3 +1,5 @@
+import { almacenesOperativos } from '../api/almacenes';
+import type { AlmacenesOperativos } from '../api/almacenes';
 import {
   useEffect,
   useMemo,
@@ -336,10 +338,14 @@ export default function InventarioFisicoPage() {
     "HSE-EPP" | "HSE-BOT" | "HSE-KIT"
   >("HSE-EPP");
 
+  const [operativos, setOperativos] = useState<AlmacenesOperativos | null>(null);
+  useEffect(() => { void almacenesOperativos().then(setOperativos).catch(() => setOperativos(null)); }, []);
+  const ROL_HSE = { "HSE-EPP": "EPP", "HSE-BOT": "BOTIQUIN", "HSE-KIT": "KIT" } as const;
+  const codigoHse = (clave: keyof typeof ROL_HSE) => operativos?.[ROL_HSE[clave]]?.codigo ?? clave;
   const almacenCodigo =
     esContextoHse
-      ? almacenHseSeleccionado
-      : "ALM-001";
+      ? codigoHse(almacenHseSeleccionado)
+      : operativos?.PRINCIPAL?.codigo ?? "";
 
   const [
     inventarios,
@@ -1161,13 +1167,13 @@ export default function InventarioFisicoPage() {
               className={
                 "hse-almacen-card"
                 + (
-                  almacenCodigo === "HSE-EPP"
+                  almacenHseSeleccionado === "HSE-EPP"
                     ? " is-active"
                     : ""
                 )
               }
               aria-pressed={
-                almacenCodigo === "HSE-EPP"
+                almacenHseSeleccionado === "HSE-EPP"
               }
               disabled={procesando || cargando}
               onClick={() =>
@@ -1179,11 +1185,11 @@ export default function InventarioFisicoPage() {
               <span className="hse-almacen-card-title">
                 EPP
               </span>
-              <strong>HSE-EPP</strong>
+              <strong>{codigoHse("HSE-EPP")}</strong>
               <small>
                 Equipos de protección personal
               </small>
-              {almacenCodigo === "HSE-EPP" && (
+              {almacenHseSeleccionado === "HSE-EPP" && (
                 <em>Seleccionado</em>
               )}
             </button>
@@ -1193,13 +1199,13 @@ export default function InventarioFisicoPage() {
               className={
                 "hse-almacen-card"
                 + (
-                  almacenCodigo === "HSE-BOT"
+                  almacenHseSeleccionado === "HSE-BOT"
                     ? " is-active"
                     : ""
                 )
               }
               aria-pressed={
-                almacenCodigo === "HSE-BOT"
+                almacenHseSeleccionado === "HSE-BOT"
               }
               disabled={procesando || cargando}
               onClick={() =>
@@ -1211,11 +1217,11 @@ export default function InventarioFisicoPage() {
               <span className="hse-almacen-card-title">
                 Botiquines
               </span>
-              <strong>HSE-BOT</strong>
+              <strong>{codigoHse("HSE-BOT")}</strong>
               <small>
                 Insumos y reposiciones de botiquines
               </small>
-              {almacenCodigo === "HSE-BOT" && (
+              {almacenHseSeleccionado === "HSE-BOT" && (
                 <em>Seleccionado</em>
               )}
             </button>
@@ -1225,13 +1231,13 @@ export default function InventarioFisicoPage() {
               className={
                 "hse-almacen-card"
                 + (
-                  almacenCodigo === "HSE-KIT"
+                  almacenHseSeleccionado === "HSE-KIT"
                     ? " is-active"
                     : ""
                 )
               }
               aria-pressed={
-                almacenCodigo === "HSE-KIT"
+                almacenHseSeleccionado === "HSE-KIT"
               }
               disabled={procesando || cargando}
               onClick={() =>
@@ -1243,11 +1249,11 @@ export default function InventarioFisicoPage() {
               <span className="hse-almacen-card-title">
                 Kit antiderrame
               </span>
-              <strong>HSE-KIT</strong>
+              <strong>{codigoHse("HSE-KIT")}</strong>
               <small>
                 Inventario de kits antiderrame
               </small>
-              {almacenCodigo === "HSE-KIT" && (
+              {almacenHseSeleccionado === "HSE-KIT" && (
                 <em>Seleccionado</em>
               )}
             </button>

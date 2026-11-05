@@ -101,6 +101,7 @@ from app.api.evidencias_maar import (
 
 from app.api.empresas_gestionadas import router as empresas_gestionadas_router
 from app.api.almacenes import router as almacenes_router
+from app.api.gre_externa import router as gre_externa_router
 from app.api.configuracion_integrada import router as configuracion_integrada_router
 from app.database.connection import engine
 
@@ -252,7 +253,7 @@ app.include_router(
 def inicio():
     return {
         "mensaje": (
-            "API Kardex RHIDROPERU "
+            "API Kardex "
             "funcionando"
         )
     }
@@ -287,3 +288,4 @@ app.include_router(roles_definiciones_router)
 # GRE inside Entregas (phase 4): preparation and transport masters; no SUNAT emission.
 from app.api.gre import router as gre_router
 app.include_router(gre_router)
+app.include_router(gre_externa_router)

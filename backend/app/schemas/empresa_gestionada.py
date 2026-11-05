@@ -27,6 +27,9 @@ class EmpresaEstado(BaseModel):
 
 class EmpresaRespuesta(EmpresaDatos):
     ruc: str | None = None
+    razon_social: str | None = None
+    domicilio_fiscal: str | None = None
+    direccion_documentos: str | None = None
     model_config = ConfigDict(from_attributes=True)
     id: int
     activo: bool

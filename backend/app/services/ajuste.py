@@ -13,6 +13,7 @@ from app.models.movimiento import Movimiento, MovimientoDetalle
 from app.models.producto import Producto
 from app.models.stock import StockAlmacen
 from app.services.auditoria import registrar_auditoria
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 # =========================================================
@@ -23,7 +24,6 @@ CANTIDAD_4 = Decimal("0.0001")
 MONEDA_4 = Decimal("0.0001")
 COSTO_6 = Decimal("0.000001")
 
-CODIGO_ALMACEN = "ALM-001"
 
 
 # =========================================================
@@ -66,29 +66,19 @@ def _costo(valor: Any) -> Decimal:
 
 def _obtener_almacen(
     db: Session,
-    codigo: str = "ALM-001",
+    codigo: str | None = None,
 ) -> Almacen:
+
     codigo_normalizado = (
-        codigo.strip().upper()
+        (codigo or codigo_rol(db, "PRINCIPAL")).strip().upper()
     )
 
-    permitidos = {
-        "ALM-001",
-        "HSE-EPP",
-        "HSE-BOT",
-        "HSE-KIT",
-    }
-
-    if (
-        codigo_normalizado
-        not in permitidos
-    ):
+    if rol_de_codigo(db, codigo_normalizado) is None:
         raise HTTPException(
             status_code=400,
             detail=(
-                "El ajuste de inventario solo "
-                "esta habilitado para ALM-001, "
-                "HSE-EPP, HSE-BOT y HSE-KIT."
+                "El ajuste de inventario solo esta habilitado para "
+                "almacenes con una funcion asignada en Maestros > Almacenes."
             ),
         )
 
@@ -332,7 +322,7 @@ def _registrar_ajuste_positivo_verificado(
     db: Session,
     datos: Any,
     usuario_id: int,
-    almacen_codigo: str = "ALM-001",
+    almacen_codigo: str | None = None,
 ):
     """
     Registra un AJUSTE_POSITIVO.
@@ -694,7 +684,7 @@ def _registrar_ajuste_negativo_verificado(
     db: Session,
     datos: Any,
     usuario_id: int,
-    almacen_codigo: str = "ALM-001",
+    almacen_codigo: str | None = None,
 ):
     """
     Registra un AJUSTE_NEGATIVO.
@@ -1304,7 +1294,7 @@ def _registrar_ajuste_negativo_verificado(
     }
 
 
-def registrar_ajuste_positivo(db,datos,usuario_id,almacen_codigo='ALM-001',*,simular=False):
+def registrar_ajuste_positivo(db,datos,usuario_id,almacen_codigo=None,*,simular=False):
     from app.services.proyecto_scope import contexto_operativo_verificado
     code='positivos.simular' if simular else 'positivos.crear'
     # The physical inventory close is independently authorized by its wrapper;
@@ -1319,7 +1309,7 @@ def registrar_ajuste_positivo(db,datos,usuario_id,almacen_codigo='ALM-001',*,sim
     finally:transaction.rollback()
 
 
-def registrar_ajuste_negativo(db,datos,usuario_id,almacen_codigo='ALM-001',*,simular=False):
+def registrar_ajuste_negativo(db,datos,usuario_id,almacen_codigo=None,*,simular=False):
     from app.services.proyecto_scope import contexto_operativo_verificado
     code='negativos.simular' if simular else 'negativos.crear'
     # The physical inventory close is independently authorized by its wrapper;

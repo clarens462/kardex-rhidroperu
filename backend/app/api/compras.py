@@ -55,8 +55,6 @@ from app.services.cola_inventario import (
     intentar_encolar_compra,
 )
 from app.services.compra import (
-    ALMACENES_COMPRA_VALIDOS,
-    ALMACENES_POR_ROL,
     registrar_compra,
 )
 from app.services.compra_requerimiento import (
@@ -65,6 +63,7 @@ from app.services.compra_requerimiento import (
 )
 
 
+from app.services.almacen_operativo import codigos_habilitados
 router = APIRouter(
     prefix="/api/compras",
     tags=["Compras"],
@@ -295,23 +294,10 @@ def consultar_detalle_historial_compra(
 
 
 def almacenes_permitidos(
+    db: Session,
     rol: str,
 ) -> set[str]:
-    rol_normalizado = (
-        rol.strip().upper()
-    )
-
-    if rol_normalizado == "ADMIN":
-        return set(
-            ALMACENES_COMPRA_VALIDOS
-        )
-
-    return set(
-        ALMACENES_POR_ROL.get(
-            rol_normalizado,
-            set(),
-        )
-    )
+    return codigos_habilitados(db, rol)
 
 
 @router.get(
@@ -327,6 +313,7 @@ def listar_almacenes_compra(
     ),
 ):
     codigos = almacenes_permitidos(
+        db,
         usuario.rol
     )
 

@@ -18,7 +18,7 @@ const tipos=['APERTURA','COMPRA','ENTREGA','DEVOLUCION','AJUSTE_POSITIVO','AJUST
 const etiqueta=(value:string)=>value.replaceAll('_',' ').toLocaleLowerCase('es');
 const numero=(value:number|string|null)=>value===null?'—':Number(value).toLocaleString('es-PE',{maximumFractionDigits:4});
 const costo=(value:number|string|null)=>value===null?'—':Number(value).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:4});
-const documento=(item:MovimientoResumen)=>[item.tipo_documento,item.numero_documento].filter(Boolean).join(' ')||'Sin documento';
+const documento=(item:MovimientoResumen)=>[item.tipo_documento,item.numero_documento].filter(Boolean).join(' ')||(item.tipo==='ENTREGA'?`Entrega #${item.id}`:'Sin documento');
 
 export function MovimientosPage(){
   const [params,setParams]=useSearchParams();

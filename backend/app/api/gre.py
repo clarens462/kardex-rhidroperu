@@ -6,6 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from pydantic import BaseModel, Field
+
+from app.services import salida_entrega
 from app.core.dependencies import obtener_usuario_actual
 from app.database.connection import get_db
 from app.models.usuario import Usuario
@@ -13,6 +16,10 @@ from app.schemas.gre import ConductorDatos, GrePreparar, SerieDatos, VehiculoDat
 from app.services import gre as service
 from app.services.gre_catalogos import catalogos as catalogos_sunat
 from app.services.gre5e.cdr_documentos import cdr_envio as documento
+
+class GreCancelar(BaseModel):
+    motivo: str = Field(min_length=5, max_length=300)
+
 
 router = APIRouter(prefix='/api/gre', tags=['Guías de remisión (GRE)'])
 
@@ -39,12 +46,12 @@ def _vehiculo(v):
     return dict(id=v.id, placa=v.placa, descripcion=v.descripcion, conductor_habitual_id=v.conductor_habitual_id, activo=v.activo)
 
 
-def _guia(db, g):
+def _guia(db, g, actor_id=None):
     return dict(id=g.id, estado=g.estado, numero=service.numero(db, g), destino_tipo=g.destino_tipo, clave_idempotencia=g.clave_idempotencia,
                 entrega=g.entrega, partida=g.partida, llegada=g.llegada, destinatario=g.destinatario, transporte=g.transporte,
                 motivo=g.motivo, descripcion_motivo=g.descripcion_motivo, modalidad=g.modalidad, fecha_inicio_traslado=g.fecha_inicio_traslado,
                 peso_bruto=g.peso_bruto, unidad_peso=g.unidad_peso, movimiento_id=g.movimiento_id, operacion_pendiente_id=g.operacion_pendiente_id,
-                bloqueos_emision=service.bloqueos_emision(g))
+                bloqueos_emision=service.bloqueos_emision(g), traslado=salida_entrega.traslado(db, actor_id, g) if actor_id else None)
 
 
 @router.get('/capacidades')
@@ -103,7 +110,7 @@ def preparar_guia(datos: GrePreparar, db: Session = Depends(get_db), actor: Usua
 
 @router.get('/guias/{guia_id}')
 def obtener_guia(guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
-    return _guia(db, service.obtener(db, actor.id, guia_id))
+    return _guia(db, service.obtener(db, actor.id, guia_id), actor.id)
 
 
 @router.post('/guias/{guia_id}/validar')
@@ -118,6 +125,11 @@ class Reserva(BaseModel):
 @router.post('/guias/{guia_id}/reservar-correlativo')
 def reservar(datos: Reserva, guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
     return _guia(db, _tx(db, service.reservar_correlativo, actor.id, guia_id, datos.serie_id))
+
+
+@router.post('/guias/{guia_id}/cancelar')
+def cancelar(datos: GreCancelar, guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
+    return _guia(db, _tx(db, salida_entrega.cancelar_guia, actor.id, guia_id, datos.motivo.strip()), actor.id)
 
 
 @router.post('/guias/{guia_id}/emitir')
@@ -143,7 +155,7 @@ class PrepararEnvio(BaseModel):
 @router.post('/guias/{guia_id}/preparar-envio')
 def preparar_envio(datos: PrepararEnvio, guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
     """Offline preparation only: XML, local validation and a PENDIENTE_ENVIO record. Never transmits to SUNAT."""
-    return _tx(db, service.preparar_envio, actor.id, guia_id, datos.operacion_id)
+    return _tx(db, salida_entrega.preparar_envio, actor.id, guia_id, datos.operacion_id)
 
 
 @router.get('/guias/{guia_id}/envio')

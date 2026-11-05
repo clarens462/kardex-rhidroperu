@@ -1,7 +1,8 @@
+from typing import Literal
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class EntregaDetalleCrear(BaseModel):
@@ -13,17 +14,25 @@ class EntregaDetalleCrear(BaseModel):
     )
 
 
+class ExcepcionSinGre(BaseModel):
+    codigo: Literal['SIN_TRASLADO_EXTERNO', 'RECOJO_POR_DESTINATARIO', 'OTRA_AUTORIZADA']
+    motivo: str = Field(min_length=10, max_length=500)
+
+
 class EntregaCrear(BaseModel):
     fecha: date
 
     proyecto_id: int
 
-    tipo_documento: str = Field(
+    # Solo clientes históricos y la vía GRE, que usa el correlativo oficial. Una entrega nueva no lleva documento propio.
+    tipo_documento: str | None = Field(
+        default=None,
         min_length=1,
         max_length=30,
     )
 
-    numero_documento: str = Field(
+    numero_documento: str | None = Field(
+        default=None,
         min_length=1,
         max_length=60,
     )
@@ -33,6 +42,28 @@ class EntregaCrear(BaseModel):
     detalles: list[EntregaDetalleCrear] = Field(
         min_length=1,
     )
+
+    clave_idempotencia: str | None = Field(
+        default=None,
+        min_length=16,
+        max_length=64,
+        pattern=r'^[A-Za-z0-9-]+$',
+    )
+
+    guia_id: int | None = Field(default=None, gt=0)
+
+    excepcion_gre: ExcepcionSinGre | None = None
+
+    # GRE emitida en SUNAT fuera de Kardex, ya verificada por otra persona.
+    gre_externa_id: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode='after')
+    def documento_completo(self):
+        if (self.tipo_documento is None) != (self.numero_documento is None):
+            raise ValueError('tipo_documento y numero_documento van juntos.')
+        if self.numero_documento is not None and (self.guia_id or self.excepcion_gre or self.gre_externa_id or self.clave_idempotencia):
+            raise ValueError('Una salida con clave no lleva documento propio.')
+        return self
 
 
 class EntregaFIFORespuesta(BaseModel):
@@ -77,8 +108,8 @@ class EntregaRespuesta(BaseModel):
 
     proyecto_id: int
 
-    tipo_documento: str
-    numero_documento: str
+    tipo_documento: str | None
+    numero_documento: str | None
 
     total_productos: int
 
@@ -86,6 +117,9 @@ class EntregaRespuesta(BaseModel):
     costo_total: Decimal
 
     detalles: list[EntregaDetalleRespuesta]
+
+    # True si la clave ya se había procesado: es el resultado original, sin otra salida.
+    repetida: bool = False
 
 
 class EntregaAnular(BaseModel):

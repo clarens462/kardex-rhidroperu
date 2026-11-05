@@ -32,6 +32,7 @@ from app.schemas.requerimiento import (
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
 from app.services.proyecto_scope import contexto_sesion_verificado,contexto_operativo_verificado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 ROLES_REQUERIMIENTOS = {
@@ -42,8 +43,7 @@ ROLES_REQUERIMIENTOS = {
     "CONSULTA",
 }
 
-ALMACENES_ALMACEN = {"ALM-001"}
-ALMACENES_HSE = {"HSE-EPP", "HSE-BOT", "HSE-KIT"}
+ROLES_HSE_REQUERIMIENTO = {"EPP", "BOTIQUIN", "KIT"}
 
 
 def _texto_opcional(valor: str | None) -> str | None:
@@ -86,12 +86,12 @@ def _aplicar_visibilidad(
 
     if rol == "ALMACEN":
         return stmt.where(
-            Almacen.codigo.in_(ALMACENES_ALMACEN)
+            filtro_roles("PRINCIPAL")
         )
 
     if rol == "HSE":
         return stmt.where(
-            Almacen.codigo.in_(ALMACENES_HSE)
+            filtro_roles(ROLES_HSE_REQUERIMIENTO)
         )
 
     return stmt.where(
@@ -241,6 +241,16 @@ def _crear_evento(
     return evento
 
 
+def _catalogo_restringido(db, area_id, almacen_id):
+    """Solo se abre a todos los productos activos por elección explícita de la organización. Una lista vacía no autoriza nada."""
+    return db.scalar(
+        select(AreaRequerimientoAlmacen.catalogo_abierto).where(
+            AreaRequerimientoAlmacen.area_requerimiento_id == area_id,
+            AreaRequerimientoAlmacen.almacen_id == almacen_id,
+        )
+    ) is not True
+
+
 def listar_catalogos_requerimiento(
     db: Session,
 ) -> RequerimientoCatalogosRespuesta:
@@ -319,6 +329,9 @@ def listar_catalogos_requerimiento(
                 nombre=almacen.nombre,
                 total_productos=int(
                     total_productos or 0
+                ) or (
+                    0 if _catalogo_restringido(db, area.id, almacen.id)
+                    else int(db.scalar(select(func.count(Producto.id)).where(Producto.activo.is_(True))) or 0)
                 ),
             )
         )
@@ -343,26 +356,28 @@ def listar_productos_catalogo_requerimiento(
         almacen_codigo=almacen_codigo,
     )
 
-    stmt = (
-        select(Producto)
-        .join(
-            CatalogoRequerimientoProducto,
-            CatalogoRequerimientoProducto
-            .producto_id
-            == Producto.id,
+    stmt = select(Producto).where(Producto.activo.is_(True))
+    if _catalogo_restringido(db, area.id, almacen.id):
+        stmt = (
+            select(Producto)
+            .join(
+                CatalogoRequerimientoProducto,
+                CatalogoRequerimientoProducto
+                .producto_id
+                == Producto.id,
+            )
+            .where(
+                CatalogoRequerimientoProducto
+                .area_requerimiento_id
+                == area.id,
+                CatalogoRequerimientoProducto
+                .almacen_id
+                == almacen.id,
+                CatalogoRequerimientoProducto
+                .activo.is_(True),
+                Producto.activo.is_(True),
+            )
         )
-        .where(
-            CatalogoRequerimientoProducto
-            .area_requerimiento_id
-            == area.id,
-            CatalogoRequerimientoProducto
-            .almacen_id
-            == almacen.id,
-            CatalogoRequerimientoProducto
-            .activo.is_(True),
-            Producto.activo.is_(True),
-        )
-    )
 
     termino = _texto_opcional(buscar)
 
@@ -446,35 +461,41 @@ def crear_requerimiento(
             ),
         )
 
-    filas = db.execute(
-        select(
-            Producto,
-            CatalogoRequerimientoProducto,
-        )
-        .join(
-            CatalogoRequerimientoProducto,
-            CatalogoRequerimientoProducto
-            .producto_id
-            == Producto.id,
-        )
-        .where(
-            Producto.id.in_(ids),
-            Producto.activo.is_(True),
-            CatalogoRequerimientoProducto
-            .area_requerimiento_id
-            == area.id,
-            CatalogoRequerimientoProducto
-            .almacen_id
-            == almacen.id,
-            CatalogoRequerimientoProducto
-            .activo.is_(True),
-        )
-    ).all()
+    if _catalogo_restringido(db, area.id, almacen.id):
+        filas = db.execute(
+            select(
+                Producto,
+                CatalogoRequerimientoProducto,
+            )
+            .join(
+                CatalogoRequerimientoProducto,
+                CatalogoRequerimientoProducto
+                .producto_id
+                == Producto.id,
+            )
+            .where(
+                Producto.id.in_(ids),
+                Producto.activo.is_(True),
+                CatalogoRequerimientoProducto
+                .area_requerimiento_id
+                == area.id,
+                CatalogoRequerimientoProducto
+                .almacen_id
+                == almacen.id,
+                CatalogoRequerimientoProducto
+                .activo.is_(True),
+            )
+        ).all()
 
-    productos = {
-        producto.id: producto
-        for producto, _catalogo in filas
-    }
+        productos = {
+            producto.id: producto
+            for producto, _catalogo in filas
+        }
+    else:
+        productos = {
+            producto.id: producto
+            for producto in db.scalars(select(Producto).where(Producto.id.in_(ids), Producto.activo.is_(True))).all()
+        }
 
     faltantes = [
         producto_id

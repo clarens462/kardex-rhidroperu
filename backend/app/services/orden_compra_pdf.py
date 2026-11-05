@@ -31,16 +31,6 @@ AZUL = colors.HexColor("#000099")
 NEGRO = colors.black
 BLANCO = colors.white
 
-EMPRESA_FACTURACION = "RHIDROPERU E.I.R.L."
-EMPRESA_RUC = "20609428407"
-EMPRESA_DOMICILIO = (
-    "Av. Coronel Francisco N° 612 Urb. Los Ficus "
-    "Bolognesi Santa Anita Lima Lima"
-)
-EMPRESA_DIRECCION_DOCUMENTOS = (
-    "Av. Coronel Francisco N° 610 Urb. Los Ficus "
-    "Bolognesi Santa Anita Lima Lima"
-)
 
 
 ESTILO_NORMAL = ParagraphStyle(
@@ -334,22 +324,25 @@ def _normalizar_nombre_archivo(
 
 
 def perfil_empresa_documental(db: Session) -> dict:
-    """Explicit server configuration; never borrow RH's fiscal identity."""
+    """Datos de la empresa principal de la organización; nunca los de otra."""
     import json,os
     from app.models.authorization import Tenant
     from app.services.proyecto_scope import contexto_sesion_verificado
     actor=contexto_sesion_verificado(db)
     tenant=db.get(Tenant,actor.tenant_id)
-    if tenant.codigo=='RHIDROPERU':
-        return dict(nombre=EMPRESA_FACTURACION,ruc=EMPRESA_RUC,domicilio=EMPRESA_DOMICILIO,
-                    direccion_documentos=EMPRESA_DIRECCION_DOCUMENTOS,autor='RHIDROPERU')
+    from sqlalchemy import select
+    from app.models.empresa_gestionada import EmpresaGestionada
+    principal=db.scalar(select(EmpresaGestionada).where(EmpresaGestionada.tenant_id==tenant.id,EmpresaGestionada.tipo=='PRINCIPAL',EmpresaGestionada.activo.is_(True)))
+    if principal is not None and principal.ruc and principal.domicilio_fiscal and principal.direccion_documentos:
+        nombre=principal.razon_social or principal.nombre
+        return dict(nombre=nombre,ruc=principal.ruc,domicilio=principal.domicilio_fiscal,direccion_documentos=principal.direccion_documentos,autor=nombre)
     try:
         profile=json.loads(os.environ.get('KARDEX_EMPRESAS_DOCUMENTOS','{}'))[tenant.codigo]
         if not all(isinstance(profile[k],str) and profile[k].strip() for k in ('nombre','ruc','domicilio','direccion_documentos')):
             raise ValueError('INCOMPLETE_PROFILE')
         if len(profile['ruc'])!=11 or not profile['ruc'].isdigit():raise ValueError('INVALID_RUC')
     except (KeyError,ValueError,TypeError):
-        raise HTTPException(status_code=503,detail='Perfil fiscal empresarial no configurado.')
+        raise HTTPException(status_code=503,detail='Perfil fiscal empresarial no configurado. Completa razón social, RUC y domicilio de la empresa principal en Maestros > Empresas.')
     return {**profile,'autor':profile['nombre']}
 
 

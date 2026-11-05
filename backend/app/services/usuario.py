@@ -309,4 +309,7 @@ def crear_usuario(
     db.add(usuario)
     db.flush()
 
+    from app.services.almacen_operativo import sincronizar_lectura_stock
+    sincronizar_lectura_stock(db, tenant_id)
+
     return usuario

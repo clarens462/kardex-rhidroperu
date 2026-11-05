@@ -24,6 +24,7 @@ from app.schemas.entrega import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.proyecto_scope import contexto_operativo_verificado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo, error_configuracion
 
 
 MONEDA_4 = Decimal("0.0001")
@@ -56,21 +57,21 @@ def registrar_entrega(
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == "ALM-001"
+            filtro_roles("PRINCIPAL")
         )
         .with_for_update()
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
-            detail="No existe el almacen ALM-001.",
+            status_code=409,
+            detail=error_configuracion("PRINCIPAL").detail,
         )
 
     if not almacen.activo:
         raise HTTPException(
             status_code=400,
-            detail="El almacen ALM-001 esta inactivo.",
+            detail=f"El almacen {almacen.codigo} esta inactivo.",
         )
 
     # =====================================================
@@ -119,10 +120,10 @@ def registrar_entrega(
     # 4. EVITAR DOCUMENTO DUPLICADO
     # =====================================================
 
-    tipo_documento = datos.tipo_documento.strip()
-    numero_documento = datos.numero_documento.strip()
+    tipo_documento = (datos.tipo_documento or "").strip() or None
+    numero_documento = (datos.numero_documento or "").strip() or None
 
-    documento_existente = db.scalar(
+    documento_existente = None if numero_documento is None else db.scalar(
         select(Movimiento.id)
         .where(
             Movimiento.tipo == "ENTREGA",
@@ -642,6 +643,9 @@ def anular_entrega(
             ),
         )
 
+    from app.services.salida_entrega import exigir_anulacion_permitida
+    exigir_anulacion_permitida(db, movimiento.id, usuario_id)
+
     # =====================================================
     # 2. ALMACEN GENERAL
     # =====================================================
@@ -664,12 +668,12 @@ def anular_entrega(
             ),
         )
 
-    if almacen.codigo != "ALM-001":
+    if rol_almacen(almacen) != "PRINCIPAL":
         raise HTTPException(
             status_code=409,
             detail=(
                 "Esta operacion solo permite anular "
-                "entregas del almacen ALM-001."
+                "entregas del almacen principal."
             ),
         )
 

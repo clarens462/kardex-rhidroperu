@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from urllib.request import url2pathname
 from lxml import etree as E
 from app.services.gre_catalogos import ruc_valido, documento_valido
+from app.services.hora_peru import ZONA_OPERATIVA, fecha_operativa
 
 NS = {k: 'urn:oasis:names:specification:ubl:schema:xsd:' + v + '-2' for k, v in
       [('da', 'DespatchAdvice'), ('cac', 'CommonAggregateComponents'), ('cbc', 'CommonBasicComponents')]}
@@ -109,7 +110,7 @@ def validar_datos(d, cat, *, tenant_id, empresa_id):
     issue = d.get('emision')
     if not isinstance(issue, datetime) or issue.tzinfo is None or issue.utcoffset() is None:
         raise ErrorGreXml('Fecha/hora de emisión explícita con zona obligatoria')
-    if type(d['fecha_inicio_traslado']) is not date or d['fecha_inicio_traslado'] < issue.date():
+    if type(d['fecha_inicio_traslado']) is not date or d['fecha_inicio_traslado'] < fecha_operativa(issue):
         raise ErrorGreXml('Fecha traslado anterior a emisión')
     decimal_positivo(d.get('peso_bruto'), 'peso bruto')
     if d.get('unidad_peso') not in ('KGM', 'TNE'):
@@ -179,8 +180,9 @@ def generar_xml(d, catalogos, *, tenant_id, empresa_id):
     nodo(root,'cbc','UBLVersionID','2.1'); nodo(root,'cbc','CustomizationID','2.0')
     numero = f"{d['serie']}-{d['correlativo']}"
     nodo(root,'cbc','ID',numero)
-    nodo(root,'cbc','IssueDate',d['emision'].date().isoformat())
-    nodo(root,'cbc','IssueTime',d['emision'].strftime('%H:%M:%S'))
+    emision = d['emision'].astimezone(ZONA_OPERATIVA)
+    nodo(root,'cbc','IssueDate',emision.date().isoformat())
+    nodo(root,'cbc','IssueTime',emision.strftime('%H:%M:%S'))
     nodo(root,'cbc','DespatchAdviceTypeCode','09',listAgencyName='PE:SUNAT',listName='Tipo de Documento',listURI=CAT+'01')
     for ref in d.get('documentos',()):
         r=nodo(root,'cac','AdditionalDocumentReference')

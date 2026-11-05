@@ -1,6 +1,11 @@
 import { api } from "./client";
 
-export type OrdenCompraAccion = 'enviar-aprobacion' | 'aprobar' | 'enviar-proveedor';
+export type OrdenCompraAccion = 'enviar-aprobacion' | 'aprobar' | 'enviar-proveedor' | 'registrar-aceptacion';
+
+export async function aceptacionInternaDisponible() {
+  const { data } = await api.get<{ disponible: boolean }>('/api/ordenes-compra/capacidades/aceptacion-interna');
+  return data.disponible;
+}
 
 export async function crearVersionOrden(id: number, datos: OrdenCompraCrear & { comentario_version: string; detalles: (OrdenCompraCrear['detalles'][number] & { precio_unitario?: number })[] }) {
   const { data } = await api.post<OrdenCompra>(`/api/ordenes-compra/${id}/nueva-version`, datos);

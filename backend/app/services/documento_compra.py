@@ -24,6 +24,7 @@ from app.schemas.documento_compra import (
 from app.services.auditoria import registrar_auditoria
 from app.models.usuario import Usuario
 from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 # =========================================================
@@ -67,6 +68,7 @@ ALFACO_RUC = "20601832390"
 # =========================================================
 
 def _validar_acceso_compra(
+    db,
     almacen_codigo: str,
     usuario_rol: str,
 ) -> None:
@@ -79,15 +81,12 @@ def _validar_acceso_compra(
     if rol == "CONTABILIDAD":
         return
 
-    if rol == "ALMACEN" and codigo == "ALM-001":
+    rol_destino = rol_de_codigo(db, codigo)
+
+    if rol == "ALMACEN" and rol_destino == "PRINCIPAL":
         return
 
-    if rol == "HSE" and codigo in {
-        "HSE-EPP",
-        "HSE-BOT",
-        "HSE-KIT",
-        "HSE-GEN",
-    }:
+    if rol == "HSE" and rol_destino in ROLES_HSE:
         return
 
     raise HTTPException(
@@ -239,6 +238,7 @@ def obtener_compra_y_expediente(
         )
 
     _validar_acceso_compra(
+        db,
         almacen_codigo=almacen.codigo,
         usuario_rol=usuario_rol,
     )
@@ -869,6 +869,7 @@ def obtener_archivo_documento_compra(
         )
 
     _validar_acceso_compra(
+        db,
         almacen_codigo=almacen.codigo,
         usuario_rol=usuario_rol,
     )

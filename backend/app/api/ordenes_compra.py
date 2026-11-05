@@ -26,6 +26,7 @@ from app.services.orden_compra import (
     crear_orden_compra_desde_cotizacion,
     enviar_orden_compra_aprobacion,
     enviar_orden_compra_proveedor,
+    registrar_aceptacion_interna_orden_compra,
     listar_ordenes_cotizacion,
     obtener_orden_compra,
 )
@@ -223,6 +224,42 @@ def aprobar_oc(
     except Exception:
         db.rollback()
         raise
+
+
+@router.post(
+    "/api/ordenes-compra/{orden_compra_id}/registrar-aceptacion",
+    response_model=OrdenCompraAccionRespuesta,
+)
+def registrar_aceptacion_oc(
+    orden_compra_id: int,
+    datos: OrdenCompraAccionCrear,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(
+        requerir_permiso("ordenes_compra.aprobar")
+    ),
+):
+    try:
+        out = registrar_aceptacion_interna_orden_compra(
+            db,
+            orden_compra_id=orden_compra_id,
+            comentario=datos.comentario,
+            usuario_id=usuario.id,
+            usuario_rol=usuario.rol,
+        )
+        db.commit()
+        return out
+    except Exception:
+        db.rollback()
+        raise
+
+
+@router.get("/api/ordenes-compra/capacidades/aceptacion-interna")
+def aceptacion_interna_disponible(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(requerir_permiso("ordenes_compra.ver")),
+):
+    from app.services.proyecto_scope import modulo_contratado
+    return {"disponible": not modulo_contratado(db, usuario.tenant_id, 'portal_proveedores')}
 
 
 @router.post(

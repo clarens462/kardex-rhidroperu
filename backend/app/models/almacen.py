@@ -34,6 +34,7 @@ class Almacen(Base):
     # SUNAT annex establishment code (4 digits, e.g. 0000 fiscal address); only where an operation requires it.
     codigo_establecimiento_sunat: Mapped[str | None] = mapped_column(String(4), nullable=True)
 
+    rol_operativo: Mapped[str | None] = mapped_column(String(20), nullable=True)
     activo: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

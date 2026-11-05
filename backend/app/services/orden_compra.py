@@ -34,6 +34,7 @@ from app.schemas.orden_compra import (
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
 from app.services.cotizacion import _crear_evento
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 ROLES_GESTION = {"ADMIN", "ALMACEN", "HSE"}
@@ -89,10 +90,10 @@ def _validar_visibilidad(
 
     codigo = almacen.codigo.strip().upper()
 
-    if rol == "ALMACEN" and codigo == "ALM-001":
+    if rol == "ALMACEN" and rol_almacen(almacen) == "PRINCIPAL":
         return
 
-    if rol == "HSE" and codigo.startswith("HSE-"):
+    if rol == "HSE" and rol_almacen(almacen) in ROLES_HSE:
         return
 
     if (
@@ -1128,6 +1129,60 @@ def enviar_orden_compra_proveedor(
 
     db.flush()
 
+    return OrdenCompraAccionRespuesta(
+        orden_compra_id=orden.id,
+        codigo=orden.codigo,
+        version=orden.version,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        comentario=_texto(comentario),
+        usuario_id=usuario_id,
+        fecha=ahora,
+    )
+
+def registrar_aceptacion_interna_orden_compra(
+    db: Session,
+    *,
+    orden_compra_id: int,
+    comentario: str | None,
+    usuario_id: int,
+    usuario_rol: str,
+):
+    """Solo para quien no contrató el portal: un usuario deja constancia de la aceptación recibida por otro medio."""
+    usuario = contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.aprobar')
+    from datetime import datetime, timezone
+    from app.schemas.orden_compra import OrdenCompraAccionRespuesta
+    from app.services.proyecto_scope import modulo_contratado
+
+    orden, requerimiento, _almacen = _cargar_orden_para_accion(
+        db,
+        orden_compra_id=orden_compra_id,
+        usuario_id=usuario_id,
+        usuario_rol=usuario_rol,
+        roles_permitidos={"ADMIN", "CONTABILIDAD"},
+    )
+    if modulo_contratado(db, usuario.tenant_id, 'portal_proveedores'):
+        raise HTTPException(status_code=409, detail="La aceptación la registra el proveedor desde su portal.")
+    if orden.estado != "ENVIADA_PROVEEDOR":
+        raise HTTPException(status_code=409, detail="Solo una orden enviada al proveedor puede registrar su aceptación.")
+    if len(_texto(comentario) or '') < 5:
+        raise HTTPException(status_code=422, detail="Indica cómo aceptó el proveedor (correo, llamada, documento).")
+
+    anterior = orden.estado
+    orden.estado = "ACEPTADA_PROVEEDOR"
+    ahora = datetime.now(timezone.utc)
+    _registrar_cambio_estado_oc(
+        db,
+        orden=orden,
+        requerimiento=requerimiento,
+        usuario_id=usuario_id,
+        estado_anterior=anterior,
+        estado_nuevo=orden.estado,
+        tipo_evento="ORDEN_COMPRA_ACEPTADA_PROVEEDOR",
+        accion_auditoria="REGISTRAR_ACEPTACION_INTERNA_ORDEN_COMPRA",
+        comentario=_texto(comentario),
+    )
+    db.flush()
     return OrdenCompraAccionRespuesta(
         orden_compra_id=orden.id,
         codigo=orden.codigo,

@@ -242,6 +242,8 @@ MT07_PURCHASING_ENDPOINTS = {
     ('app.api.ordenes_compra', 'descargar_pdf_orden_compra'):'ordenes_compra.pdf.ver',
     ('app.api.ordenes_compra', 'enviar_oc_aprobacion'):'ordenes_compra.enviar_aprobacion',
     ('app.api.ordenes_compra', 'enviar_oc_proveedor'):'ordenes_compra.enviar_proveedor',
+    ('app.api.ordenes_compra', 'registrar_aceptacion_oc'):'ordenes_compra.aprobar',
+    ('app.api.ordenes_compra', 'aceptacion_interna_disponible'):'ordenes_compra.ver',
     ('app.api.ordenes_compra', 'listar_ordenes_compra'):'cotizaciones.ordenes_compra.ver',
     ('app.api.pagos_orden_compra', 'consultar_pagos_orden_compra'):'ordenes_compra.pagos.ver',
     ('app.api.pagos_orden_compra', 'pagar_orden_compra'):'ordenes_compra.pagos.crear',
@@ -321,16 +323,65 @@ CORE_SERVICE_CAPABILITIES = {'empresas.crear', 'empresas.editar', 'empresas.esta
                              'proyectos.asignaciones.gestionar'}
 
 
-def modulo_empresarial_habilitado(db, tenant_id):
+# Datos anteriores a los módulos por organización: la migración lo habilita una vez a la organización histórica.
+MODULO_OPERACION_HISTORICA = 'operacion_historica'
+# Cada módulo es independiente: habilitar uno no abre otro. Los permisos y el objeto se siguen comprobando en cada ruta.
+MODULOS_POR_API = {'app.api.gre': 'gre', 'app.api.adjuntos_operativos': 'adjuntos'}
+MODULOS_POR_ENDPOINT = {('app.api.inventarios_fisicos', 'capacidades_inventario'): 'inventario_fisico'}
+MODULO_POR_PERMISO = (('gre.', 'gre'), ('transporte.', 'gre'))
+
+
+def modulo_habilitado(db, tenant_id, codigo):
     from sqlalchemy import text
     return db.execute(text('''SELECT EXISTS(SELECT 1 FROM tenant_modulos tm JOIN modulos m ON m.id=tm.modulo_id
-        WHERE tm.tenant_id=:tenant AND tm.habilitado AND m.activo AND m.codigo='warehouse')'''),{'tenant':tenant_id}).scalar_one() is True
+        WHERE tm.tenant_id=:tenant AND tm.habilitado AND m.activo AND m.codigo=:codigo)'''),{'tenant':tenant_id,'codigo':codigo}).scalar_one() is True
+
+
+def modulo_empresarial_habilitado(db, tenant_id):
+    return modulo_habilitado(db, tenant_id, 'warehouse')
+
+
+MODULO_SEPARACION = 'modulos_separados'
+
+
+def modulo_contratado(db, tenant_id, codigo):
+    # Una organización anterior a la separación mantiene estas secciones bajo su módulo de almacén.
+    if modulo_habilitado(db, tenant_id, codigo):
+        return True
+    return not modulo_habilitado(db, tenant_id, MODULO_SEPARACION) and modulo_empresarial_habilitado(db, tenant_id)
+
+
+def _seccion_endpoint(clave, code):
+    if code == '__supplier_portal__':
+        return 'portal_proveedores'
+    if clave in MT08_INVENTORY_ENDPOINTS:
+        return 'inventario_fisico'
+    if clave in MT10_S02_ENDPOINTS or clave in MT10_S03_ENDPOINTS or clave in MT10_S04_ENDPOINTS or clave in MT10_S05_ENDPOINTS or clave in MT10_S06_ENDPOINTS:
+        return 'hse'
+    return None
+
+
+def _seccion_permiso(permiso):
+    if permiso == '__supplier_portal__':
+        return 'portal_proveedores'
+    # Solo los permisos exclusivos de la sección: los compartidos con almacén siguen bajo almacén.
+    fuera = {v for k, v in MT02_WAREHOUSE_ENDPOINTS.items() if _seccion_endpoint(k, v) is None}
+    for k, v in MT02_WAREHOUSE_ENDPOINTS.items():
+        s = _seccion_endpoint(k, v)
+        if v == permiso and s and permiso not in fuera:
+            return s
+    return None
 
 
 def endpoint_empresarial_habilitado(db, usuario, endpoint):
     from sqlalchemy import text
     from app.services.permission import almacenes_lectura_stock, contexto_permiso_catalogo, tiene_permiso
-    if getattr(endpoint, '__module__', '') in {'app.api.almacenes', 'app.api.configuracion_integrada'}:
+    nombre = (getattr(endpoint, '__module__', ''), getattr(endpoint, '__name__', ''))
+    propio = MODULOS_POR_API.get(nombre[0]) or MODULOS_POR_ENDPOINT.get(nombre)
+    if propio:
+        # La ruta o su servicio comprueban después el permiso exacto y la pertenencia del recurso.
+        return modulo_habilitado(db, usuario.tenant_id, propio)
+    if getattr(endpoint, '__module__', '') in {'app.api.almacenes', 'app.api.configuracion_integrada', 'app.api.gre_externa'}:
         # Each handler independently checks the exact capability and resource.
         return modulo_empresarial_habilitado(db, usuario.tenant_id)
     if getattr(endpoint, '__module__', '') == 'app.api.onboarding_productos':
@@ -338,6 +389,9 @@ def endpoint_empresarial_habilitado(db, usuario, endpoint):
         return modulo_empresarial_habilitado(db, usuario.tenant_id) and permitido(db, usuario, 'onboarding.ver')
     code = MT02_WAREHOUSE_ENDPOINTS.get((getattr(endpoint,'__module__',''),getattr(endpoint,'__name__','')))
     if code is None:
+        return False
+    seccion = _seccion_endpoint(nombre, code)
+    if seccion and not modulo_contratado(db, usuario.tenant_id, seccion):
         return False
     enabled = modulo_empresarial_habilitado(db,usuario.tenant_id)
     if code == 'stock.ver':
@@ -382,7 +436,8 @@ def contexto_operativo_verificado(db, usuario_id: int, usuario_rol: str | None =
     if permiso_codigo is not None:
         from app.services.permission import contexto_permiso_catalogo, tiene_permiso
         from sqlalchemy import text
-        tenant_code=db.scalar(text('SELECT codigo FROM tenants WHERE id=:tenant'),{'tenant':actor.tenant_id})
+        historica=modulo_habilitado(db,actor.tenant_id,MODULO_OPERACION_HISTORICA)
+        modulo_propio=next((m for p,m in MODULO_POR_PERMISO if permiso_codigo.startswith(p)),None)
         # The approved supplier portal's capability remains its explicit
         # canonical role contract, not an invented catalogue permission/grant.
         contexto = (contexto_permiso_catalogo(db,actor,permiso_codigo)
@@ -395,8 +450,9 @@ def contexto_operativo_verificado(db, usuario_id: int, usuario_rol: str | None =
             actor_role!='PROVEEDOR' and (decision_v2 if decision_v2 is not None else tiene_permiso(db,actor,permiso_codigo,
                 **contexto)))
         if (not allowed
-            or (tenant_code!='RHIDROPERU' and permiso_codigo not in CORE_SERVICE_CAPABILITIES and (permiso_codigo not in set(MT02_WAREHOUSE_ENDPOINTS.values())
-                or not modulo_empresarial_habilitado(db,actor.tenant_id)))):
+            or (not historica and permiso_codigo not in CORE_SERVICE_CAPABILITIES and not (modulo_habilitado(db,actor.tenant_id,modulo_propio) if modulo_propio else (permiso_codigo in set(MT02_WAREHOUSE_ENDPOINTS.values())
+                and modulo_empresarial_habilitado(db,actor.tenant_id)
+                and (_seccion_permiso(permiso_codigo) is None or modulo_contratado(db,actor.tenant_id,_seccion_permiso(permiso_codigo))))))):
             raise HTTPException(status_code=403,detail='No tiene permisos para esta operacion interna.')
     return actor
 

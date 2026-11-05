@@ -38,7 +38,7 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
   auto?: boolean;
   /** La acción principal vive fuera del panel. */
   accion?: RefObject<(() => void) | null>;
-  onCambio?: (estado: { preparado: boolean; error: string; busy: boolean }) => void;
+  onCambio?: (estado: { preparado: boolean; error: string; busy: boolean; simulado: boolean; revision: boolean }) => void;
 }) {
   const [envio, setEnvio] = useState<EnvioGre | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [errores, setErrores] = useState<ErrorValidacionGre[]>([]);
@@ -51,7 +51,9 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
   useEffect(() => { if (accion) accion.current = () => void preparar(); });
   useEffect(() => { if (auto && !iniciado.current) { iniciado.current = true; void preparar(); } }, [auto]); // eslint-disable-line react-hooks/exhaustive-deps
   const preparado = !!envio && envio.estado !== 'SIN_PREPARAR';
-  useEffect(() => { onCambio?.({ preparado, error, busy }); }, [onCambio, preparado, error, busy]);
+  const simulado = preparado && !!envio?.simulado;
+  const revision = preparado && (!['PREPARADA', 'PENDIENTE_ENVIO'].includes(envio?.estado ?? '') || !!envio?.ticket) && !envio?.aceptacion_sunat;
+  useEffect(() => { onCambio?.({ preparado, error, busy, simulado, revision }); }, [onCambio, preparado, error, busy, simulado, revision]);
 
   async function preparar() {
     setBusy(true); setError(''); setErrores([]);

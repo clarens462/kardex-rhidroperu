@@ -21,6 +21,7 @@ from app.schemas.devolucion import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.proyecto_scope import contexto_operativo_verificado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo, error_configuracion
 
 MONEDA_4 = Decimal("0.0001")
 COSTO_6 = Decimal("0.000001")
@@ -52,21 +53,21 @@ def registrar_devolucion(
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == "ALM-001"
+            filtro_roles("PRINCIPAL")
         )
         .with_for_update()
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
-            detail="No existe el almacen ALM-001.",
+            status_code=409,
+            detail=error_configuracion("PRINCIPAL").detail,
         )
 
     if not almacen.activo:
         raise HTTPException(
             status_code=400,
-            detail="El almacen ALM-001 esta inactivo.",
+            detail=f"El almacen {almacen.codigo} esta inactivo.",
         )
 
     # =====================================================

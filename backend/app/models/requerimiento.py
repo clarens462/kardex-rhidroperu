@@ -1,3 +1,4 @@
+from sqlalchemy import Boolean, false
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -87,6 +88,13 @@ class AreaRequerimientoAlmacen(Base):
         ),
         nullable=False,
         index=True,
+    )
+
+    catalogo_abierto: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=false(),
     )
 
     almacen_id: Mapped[int] = mapped_column(

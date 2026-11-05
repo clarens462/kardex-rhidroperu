@@ -11,7 +11,7 @@ import json,re,uuid,hashlib
 from contextlib import contextmanager
 from datetime import datetime
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError,IntegrityError
 from .contracts import Estado,ErrorConector,Conflicto,NoEncontrado
 from .packet import integridad
 
@@ -60,6 +60,12 @@ class OutboxTrabajadorPostgres:
    row=self._row(c,i,envio);self._events(c,i,row)
   integridad(i,bytes(row['xml']),bytes(row['zip']),row['hash_xml'],row['hash_zip']);return row
  def reclamar(self,i,envio,tipo):
+  try:return self._reclamar(i,envio,tipo)
+  except DBAPIError as error:
+   # Guide cancelled, exit reverted or under review (trigger v7_reclamo_envio): nothing was claimed.
+   if 'V7_ENVIO_RETENIDO' in str(error.orig):raise ErrorConector('ENVIO_RETENIDO') from None
+   raise
+ def _reclamar(self,i,envio,tipo):
   if tipo not in ('ENVIO','CONSULTA'):raise ErrorConector('Tipo de operación inválido')
   with self._tx(i) as c:
    row=self._row(c,i,envio,lock=True)
@@ -86,7 +92,7 @@ class OutboxTrabajadorPostgres:
   allowed=(Estado.ENVIADA_CON_TICKET,Estado.EN_PROCESAMIENTO,Estado.RESULTADO_DESCONOCIDO,Estado.ERROR_TRANSPORTE,Estado.ERROR_VALIDACION)
   if estado not in allowed or not re.fullmatch('[A-Z0-9_]{1,64}',issue):raise ErrorConector('Transición/issue no permitidos')
   receipt=recibo or {}
-  permitted={'ticket','fecha','origen','aceptacion_sunat','http_status','codigos_negocio','codigo_rest','cdr_sha256','codigo_cdr_observado'}
+  permitted={'ticket','fecha','origen','aceptacion_sunat','http_status','codigos_negocio','codigo_rest','cdr_sha256','codigo_cdr_observado','cdr_estado','cdr_procedencia'}
   if set(receipt)-permitted or receipt.get('origen')!='SIMULADOR_LOCAL' or receipt.get('aceptacion_sunat') is not False:raise ErrorConector('Recibo no es evidencia offline saneada')
   status=receipt.get('http_status')
   if status is not None and (type(status) is not int or not 100<=status<=599):raise ErrorConector('Estado HTTP no saneado')
@@ -94,6 +100,7 @@ class OutboxTrabajadorPostgres:
   if not isinstance(codes,list) or len(codes)>100 or any(not isinstance(code,str) or not re.fullmatch('[0-9]{1,8}',code) for code in codes):raise ErrorConector('Códigos no saneados')
   if 'codigo_cdr_observado' in receipt and not re.fullmatch('[0-9]{1,8}',receipt['codigo_cdr_observado']):raise ErrorConector('Código CDR no saneado')
   if 'cdr_sha256' in receipt and not re.fullmatch('[0-9a-f]{64}',receipt['cdr_sha256']):raise ErrorConector('Hash CDR inválido')
+  if receipt.get('cdr_procedencia','SIMULADOR_LOCAL')!='SIMULADOR_LOCAL' or not re.fullmatch('[A-Z_]{1,40}',receipt.get('cdr_estado','X')):raise ErrorConector('Recibo no es evidencia offline saneada')
   if 'codigo_rest' in receipt and receipt['codigo_rest'] not in ('98','99','0'):raise ErrorConector('Código REST desconocido')
   if 'fecha' in receipt:
    if not isinstance(receipt['fecha'],str) or not re.fullmatch('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}',receipt['fecha']):raise ErrorConector('Fecha no saneada')

@@ -4,7 +4,7 @@ KARDEX_GRE_PREPARACION_DIR points to a folder OUTSIDE the repository holding con
   {"modo": "SINTETICO",
    "bundle": "<subfolder with the verified SUNAT XSD bundle and its MANIFEST.json>",
    "aprobaciones_unidades": [{"tenant_id":1,"producto_id":1,"unidad_original":"BOL","codigo_sunat":"BG","referencia_revision":"..."}],
-   "firmas": {"<RUC>": {"perfil": "DEMO_NO_PRODUCTIVO", "p12": "<file>", "clave": "<file>"}}}
+   "firmas": {"<RUC>": {"tenant_id": 1, "perfil": "DEMO_NO_PRODUCTIVO", "p12": "<file>", "clave": "<file>"}}}
 Only RUCs listed under "firmas" can be signed, and only with a self-signed certificate whose CN carries "SINTETICO":
 a real certificate or an unlisted (e.g. real) RUC is refused. A production custody provider replaces this module.
 """
@@ -29,9 +29,25 @@ class MaterialPreparacion:
  _base:Path
  _firmas:dict
  def __repr__(self):return 'MaterialPreparacion(<redacted>)'
- def firmante(self,*,tenant_id,ruc,ahora):
+ def _firma_de_proveedor(self,tenant_id,empresa_id,ruc):
+  # Firma propia de esta instalación, en su directorio de secretos; sigue limitada a material sintético abajo.
+  from .secretos_proveedor import proveedor_de_instalacion
+  prov=proveedor_de_instalacion()
+  if prov is None or empresa_id is None:return None
+  try:cert=prov.leer_certificado(prov.vigente(tenant_id,empresa_id,ruc).referencia)
+  except ErrorConector:return None
+  return cert.pkcs12,cert.clave
+ def firmante(self,*,tenant_id,ruc,ahora,empresa_id=None):
+  propia=self._firma_de_proveedor(tenant_id,empresa_id,ruc)
+  if propia is not None:
+   try:_,cert,_=pkcs12.load_key_and_certificates(propia[0],propia[1])
+   except Exception:raise ErrorConector('FIRMA_NO_DISPONIBLE_PARA_EL_RUC') from None
+   cn=[a.value for a in cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)]
+   if cert.subject!=cert.issuer or not any('SINTETICO' in v.upper() for v in cn):raise ErrorConector('SOLO_CERTIFICADOS_SINTETICOS_EN_ESTA_FASE')
+   return FirmadorOffline.desde_pkcs12(propia[0],propia[1],tenant_id=tenant_id,ruc=ruc,ahora=ahora),cert.public_bytes(serialization.Encoding.PEM)
   entry=self._firmas.get(ruc)
   if not isinstance(entry,dict):raise ErrorConector('FIRMA_NO_DISPONIBLE_PARA_EL_RUC')
+  if type(entry.get('tenant_id')) is not int or entry['tenant_id']!=tenant_id:raise ErrorConector('FIRMA_DE_OTRA_ORGANIZACION')
   if entry.get('perfil')!='DEMO_NO_PRODUCTIVO':raise ErrorConector('SOLO_PERFIL_DEMO_NO_PRODUCTIVO_EN_ESTA_FASE')
   p12=self._archivo(entry.get('p12')).read_bytes();clave=self._archivo(entry.get('clave')).read_bytes().strip()
   try:_,cert,_=pkcs12.load_key_and_certificates(p12,clave)

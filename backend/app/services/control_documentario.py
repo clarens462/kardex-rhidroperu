@@ -26,14 +26,9 @@ from app.schemas.control_documentario import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
-ALMACENES_HSE = {
-    "HSE-EPP",
-    "HSE-BOT",
-    "HSE-KIT",
-    "HSE-GEN",
-}
 
 ESTADOS_DOCUMENTALES = {
     "PENDIENTE",
@@ -54,14 +49,16 @@ ALFACO_RUC = "20601832390"
 
 
 def _area_de_almacen(
+    db,
     codigo: str,
 ) -> str:
-    codigo = codigo.upper()
 
-    if codigo == "ALM-001":
+    rol = rol_de_codigo(db, codigo)
+
+    if rol == "PRINCIPAL":
         return "ALMACEN"
 
-    if codigo in ALMACENES_HSE:
+    if rol in ROLES_HSE:
         return "HSE"
 
     return "OTRO"
@@ -100,14 +97,12 @@ def _aplicar_permiso_consulta(
 
     if rol == "ALMACEN":
         return stmt.where(
-            Almacen.codigo == "ALM-001"
+            filtro_roles("PRINCIPAL")
         )
 
     if rol == "HSE":
         return stmt.where(
-            Almacen.codigo.in_(
-                ALMACENES_HSE
-            )
+            filtro_roles(ROLES_HSE)
         )
 
     raise HTTPException(
@@ -356,14 +351,12 @@ def listar_control_documentario(
 
     if area_normalizada == "ALMACEN":
         stmt = stmt.where(
-            Almacen.codigo == "ALM-001"
+            filtro_roles("PRINCIPAL")
         )
 
     elif area_normalizada == "HSE":
         stmt = stmt.where(
-            Almacen.codigo.in_(
-                ALMACENES_HSE
-            )
+            filtro_roles(ROLES_HSE)
         )
 
     if proveedor_id is not None:
@@ -435,6 +428,7 @@ def listar_control_documentario(
                 ),
                 fecha=fila.fecha,
                 area=_area_de_almacen(
+                    db,
                     fila.almacen_codigo
                 ),
                 almacen_codigo=(

@@ -49,6 +49,7 @@ from app.services.auditoria import (
 from app.services.vida_util_epp import (
     sumar_vida_util,
 )
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo, error_configuracion
 
 
 MONEDA_4 = Decimal("0.0001")
@@ -380,7 +381,7 @@ def registrar_entrega_epp(
     usuario_rol: str,
 ) -> EntregaEPPRespuesta:
     """
-    Registra una entrega de EPP usando FIFO de HSE-EPP.
+    Registra una entrega de EPP usando FIFO del inventario de EPP.
 
     IMPORTANTE:
     - NO hace commit.
@@ -430,15 +431,15 @@ def registrar_entrega_epp(
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == "HSE-EPP"
+            filtro_roles("EPP")
         )
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
+            status_code=409,
             detail=(
-                "No existe el inventario HSE-EPP."
+                error_configuracion("EPP").detail
             ),
         )
 
@@ -446,7 +447,7 @@ def registrar_entrega_epp(
         raise HTTPException(
             status_code=400,
             detail=(
-                "El inventario HSE-EPP esta inactivo."
+                "El inventario de EPP esta inactivo."
             ),
         )
 
@@ -907,7 +908,7 @@ def registrar_entrega_epp(
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    f"No existe stock HSE-EPP "
+                    f"No existe stock de EPP "
                     f"para {producto.codigo}."
                 ),
             )
@@ -923,7 +924,7 @@ def registrar_entrega_epp(
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    f"Stock insuficiente en HSE-EPP "
+                    f"Stock insuficiente de EPP "
                     f"para {producto.codigo}. "
                     f"Disponible: {disponible_real}. "
                     f"Solicitado: {cantidad}."
@@ -965,7 +966,7 @@ def registrar_entrega_epp(
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    f"Inconsistencia FIFO en HSE-EPP "
+                    f"Inconsistencia FIFO en EPP "
                     f"para {producto.codigo}. "
                     f"Stock disponible: "
                     f"{disponible_real}. "

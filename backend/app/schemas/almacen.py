@@ -1,3 +1,4 @@
+from typing import Literal
 from datetime import datetime
 import re
 
@@ -10,6 +11,7 @@ class AlmacenDatos(UbicacionDatos):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     codigo: str = Field(min_length=1, max_length=20)
     nombre: str = Field(min_length=2, max_length=150)
+    rol_operativo: Literal['PRINCIPAL', 'EPP', 'BOTIQUIN', 'KIT', 'HSE_GENERAL'] | None = None
     codigo_establecimiento_sunat: str | None = Field(default=None, pattern=r'^[0-9]{4}$')
 
     @field_validator('codigo', 'nombre', mode='before')
@@ -60,6 +62,8 @@ class AlmacenRespuesta(AlmacenDatos, UbicacionRespuesta):
 
     activo: bool
     id: int
+    rol_operativo: str | None = None
+    rol_efectivo: str | None = None
     creado_en: datetime
     actualizado_en: datetime
     editar: bool = False

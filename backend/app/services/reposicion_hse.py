@@ -55,6 +55,7 @@ from app.schemas.reposicion_hse import (
 from app.services.auditoria import (
     registrar_auditoria,
 )
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo, error_configuracion
 
 
 MONEDA_4 = Decimal("0.0001")
@@ -62,8 +63,8 @@ COSTO_6 = Decimal("0.000001")
 
 
 ALMACEN_POR_TIPO_ACTIVO = {
-    "BOTIQUIN": "HSE-BOT",
-    "KIT_ANTIDERRAME": "HSE-KIT",
+    "BOTIQUIN": "BOTIQUIN",
+    "KIT_ANTIDERRAME": "KIT",
 }
 
 
@@ -419,19 +420,15 @@ def registrar_reposicion_hse(
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo
-            == almacen_codigo
+            filtro_roles(almacen_codigo)
         )
         .with_for_update()
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
-            detail=(
-                f"No existe el almacen "
-                f"{almacen_codigo}."
-            ),
+            status_code=409,
+            detail=error_configuracion(almacen_codigo).detail,
         )
 
     if not almacen.activo:

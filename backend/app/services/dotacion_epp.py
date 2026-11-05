@@ -43,6 +43,7 @@ from app.schemas.dotacion_epp import (
 from app.services.vida_util_epp import (
     sumar_vida_util,
 )
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo, error_configuracion
 
 
 # =========================================================
@@ -304,15 +305,15 @@ def consultar_dotacion_trabajador(
     almacen = db.scalar(
         select(Almacen)
         .where(
-            Almacen.codigo == "HSE-EPP"
+            filtro_roles("EPP")
         )
     )
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
+            status_code=409,
             detail=(
-                "No existe el inventario HSE-EPP."
+                error_configuracion("EPP").detail
             ),
         )
 

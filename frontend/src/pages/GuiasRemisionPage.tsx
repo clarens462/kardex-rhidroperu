@@ -82,7 +82,7 @@ function DetalleGuia({ id, onClose }: { id: number; onClose: () => void }) {
       actions={<button type="button" className="erp-button" onClick={onClose}>Volver al listado</button>} />
     {error ? <ErpState kind="error" title="Guía no disponible" description={error} /> : !guia ? <ErpState kind="loading" title="Cargando guía…" /> : <>
       <dl className="guias-datos">
-        <dt>Estado de la guía</dt><dd>{guia.estado.replaceAll('_', ' ')}</dd>
+        <dt>Estado de la guía</dt><dd>{guia.estado.replaceAll('_', ' ')}{guia.traslado?.revision && ' · En revisión'}{guia.traslado?.envio_retenido && ' · Envío retenido'}</dd>
         <dt>Partida</dt><dd>{punto(guia.partida)}</dd>
         <dt>Llegada</dt><dd>{punto(guia.llegada)}</dd>
         <dt>Destinatario</dt><dd>{guia.destinatario.nombre}{guia.destinatario.numero_documento ? ` · ${guia.destinatario.numero_documento}` : ''}</dd>
@@ -90,7 +90,7 @@ function DetalleGuia({ id, onClose }: { id: number; onClose: () => void }) {
         <dt>Inicio del traslado</dt><dd>{fecha(guia.fecha_inicio_traslado ?? null)}</dd>
       </dl>
       <MaterialesGuia guia={guia} />
-      {guia.estado === 'CORRELATIVO_RESERVADO' ? <GreEnvioPanel guiaId={guia.id} numero={guia.numero} /> :
+      {guia.traslado?.revision === 'HISTORICA' ? <p className="gre-hint" role="status">Guía anterior a la nueva versión, sin vínculo comprobable con una salida. No se opera hasta revisarla.</p> : guia.estado === 'CORRELATIVO_RESERVADO' ? <GreEnvioPanel guiaId={guia.id} numero={guia.numero} /> :
         <p className="gre-hint">La preparación del envío requiere una guía validada con número reservado.</p>}
       {guia.bloqueos_emision.length > 0 && <div className="gre-blockers"><strong>Antes de emitir:</strong><ul>{guia.bloqueos_emision.map(b => <li key={b}>{b}</li>)}</ul></div>}
     </>}

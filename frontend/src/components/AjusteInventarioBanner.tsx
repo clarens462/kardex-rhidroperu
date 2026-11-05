@@ -1,3 +1,5 @@
+import { almacenesOperativos } from '../api/almacenes';
+import type { AlmacenesOperativos } from '../api/almacenes';
 import {
   useEffect,
   useState,
@@ -51,22 +53,21 @@ export function AjusteInventarioBanner() {
       "/hse/inventario-fisico",
     );
 
+  const [operativos, setOperativos] = useState<AlmacenesOperativos | null>(null);
+  useEffect(() => { void almacenesOperativos().then(setOperativos).catch(() => setOperativos(null)); }, []);
+
   const almacenesAConsultar =
     esPaginaAlmacen
       ? (
         esInventarioAlmacen
           ? []
-          : ["ALM-001"]
+          : [operativos?.PRINCIPAL?.codigo].filter(Boolean) as string[]
       )
       : esPaginaHse
         ? (
           esInventarioHse
             ? []
-            : [
-              "HSE-EPP",
-              "HSE-BOT",
-              "HSE-KIT",
-            ]
+            : [operativos?.EPP?.codigo, operativos?.BOTIQUIN?.codigo, operativos?.KIT?.codigo].filter(Boolean) as string[]
         )
         : [];
 
@@ -170,7 +171,7 @@ export function AjusteInventarioBanner() {
             {" · "}
             {activo.inventario.responsable_nombre}
             {". "}
-            {activo.almacenCodigo === "HSE-EPP"
+            {activo.almacenCodigo === operativos?.EPP?.codigo
               ? (
                 "Las compras y entregas EPP "
                 + "registradas durante este proceso "
@@ -178,7 +179,7 @@ export function AjusteInventarioBanner() {
                 + "aplicarán automáticamente "
                 + "al finalizar el ajuste."
               )
-              : activo.almacenCodigo === "HSE-BOT"
+              : activo.almacenCodigo === operativos?.BOTIQUIN?.codigo
                 ? (
                   "Las reposiciones HSE de botiquines "
                   + "registradas durante este proceso "
@@ -186,7 +187,7 @@ export function AjusteInventarioBanner() {
                   + "aplicarán automáticamente "
                   + "al finalizar el ajuste."
                 )
-                : activo.almacenCodigo === "HSE-KIT"
+                : activo.almacenCodigo === operativos?.KIT?.codigo
                   ? (
                     "Las reposiciones HSE de kits antiderrame "
                     + "registradas durante este proceso "

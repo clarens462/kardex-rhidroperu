@@ -9,6 +9,9 @@ class EmpresaRucGuardar(EmpresaDatos):
     model_config = ConfigDict(extra='forbid')
     empresa_id: int | None = Field(default=None, gt=0)
     ruc: str | None = Field(pattern=r'^[0-9]{11}$')
+    razon_social: str | None = Field(default=None, max_length=250)
+    domicilio_fiscal: str | None = Field(default=None, max_length=300)
+    direccion_documentos: str | None = Field(default=None, max_length=300)
     esperado_actualizado_en: datetime | None = None
 
     @field_validator('ruc')

@@ -11,8 +11,8 @@ interface Grupo { t: string; icon: LucideIcon; i: Entrada[] }
 interface Directo { t: string; to: string; icon: LucideIcon }
 
 const SECCIONES_COMPRAS: [string, string][] = [['Nueva compra', 'registro'], ['Historial', 'historial'], ['Requerimientos', 'requerimientos'], ['Cotizaciones', 'cotizaciones'], ['Órdenes', 'ordenes']];
-const ALMACEN = ['/almacen/devoluciones', '/almacen/ajustes', '/almacen/inventario-fisico', '/almacen/guias', '/almacen/movimientos', '/almacen/reportes'];
-const MAESTROS = ['/maestros/productos', '/maestros/proyectos', '/maestros/proveedores', '/maestros/almacenes', '/maestros/trabajadores', '/maestros/cargos', '/maestros/transporte', '/maestros/empresas'];
+const ALMACEN = ['/almacen/devoluciones', '/almacen/ajustes', '/almacen/inventario-fisico', '/almacen/guias', '/almacen/gre-externas', '/almacen/movimientos', '/almacen/reportes'];
+const MAESTROS = ['/maestros/productos', '/maestros/proyectos', '/maestros/proveedores', '/maestros/almacenes', '/maestros/areas-requerimiento', '/maestros/trabajadores', '/maestros/cargos', '/maestros/transporte', '/maestros/empresas'];
 const HSE = ['/hse/epp', '/hse/inventario-fisico', '/hse/trabajadores', '/hse/matrices', '/hse/activos', '/hse/inspecciones', '/hse/reposiciones', '/maar'];
 const ADMIN = ['/configuracion-inicial', '/administracion/perfil', '/administracion/roles', '/documentos', '/auditoria', '/administracion'];
 const DIRECTOS: [string, string, LucideIcon][] = [['Inicio', '/dashboard', House], ['Stock', '/almacen/stock', Package], ['Entregas', '/almacen/entregas', Truck]];

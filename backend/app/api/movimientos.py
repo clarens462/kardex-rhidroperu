@@ -123,6 +123,8 @@ def listar_movimientos(
                     Movimiento.numero_documento.ilike(
                         patron
                     ),
+                    # Sin documento propio, una entrega se busca por su número de movimiento.
+                    Movimiento.id == (int(buscar.strip().lstrip('#')) if buscar.strip().lstrip('#').isdigit() and len(buscar.strip()) < 10 else -1),
                     Movimiento.motivo.ilike(
                         patron
                     ),

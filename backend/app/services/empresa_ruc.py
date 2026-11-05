@@ -31,6 +31,10 @@ def guardar_empresa_con_ruc(db, *, usuario_id, datos, roles_permitidos):
     historicos = EmpresaDatos(nombre=datos.nombre, codigo=datos.codigo, tipo=datos.tipo)
     empresa = guardar_empresa(db, usuario_id=usuario_id, datos=historicos, empresa_id=datos.empresa_id)
     empresa.ruc = datos.ruc
+    # Solo cambia lo enviado: los clientes anteriores no borran estos datos.
+    for campo in ('razon_social', 'domicilio_fiscal', 'direccion_documentos'):
+        if campo in datos.model_fields_set:
+            setattr(empresa, campo, (getattr(datos, campo) or '').strip() or None)
     # clock_timestamp advances even after waiting for another transaction's row lock.
     empresa.actualizado_en = func.clock_timestamp()
     try:

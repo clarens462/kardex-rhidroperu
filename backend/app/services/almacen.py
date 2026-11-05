@@ -56,6 +56,17 @@ def guardar_almacen(db, usuario_id, datos, almacen_id=None, estado=False):
     actor = autorizar(db, usuario_id, code, almacen_id)
     values = datos.model_dump(exclude={'actualizado_en', 'generar_codigo'})
     # Location is only written when sent: older clients editing code/name never erase it.
+    if 'rol_operativo' not in datos.model_fields_set and not estado:
+        values.pop('rol_operativo', None)
+    if not estado and 'rol_operativo' in values and values['rol_operativo'] is None:
+        from app.services.almacen_operativo import valor_sin_funcion
+        values['rol_operativo'] = valor_sin_funcion(values.get('codigo'))
+    if not estado and values.get('rol_operativo') and values['rol_operativo'] != 'SIN_FUNCION':
+        # Una función, un almacén activo: también cuenta el que la tiene por su código histórico.
+        from app.services.almacen_operativo import filtro_roles
+        otro = db.scalar(select(Almacen.id).where(Almacen.tenant_id == actor.tenant_id, Almacen.activo.is_(True), filtro_roles(values['rol_operativo']), Almacen.id != (almacen_id or 0)))
+        if otro is not None:
+            raise HTTPException(409, 'Ya hay otro almacén activo con esa función. Cámbiala allí primero.')
     for key in ('direccion', 'ubigeo', 'codigo_establecimiento_sunat'):
         if key not in datos.model_fields_set:
             values.pop(key, None)
@@ -86,8 +97,10 @@ def guardar_almacen(db, usuario_id, datos, almacen_id=None, estado=False):
     try:
         db.flush()
     except IntegrityError as exc:
-        raise HTTPException(409, 'El código ya está registrado en este tenant.') from exc
+        raise HTTPException(409, 'El código o la función ya están registrados en esta organización.') from exc
     registrar_auditoria(db, usuario_id=actor.id, accion='GUARDAR_ALMACEN', entidad='ALMACEN',
         entidad_id=row.id, detalle=f'Código={row.codigo}; nombre={row.nombre}; activo={row.activo}; ubigeo={row.ubigeo}; establecimiento={row.codigo_establecimiento_sunat}')
     db.flush()
+    from app.services.almacen_operativo import sincronizar_lectura_stock
+    sincronizar_lectura_stock(db, actor.tenant_id)
     return row

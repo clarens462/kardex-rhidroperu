@@ -19,7 +19,7 @@ export interface GuiaGre {
   partida: PuntoGre; llegada: PuntoGre; destinatario: { nombre: string; numero_documento?: string; fuente: string; remitente?: { empresa_id: number; nombre: string; ruc: string | null } };
   entrega?: { detalles: { producto_id: number; cantidad: number | string }[] };
   transporte: { modalidad: string; vehiculo?: { placa: string }; conductor?: { nombres: string; apellidos: string; licencia: string }; transportista?: { ruc: string; razon_social: string } };
-  motivo: string; modalidad: string; movimiento_id: number | null; bloqueos_emision: string[]; fecha_inicio_traslado?: string;
+  motivo: string; modalidad: string; movimiento_id: number | null; bloqueos_emision: string[]; fecha_inicio_traslado?: string; traslado?: { documento: string; salida: string; revision: 'HISTORICA' | 'ENVIO' | null; envio_retenido: boolean } | null;
 }
 export interface GrePreparar {
   clave_idempotencia: string; empresa_id: number; destino_tipo: DestinoGre; destino_almacen_id?: number | null;
@@ -48,6 +48,7 @@ export interface EnvioGre {
 }
 export interface ErrorValidacionGre { codigo: string; descripcion: string; ruta?: string; fuente?: string }
 /** Offline only: XML, local validation and a PENDIENTE_ENVIO record. Never transmits to SUNAT. */
+export const cancelarGuia = async (id: number, motivo: string): Promise<GuiaGre> => (await api.post(`${base}/guias/${id}/cancelar`, { motivo })).data;
 export const prepararEnvio = async (id: number, operacion_id: string): Promise<EnvioGre> => (await api.post(`${base}/guias/${id}/preparar-envio`, { operacion_id })).data;
 export const estadoEnvio = async (id: number): Promise<EnvioGre> => (await api.get(`${base}/guias/${id}/envio`)).data;
 export const descargarXmlEnvio = async (id: number): Promise<Blob> => (await api.get<Blob>(`${base}/guias/${id}/envio/xml`, { responseType: 'blob' })).data;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { invalidarLecturasSesion } from '../api/lecturasSesion';
-import { capacidadesAlmacenes, estadoAlmacen, guardarAlmacen, listarAlmacenes } from '../api/almacenes';
+import { capacidadesAlmacenes, estadoAlmacen, guardarAlmacen, listarAlmacenes, ROLES_OPERATIVOS } from '../api/almacenes';
 import type { Almacen, AlmacenDatos, CapacidadesAlmacenes } from '../api/almacenes';
 import { mensajeApi } from '../api/client';
 import { ErpDataTable } from '../components/erp/ErpDataTable';
@@ -55,7 +55,7 @@ export function MaestrosAlmacenesPage({ integrado = false }: { integrado?: boole
     { key: 'ubicacion', label: 'Ubicación', value: p => textoUbicacion(p.ubicacion), render: p => p.ubicacion ? <span title={p.direccion ?? ''}>{p.direccion}<br /><small>{textoUbicacion(p.ubicacion)}</small></span> : <small>Sin ubicación registrada</small> },
     { key: 'estado', label: 'Estado', value: p => Number(p.activo), render: p => <ErpStatusBadge tone={p.activo ? 'success' : 'neutral'}>{p.activo ? 'ACTIVO' : 'INACTIVO'}</ErpStatusBadge> },
     { key: 'acciones', label: 'Acciones', render: p => <div className="almacenes-acciones">
-      {p.editar && <button className="erp-button" disabled={busy || loading} onClick={() => { setOriginal(p); setForm({ codigo: p.codigo, nombre: p.nombre, activo: p.activo, direccion: p.direccion ?? '', ubigeo: p.ubigeo, codigo_establecimiento_sunat: p.codigo_establecimiento_sunat ?? '' }); setError(''); }}>Editar</button>}
+      {p.editar && <button className="erp-button" disabled={busy || loading} onClick={() => { setOriginal(p); setForm({ rol_operativo: p.rol_operativo ?? null, codigo: p.codigo, nombre: p.nombre, activo: p.activo, direccion: p.direccion ?? '', ubigeo: p.ubigeo, codigo_establecimiento_sunat: p.codigo_establecimiento_sunat ?? '' }); setError(''); }}>Editar</button>}
       {p.cambiar_estado && <button className="erp-button" disabled={busy || loading} onClick={() => void save(p)}>{p.activo ? 'Inactivar' : 'Activar'}</button>}
     </div> },
   ];
@@ -77,6 +77,7 @@ export function MaestrosAlmacenesPage({ integrado = false }: { integrado?: boole
         {!original && <label><input type="checkbox" checked={!!form.generar_codigo} onChange={e => setForm({ ...form, generar_codigo: e.target.checked, codigo: '' })} />Generar código automáticamente</label>}
         {!form.generar_codigo && <ErpField label="Código identificador" required><input required maxLength={20} pattern="[A-Za-z0-9][A-Za-z0-9_-]*" value={form.codigo} onChange={e => setForm({ ...form, codigo: e.target.value })} /></ErpField>}
         <ErpField label="Nombre" required><input required minLength={2} maxLength={150} value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} /></ErpField>
+        <ErpField label="Función del almacén" hint="Indica qué operaciones usan este almacén. Cada función admite un solo almacén activo."><select className="erp-select" value={form.rol_operativo ?? ''} onChange={e => setForm({ ...form, rol_operativo: (e.target.value || null) as AlmacenDatos['rol_operativo'] })}><option value="">Sin función</option>{Object.entries(ROLES_OPERATIVOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></ErpField>
         <ErpField label="Dirección física" hint="Opcional. Se reutiliza en entregas y guías de remisión."><input maxLength={250} value={form.direccion} onChange={e => setForm({ ...form, direccion: e.target.value })} /></ErpField>
         <UbigeoSelector value={form.ubigeo} onChange={ubigeo => setForm({ ...form, ubigeo })} />
         {(form.direccion.trim() !== '') !== (form.ubigeo !== null) && <p role="status" className="almacenes-aviso">Completa la dirección y el distrito, o deja ambos vacíos.</p>}

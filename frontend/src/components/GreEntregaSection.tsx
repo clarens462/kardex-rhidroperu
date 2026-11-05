@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Link } from 'react-router-dom';
-import { capacidadesGre, catalogosGre, prepararGuia, reservarCorrelativo, seriesGre, transporteGre, validarGuia } from '../api/gre';
+import { cancelarGuia, capacidadesGre, catalogosGre, prepararGuia, reservarCorrelativo, seriesGre, transporteGre, validarGuia } from '../api/gre';
 import type { CatalogosGre, Conductor, DestinoGre, GuiaGre, SerieGre, Vehiculo } from '../api/gre';
 import { listarAlmacenes } from '../api/almacenes';
 import type { Almacen } from '../api/almacenes';
@@ -43,7 +43,7 @@ export function GreEntregaSection({ activa, onActivaChange, proyectoId, proyecto
   const [transportista, setTransportista] = useState({ ruc: '', razon_social: '' });
   const [fechaTraslado, setFechaTraslado] = useState(hoy()), [peso, setPeso] = useState(''), [unidad, setUnidad] = useState('KGM');
   const [guia, setGuia] = useState<GuiaGre | null>(null), [serieId, setSerieId] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  const [envio, setEnvio] = useState({ preparado: false, error: '', busy: false }), [autoEnvio, setAutoEnvio] = useState(false);
+  const [envio, setEnvio] = useState({ preparado: false, error: '', busy: false, simulado: false, revision: false }), [autoEnvio, setAutoEnvio] = useState(false);
   const accionEnvio = useRef<(() => void) | null>(null);
   const clave = useRef(nuevaClave());
   // shortcut: si la consulta de capacidades falla se oculta la opción; la entrega sigue disponible y el servidor sigue siendo la autoridad.
@@ -53,7 +53,7 @@ export function GreEntregaSection({ activa, onActivaChange, proyectoId, proyecto
     let active = true;
     void Promise.all([catalogosGre(), transporteGre(), seriesGre()]).then(([c, t, s]) => { if (!active) return; setCat(c); const activos = t.vehiculos.filter(v => v.activo); setVehiculos(activos); if (activos.length === 1) setVehiculoId(String(activos[0].id)); setConductores(t.conductores.filter(x => x.activo)); setSeries(s); })
       .catch(e => { if (active) setError(mensajeApi(e)); });
-    void listarAlmacenes().then(a => { if (active) setAlmacenes(a.filter(x => x.activo && x.codigo !== 'ALM-001')); }).catch(() => { if (active) setAlmacenes(null); });
+    void listarAlmacenes().then(a => { if (active) setAlmacenes(a.filter(x => x.activo && x.rol_efectivo !== 'PRINCIPAL')); }).catch(() => { if (active) setAlmacenes(null); });
     return () => { active = false; };
   }, [activa, cat]);
   const proyecto = proyectos.find(p => String(p.id) === proyectoId);
@@ -136,10 +136,10 @@ export function GreEntregaSection({ activa, onActivaChange, proyectoId, proyecto
 
   if (posterior) {
     const reservado = guia.estado === 'CORRELATIVO_RESERVADO';
-    const estadoGre = envio.preparado ? <span className="st so">Envío preparado, sin transmitir</span> : reservado ? <span className="st sa2">Número reservado, envío pendiente</span> : <span className="st so">Validada localmente</span>;
+    const estadoGre = envio.revision ? <span className="st sa2">En revisión {guia.numero}: conciliar antes de cancelar</span> : envio.preparado && envio.simulado ? <span className="st si">Simulada {guia.numero}: documento de prueba</span> : envio.preparado ? <span className="st si">Envío preparado {guia.numero}, sin transmitir</span> : reservado ? <span className="st sa2">Número {guia.numero} reservado, envío pendiente</span> : <span className="st si">Preparada, validada localmente</span>;
     return <section className="gre-panel" aria-label="Documentos de este traslado">
       <div className="sc"><h3>Documentos de este traslado</h3>
-        <dl className="dl"><dt>Guía interna de salida</dt><dd><span className="st so">Registrada</span></dd><dt>GRE preparada</dt><dd>{estadoGre}</dd><dt>GRE oficial</dt><dd><span className="st sn">No emitida</span></dd></dl>
+        <dl className="dl"><dt>Entrega</dt><dd><span className="st so">Registrada</span></dd><dt>GRE</dt><dd>{estadoGre}</dd><dt>Ante SUNAT</dt><dd><span className="st sn">{envio.simulado ? 'No enviada: sin validez tributaria' : 'No emitida'}</span></dd></dl>
         <p style={{ color: 'var(--txt2)', marginTop: 8 }}>Este entorno no envía nada a SUNAT.</p></div>
       {guia.estado === 'VALIDADA' && <div className="sc"><div className="f"><label htmlFor="gre-serie">Serie GRE</label><select id="gre-serie" className="in" value={serieElegida} onChange={e => setSerieId(e.target.value)}><option value="">Selecciona…</option>{seriesEmpresa.map(s => <option key={s.id} value={s.id}>{s.serie}</option>)}</select></div></div>}
       {reservado && <div className="sc"><GreEnvioPanel guiaId={guia.id} numero={guia.numero} auto={autoEnvio} accion={accionEnvio} onCambio={setEnvio} /></div>}
@@ -158,7 +158,7 @@ export function GreEntregaSection({ activa, onActivaChange, proyectoId, proyecto
       <span><strong style={{ fontWeight: 600 }}>Preparar GRE</strong><br /><span style={{ color: 'var(--txt2)' }}>Guía de remisión electrónica para el traslado. No se envía a SUNAT.</span></span></label>
     {activa && <div className="stk" style={{ marginTop: 12 }}>
       {error && <p role="alert" className="fe">{error}</p>}
-      {guia && conEntrega && <p><span className="st so">GRE preparada; se reutiliza</span></p>}
+      {guia && conEntrega && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><span className="st so">GRE preparada; se reutiliza</span><button type="button" className="btn bte" disabled={busy || disabled} onClick={() => void paso(() => cancelarGuia(guia.id, 'Cancelada antes del despacho')).then(g => { if (g) { setGuia(null); clave.current = nuevaClave(); } })}>Cancelar esta GRE</button></div>}
       {!cat ? <p role="status" style={{ color: 'var(--txt2)' }}>Cargando datos de la GRE…</p> : <>
         <div className="dos">
           <div className="f"><label htmlFor="gre-destino">Destino <i>*</i></label><select id="gre-destino" className="in" disabled={bloqueado} value={destino} onChange={e => cambiarDestino(e.target.value as DestinoGre)}>{DESTINOS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>

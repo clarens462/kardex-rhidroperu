@@ -62,7 +62,7 @@ def _validar_imagen(contenido: bytes, mime: str) -> None:
         ending = b'\x00\x00\x00\x00IEND\xaeB`\x82' if mime == 'image/png' else b'\xff\xd9'
         if not contenido.endswith(ending):
             raise ValueError('TRUNCATED_OR_APPENDED_IMAGE')
-    except (ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+    except (ValueError, OSError, SyntaxError, UnidentifiedImageError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise HTTPException(415, 'La imagen está dañada o no es un JPG o PNG válido.') from None
 
 

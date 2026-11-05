@@ -119,18 +119,14 @@ def obtener_usuario_actual(
     except ValueError:
         raise HTTPException(status_code=403, detail="Identidad organizacional invalida.")
 
-    # All current historical business data belongs to the verified RHIDROPERU
-    # operating tenant. Other modules still contain resources without company
-    # ownership. Fail closed for new companies until those modules are isolated;
-    # direct grants cannot expose RHidroperu data through an untenantized route.
-    # Only the independently verified core/project surfaces are enabled there.
+    # Fail closed for an organization until each module is explicitly enabled for it
+    # (tenant_modulos): direct grants cannot reach a module it has not contracted.
+    # The organization comes from the authenticated user row, never from the client.
     endpoint = request.scope.get('endpoint')
     module = getattr(endpoint, '__module__', '')
     if module not in {'app.api.auth', 'app.api.usuarios', 'app.api.proyectos', 'app.api.empresas_gestionadas', 'app.api.tenant_profile', 'app.api.roles_definiciones'}:
-        from sqlalchemy import text
-        tenant_code = db.execute(text('SELECT codigo FROM public.tenants WHERE id=:id'), {'id': usuario.tenant_id}).scalar_one()
-        from app.services.proyecto_scope import endpoint_empresarial_habilitado
-        if tenant_code != 'RHIDROPERU' and not endpoint_empresarial_habilitado(db,usuario,endpoint):
+        from app.services.proyecto_scope import MODULO_OPERACION_HISTORICA, endpoint_empresarial_habilitado, modulo_habilitado
+        if not modulo_habilitado(db, usuario.tenant_id, MODULO_OPERACION_HISTORICA) and not endpoint_empresarial_habilitado(db,usuario,endpoint):
             raise HTTPException(status_code=403, detail='El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.')
 
     from app.services.proyecto_scope import configurar_scope_proyectos

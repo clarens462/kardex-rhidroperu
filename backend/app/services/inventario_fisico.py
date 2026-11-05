@@ -21,10 +21,6 @@ from app.schemas.inventario_fisico import (
     InventarioConteosGuardar,
     InventarioFisicoCrear,
 )
-from app.services.compra import (
-    ALMACENES_COMPRA_VALIDOS,
-    ALMACENES_POR_ROL,
-)
 
 
 ESTADOS_INVENTARIO_ACTIVO = (
@@ -37,28 +33,16 @@ def _ahora() -> datetime:
     return datetime.now(timezone.utc)
 
 
+from app.services.almacen_operativo import codigos_habilitados
+
+
 def _codigos_permitidos(
+    db: Session,
     rol: str,
     *,
     solo_lectura: bool = False,
 ) -> set[str]:
-    rol_normalizado = rol.strip().upper()
-
-    if rol_normalizado == "ADMIN":
-        return set(ALMACENES_COMPRA_VALIDOS)
-
-    if (
-        solo_lectura
-        and rol_normalizado == "CONSULTA"
-    ):
-        return set(ALMACENES_COMPRA_VALIDOS)
-
-    return set(
-        ALMACENES_POR_ROL.get(
-            rol_normalizado,
-            set(),
-        )
-    )
+    return codigos_habilitados(db, rol, solo_lectura=solo_lectura)
 
 
 def _obtener_almacen_permitido(
@@ -72,6 +56,7 @@ def _obtener_almacen_permitido(
     codigo_normalizado = codigo.strip().upper()
 
     permitidos = _codigos_permitidos(
+        db,
         rol,
         solo_lectura=solo_lectura,
     )
@@ -142,6 +127,7 @@ def _obtener_inventario(
         )
 
     permitidos = _codigos_permitidos(
+        db,
         rol,
         solo_lectura=solo_lectura,
     )
@@ -883,6 +869,7 @@ def listar_inventarios_fisicos(
 ) -> dict[str, Any]:
     contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.ver')
     permitidos = _codigos_permitidos(
+        db,
         usuario_rol,
         solo_lectura=True,
     )

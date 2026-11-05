@@ -3,6 +3,7 @@ from uuid import UUID
 from app.services.gre_cliente_offline import ErrorHttpSunat
 from .contracts import Estado,ErrorConector,Conflicto
 from .cdr import correlacionar_cdr
+from .cdr_adaptador import interpretar_consulta
 from .packet import digest
 
 class ConectorOffline:
@@ -81,6 +82,10 @@ class ConectorOffline:
    receipt=dict(ticket=str(row['ticket']),codigo_rest=response.codigo,codigos_negocio=list(response.codigos_negocio),origen='SIMULADOR_LOCAL',aceptacion_sunat=False)
    if response.cdr_zip is not None:
     receipt['cdr_sha256']=digest(response.cdr_zip)
+    # El simulador nunca da procedencia oficial; una CDR hostil o ajena no se guarda.
+    dictamen=interpretar_consulta(response,row,identidad,simulado=getattr(self.cliente,'simulado',True))
+    receipt['cdr_estado']=dictamen.estado.value;receipt['cdr_procedencia']=dictamen.procedencia.value
+    if dictamen.estado.value=='INVALIDA':raise ErrorConector('CDR_RECHAZADA: '+dictamen.motivo)
     vista=correlacionar_cdr(response.cdr_zip,identidad);receipt['codigo_cdr_observado']=vista.codigo_observado
     # Even correlated code0 is UNTRUSTED. No hook can mark a real guide ACEPTADA.
     state,issue=Estado.RESULTADO_DESCONOCIDO,'CDR_NO_CONFIABLE'

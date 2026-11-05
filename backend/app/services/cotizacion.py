@@ -41,13 +41,14 @@ from app.services.requerimiento import (
     _normalizar_codigo,
     _texto_opcional,
 )
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 MAX_ARCHIVO_BYTES = 20 * 1024 * 1024
 STORAGE_COTIZACIONES = storage_root() / "cotizaciones"
 MONEDAS_VALIDAS = {"PEN", "USD"}
-ALMACENES_GESTION = {
-    "ALMACEN": {"ALM-001"},
-    "HSE": {"HSE-EPP", "HSE-BOT", "HSE-KIT"},
+ROLES_GESTION = {
+    "ALMACEN": {"PRINCIPAL"},
+    "HSE": {"EPP", "BOTIQUIN", "KIT"},
 }
 
 
@@ -58,7 +59,7 @@ def _validar_gestion(usuario_rol: str, almacen_codigo: str) -> None:
     if rol == "ADMIN":
         return
 
-    if codigo in ALMACENES_GESTION.get(rol, set()):
+    if rol_de_codigo(db, codigo) in ROLES_GESTION.get(rol, set()):
         return
 
     raise HTTPException(

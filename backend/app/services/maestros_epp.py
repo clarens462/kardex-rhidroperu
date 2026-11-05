@@ -22,6 +22,7 @@ from app.schemas.maestros_epp import (
 
 from app.services.auditoria import registrar_auditoria
 from app.services.vida_util_epp import validar_vida_util
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
 # =========================================================
@@ -72,7 +73,7 @@ def _respuesta_producto(
 
     almacen_hse = db.scalar(
         select(Almacen).where(
-            Almacen.codigo == "HSE-EPP"
+            filtro_roles("EPP")
         )
     )
 

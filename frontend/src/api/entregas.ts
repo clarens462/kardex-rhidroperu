@@ -1,3 +1,4 @@
+import { almacenesOperativos } from './almacenes';
 import { api } from "./client";
 
 import type {
@@ -21,7 +22,7 @@ export async function buscarStockEntrega(
           buscar:
             buscar.trim() ||
             undefined,
-          almacen: "ALM-001",
+          almacen: (await almacenesOperativos()).PRINCIPAL?.codigo,
           solo_disponibles: true,
           solo_activos: true,
           pagina: 1,

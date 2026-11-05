@@ -36,10 +36,11 @@ export interface EntregaDetalleCrear {
 export interface EntregaCrear {
   fecha: string;
   proyecto_id: number;
-  tipo_documento: string;
-  numero_documento: string;
   observacion?: string | null;
   detalles: EntregaDetalleCrear[];
+  clave_idempotencia?: string;
+  guia_id?: number;
+  excepcion_gre?: { codigo: string; motivo: string };
 }
 
 export interface EntregaFIFO {
@@ -82,8 +83,10 @@ export interface EntregaRespuesta {
 
   proyecto_id: number;
 
-  tipo_documento: string;
-  numero_documento: string;
+  tipo_documento: string | null;
+  numero_documento: string | null;
+
+  repetida?: boolean;
 
   total_productos: number;
 

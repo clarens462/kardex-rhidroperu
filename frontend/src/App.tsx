@@ -110,6 +110,8 @@ const DocumentosPage = lazy(() =>
 const AdministracionPage = lazy(() => import("./pages/AdministracionPage").then(module => ({ default: module.AdministracionPage })));
 const PerfilEmpresaPage = lazy(() => import('./pages/PerfilEmpresaPage').then(module => ({ default: module.PerfilEmpresaPage })));
 const MaestrosEmpresasPage = lazy(() => import('./pages/MaestrosEmpresasPage').then(module => ({ default: module.MaestrosEmpresasPage })));
+const MaestrosAreasRequerimientoPage = lazy(() => import('./pages/MaestrosAreasRequerimientoPage').then(module => ({ default: module.MaestrosAreasRequerimientoPage })));
+const GreExternasPage = lazy(() => import('./pages/GreExternasPage').then(module => ({ default: module.GreExternasPage })));
 const MaestrosAlmacenesPage = lazy(() => import('./pages/MaestrosAlmacenesPage').then(module => ({ default: module.MaestrosAlmacenesPage })));
 const MaestrosTransportePage = lazy(() => import('./pages/MaestrosTransportePage').then(module => ({ default: module.MaestrosTransportePage })));
 const ConfiguracionAlmacenesPage = lazy(() => import('./pages/ConfiguracionAlmacenesPage').then(module => ({ default: module.ConfiguracionAlmacenesPage })));
@@ -174,6 +176,8 @@ function App() {
               </Route>
               <Route element={<ProtectedRoute roles={['ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA']} />}>
                 <Route path="/maestros/empresas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando empresas…" />}><MaestrosEmpresasPage /></Suspense>} />
+                <Route path="/maestros/areas-requerimiento" element={<Suspense fallback={<ErpState kind="loading" title="Cargando áreas…" />}><MaestrosAreasRequerimientoPage /></Suspense>} />
+                <Route path="/almacen/gre-externas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando guías…" />}><GreExternasPage /></Suspense>} />
                 <Route path="/maestros/almacenes" element={<Suspense fallback={<ErpState kind="loading" title="Cargando almacenes…" />}><MaestrosAlmacenesPage /></Suspense>} />
                 <Route path="/maestros/transporte" element={<Suspense fallback={<ErpState kind="loading" title="Cargando transporte…" />}><MaestrosTransportePage /></Suspense>} />
                 <Route path="/maestros/productos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando productos…" />}><MaestrosProductosPage /></Suspense>} />

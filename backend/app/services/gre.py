@@ -22,8 +22,8 @@ from app.services.auditoria import registrar_auditoria
 from app.services.onboarding_autorizacion import resolver_tenant
 from app.services.permission import evaluar_permiso, resolver_rol_efectivo
 from app.services.proyecto_scope import contexto_operativo_verificado, modulo_empresarial_habilitado
+from app.services.almacen_operativo import ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
-ORIGEN = 'ALM-001'  # the existing deliveries always leave from the central warehouse (registrar_entrega)
 EMISION_NO_CONFIGURADA = 'La emisión a SUNAT aún no está configurada: falta el emisor verificado (XML, firma, credenciales y manual oficial).'
 
 
@@ -143,9 +143,9 @@ def resolver(db, actor, datos):
     from app.services.proyecto import ubicacion_efectiva
     empresa = _empresa(db, actor, datos.empresa_id)
     remitente = dict(empresa_id=empresa.id, nombre=empresa.nombre, ruc=empresa.ruc)
-    origen = db.scalar(select(Almacen).where(Almacen.tenant_id == actor.tenant_id, Almacen.codigo == ORIGEN))
+    origen = db.scalar(select(Almacen).where(Almacen.tenant_id == actor.tenant_id, filtro_roles("PRINCIPAL")))
     if origen is None or not origen.activo:
-        raise HTTPException(422, f'No existe el almacén de origen activo {ORIGEN} en tu empresa.')
+        raise HTTPException(422, 'Tu empresa no tiene un almacén principal activo. Asígnalo en Maestros > Almacenes.')
     partida = _punto_almacen(origen, 'punto de partida')
     destino_almacen = None
     if datos.destino_tipo == 'PROYECTO':
@@ -233,7 +233,8 @@ def preparar(db, usuario_id, datos):
         if existente.hash_contenido != digest:
             raise HTTPException(409, 'Esta solicitud ya se usó con otros datos. Recarga la entrega antes de reintentar.')
         return existente, False
-    if datos.fecha_inicio_traslado < date.today():
+    from app.services.hora_peru import hoy_peru
+    if datos.fecha_inicio_traslado < hoy_peru():
         raise HTTPException(422, 'La fecha de inicio del traslado no puede ser anterior a hoy.')
     origen, destino_almacen, puntos = resolver(db, actor, datos)
     entrega = datos.entrega.model_dump(mode='json')
@@ -416,4 +417,16 @@ def exigir_cdr_confiable(db, guia):
     Neither an HTTP caller, a ticket, a code 0 nor a simulated result is proof.
     Test fixtures may replace this function only inside their isolated process.
     """
+    # Mismo enlace de permiso, organización, empresa y guía que la descarga de la CDR. Ante cualquier duda, no sale stock.
+    from app.services.gre5e.cdr_adaptador import autoriza_salida_fisica
+    from app.services.gre5e.outbox_backend import OutboxPreparacion
+    from app.services.gre5e.preparacion import _contexto
+    try:
+        _, _, identidad = _contexto(db, db.info['project_principal'][1], guia.id, 'gre.ver')
+        if identidad is not None and autoriza_salida_fisica(OutboxPreparacion(db).existente(identidad), identidad):
+            return
+    except HTTPException:
+        raise
+    except Exception:
+        pass
     raise HTTPException(409, 'Falta CDR SUNAT confiable vinculada al XML; confirmación bloqueada.')

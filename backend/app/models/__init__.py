@@ -148,6 +148,8 @@ from app.models.roles_asignaciones import AsignacionRol, AlcanceAsignacionRol, D
 __all__ += ['AsignacionRol', 'AlcanceAsignacionRol', 'DenegacionPermiso']
 
 from app.models.gre import Conductor, Vehiculo, SerieGre, GuiaRemision, GuiaRemisionIntento
+from app.models.entrega_operacion import EntregaOperacion
+from app.models.gre_externa import GreExterna
 
 __all__ += ['Conductor', 'Vehiculo', 'SerieGre', 'GuiaRemision', 'GuiaRemisionIntento']
 

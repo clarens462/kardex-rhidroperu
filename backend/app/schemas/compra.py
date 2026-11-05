@@ -81,8 +81,8 @@ class CompraCrear(BaseModel):
 
     proveedor_id: int
 
-    almacen_codigo: str = Field(
-        default="ALM-001",
+    almacen_codigo: str | None = Field(
+        default=None,
         min_length=1,
         max_length=20,
     )

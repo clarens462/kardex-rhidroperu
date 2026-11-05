@@ -46,6 +46,7 @@ import { AjusteInventarioBanner } from "./AjusteInventarioBanner";
 import { useCapacidadesProyectos } from '../hooks/useCapacidadesProyectos';
 import { useOnboardingDisponible } from '../hooks/useOnboardingDisponible';
 import { useCapacidadesAlmacenes } from '../hooks/useCapacidadesAlmacenes';
+import { useGestionAreas, useModulosOrganizacion } from '../hooks/useModulosOrganizacion';
 import { useCapacidadesGre } from '../hooks/useCapacidadesGre';
 import { useCapacidadesConfiguracion } from '../hooks/useCapacidadesConfiguracion';
 import { puedeInventario, useCapacidadesInventario } from '../hooks/useCapacidadesInventario';
@@ -92,7 +93,7 @@ const grupos: NavGroup[] = [
   {
     label: "Maestros",
     roles: ['ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA'],
-    items: [{ label: 'Proyectos y obras', path: '/maestros/proyectos', icon: IconAdministracion }, { label: 'Empresas gestionadas', path: '/maestros/empresas', icon: IconAdministracion }, { label: 'Almacenes', path: '/maestros/almacenes', icon: IconStock },{label:'Productos',path:'/maestros/productos',icon:IconStock},{label:'Proveedores',path:'/maestros/proveedores',icon:IconAdministracion},{label:'Trabajadores',path:'/maestros/trabajadores',icon:IconTrabajadores},{label:'Cargos',path:'/maestros/cargos',icon:IconAdministracion},{label:'Transporte',path:'/maestros/transporte',icon:IconAdministracion}],
+    items: [{ label: 'Proyectos y obras', path: '/maestros/proyectos', icon: IconAdministracion }, { label: 'Empresas gestionadas', path: '/maestros/empresas', icon: IconAdministracion }, { label: 'Almacenes', path: '/maestros/almacenes', icon: IconStock },{ label: 'Áreas de requerimiento', path: '/maestros/areas-requerimiento', icon: IconStock },{label:'Productos',path:'/maestros/productos',icon:IconStock},{label:'Proveedores',path:'/maestros/proveedores',icon:IconAdministracion},{label:'Trabajadores',path:'/maestros/trabajadores',icon:IconTrabajadores},{label:'Cargos',path:'/maestros/cargos',icon:IconAdministracion},{label:'Transporte',path:'/maestros/transporte',icon:IconAdministracion}],
   },
   {
     label: "Almacén",
@@ -124,6 +125,12 @@ const grupos: NavGroup[] = [
           "ADMIN",
           "ALMACEN",
         ],
+      },
+      {
+        label: "GRE emitidas en SUNAT",
+        path: "/almacen/gre-externas",
+        icon: IconDocumentos,
+        roles: ["ADMIN", "ALMACEN", "CONTABILIDAD"],
       },
       {
         label: "Guías de remisión",
@@ -288,11 +295,13 @@ export function AppShell() {
   const greCaps = useCapacidadesGre();
   const inventarioCaps = useCapacidadesInventario();
   // Operational entries follow effective capabilities (role-only visibility showed forms the server rejects).
-  const operacionPermitida = (path: string) => path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
-    : path.endsWith('/inventario-fisico') ? puedeInventario(inventarioCaps, 'inventarios_fisicos.ver') : true;
+  const modulosContratados = useModulosOrganizacion();
+  const areasDisponible = useGestionAreas();
+  const operacionPermitida = (path: string) => (path.startsWith('/hse/') || path === '/maar') && modulosContratados && !modulosContratados.hse ? false : path === '/almacen/guias' && modulosContratados && !modulosContratados.gre ? false : path === '/almacen/gre-externas' && (!modulosContratados || modulosContratados.gre) ? false : path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
+    : path.endsWith('/inventario-fisico') ? (!modulosContratados || modulosContratados.inventario_fisico) && puedeInventario(inventarioCaps, 'inventarios_fisicos.ver') : true;
   const maestrosPermitidos: Record<string, boolean | undefined> = {
     '/maestros/proyectos': proyectosAcceso.capacidades?.ver, '/maestros/empresas': proyectosAcceso.capacidades?.ver,
-    '/maestros/almacenes': almacenesDisponible, '/maestros/transporte': greCaps?.['transporte.ver'] || greCaps?.['transporte.gestionar'], '/maestros/productos': configuracionCaps?.['compras.catalogos.productos.ver'],
+    '/maestros/almacenes': almacenesDisponible, '/maestros/areas-requerimiento': areasDisponible, '/maestros/transporte': greCaps?.['transporte.ver'] || greCaps?.['transporte.gestionar'], '/maestros/productos': configuracionCaps?.['compras.catalogos.productos.ver'],
     '/maestros/unidades': onboardingDisponible, '/maestros/proveedores': configuracionCaps?.['cotizaciones.catalogos.proveedores.ver'], '/maestros/trabajadores': configuracionCaps?.['trabajadores.ver'], '/maestros/cargos': configuracionCaps?.['cargos.ver'],
   };
   const {

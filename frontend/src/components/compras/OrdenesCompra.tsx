@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { mensajeApi } from '../../api/client';
 import { obtenerCatalogosRequerimiento, obtenerRequerimientos } from '../../api/requerimientos';
 import { obtenerCotizacion, obtenerCotizacionesRequerimiento } from '../../api/cotizaciones';
-import { crearOrdenCompra, crearVersionOrden, descargarPdfOrden, ejecutarAccionOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
+import { aceptacionInternaDisponible, crearOrdenCompra, crearVersionOrden, descargarPdfOrden, ejecutarAccionOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
 import { esUnidadEntera, formatearCantidad } from '../../utils/cantidades';
 import type { OrdenCompraAccion } from '../../api/ordenesCompra';
 import type { Cotizacion, CotizacionCompleta } from '../../types/cotizacion';
@@ -22,7 +22,7 @@ function dinero(valor: string | number, moneda: string) {
   catch { return `${moneda} ${cantidad.toFixed(2)}`; }
 }
 function fechaLocal() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-const etiquetas: Record<OrdenCompraAccion, string> = { 'enviar-aprobacion': 'Enviar a aprobación', aprobar: 'Aprobar orden', 'enviar-proveedor': 'Enviar al proveedor' };
+const etiquetas: Record<OrdenCompraAccion, string> = { 'enviar-aprobacion': 'Enviar a aprobación', aprobar: 'Aprobar orden', 'enviar-proveedor': 'Enviar al proveedor', 'registrar-aceptacion': 'Registrar aceptación del proveedor' };
 
 export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   const { usuario } = useAuth();
@@ -126,8 +126,10 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
     });
   }
   const gestion = ['ADMIN', 'ALMACEN', 'HSE'].includes(usuario?.rol ?? '');
+  const [aceptacionInterna, setAceptacionInterna] = useState(false);
+  useEffect(() => { void aceptacionInternaDisponible().then(setAceptacionInterna).catch(() => setAceptacionInterna(false)); }, []);
   const aprobador = ['ADMIN', 'CONTABILIDAD'].includes(usuario?.rol ?? '');
-  const accionDisponible: OrdenCompraAccion | null = !detalle?.es_actual ? null : gestion && detalle.estado === 'BORRADOR' ? 'enviar-aprobacion' : aprobador && detalle.estado === 'PENDIENTE_APROBACION' ? 'aprobar' : gestion && detalle.estado === 'APROBADA' ? 'enviar-proveedor' : null;
+  const accionDisponible: OrdenCompraAccion | null = !detalle?.es_actual ? null : gestion && detalle.estado === 'BORRADOR' ? 'enviar-aprobacion' : aprobador && detalle.estado === 'PENDIENTE_APROBACION' ? 'aprobar' : gestion && detalle.estado === 'APROBADA' ? 'enviar-proveedor' : aprobador && aceptacionInterna && detalle.estado === 'ENVIADA_PROVEEDOR' ? 'registrar-aceptacion' : null;
 
   const visibles = ordenes.filter(item => (verHistoricas || item.es_actual) && (!estadoFiltro || item.estado === estadoFiltro));
   const estados = [...new Set(ordenes.map(item => item.estado))].sort();

@@ -22,27 +22,10 @@ from app.schemas.compra import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.proyecto_scope import contexto_operativo_verificado
+from app.services.almacen_operativo import ROLES_POR_ROL_USUARIO, ROLES_HSE, almacen_por_rol, codigo_rol, filtro_roles, rol_almacen, rol_de_codigo
 
 
-ALMACENES_COMPRA_VALIDOS = {
-    "ALM-001",
-    "HSE-EPP",
-    "HSE-BOT",
-    "HSE-KIT",
-    "HSE-GEN",
-}
-
-ALMACENES_POR_ROL = {
-    "ALMACEN": {
-        "ALM-001",
-    },
-    "HSE": {
-        "HSE-EPP",
-        "HSE-BOT",
-        "HSE-KIT",
-        "HSE-GEN",
-    },
-}
+ROLES_POR_ROL = ROLES_POR_ROL_USUARIO
 
 
 def registrar_compra(
@@ -74,25 +57,27 @@ def registrar_compra(
     # =====================================================
 
     contexto_operativo_verificado(db,usuario_id,usuario_rol)
-    almacen_codigo = datos.almacen_codigo.strip().upper()
+    almacen_codigo = (datos.almacen_codigo or codigo_rol(db, "PRINCIPAL")).strip().upper()
     rol = usuario_rol.strip().upper()
 
-    if almacen_codigo not in ALMACENES_COMPRA_VALIDOS:
+    rol_destino = rol_de_codigo(db, almacen_codigo)
+
+    if rol_destino is None:
         raise HTTPException(
             status_code=400,
             detail=(
                 "Inventario de destino no valido. "
-                "Use ALM-001, HSE-EPP, HSE-BOT, HSE-KIT o HSE-GEN."
+                "Usa un almacen con funcion asignada en Maestros > Almacenes."
             ),
         )
 
     if rol != "ADMIN":
-        almacenes_permitidos = ALMACENES_POR_ROL.get(
+        almacenes_permitidos = ROLES_POR_ROL.get(
             rol,
             set(),
         )
 
-        if almacen_codigo not in almacenes_permitidos:
+        if rol_destino not in almacenes_permitidos:
             raise HTTPException(
                 status_code=403,
                 detail=(
@@ -111,9 +96,9 @@ def registrar_compra(
 
     if almacen is None:
         raise HTTPException(
-            status_code=500,
+            status_code=409,
             detail=(
-                f"No existe el almacen {almacen_codigo}."
+                f"La empresa no tiene configurado el almacén {almacen_codigo}. Créalo en Almacenes antes de continuar."
             ),
         )
 

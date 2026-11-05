@@ -5,6 +5,7 @@ prepared once: a second request returns the persisted row (no regeneration, no d
 FIFO, deliveries or returns, and nothing here can produce a ticket, a CDR or SUNAT acceptance.
 """
 from datetime import datetime,timezone
+from app.services.hora_peru import ahora_peru
 from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -49,7 +50,7 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
  if existente is not None:return _vista(existente,outbox.eventos(i,existente['id']))
  try:material=cargar()
  except ErrorConector as e:raise HTTPException(409,f'Preparación GRE no disponible en este entorno ({e}).') from None
- catalogos=Catalogos5C();ahora=datetime.now(timezone.utc)
+ catalogos=Catalogos5C();ahora=ahora_peru()
  unidades={}
  for linea in row.entrega['detalles']:
   p=db.scalar(select(Producto).where(Producto.id==linea['producto_id'],Producto.tenant_id==ctx['tenant_id']))
@@ -58,7 +59,7 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
   except ErrorCatalogo as e:raise HTTPException(422,dict(mensaje='Unidad sin equivalencia SUNAT revisada.',errores=[dict(codigo='UNIDAD',descripcion=f'{p.codigo} ({p.unidad}): {e}')])) from None
  try:
   xml=generar_desde_guia(db,usuario_id,guia_id,emision=ahora,catalogos=catalogos.para_xml(),unidades_sunat=unidades).contenido
-  firmante,certificado=material.firmante(tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora)
+  firmante,certificado=material.firmante(tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora,empresa_id=ctx['empresa_id'])
   firmado=firmante.firmar(xml,tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora)
  except (ErrorGreXml,ErrorFirma) as e:raise HTTPException(422,dict(mensaje='La guía no supera la generación o firma del XML.',errores=[dict(codigo='XML',descripcion=str(e))])) from None
  except ErrorConector as e:raise HTTPException(409,f'Firma no disponible ({e}).') from None
