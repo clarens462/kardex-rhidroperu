@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { obtenerStock } from "../api/stock";
 import { mensajeApi } from "../api/client";
+import { useLecturaStock } from "../hooks/useModulosOrganizacion";
 import type { StockListado } from "../types/stock";
 import { ErpPageHeader, ErpState } from "../components/erp/ErpFeedback";
 import {
@@ -112,7 +113,8 @@ export function DashboardPage() {
     usuario,
   } = useAuth();
 
-  const canViewStock = !!usuario && ['ADMIN', 'ALMACEN', 'CONSULTA'].includes(usuario.rol);
+  const lecturaStock = useLecturaStock();
+  const canViewStock = !!usuario && ['ADMIN', 'ALMACEN', 'CONSULTA'].includes(usuario.rol) && lecturaStock === true;
   const [stock, setStock] = useState<StockListado | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -134,7 +136,7 @@ export function DashboardPage() {
         modulo.roles.includes(
           usuario.rol
         )
-    );
+    ).map(modulo => modulo.path === '/almacen/stock' && lecturaStock === false ? { ...modulo, path: '/almacen/movimientos' } : modulo);
 
   return (
     <div className="page-stack">

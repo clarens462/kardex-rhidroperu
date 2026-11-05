@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { puedeGestionarAreas } from '../api/areasRequerimiento';
@@ -14,6 +15,18 @@ export function useModulosOrganizacion() {
     return () => { active = false; };
   }, [usuario]);
   return modulos;
+}
+
+// Lectura efectiva de stock, resuelta por el servidor por almacén. undefined: aún sin respuesta o un fallo que no es de permiso.
+export function useLecturaStock() {
+  const { usuario } = useAuth();
+  const [puede, setPuede] = useState<boolean>();
+  useEffect(() => {
+    let active = true;
+    if (usuario) void api.get('/api/stock/almacenes').then(() => { if (active) setPuede(true); }).catch(e => { if (active && axios.isAxiosError(e) && e.response?.status === 403) setPuede(false); });
+    return () => { active = false; };
+  }, [usuario]);
+  return puede;
 }
 
 export function useGestionAreas() {

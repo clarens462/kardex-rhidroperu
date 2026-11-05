@@ -185,9 +185,9 @@ export function StockPage() {
   useEffect(() => {
     obtenerAlmacenesStock()
       .then(setAlmacenes)
-      .catch(() => {
+      .catch((failure) => {
         setError(
-          "No se pudieron cargar los almacenes.",
+          mensajeApi(failure, "No se pudieron cargar los almacenes."),
         );
       });
   }, []);

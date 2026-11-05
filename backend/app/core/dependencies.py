@@ -125,9 +125,9 @@ def obtener_usuario_actual(
     endpoint = request.scope.get('endpoint')
     module = getattr(endpoint, '__module__', '')
     if module not in {'app.api.auth', 'app.api.usuarios', 'app.api.proyectos', 'app.api.empresas_gestionadas', 'app.api.tenant_profile', 'app.api.roles_definiciones'}:
-        from app.services.proyecto_scope import MODULO_OPERACION_HISTORICA, endpoint_empresarial_habilitado, modulo_habilitado
+        from app.services.proyecto_scope import MODULO_OPERACION_HISTORICA, endpoint_empresarial_habilitado, modulo_habilitado, motivo_bloqueo_endpoint
         if not modulo_habilitado(db, usuario.tenant_id, MODULO_OPERACION_HISTORICA) and not endpoint_empresarial_habilitado(db,usuario,endpoint):
-            raise HTTPException(status_code=403, detail='El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.')
+            raise HTTPException(status_code=403, detail=motivo_bloqueo_endpoint(db, usuario, endpoint))
 
     from app.services.proyecto_scope import configurar_scope_proyectos
     configurar_scope_proyectos(db, usuario, rol)

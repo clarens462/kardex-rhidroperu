@@ -373,6 +373,18 @@ def _seccion_permiso(permiso):
     return None
 
 
+def motivo_bloqueo_endpoint(db, usuario, endpoint):
+    """Causa real de la denegación de endpoint_empresarial_habilitado. Solo cambia el texto del 403; no concede nada ni revela datos."""
+    if not modulo_empresarial_habilitado(db, usuario.tenant_id):
+        return 'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'
+    nombre = (getattr(endpoint, '__module__', ''), getattr(endpoint, '__name__', ''))
+    code = MT02_WAREHOUSE_ENDPOINTS.get(nombre)
+    seccion = _seccion_endpoint(nombre, code) if code else None
+    if code == 'stock.ver' and not (seccion and not modulo_contratado(db, usuario.tenant_id, seccion)):
+        return 'No tienes permiso para consultar el stock de ningún almacén. Un administrador puede otorgártelo.'
+    return 'Tu organización no tiene habilitado este módulo o tu usuario no tiene acceso. Consulta con un administrador.'
+
+
 def endpoint_empresarial_habilitado(db, usuario, endpoint):
     from sqlalchemy import text
     from app.services.permission import almacenes_lectura_stock, contexto_permiso_catalogo, tiene_permiso

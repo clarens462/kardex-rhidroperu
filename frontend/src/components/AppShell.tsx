@@ -46,7 +46,7 @@ import { AjusteInventarioBanner } from "./AjusteInventarioBanner";
 import { useCapacidadesProyectos } from '../hooks/useCapacidadesProyectos';
 import { useOnboardingDisponible } from '../hooks/useOnboardingDisponible';
 import { useCapacidadesAlmacenes } from '../hooks/useCapacidadesAlmacenes';
-import { useGestionAreas, useModulosOrganizacion } from '../hooks/useModulosOrganizacion';
+import { useGestionAreas, useLecturaStock, useModulosOrganizacion } from '../hooks/useModulosOrganizacion';
 import { useCapacidadesGre } from '../hooks/useCapacidadesGre';
 import { useCapacidadesConfiguracion } from '../hooks/useCapacidadesConfiguracion';
 import { puedeInventario, useCapacidadesInventario } from '../hooks/useCapacidadesInventario';
@@ -297,7 +297,8 @@ export function AppShell() {
   // Operational entries follow effective capabilities (role-only visibility showed forms the server rejects).
   const modulosContratados = useModulosOrganizacion();
   const areasDisponible = useGestionAreas();
-  const operacionPermitida = (path: string) => (path.startsWith('/hse/') || path === '/maar') && modulosContratados && !modulosContratados.hse ? false : path === '/almacen/guias' && modulosContratados && !modulosContratados.gre ? false : path === '/almacen/gre-externas' && (!modulosContratados || modulosContratados.gre) ? false : path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
+  const lecturaStock = useLecturaStock();
+  const operacionPermitida = (path: string) => path === '/almacen/stock' && lecturaStock === false ? false : (path.startsWith('/hse/') || path === '/maar') && modulosContratados && !modulosContratados.hse ? false : path === '/almacen/guias' && modulosContratados && !modulosContratados.gre ? false : path === '/almacen/gre-externas' && (!modulosContratados || modulosContratados.gre) ? false : path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
     : path.endsWith('/inventario-fisico') ? (!modulosContratados || modulosContratados.inventario_fisico) && puedeInventario(inventarioCaps, 'inventarios_fisicos.ver') : true;
   const maestrosPermitidos: Record<string, boolean | undefined> = {
     '/maestros/proyectos': proyectosAcceso.capacidades?.ver, '/maestros/empresas': proyectosAcceso.capacidades?.ver,
