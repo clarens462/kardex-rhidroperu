@@ -27,6 +27,7 @@ def anular_movimiento(
         .filter(
             Movimiento.id == movimiento_id
         )
+        .with_for_update()
         .first()
     )
 
@@ -35,6 +36,12 @@ def anular_movimiento(
             "Movimiento no encontrado"
         )
 
+    if movimiento.tipo.upper() == 'ENTREGA':
+        # Una sola reversión: la oficial repone lotes FIFO y stock de su almacén, y respeta la GRE.
+        from app.services.entrega import anular_entrega
+        anular_entrega(db=db, movimiento_id=movimiento.id, motivo=motivo, usuario_id=usuario_id)
+        db.commit()
+        return movimiento
     if movimiento.tipo.upper() == 'APERTURA':
         raise AnulacionMovimientoError('La apertura no admite anulación genérica. Solicita una corrección de inventario autorizada; se conservarán sus lotes e historial.')
 
@@ -70,7 +77,8 @@ def anular_movimiento(
     if tipo in [
         "COMPRA",
         "DEVOLUCION",
-        "AJUSTE"
+        "AJUSTE",
+        "AJUSTE_POSITIVO",
     ]:
 
         for d in detalles:
@@ -108,7 +116,8 @@ def anular_movimiento(
         stock = (
             db.query(StockAlmacen)
             .filter(
-                StockAlmacen.producto_id == d.producto_id
+                StockAlmacen.producto_id == d.producto_id,
+                StockAlmacen.almacen_id == movimiento.almacen_id,
             )
             .first()
         )
@@ -138,6 +147,8 @@ def anular_movimiento(
 
         elif tipo == "AJUSTE_NEGATIVO":
             stock.cantidad += d.cantidad
+            for consumo in db.query(ConsumoFIFO).filter(ConsumoFIFO.movimiento_detalle_id == d.id).all():
+                db.get(Lote, consumo.lote_id, with_for_update=True).cantidad_disponible += consumo.cantidad_consumida
 
 
         else:

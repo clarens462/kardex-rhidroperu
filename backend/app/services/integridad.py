@@ -283,6 +283,22 @@ def validar_integridad_kardex(
         select(ConsumoFIFO)
     ).all()
 
+    # La anulación conserva sus consumos como historia y repone los lotes:
+    # solo descuentan del saldo los consumos de movimientos vigentes.
+    detalles_anulados = set(
+        db.scalars(
+            select(MovimientoDetalle.id)
+            .join(
+                Movimiento,
+                Movimiento.id
+                == MovimientoDetalle.movimiento_id,
+            )
+            .where(
+                Movimiento.estado == "ANULADO"
+            )
+        )
+    )
+
     for consumo in consumos:
 
         consumos_por_detalle[
@@ -291,9 +307,13 @@ def validar_integridad_kardex(
             consumo
         )
 
-        consumos_por_lote[
-            consumo.lote_id
-        ] += consumo.cantidad_consumida
+        if (
+            consumo.movimiento_detalle_id
+            not in detalles_anulados
+        ):
+            consumos_por_lote[
+                consumo.lote_id
+            ] += consumo.cantidad_consumida
 
     # =====================================================
     # 5. SALIDAS FIFO = CONSUMOS FIFO
@@ -504,8 +524,15 @@ def validar_integridad_kardex(
             ]
         )
 
+        # El lote de un ingreso anulado queda en cero; un consumo vigente
+        # sobre él se sigue viendo como diferencia.
         saldo_calculado = (
-            lote.cantidad_inicial
+            (
+                Decimal("0")
+                if lote.movimiento_detalle_origen_id
+                in detalles_anulados
+                else lote.cantidad_inicial
+            )
             - consumido
         )
 
