@@ -57,12 +57,24 @@
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/components/AppShell.tsx": {
-   "sha256": "8330ffe25e32d14e37ef2b5447fd7cba3bcd9c4001601a85e133800c8a4e8e2d",
+   "sha256": "f331fad0dcbd242c61b57b4f7d54a88f9df07f52b101f9dfc2c30ed88f66b055",
    "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
   },
   "frontend/src/components/GreExternaSalida.tsx": {
    "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
    "sha256_base": null
+  },
+  "frontend/src/components/erp/ErpDataTable.tsx": {
+   "sha256": "83664400f35e9f6014c77d66e76529f749e59ee17f436f75434920b04b97eaae",
+   "sha256_base": "0a9f3a6e217b4a2b8bed389fe7d53451a32c1a78258775e6c15d30e865d92326"
+  },
+  "frontend/src/components/erp/ErpSidePanel.tsx": {
+   "sha256": "702442df71b8f9030da38712a9d38127a139a339ca2ef4802a5c294b3b91d0b4",
+   "sha256_base": null
+  },
+  "frontend/src/components/v2/KxShell.tsx": {
+   "sha256": "ca37007c02358a2ecc6124044ce7efdcf76df499aaeb8a91c7da9387dd5ab108",
+   "sha256_base": "a0349aa6e149687ad859724bae65047c1d75af922596ffac5cf458d7c4d9c4d3"
   },
   "frontend/src/hooks/useModulosOrganizacion.ts": {
    "sha256": "badcf68bed4715c49689b6dde61cdb63ae69ecd87ba146eed3a6667160665f7f",
@@ -80,9 +92,37 @@
    "sha256": "f4fa208649d96c04f1584b33c30a33b8d3b88b2b052a0f4af759950ba588f62e",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
+  "frontend/src/pages/MaestrosProductosPage.css": {
+   "sha256": "e4f0c7df81d5d79623b3306c99da21cd230bf444a600ceeb738e1eb7fab6bab5",
+   "sha256_base": "e8dd7101385973d86616f10b57400a3e4bc8921ab2d28015efe8ed7aaf57cfe0"
+  },
+  "frontend/src/pages/MaestrosProductosPage.tsx": {
+   "sha256": "6b3fe847a1cc7dae189dbeab3efe63889c91799b7c29cb56482f5ec197201201",
+   "sha256_base": "f88793aad21cf07784b88eb8541a6076e42867617f03f751861467ddc67cf787"
+  },
+  "frontend/src/pages/MovimientosPage.css": {
+   "sha256": "98f5fb933c5cf0097bf0f36eb19bcfeb541b938a194c388039496cf3e555e69f",
+   "sha256_base": "a343927274eb94defaf69858e5e5d0a321dbda1ba0308bab2fd84ab9df2c79c3"
+  },
+  "frontend/src/pages/MovimientosPage.tsx": {
+   "sha256": "35bcbaaa5386915594405f5233b1b0ace085d29b8f13f34bf5da8339c6c605f6",
+   "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
+  },
+  "frontend/src/pages/StockPage.css": {
+   "sha256": "ed72353dc6afd6b072186d16fa23de7e20242343996995d26ef077c20dd538d2",
+   "sha256_base": "f866efd66ca382a79b7fe87606a895ca8c051d60005294115326a2c003ec5bb2"
+  },
   "frontend/src/pages/StockPage.tsx": {
-   "sha256": "c772c382f4eaa506d4bd3d124c4dfd399d1eaab42290894867a3f099534f0874",
+   "sha256": "ac5b21dfc825c1b6a5d498ab0c3d82260c5973c89e1a4e2871195c275620a3ea",
    "sha256_base": "ae194d8889d855877aaca6be823a6164e101a3774bbe9e3c9b2d68566afd74bb"
+  },
+  "frontend/src/styles/kardex-v2-erp.css": {
+   "sha256": "05c26697c6a9676fdff0ff68085e5decfc87dac3bcb6f8bf1ae9b376d41b4823",
+   "sha256_base": null
+  },
+  "frontend/src/styles/kardex-v2.css": {
+   "sha256": "76eb8cb962a99ecb7e10941fc0ac4b5eccc28b5c9d5f87b5b9495dbe6aa8a726",
+   "sha256_base": "e9f4307319548278845383fdcd06e32bf4ac915e859c4ce9a29ca42aaf1ce830"
   },
   "frontend/src/types/entrega.ts": {
    "sha256": "7dd2f35a5830aed863f03aec653cecdf74da2b7f3f098adffa5ebd6ebe88fd5e",

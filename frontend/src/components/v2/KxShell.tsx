@@ -36,8 +36,9 @@ const coincide = (texto: string, q: string) => texto.toLocaleLowerCase('es').inc
 function leerRail() { try { return localStorage.getItem('kx-rail') === '1'; } catch { return false; } }
 
 /** Armazón V2. Filtra sobre los módulos ya autorizados por AppShell: no decide permisos. */
-export function KxShell({ modulos, nombreEmpresa, mainRef, salir, children }: {
+export function KxShell({ modulos, nombreEmpresa, logoEmpresa, descartarLogo, mainRef, salir, children }: {
   modulos: KxModulo[]; nombreEmpresa: string; mainRef: RefObject<HTMLElement | null>; salir: () => void; children: ReactNode;
+  logoEmpresa?: string | null; descartarLogo?: () => void;
 }) {
   const { pathname, search } = useLocation();
   const actual = pathname + search;
@@ -48,6 +49,7 @@ export function KxShell({ modulos, nombreEmpresa, mainRef, salir, children }: {
   const [consulta, setConsulta] = useState('');
   const [rail, setRail] = useState(leerRail);
   const [mas, setMas] = useState(false);
+  useEffect(() => { setAbierto(dueno); setAbiertoMas(dueno); setMas(false); }, [actual, dueno]);
   useEffect(() => {
     if (!mas) return;
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setMas(false); };
@@ -69,7 +71,7 @@ export function KxShell({ modulos, nombreEmpresa, mainRef, salir, children }: {
         {directos.map(d => <Link key={d.to} to={d.to} aria-label={d.t} title={d.t} aria-current={d.to === pathname ? 'page' : undefined} className={d.to === pathname ? 'activo' : ''}><d.icon size={20} aria-hidden="true" /></Link>)}
         {grupos.map(g => <button key={g.t} type="button" aria-label={g.t} title={g.t} className={g.t === dueno ? 'activo' : ''} onClick={() => { setAbierto(g.t); alternarRail(); }}><g.icon size={20} aria-hidden="true" /></button>)}
       </div> : <>
-        <div className="emp">{nombreEmpresa}</div>
+        <div className="emp">{logoEmpresa && <img src={logoEmpresa} alt="" width={28} height={28} onError={descartarLogo} />}{nombreEmpresa}</div>
         <div className="nvq">{buscar}</div>
         <nav className="nvl" aria-label="Módulos">
           {directosV.map(d => <Link key={d.to} to={d.to} className={d.to === pathname ? 'nvi activo' : 'nvi'} aria-current={d.to === pathname ? 'page' : undefined}>{d.t}</Link>)}

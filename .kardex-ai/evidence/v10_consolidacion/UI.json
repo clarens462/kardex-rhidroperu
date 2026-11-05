@@ -1,0 +1,242 @@
+[
+ {
+  "name": "stock_1440_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "stock_1440_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "stock_1440_source_sans",
+  "ok": true
+ },
+ {
+  "name": "stock_1440_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "stock_vacio",
+  "ok": true
+ },
+ {
+  "name": "movimientos_1440_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "movimientos_1440_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "movimientos_1440_source_sans",
+  "ok": true
+ },
+ {
+  "name": "movimientos_1440_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "movimientos_vacio",
+  "ok": true
+ },
+ {
+  "name": "productos_1440_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "productos_1440_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "productos_1440_source_sans",
+  "ok": true
+ },
+ {
+  "name": "productos_1440_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "producto_1440_panel",
+  "ok": true
+ },
+ {
+  "name": "producto_1440_foco_restituido",
+  "ok": true
+ },
+ {
+  "name": "producto_1440_formulario",
+  "ok": true
+ },
+ {
+  "name": "productos_vacio",
+  "ok": true
+ },
+ {
+  "name": "entregas_1440_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "entregas_1440_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "entregas_1440_source_sans",
+  "ok": true
+ },
+ {
+  "name": "entregas_1440_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "sidebar_rail",
+  "ok": true
+ },
+ {
+  "name": "stock_375_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "stock_375_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "stock_375_source_sans",
+  "ok": true
+ },
+ {
+  "name": "stock_375_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "movimientos_375_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "movimientos_375_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "movimientos_375_source_sans",
+  "ok": true
+ },
+ {
+  "name": "movimientos_375_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "productos_375_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "productos_375_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "productos_375_source_sans",
+  "ok": true
+ },
+ {
+  "name": "productos_375_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "producto_375_panel",
+  "ok": true
+ },
+ {
+  "name": "producto_375_foco_restituido",
+  "ok": true
+ },
+ {
+  "name": "producto_375_formulario",
+  "ok": true
+ },
+ {
+  "name": "entregas_375_sin_desborde",
+  "ok": true
+ },
+ {
+  "name": "entregas_375_sin_error_js",
+  "ok": true
+ },
+ {
+  "name": "entregas_375_source_sans",
+  "ok": true
+ },
+ {
+  "name": "entregas_375_contenido_desplazable",
+  "ok": true
+ },
+ {
+  "name": "mas_cinco_grupos",
+  "ok": true
+ },
+ {
+  "name": "mas_navega_y_cierra",
+  "ok": true
+ },
+ {
+  "name": "stock_error_accionable",
+  "ok": true
+ },
+ {
+  "name": "admin.v10_shell",
+  "ok": true
+ },
+ {
+  "name": "admin.v10_identidad",
+  "ok": true
+ },
+ {
+  "name": "almacen.v10_shell",
+  "ok": true
+ },
+ {
+  "name": "almacen.v10_identidad",
+  "ok": true
+ },
+ {
+  "name": "almacen.v10_sin_administracion",
+  "ok": true
+ },
+ {
+  "name": "consulta.v10_shell",
+  "ok": true
+ },
+ {
+  "name": "consulta.v10_identidad",
+  "ok": true
+ },
+ {
+  "name": "consulta.v10_sin_administracion",
+  "ok": true
+ },
+ {
+  "name": "contabilidad.v10_shell",
+  "ok": true
+ },
+ {
+  "name": "contabilidad.v10_identidad",
+  "ok": true
+ },
+ {
+  "name": "contabilidad.v10_sin_administracion",
+  "ok": true
+ },
+ {
+  "name": "hse.v10_shell",
+  "ok": true
+ },
+ {
+  "name": "hse.v10_identidad",
+  "ok": true
+ },
+ {
+  "name": "hse.v10_sin_administracion",
+  "ok": true
+ },
+ {
+  "name": "proveedor_portal_preservado",
+  "ok": true
+ }
+]

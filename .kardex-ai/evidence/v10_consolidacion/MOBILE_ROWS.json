@@ -1,0 +1,14 @@
+[
+ {
+  "page": "stock",
+  "rows_fit_mobile": true
+ },
+ {
+  "page": "movimientos",
+  "rows_fit_mobile": true
+ },
+ {
+  "page": "productos",
+  "rows_fit_mobile": true
+ }
+]

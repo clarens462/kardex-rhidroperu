@@ -2,7 +2,7 @@
    Source Sans 3 (SIL Open Font License 1.1), subconjunto latino, autoalojada. */
 @font-face { font-family: 'Source Sans 3'; src: url('../assets/fonts/SourceSans3-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
 
-.kx { --ink:#15202B; --ink2:#26333F; --ink3:#3A4956; --inkt:#C9D3DC; --mesa:#F2F4F6; --sup:#FFFFFF; --txt:#15202B; --txt2:#4A5866; --linea:#D9DEE3; --ctrl:#7E8B9C; --pri:#0A5C6B; --prih:#084A57; --pris:#E3F0F2; --ok:#1C6B48; --oks:#E6F3EC; --av:#8A4B08; --avs:#FCF0DD; --err:#A8261F; --errs:#FBE9E7; --neu:#445261; --neus:#EBEEF1;
+.kx { --kx-font-title:24px; --kx-font-section:18px; --kx-font-body:15px; --kx-font-mobile:16px; --kx-font-label:14px; --kx-font-meta:13px; --ink:#15202B; --ink2:#26333F; --ink3:#3A4956; --inkt:#C9D3DC; --mesa:#F2F4F6; --sup:#FFFFFF; --txt:#15202B; --txt2:#4A5866; --linea:#D9DEE3; --ctrl:#7E8B9C; --pri:#0A5C6B; --prih:#084A57; --pris:#E3F0F2; --ok:#1C6B48; --oks:#E6F3EC; --av:#8A4B08; --avs:#FCF0DD; --err:#A8261F; --errs:#FBE9E7; --neu:#445261; --neus:#EBEEF1;
   font-family:'Source Sans 3','Segoe UI',system-ui,sans-serif; font-size:15px; line-height:1.4; color:var(--txt); font-variant-numeric:tabular-nums; }
 .kx *, .kx *::before, .kx *::after { box-sizing:border-box; }
 .kx :where(h1,h2,h3,p,dl,dd,ul,figure) { margin:0; padding:0; } .kx :where(ul) { list-style:none; }

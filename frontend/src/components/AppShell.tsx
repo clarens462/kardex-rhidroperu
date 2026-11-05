@@ -1,19 +1,15 @@
 import {
-  useState,
   useEffect,
   useRef,
 } from "react";
 
 import {
-  Link,
-  NavLink,
   Outlet,
   useLocation,
   useNavigate,
 } from "react-router-dom";
 
 import {
-  IconBuscar,
   IconActivosHse,
   IconAdministracion,
   IconAuditoria,
@@ -24,11 +20,8 @@ import {
   IconEntregas,
   IconEpp,
   IconInspecciones,
-  IconLogout,
   IconMaar,
   IconMatrices,
-  IconMenu,
-  IconProveedor,
   IconMovimientos,
   IconReposiciones,
   IconStock,
@@ -50,8 +43,8 @@ import { useGestionAreas, useLecturaStock, useModulosOrganizacion } from '../hoo
 import { useCapacidadesGre } from '../hooks/useCapacidadesGre';
 import { useCapacidadesConfiguracion } from '../hooks/useCapacidadesConfiguracion';
 import { puedeInventario, useCapacidadesInventario } from '../hooks/useCapacidadesInventario';
-import { PlatformBrand } from './PlatformBrand';
-import { KxShell } from './v2/KxShell';
+import { KxShell, KxTopBar } from './v2/KxShell';
+import '../styles/kardex-v2-erp.css';
 import './AppShell.css';
 
 import type {
@@ -315,31 +308,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [
-    menuAbierto,
-    setMenuAbierto,
-  ] = useState(false);
-
-  const [navSearch, setNavSearch] = useState("");
-  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 1024px)').matches);
-  const menuRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 1024px)');
-    const update = () => { setCompact(media.matches); setMenuAbierto(false); };
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-  useEffect(() => {
-    if (!compact || !menuAbierto) return;
-    const keyboard = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault(); setMenuAbierto(false); menuRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', keyboard);
-    return () => document.removeEventListener('keydown', keyboard);
-  }, [compact, menuAbierto]);
   useEffect(() => { mainRef.current?.focus(); }, [location.pathname]);
   const isProducts = location.pathname === '/configuracion-inicial/productos';
   const activeGroup = grupos.find(group => group.items.some(item => item.path === (isProducts ? '/configuracion-inicial' : location.pathname)));
@@ -353,7 +322,6 @@ export function AppShell() {
 
   const identidad = usuario.identidad_tenant?.tenant_id === usuario.tenant_id ? usuario.identidad_tenant : null;
   const nombreTenant = identidad?.nombre_mostrado.trim() || 'Mi empresa';
-  const inicialesTenant = identidad?.nombre_mostrado.trim().split(/\s+/).slice(0, 2).map(palabra => Array.from(palabra)[0]).join('').toLocaleUpperCase('es');
 
 
   function salir() {
@@ -367,194 +335,11 @@ export function AppShell() {
   }
 
 
-  // Piloto V2: solo Entregas. Mismos filtros de acceso que el menú actual; aquí no se decide ningún permiso.
-  if (location.pathname === '/almacen/entregas') {
-    const modulos = grupos
-      .filter(grupo => (grupo.label !== 'Configuración inicial' || onboardingDisponible || almacenesDisponible || configuracionCaps?.['trabajadores.ver'] || configuracionCaps?.['cargos.ver']) && (grupo.label !== 'Maestros' || Object.values(maestrosPermitidos).some(Boolean)) && permitido(usuario.rol, grupo.roles))
-      .flatMap(grupo => grupo.items.filter(item => (item.path !== '/administracion/roles' || accesoRoles) && (grupo.label !== 'Maestros' || maestrosPermitidos[item.path]) && operacionPermitida(item.path) && permitido(usuario.rol, item.roles)));
-    return <KxShell modulos={modulos} nombreEmpresa={nombreTenant} mainRef={mainRef} salir={salir}><AjusteInventarioBanner /><Outlet /></KxShell>;
-  }
-
-  return (
-    <div className="app-layout kardex-shell">
-      <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); mainRef.current?.focus(); }}>Saltar al contenido</a>
-      <aside
-        id="erp-navigation"
-        aria-label="Navegación de módulos"
-        className={
-          menuAbierto
-            ? "sidebar sidebar-open"
-            : "sidebar"
-        }
-      >
-        <div className="brand">
-          <PlatformBrand />
-          <button
-            className="shell-menu-toggle"
-            type="button"
-            ref={menuRef}
-            aria-expanded={menuAbierto}
-            aria-controls="shell-navigation"
-            onClick={() => setMenuAbierto(value => !value)}
-          >
-            <IconMenu size={18} aria-hidden="true" />
-            {menuAbierto ? 'Cerrar menú' : 'Menú'}
-          </button>
-        </div>
-        <div className="shell-client" key={`${usuario.tenant_id}:${usuario.id}`}>
-          <span className="shell-client-symbol" aria-hidden="true">{logoTenant ? <img src={logoTenant} alt="" width={36} height={36} onError={descartarLogoTenant} /> : inicialesTenant || <IconProveedor size={20} />}</span>
-          <div>
-            <strong>{nombreTenant}</strong>
-            <span>Cliente de Kardex ERP</span>
-          </div>
-        </div>
-        {/* Private tenant identity is shared by the authenticated session, never a managed company. */}
-        <div className="shell-navigation" id="shell-navigation" hidden={compact && !menuAbierto}>
-        <label className="nav-search">
-          <IconBuscar size={18} aria-hidden="true" />
-          <input type="search" aria-label="Buscar módulo" placeholder="Buscar módulo…" value={navSearch}
-            onChange={event => setNavSearch(event.target.value)} />
-        </label>
-        <nav className="sidebar-nav" aria-label="Módulos">
-          {grupos
-            .filter((grupo) =>
-              (grupo.label !== 'Configuración inicial' || onboardingDisponible || almacenesDisponible || configuracionCaps?.['trabajadores.ver'] || configuracionCaps?.['cargos.ver']) && (grupo.label !== 'Maestros' || Object.values(maestrosPermitidos).some(Boolean)) && permitido(
-                usuario.rol,
-                grupo.roles
-              )
-            )
-            .map((grupo) => {
-              const items =
-                grupo.items.filter(
-                  (item) =>
-                    (item.path !== '/administracion/roles' || accesoRoles) &&
-                    (grupo.label !== 'Maestros' || maestrosPermitidos[item.path]) &&
-                    operacionPermitida(item.path) &&
-                    permitido(
-                      usuario.rol,
-                      item.roles
-                    ) && item.label.toLocaleLowerCase("es").includes(navSearch.toLocaleLowerCase("es"))
-                );
-
-              if (!items.length) {
-                return null;
-              }
-
-              if (!grupo.items.some(item => permitido(usuario.rol, item.roles) && item.label.toLocaleLowerCase("es").includes(navSearch.toLocaleLowerCase("es")))) return null;
-              return (
-                <div
-                  className="nav-group"
-                  key={grupo.label}
-                >
-                  <div className="nav-group-label">
-                    {grupo.label}
-                  </div>
-
-                  {items.map(
-                    ({
-                      label,
-                      path,
-                      icon: Icon,
-                    }) => (
-                      <NavLink
-                        key={path}
-                        to={path}
-                        end
-                        className={({
-                          isActive,
-                        }) =>
-                          isActive || (path === '/configuracion-inicial' && isProducts)
-                            ? "nav-link nav-link-active"
-                            : "nav-link"
-                        }
-                        onClick={() => {
-                          setMenuAbierto(false);
-                          if (compact) mainRef.current?.focus();
-                        }}
-                      >
-                        <Icon
-                          size={19}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {label}
-                        </span>
-                      </NavLink>
-                    )
-                  )}
-                </div>
-              );
-            })}
-        </nav>
-        </div>
-
-        <div className="sidebar-user">
-          <div>
-            <strong>
-              {usuario.nombre}
-            </strong>
-
-            <span>
-              {usuario.rol}
-            </span>
-          </div>
-
-          <button
-            className="logout-button"
-            type="button"
-            onClick={salir}
-          >
-            <IconLogout size={18} aria-hidden="true" />
-            Salir
-          </button>
-        </div>
-      </aside>
-
-      <div className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <div>
-              <nav className="breadcrumbs" aria-label="Ubicación">
-                <Link to="/dashboard">Inicio</Link>
-                {activeGroup && activeGroup.label !== 'Inicio' && <><span aria-hidden="true">/</span><span>{activeGroup.label}</span></>}
-                {activeItem && <><span aria-hidden="true">/</span><span aria-current="page">{activeItem.label}</span></>}
-              </nav>
-              <span className="company-context">{nombreTenant} · Cliente de Kardex ERP</span>
-            </div>
-          </div>
-
-          <div className="topbar-user">
-            <div
-              className="user-avatar"
-              aria-hidden="true"
-            >
-              {usuario.nombre
-                .trim()
-                .charAt(0)
-                .toUpperCase()}
-            </div>
-
-            <div>
-              <strong>
-                {usuario.nombre}
-              </strong>
-              <span>
-                {usuario.rol}
-              </span>
-            </div>
-          </div>
-        </header>
-
-        <main
-          className="content-area"
-          id="main-content"
-          ref={mainRef}
-          tabIndex={-1}
-        >
-          <AjusteInventarioBanner />
-          <Outlet />
-        </main>
-      </div>
-    </div>
-  );
+  const modulos = grupos
+    .filter(grupo => (grupo.label !== 'Configuración inicial' || onboardingDisponible || almacenesDisponible || configuracionCaps?.['trabajadores.ver'] || configuracionCaps?.['cargos.ver']) && (grupo.label !== 'Maestros' || Object.values(maestrosPermitidos).some(Boolean)) && permitido(usuario.rol, grupo.roles))
+    .flatMap(grupo => grupo.items.filter(item => (item.path !== '/administracion/roles' || accesoRoles) && (grupo.label !== 'Maestros' || maestrosPermitidos[item.path]) && operacionPermitida(item.path) && permitido(usuario.rol, item.roles)));
+  return <KxShell modulos={modulos} nombreEmpresa={nombreTenant} logoEmpresa={logoTenant} descartarLogo={descartarLogoTenant} mainRef={mainRef} salir={salir}>
+    {location.pathname !== '/almacen/entregas' && <KxTopBar ruta={activeGroup?.label ?? 'Inicio'} actual={tituloPagina ?? 'Kardex'} usuario={usuario.nombre} salir={salir} />}
+    <AjusteInventarioBanner /><Outlet />
+  </KxShell>;
 }

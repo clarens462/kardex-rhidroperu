@@ -8,7 +8,7 @@ import { mensajeApi } from '../api/client';
 import type { MovimientoFiltros, MovimientoListado, MovimientoProveedor, MovimientoResumen } from '../types/movimiento';
 import type { Proyecto } from '../types/proyecto';
 import { ErpField, ErpFormActions } from '../components/erp/ErpForm';
-import { ErpPagination } from '../components/erp/ErpDataTable';
+import { ErpDataTable, ErpPagination } from '../components/erp/ErpDataTable';
 import { DetalleMovimientoPanel } from '../components/DetalleMovimientoPanel';
 import { ErpConfirmationDialog, ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
 import './MovimientosPage.css';
@@ -103,9 +103,19 @@ export function MovimientosPage(){
     {error&&!pendiente&&<ErpState kind="error" title="Revisa la operación" description={error}/>}{aviso&&<p role="status" className="movimientos-aviso">{aviso}</p>}
     {cargando?<ErpState kind="loading" title="Cargando movimientos…"/>:listado.error?<ErpState kind="error" title="No se pudo cargar el historial" description={listado.error} onRetry={()=>setVersion(v=>v+1)}/>:datos&&<>
       <div className="erp-surface"><ErpPageHeader level={2} title="Historial de movimientos" description={`${datos.total.toLocaleString('es-PE')} detalles encontrados. Cantidades y costos según el registro del servidor.`}/>
-        {datos.items.length===0?<ErpState kind="empty" title="Sin movimientos" description="No hay resultados para los filtros y accesos de tu sesión."/>:<div className="erp-table-scroll" role="region" aria-label="Historial de movimientos" tabIndex={0}><table className="erp-table"><caption>Movimientos y detalles de productos</caption><thead><tr>{['Fecha / movimiento','Tipo / estado','Almacén','Documento / motivo','Proyecto / proveedor','Usuario','Producto','Unidad','Cantidad','Costo unitario','Costo total','Acciones'].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead><tbody>{datos.items.map(item=><tr key={item.detalle_id}>
-          <td>{item.fecha}<small>#{item.id} · {item.origen}</small></td><td><span className="movimientos-tipo">{etiqueta(item.tipo)}</span><ErpStatusBadge tone={item.estado==='CONFIRMADO'?'success':'neutral'}>{item.estado}</ErpStatusBadge></td><td><strong>{item.almacen_codigo}</strong><small>{item.almacen_nombre}</small></td><td>{documento(item)}<small>{item.motivo||'Sin motivo registrado'}</small></td><td>{item.proyecto||item.proveedor||'—'}</td><td>{item.usuario_nombre||item.usuario||'Sin usuario registrado'}<small>{item.usuario_rol||'Histórico'}</small></td><td><strong>{item.codigo}</strong><span>{item.descripcion}</span><small>{item.marca||'Sin marca'}</small></td><td>{item.unidad}</td><td className="movimientos-numero">{numero(item.cantidad)}</td><td className="movimientos-numero">{costo(item.costo_unitario)}<small>{item.metodo_valorizacion||'—'}</small></td><td className="movimientos-numero">{costo(item.costo_total)}</td><td><button type="button" className="erp-button" onClick={()=>{const values=new URLSearchParams(params);values.set('detalle',String(item.id));setParams(values);}}>Ver movimiento #{item.id}</button>{item.estado==='CONFIRMADO'&&<button type="button" className="erp-button erp-button-danger" disabled={guardando} onClick={()=>{setPendiente(item);setMotivo('');setError('');}}>Anular movimiento #{item.id}</button>}</td>
-        </tr>)}</tbody></table></div>}
+        <ErpDataTable rows={datos.items} rowKey={item => item.detalle_id} caption="Movimientos y detalles de productos" paginado={false} emptyState={<ErpState kind="empty" title="Sin movimientos" description="No hay resultados para los filtros y accesos de tu sesión." />} columns={[
+          { key: 'c0', label: 'Fecha / movimiento', render: item => <>{item.fecha}<small>#{item.id} · {item.origen}</small></> },
+          { key: 'c1', label: 'Tipo / estado', render: item => <><span className="movimientos-tipo">{etiqueta(item.tipo)}</span><ErpStatusBadge tone={item.estado==='CONFIRMADO'?'success':'neutral'}>{etiqueta(item.estado)}</ErpStatusBadge></> },
+          { key: 'c2', label: 'Almacén', render: item => <><strong>{item.almacen_codigo}</strong><small>{item.almacen_nombre}</small></> },
+          { key: 'c3', label: 'Documento / motivo', render: item => <>{documento(item)}<small>{item.motivo||'Sin motivo registrado'}</small></> },
+          { key: 'c4', label: 'Proyecto / proveedor', render: item => <>{item.proyecto||item.proveedor||'—'}</> },
+          { key: 'c5', label: 'Usuario', render: item => <>{item.usuario_nombre||item.usuario||'Sin usuario registrado'}<small>{item.usuario_rol||'Histórico'}</small></> },
+          { key: 'c6', label: 'Producto', render: item => <><strong>{item.codigo}</strong><span>{item.descripcion}</span><small>{item.marca||'Sin marca'}</small></> },
+          { key: 'c7', label: 'Unidad', render: item => <>{item.unidad}</> },
+          { key: 'c8', label: 'Cantidad', className: 'n', render: item => <>{numero(item.cantidad)}</> },
+          { key: 'c9', label: 'Costo unitario', className: 'n', render: item => <>{costo(item.costo_unitario)}<small>{item.metodo_valorizacion||'—'}</small></> },
+          { key: 'c10', label: 'Costo total', className: 'n', render: item => <>{costo(item.costo_total)}</> },
+          { key: 'c11', label: 'Acciones', render: item => <><button type="button" className="erp-button" onClick={()=>{const values=new URLSearchParams(params);values.set('detalle',String(item.id));setParams(values);}}>Ver movimiento #{item.id}</button>{item.estado==='CONFIRMADO'&&<button type="button" className="erp-button erp-button-danger" disabled={guardando} onClick={()=>{setPendiente(item);setMotivo('');setError('');}}>Anular movimiento #{item.id}</button>}</> }        ]} />
         <ErpPagination page={datos.pagina} pages={Math.max(1,Math.ceil(datos.total/datos.limite))} total={datos.total} disabled={cargando||guardando} onChange={irPagina}/>
       </div>
     </>}

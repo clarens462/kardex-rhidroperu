@@ -1,0 +1,21 @@
+{
+ "updated_at": "2026-11-05T18:34:57",
+ "label": "v10-consolidacion-review",
+ "graphify_exit": 0,
+ "graph_rewritten": true,
+ "topology_unchanged": false,
+ "head": "7250b8de306130af160f8e1241770c0f4dea44be",
+ "worktree_fingerprint": "37205245f16b816a32fad044cfa746ebff7a66a7690c2e172b70b1e4ee31c290",
+ "worktree_entries": 717,
+ "graph_sha256": "21f28f4f257e3f68bbcc782c56713126ddc666e42ae2239ecbccc95e9b9e1de9",
+ "nodes": 7434,
+ "edges": 25297,
+ "expected_symbols": [
+  "AppShell()",
+  "KxShell()",
+  "ErpSidePanel()"
+ ],
+ "missing_symbols": [],
+ "stale_nodes": [],
+ "summary": "[graphify watch] Rebuilt: 7434 nodes, 25297 edges, 325 communities"
+}

@@ -56,7 +56,7 @@ export function ErpDataTable<T>({ rows, columns, rowKey, caption, searchText, se
           {column.value ? <button type="button" onClick={() => { setSort({ key: column.key, desc: sort?.key === column.key ? !sort.desc : false }); setPage(1); }}>
             {column.label}<span aria-hidden="true">{sort?.key === column.key ? sort.desc ? '↓' : '↑' : '↕'}</span></button> : column.label}
         </th>)}</tr></thead><tbody>{(paginado ? filtered.slice((current - 1) * 25, current * 25) : filtered).map(row => <tr key={rowKey(row)}>
-          {columns.map(column => <td key={column.key} className={column.className}>{column.render(row)}</td>)}
+          {columns.map(column => <td key={column.key} className={column.className} data-label={typeof column.label === 'string' ? column.label : undefined}>{column.render(row)}</td>)}
         </tr>)}</tbody></table>
       </div>}
     {paginado && <ErpPagination page={current} pages={pages} total={filtered.length} onChange={setPage} />}

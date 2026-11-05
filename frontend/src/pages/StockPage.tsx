@@ -1,10 +1,8 @@
 import {
   IconActualizar,
-  IconAlmacen,
   IconAnterior,
   IconBuscar,
   IconSiguiente,
-  IconStockBuscar,
 } from "../ui/iconBank";
 import {
   useCallback,
@@ -24,10 +22,11 @@ import type {
 } from "../types/stock";
 
 import "./StockPage.css";
+import { ErpDataTable } from "../components/erp/ErpDataTable";
 import { descargarCsv, leerTodasLasPaginas } from "../utils/exportarCsv";
 import { useAuth } from "../auth/AuthContext";
 import { mensajeApi } from "../api/client";
-import { ErpState } from "../components/erp/ErpFeedback";
+import { ErpState, ErpStatusBadge } from "../components/erp/ErpFeedback";
 
 
 const LIMITE = 25;
@@ -131,7 +130,7 @@ export function StockPage() {
     setExportacion(null);
     try {
       const items = await leerTodasLasPaginas((p, limite) => obtenerStock({ incluir_sin_stock: true, buscar: buscar || undefined, almacen: almacen || undefined, solo_disponibles: soloDisponibles, solo_bajo_minimo: soloBajoMinimo, pagina: p, limite }));
-      descargarCsv(`stock-${new Date().toISOString().slice(0, 10)}.csv`, [
+      descargarCsv(`stockv2-${new Date().toISOString().slice(0, 10)}.csv`, [
         ["Almacén", "Código", "Descripción", "Marca", "Unidad", "Cantidad", "Reservado", "Disponible", "Costo promedio", "Valor stock", "Stock mínimo", "Estado"],
         ...items.map(i => [i.almacen_codigo, i.codigo, i.descripcion, i.marca, i.unidad, i.cantidad, i.reservado, i.disponible, i.costo_promedio_actual, i.valor_stock, i.stock_minimo, i.estado_stock]),
       ]);
@@ -308,10 +307,10 @@ export function StockPage() {
 
 
   return (
-    <div className="stock-page">
-      <div className="stock-heading">
+    <div className="stockv2-page erp-page">
+      <div className="stockv2-heading">
         <div>
-          <div className="stock-eyebrow">
+          <div className="stockv2-eyebrow">
             ALMACÉN
           </div>
 
@@ -323,9 +322,9 @@ export function StockPage() {
           </p>
         </div>
 
-        <div className="stock-header-actions">
+        <div className="stockv2-header-actions">
         <button
-          className="stock-refresh"
+          className="erp-button"
           type="button"
           onClick={() => void exportarStock()}
           disabled={cargando || exportando || !stock?.total}
@@ -333,7 +332,7 @@ export function StockPage() {
           {exportando ? "Exportando…" : "Exportar CSV (Excel)"}
         </button>
         <button
-          className="stock-refresh"
+          className="erp-button"
           type="button"
           onClick={() =>
             void cargarStock()
@@ -344,7 +343,7 @@ export function StockPage() {
             size={17}
             className={
               cargando
-                ? "stock-spin"
+                ? "stockv2-spin"
                 : ""
             }
           />
@@ -352,136 +351,18 @@ export function StockPage() {
         </button>
         </div>
       </div>
-      {exportacion && <p className="stock-export-status" role={exportacion.ok ? "status" : "alert"}>{exportacion.texto}</p>}
+      {exportacion && <p className="stockv2-export-status" role={exportacion.ok ? "status" : "alert"}>{exportacion.texto}</p>}
 
-      <section className="stock-summary">
-        <article className="stock-summary-card is-value">
-          <div className="stock-summary-icon">
-            <IconStockBuscar size={21} />
-          </div>
+      <dl className="stockv2-summary" aria-label="Resumen de existencias">
+        <div><dt>Valor de inventario</dt><dd>{formatearMoneda(stock?.valor_inventario ?? 0)}</dd></div>
+        <div><dt>Con stock</dt><dd>{stock?.registros_con_disponibilidad ?? '—'}</dd></div>
+        <div><dt>Sin stock</dt><dd>{stock?.registros_sin_disponibilidad ?? '—'}</dd></div>
+        <div><dt>Requieren reposición</dt><dd>{stock?.productos_bajo_minimo ?? '—'}</dd></div>
+      </dl>
 
-          <div>
-            <span>Valor inventario</span>
-            <strong>
-              {stock
-                ? formatearMoneda(
-                    stock.valor_inventario,
-                  )
-                : "—"}
-            </strong>
-            <small>
-              Valorizado por lotes actuales
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card">
-          <div className="stock-summary-icon">
-            <IconStockBuscar size={21} />
-          </div>
-
-          <div>
-            <span>Registros</span>
-            <strong>
-              {stock?.total ?? "—"}
-            </strong>
-            <small>
-              Productos por almacén
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card is-available">
-          <div className="stock-summary-icon">
-            <IconAlmacen size={21} />
-          </div>
-
-          <div>
-            <span>Productos con stock</span>
-            <strong>
-              {stock?.registros_con_disponibilidad ??
-                "—"}
-            </strong>
-            <small>
-              Existencia actual mayor a cero
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card is-empty">
-          <div className="stock-summary-icon">
-            <IconAlmacen size={21} />
-          </div>
-
-          <div>
-            <span>Productos agotados</span>
-            <strong>
-              {stock?.registros_sin_disponibilidad ??
-                "—"}
-            </strong>
-            <small>
-              Sin existencia actual
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card is-warning">
-          <div className="stock-summary-icon">
-            <IconStockBuscar size={21} />
-          </div>
-
-          <div>
-            <span>Bajo mínimo</span>
-            <strong>
-              {stock?.productos_bajo_minimo ??
-                "—"}
-            </strong>
-            <small>
-              Requieren revisión de reposición
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card">
-          <div className="stock-summary-icon">
-            <IconStockBuscar size={21} />
-          </div>
-
-          <div>
-            <span>Unidades en inventario</span>
-            <strong>
-              {stock
-                ? formatearCantidad(
-                    stock.cantidad_total,
-                  )
-                : "—"}
-            </strong>
-            <small>
-              Existencia física total
-            </small>
-          </div>
-        </article>
-
-        <article className="stock-summary-card">
-          <div className="stock-summary-icon">
-            <IconAlmacen size={21} />
-          </div>
-
-          <div>
-            <span>Almacén</span>
-            <strong>
-              {almacen || "Todos"}
-            </strong>
-            <small>
-              Alcance del filtro actual
-            </small>
-          </div>
-        </article>
-      </section>
-
-      <section className="stock-panel">
-        <div className="stock-filters">
-          <div className="stock-search">
+      <section className="stockv2-panel">
+        <div className="stockv2-filters">
+          <div className="stockv2-search">
             <IconBuscar size={18} />
 
             <input
@@ -524,7 +405,7 @@ export function StockPage() {
             ))}
           </select>
 
-          <label className="stock-check">
+          <label className="stockv2-check">
             <input
               type="checkbox"
               checked={soloDisponibles}
@@ -537,7 +418,7 @@ export function StockPage() {
             Solo con stock
           </label>
 
-          <label className="stock-check stock-check-warning">
+          <label className="stockv2-check stockv2-check-warning">
             <input
               type="checkbox"
               checked={soloBajoMinimo}
@@ -556,7 +437,7 @@ export function StockPage() {
 
           <button
             type="button"
-            className="stock-clear"
+            className="erp-button"
             onClick={limpiarFiltros}
           >
             Limpiar
@@ -567,7 +448,7 @@ export function StockPage() {
           <ErpState kind="error" title="No se pudo actualizar el stock" description={error} onRetry={() => void cargarStock()} />
         )}
 
-        <div className="stock-valuation-note">
+        <div className="stockv2-valuation-note">
           <strong>
             Valorización actual:
           </strong>
@@ -578,105 +459,22 @@ export function StockPage() {
           existencia física actual.
         </div>
 
-        <div className="stock-table-wrap" role="region" aria-label="Existencias por producto y almacén" tabIndex={0} aria-busy={cargando}>
-          <table className="stock-table">
-            <caption className="stock-table-caption">Existencias físicas · {stock?.total ?? '—'} registros{cargando ? ' · Actualizando…' : ''}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Almacén</th>
-                <th scope="col">Código</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Marca</th>
-                <th scope="col">Unidad</th>
-
-                <th scope="col" className="stock-number">
-                  Cantidad
-                </th>
-
-                <th scope="col" className="stock-number">
-                  Cantidad actual
-                </th>
-
-                <th scope="col" className="stock-number">
-                  Stock mínimo
-                </th>
-
-                <th scope="col">
-                  Estado
-                </th>
-
-                <th scope="col" className="stock-number">
-                  Reposición
-                </th>
-
-                <th scope="col" className="stock-number">
-                  Costo promedio
-                </th>
-
-                <th scope="col" className="stock-number">
-                  Valor stock
-                </th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {cargando ? (
-                <tr>
-                  <td
-                    colSpan={11}
-                    className="stock-empty"
-                  >
-                    Cargando stock...
-                  </td>
-                </tr>
-              ) : stock?.items.length ? (
-                stock.items.map((item) => (
-                  <tr key={`${item.almacen_id}-${item.producto_id}`}>
-                    <td>
-                      <span className="stock-warehouse">
+        {cargando ? <ErpState kind="loading" title="Cargando stock…" /> : <ErpDataTable rows={stock?.items ?? []} rowKey={item => `${item.almacen_id}:${item.producto_id}`} caption="Existencias por producto y almacén" paginado={false} columns={[
+          { key: 'c0', label: 'Almacén', render: item => <><span className="stockv2-warehouse">
                         {item.almacen_codigo}
-                      </span>
-                    </td>
-
-                    <td className="stock-code">
-                      {item.codigo}
-                    </td>
-
-                    <td>
-                      <div className="stock-description">
+                      </span></> },
+          { key: 'c1', label: 'Código', render: item => <>{item.codigo}</> },
+          { key: 'c2', label: 'Descripción', render: item => <><div className="stockv2-description">
                         {item.descripcion}
-                      </div>
-                    </td>
-
-                    <td>
-                      {item.marca || "—"}
-                    </td>
-
-                    <td>
-                      {item.unidad}
-                    </td>
-
-                    <td className="stock-number">
-                      {formatearCantidad(
+                      </div></> },
+          { key: 'c3', label: 'Marca', render: item => <>{item.marca || "—"}</> },
+          { key: 'c4', label: 'Unidad', render: item => <>{item.unidad}</> },
+          { key: 'c6', label: 'Cantidad actual', className: 'n', render: item => <>{formatearCantidad(
                         item.cantidad,
-                      )}
-                    </td>
-
-                    <td
-                      className={
-                        "stock-number " +
-                        "stock-available"
-                      }
-                    >
-                      {formatearCantidad(
-                        item.cantidad,
-                      )}
-                    </td>
-
-                    <td className="stock-number">
-                      {puedeEditarMinimo && item.stock_id !== null && editandoMinimo ===
+                      )}</> },
+          { key: 'c7', label: 'Stock mínimo', className: 'n', render: item => <>{puedeEditarMinimo && item.stock_id !== null && editandoMinimo ===
                       item.stock_id ? (
-                        <div className="stock-minimum-editor">
+                        <div className="stockv2-minimum-editor">
                           <input
                             type="number"
                             min="0"
@@ -700,6 +498,7 @@ export function StockPage() {
                           />
 
                           <button
+                            className="erp-button"
                             type="button"
                             disabled={guardandoMinimo}
                             onClick={() =>
@@ -713,7 +512,7 @@ export function StockPage() {
 
                           <button
                             type="button"
-                            className="is-cancel"
+                            className="erp-button"
                             disabled={guardandoMinimo}
                             onClick={
                               cancelarEdicionMinimo
@@ -726,7 +525,7 @@ export function StockPage() {
                       ) : puedeEditarMinimo && item.stock_id !== null ? (
                         <button
                           type="button"
-                          className="stock-minimum-button"
+                          className="erp-button"
                           onClick={() =>
                             abrirEdicionMinimo(
                               item.stock_id!,
@@ -738,24 +537,8 @@ export function StockPage() {
                             item.stock_minimo,
                           )}
                         </button>
-                      ) : <span>{formatearCantidad(item.stock_minimo)}</span>}
-                    </td>
-
-                    <td>
-                      <span
-                        className={
-                          "stock-status " +
-                          (
-                            item.estado_stock ===
-                            "AGOTADO"
-                              ? "is-empty"
-                              : item.estado_stock ===
-                                  "BAJO_MINIMO"
-                                ? "is-warning"
-                                : "is-ok"
-                          )
-                        }
-                      >
+                      ) : <span>{formatearCantidad(item.stock_minimo)}</span>}</> },
+          { key: 'c8', label: 'Estado', render: item => <><ErpStatusBadge tone={item.estado_stock === 'AGOTADO' ? 'danger' : item.estado_stock === 'BAJO_MINIMO' ? 'warning' : 'success'}>
                         {item.estado_stock ===
                         "AGOTADO"
                           ? "Agotado"
@@ -763,67 +546,41 @@ export function StockPage() {
                               "BAJO_MINIMO"
                             ? "Bajo mínimo"
                             : "OK"}
-                      </span>
+                      </ErpStatusBadge>
 
                       {Number(
                         item.faltante_minimo,
                       ) > 0 && (
-                        <small className="stock-shortage">
+                        <small className="stockv2-shortage">
                           Faltan{" "}
                           {formatearCantidad(
                             item.faltante_minimo,
                           )}{" "}
                           para el mínimo
                         </small>
-                      )}
-                    </td>
-
-                    <td className="stock-number">
-                      {Number(
+                      )}</> },
+          { key: 'c9', label: 'Reposición', className: 'n', render: item => <>{Number(
                         item.faltante_minimo,
                       ) > 0 ? (
-                        <span className="stock-replenishment">
+                        <span className="stockv2-replenishment">
                           Reponer{" "}
                           {formatearCantidad(
                             item.faltante_minimo,
                           )}
                         </span>
                       ) : (
-                        <span className="stock-replenishment is-none">
+                        <span className="stockv2-replenishment is-none">
                           —
                         </span>
-                      )}
-                    </td>
-
-                    <td className="stock-number stock-cost">
-                      {formatearMoneda(
+                      )}</> },
+          { key: 'c10', label: 'Costo promedio', className: 'n', render: item => <>{formatearMoneda(
                         item.costo_promedio_actual,
-                      )}
-                    </td>
-
-                    <td className="stock-number stock-value">
-                      {formatearMoneda(
+                      )}</> },
+          { key: 'c11', label: 'Valor stock', className: 'n', render: item => <>{formatearMoneda(
                         item.valor_stock,
-                      )}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={11}
-                    className="stock-empty"
-                  >
-                    No se encontraron productos
-                    con los filtros seleccionados.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}</> }        ]} />}
 
-        <div className="stock-pagination">
+        <div className="stockv2-pagination">
           <span>
             {stock
               ? (
@@ -836,6 +593,7 @@ export function StockPage() {
 
           <div>
             <button
+              className="erp-button"
               type="button"
               disabled={
                 cargando ||
@@ -856,6 +614,7 @@ export function StockPage() {
             </button>
 
             <button
+              className="erp-button"
               type="button"
               disabled={
                 cargando ||

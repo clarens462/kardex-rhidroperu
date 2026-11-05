@@ -10,6 +10,7 @@ import type { CompraProducto } from '../types/compra';
 import type { EstadoAsistenteModal } from './ConfiguracionProductosPage';
 import { ErpDataTable } from '../components/erp/ErpDataTable';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
+import { ErpSidePanel } from '../components/erp/ErpSidePanel';
 import { ErpTaskDialog } from '../components/erp/ErpTaskDialog';
 import './MaestrosProductosPage.css';
 import { CatalogoUnidades } from './MaestrosUnidadesPage';
@@ -22,6 +23,8 @@ export function MaestrosProductosPage() {
 function CatalogoProductos() {
   const [params, setParams] = useSearchParams(), caps = useCapacidadesConfiguracion();
   const [rows, setRows] = useState<CompraProducto[]>([]), [query, setQuery] = useState(''), [search, setSearch] = useState('');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selected = rows.find(row => row.id === selectedId);
   const [unit, setUnit] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(true), [revision, setRevision] = useState(0);
   const [catalogos, setCatalogos] = useState<CatalogosIniciales>(), [modalError, setModalError] = useState('');
   const [status, setStatus] = useState<EstadoAsistenteModal>({ busy: false, dirty: false });
@@ -60,7 +63,7 @@ function CatalogoProductos() {
       <button className="erp-button" disabled={!canImport} onClick={() => { const value = new URLSearchParams(params); value.set('unidades', '1'); setParams(value, { replace: true }); }}>Gestionar unidades</button>
       <button className="erp-button" disabled={!canImport} onClick={() => open('excel')}>Importar Excel</button><button className="erp-button erp-button-primary" disabled={!canCreate} onClick={() => open('manual')}>+ Nuevo producto</button>
     </div>} />
-    <section className="products-catalog" aria-label="Catálogo de productos">
+    <div className={selected ? "products-workspace has-detail" : "products-workspace"}><section className="products-catalog" aria-label="Catálogo de productos">
       <form className="products-filters" onSubmit={e => { e.preventDefault(); if (search === query.trim()) setRevision(r => r + 1); else setSearch(query.trim()); }}>
         <label>Buscar por código, descripción o marca<input className="erp-input" type="search" maxLength={100} value={query} onChange={e => setQuery(e.target.value)} /></label>
         <label>Unidad de medida<select className="erp-input" value={unit} onChange={e => setUnit(e.target.value)} disabled={busy || !units.length}><option value="">Todas las unidades</option>{units.map(value => <option key={value}>{value}</option>)}</select></label>
@@ -71,9 +74,13 @@ function CatalogoProductos() {
         { key: 'codigo', label: 'Código', value: p => p.codigo, render: p => p.codigo },
         { key: 'descripcion', label: 'Descripción', render: p => p.descripcion }, { key: 'marca', label: 'Marca', render: p => p.marca ?? '—' }, { key: 'unidad', label: 'Unidad', render: p => p.unidad },
         { key: 'estado', label: 'Estado', render: () => <ErpStatusBadge tone="success">Activo</ErpStatusBadge> },
-        { key: 'fotografia', label: 'Fotografía', render: p => <AdjuntosOperativos entidad="productos" id={p.id} nombre={`${p.codigo} · ${p.descripcion}`} /> },
+        { key: 'detalle', label: 'Detalle', render: p => <button type="button" className="erp-button" aria-label={`Ver detalle de ${p.codigo}`} onClick={() => setSelectedId(p.id)}>Ver detalle</button> },
       ]} />}
     </section>
+    {selected && <ErpSidePanel title={selected.codigo} onClose={() => setSelectedId(null)}>
+      <dl><dt>Descripción</dt><dd>{selected.descripcion}</dd><dt>Marca</dt><dd>{selected.marca ?? '—'}</dd><dt>Unidad de medida</dt><dd>{selected.unidad}</dd><dt>Estado</dt><dd><ErpStatusBadge tone="success">Activo</ErpStatusBadge></dd></dl>
+      <AdjuntosOperativos entidad="productos" id={selected.id} nombre={`${selected.codigo} · ${selected.descripcion}`} />
+    </ErpSidePanel>}</div>
     {mode && <ErpTaskDialog title={mode === 'manual' ? 'Nuevo producto' : 'Importar Excel'} description="Reutiliza el registro M07. El catálogo es compartido; la APERTURA se confirma por separado." busy={status.busy} dirty={status.dirty} onClose={close} wide={mode === 'excel'}>
       {mode === 'manual' && !canCreate || mode === 'excel' && !canImport ? <ErpState kind="error" title="Sin acceso a esta operación" description="Solicita revisar los permisos de registro de productos." /> : modalError ? <ErpState kind="error" title="No se pudo preparar la operación" description={modalError} /> : !catalogos ? <ErpState kind="loading" title="Consultando almacenes autorizados…" /> : !warehouse ? <div className="products-warehouse"><label>Almacén de referencia<select className="erp-input" value="" onChange={e => { const value = new URLSearchParams(params); value.set('almacen', e.target.value); setParams(value, { replace: true }); }}><option value="">Selecciona un almacén autorizado</option>{catalogos.almacenes.map(w => <option key={w.id} value={w.id}>{w.codigo} · {w.nombre}</option>)}</select></label><p>Se usa el contexto del flujo M07. El alta no registra stock automáticamente.</p></div> : <Suspense fallback={<ErpState kind="loading" title="Preparando el formulario M07…" />}><Asistente enModal modoModal={mode} onStatus={onStatus} /></Suspense>}
     </ErpTaskDialog>}

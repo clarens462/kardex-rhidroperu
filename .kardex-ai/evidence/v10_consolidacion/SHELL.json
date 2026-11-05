@@ -1,0 +1,42 @@
+[
+ {
+  "width": 1440,
+  "route": "/dashboard",
+  "ok": true
+ },
+ {
+  "width": 1440,
+  "route": "/almacen/compras",
+  "ok": true
+ },
+ {
+  "width": 1440,
+  "route": "/hse/epp",
+  "ok": true
+ },
+ {
+  "width": 1440,
+  "route": "/administracion/perfil",
+  "ok": true
+ },
+ {
+  "width": 375,
+  "route": "/dashboard",
+  "ok": true
+ },
+ {
+  "width": 375,
+  "route": "/almacen/compras",
+  "ok": true
+ },
+ {
+  "width": 375,
+  "route": "/hse/epp",
+  "ok": true
+ },
+ {
+  "width": 375,
+  "route": "/administracion/perfil",
+  "ok": true
+ }
+]

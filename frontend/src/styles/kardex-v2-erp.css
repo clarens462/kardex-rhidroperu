@@ -1,0 +1,61 @@
+/* Componentes compartidos HYBRID V2. Los valores visuales proceden de kardex-v2.css. */
+.kx { --rh-text:var(--txt); --rh-text-soft:var(--txt2); --rh-text-muted:var(--txt2); --rh-border:var(--linea); --rh-border-strong:var(--ctrl); --rh-surface:var(--sup); --rh-surface-alt:var(--mesa); --rh-navy:var(--ink); --rh-blue:var(--pri); --rh-success:var(--ok); --rh-danger:var(--err); }
+.kx .kx-main:not(:has(> .kx-page)) { overflow:auto; }
+.kx .emp { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
+.kx .emp img { flex:none; object-fit:contain; }
+.kx .erp-page { width:100%; max-width:none; padding:20px; margin:0; color:var(--txt); background:var(--sup); }
+.kx .erp-page-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:16px; margin:0 0 16px; padding:0; border:0; }
+.kx .erp-page-header :is(h1,h2),.kx .stock-heading h1 { color:var(--txt); font-size:var(--kx-font-title); font-weight:600; line-height:1.25; margin:0 0 8px; }
+.kx .erp-page-header h2,.kx .erp-side-panel h2 { font-size:var(--kx-font-section); font-weight:600; }
+.kx .erp-page-header p,.kx .stock-heading p { color:var(--txt2); font-size:var(--kx-font-body); margin:0; }
+.kx .erp-page-header .eyebrow { display:none; }
+.kx .erp-page :is(.erp-surface,.products-catalog) { min-width:0; padding:0; border:0; border-radius:0; background:var(--sup); box-shadow:none; }
+.kx .erp-filter-bar { padding:12px 0; margin:0 0 16px; border:0; border-bottom:1px solid var(--linea); border-radius:0; background:var(--sup); box-shadow:none; }
+.kx .erp-field { min-width:0; gap:4px; }
+.kx .erp-field-label { color:var(--txt); font-size:var(--kx-font-label); font-weight:600; text-transform:none; }
+.kx .erp-page :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea) { max-width:100%; min-width:0; min-height:36px; padding:4px 8px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt); font-size:var(--kx-font-body); }
+.kx .erp-form-section { border:0; border-bottom:1px solid var(--linea); border-radius:0; box-shadow:none; background:var(--sup); }
+.kx .erp-form-section :is(h2,h3) { color:var(--txt); font-size:var(--kx-font-section); font-weight:600; }
+.kx .erp-page .erp-button { min-height:36px; padding:4px 12px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt); font-size:var(--kx-font-body); font-weight:500; box-shadow:none; }
+.kx .erp-page .erp-button-primary { border-color:var(--pri); background:var(--pri); color:var(--sup); }
+.kx .erp-page .erp-button-primary:hover:not(:disabled) { background:var(--prih); }
+.kx .erp-page .erp-button-danger { border-color:var(--err); color:var(--err); }
+.kx .erp-page .erp-button:disabled { border-color:var(--linea); color:var(--txt2); background:var(--mesa); opacity:1; cursor:not-allowed; }
+.kx .erp-state { padding:24px; border:1px solid var(--linea); border-radius:0; background:var(--mesa); color:var(--txt2); box-shadow:none; }
+.kx .erp-state-error { border-color:var(--err); background:var(--errs); color:var(--err); }
+.kx .erp-badge { display:inline-flex; align-items:center; gap:8px; padding:4px 8px; border:0; border-radius:4px; background:var(--neus); color:var(--neu); font-size:var(--kx-font-meta); font-weight:600; text-transform:none; letter-spacing:normal; }
+.kx .erp-badge::before { content:''; width:8px; height:8px; border:1px solid currentColor; }
+.kx .erp-badge-success { color:var(--ok); background:var(--oks); }
+.kx .erp-badge-success::before { background:currentColor; border-radius:50%; }
+.kx .erp-badge-warning { color:var(--av); background:var(--avs); }
+.kx .erp-badge-warning::before { background:currentColor; clip-path:polygon(50% 0,100% 100%,0 100%); }
+.kx .erp-badge-danger { color:var(--err); background:var(--errs); }
+.kx .erp-page .erp-table { min-width:0; table-layout:auto; }
+.kx .erp-page .erp-table th { font-size:var(--kx-font-body); font-weight:600; }
+.kx .erp-page .erp-table td { padding-top:8px; padding-bottom:8px; overflow-wrap:anywhere; vertical-align:top; }
+.kx .erp-page .erp-table td small { display:block; color:var(--txt2); font-size:var(--kx-font-meta); }
+.kx .erp-page .erp-table .erp-button { min-height:32px; border-color:transparent; padding:4px; background:none; color:var(--pri); }
+.kx .erp-page .erp-table .erp-button-danger { color:var(--err); }
+.kx .erp-pagination { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:12px 0; border:0; color:var(--txt2); font-size:var(--kx-font-meta); }
+.kx .erp-pagination > div { display:flex; gap:8px; }
+.kx .erp-side-panel { min-width:0; padding:20px; border-left:1px solid var(--linea); background:var(--sup); overflow:auto; }
+.kx .erp-side-panel > header { display:flex; align-items:start; justify-content:space-between; gap:12px; margin-bottom:20px; }
+.kx .erp-side-panel dl { display:grid; gap:8px; }
+.kx .erp-side-panel dt { color:var(--txt2); font-size:var(--kx-font-meta); }
+.kx .erp-side-panel dd { overflow-wrap:anywhere; }
+.kx .erp-task-dialog > .erp-dialog-header { display:flex; justify-content:space-between; }
+.kx .erp-task-dialog > .erp-dialog-header .erp-button { display:inline-flex; flex:none; }
+@media(max-width:768px) {
+  .kx .erp-page { padding:16px; }
+  .kx .erp-page :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,.erp-button) { min-height:44px; font-size:var(--kx-font-mobile); }
+  .kx .erp-page .erp-table :is(table,tbody,tr,td) { min-width:0; }
+  .kx .erp-page .erp-table,.kx .erp-page .erp-table tbody { display:block; width:100%; }
+  .kx .erp-page .erp-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .kx .erp-page .erp-table thead:focus-within { position:static; width:auto; height:auto; clip-path:none; }
+  .kx .erp-page .erp-table tr { display:block; padding:12px 0; border-bottom:1px solid var(--ctrl); }
+  .kx .erp-page .erp-table td,.kx .erp-page .erp-table td:first-child,.kx .erp-page .erp-table td:last-child { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; height:auto; min-height:32px; padding:4px 0; border:0; text-align:left; white-space:normal; font-size:var(--kx-font-mobile); }
+  .kx .erp-page .erp-table td::before { content:attr(data-label); color:var(--txt2); font-size:var(--kx-font-meta); }
+  .kx .erp-page .erp-table td > * { min-width:0; }
+  .kx .erp-page .erp-table td > :nth-child(n+2) { grid-column:2; }
+  .kx .erp-side-panel { padding:16px; border-left:0; }
+}

@@ -1,0 +1,14 @@
+{
+ "typecheck": "PASS",
+ "text_encoding": "PASS",
+ "production_build": "PASS",
+ "served_bundle": "PASS",
+ "target_lint_errors": 0,
+ "target_lint_warnings": 4,
+ "originals_preserved": true,
+ "backend_unchanged_since": "5da3128",
+ "gate": "AUTHORIZATION_GATE_V6",
+ "official_static_negative_controls": "PASS",
+ "real_dispatch": false,
+ "sunat_real": "NOT_CONTACTED"
+}
