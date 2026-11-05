@@ -8,6 +8,10 @@
  "base": "0223e2eb08b0c74cdeac6d50af398234ec94fbf5",
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
+  "backend/app/api/entregas.py": {
+   "sha256": "45b3c5e8a7697b719baf5d09c3bef243f236d0e177b5c63861170a07388f224a",
+   "sha256_base": "114ca1ddfbfd860169052e8a5fd241607c86c1d0e7aa89d0848604d79cbfa48e"
+  },
   "backend/app/api/gre_externa.py": {
    "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
@@ -15,6 +19,10 @@
   "backend/app/core/dependencies.py": {
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
+  },
+  "backend/app/services/anulacion_movimiento.py": {
+   "sha256": "f72f31456082dfb4a0261ff6754eb38b53b5c2d930845d8d8cba7a05e5a2d4d3",
+   "sha256_base": "68f5daecd80460f562d222897d40d53014c36d39cfb8e107a16525ff394e41e2"
   },
   "backend/app/services/cierre_inventario.py": {
    "sha256": "aab4de19e8cb2585cb0671edc64f4c17712141c960fcd0bd4d6887af84fcf5a0",
@@ -28,12 +36,16 @@
    "sha256": "a292685d93ef208c6c752e6a70d17fcd4a0eb71242b0d77aeb0c0e79914a290d",
    "sha256_base": null
   },
+  "backend/app/services/integridad.py": {
+   "sha256": "b15303ac1bd9ffa1b2bc3e404875b173c7c48be8a22ed10f6ea43dd77df3bfb9",
+   "sha256_base": "c8469c4992adae952d89e4b58abf0b68418b901bdea052834192015148e559c0"
+  },
   "backend/app/services/proyecto_scope.py": {
    "sha256": "25a0de88283a6344d566c75ce4533f9d83308dfdecc4f1b856674470161b0b61",
    "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
   },
   "backend/app/services/salida_entrega.py": {
-   "sha256": "cb929370eaa9571143c04cfdf0b5046fa48dc8e1caf9f82eee73120b6d6bb687",
+   "sha256": "6c6a2405aae0a8f010a3e2380f0a02a2e9c8e603bfa1d179da7bc83ee0d2efb3",
    "sha256_base": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae"
   },
   "backend/scripts/recibo_ensayo.py": {

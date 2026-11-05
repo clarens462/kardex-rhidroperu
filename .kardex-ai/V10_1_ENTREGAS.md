@@ -22,7 +22,17 @@ Un recibo solo habilita modos rotulados de ensayo: no sustituye una CDR ni autor
 
 **Límite:** quien tenga el secreto del servidor y acceso a él puede firmar un recibo falso. El guardián evita accidentes, no a un operador malicioso.
 
-**Fuera de este cambio:** `KARDEX_ENTREGA_LEGADO=1` abre la entrega con documento propio. No es una vía de ensayo y no pasa por el guardián.
+## Vía heredada cerrada
+
+`KARDEX_ENTREGA_LEGADO` ya no existe en el código. `POST /api/entregas` con documento propio responde siempre 422, con cualquier configuración. Los documentos históricos se siguen consultando y se anulan por la ruta oficial.
+
+**Transición:** una salida heredada que ya estuviera en la cola de inventario antes de actualizar se sigue aplicando al cerrar, porque se autorizó entonces y no es una salida nueva. Conviene vaciar esa cola antes de migrar una instalación. Un cliente que dependiera de esta vía queda sin salida documental hasta contar con GRE oficial o con una excepción validada en `EXCEPCIONES_VALIDADAS`.
+
+## Integridad tras anular
+
+`validar_integridad_kardex` cuenta para el saldo solo los consumos de movimientos vigentes; los consumos anulados se conservan como historia. El lote de un ingreso anulado debe estar en cero. Cualquier otra diferencia sigue bloqueando el cierre.
+
+La anulación genérica de Movimientos usa la reversión oficial para entregas, busca el stock en el almacén del movimiento, bloquea la fila y repone lotes en ajustes negativos.
 
 ## CONSULTA
 
@@ -48,12 +58,12 @@ Scripts en `.kardex-ai/tools/v10_1_ensayo/`. Rutas fijas a la instancia desechab
 | `previo_piloto_v10.py` | Metadatos e integridad del respaldo, sin restaurar |
 | `ensayo_piloto_v10.py` | Cadena V10 sobre copia del respaldo del piloto. Solo imprime estados y conteos; elimina clúster, copia y logs |
 | `aceptacion_ensayo_v10.py` | Matriz de cierre de vías sobre copias desechables, incluido un clon en otro clúster |
-| `preparar_regresion_v10.py`, `correr_regresion_v10.sh`, `caso14_v10.py` | Regresiones históricas bajo el nuevo contrato, sobre copias de los ejecutores |
+| `aceptacion_integridad_v10.py` | Integridad tras anular, cierre de inventario y vía heredada |
+| `preparar_regresion_v10.py`, `correr_regresion_v10.sh`, `foco_v10.sh`, `ab_v10.py`, `foco_legado_pytest.py` | Regresiones históricas bajo el nuevo contrato: sobre copias, adaptador o plugin, con los originales intactos |
 
 **No revertir con downgrade.** El procedimiento es restaurar copia.
 
 ## Pendiente
 
-- Defecto previo: `validar_integridad_kardex` suma consumos FIFO de movimientos anulados, y `anular_entrega` los conserva. Tras una anulación, `/api/integridad` informa `SALDO_LOTE_FIFO` y ningún inventario físico puede cerrarse.
 - Inconsistencia visual: solo Entregas usa V2. Registrada como trabajo pendiente, sin rediseño.
 - Decisión tributaria antes de cualquier despacho real.
