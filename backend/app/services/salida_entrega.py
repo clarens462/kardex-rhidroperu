@@ -5,7 +5,6 @@ una GRE con validez para autorizarla o una excepción identificada. El stock sol
 """
 import hashlib
 import json
-import os
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -24,11 +23,6 @@ ENVIO_RETENIBLE = ('PREPARADA', 'PENDIENTE_ENVIO')
 # Motivos sin GRE aprobados por el responsable tributario. Ninguno todavía: fuera de ensayo se rechazan todos.
 EXCEPCIONES_VALIDADAS = frozenset()
 ESTADOS_ANTE_SUNAT = ('ENVIADA', 'RESPUESTA_INCIERTA', 'ACEPTADA')
-
-
-def legado_permitido() -> bool:
-    """Documento propio en POST /api/entregas: se conserva para clientes históricos hasta activar V7."""
-    return os.environ.get('KARDEX_ENTREGA_LEGADO') == '1'
 
 
 def _ensayo_autorizado(db) -> bool:

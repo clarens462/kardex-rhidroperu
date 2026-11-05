@@ -21,9 +21,6 @@ from app.schemas.entrega import (
     EntregaCrear,
     EntregaRespuesta,
 )
-from app.services.cola_inventario import (
-    intentar_encolar_entrega,
-)
 from app.services.entrega import (
     anular_entrega,
     registrar_entrega,
@@ -131,35 +128,14 @@ def crear_entrega(
     """
 
     try:
-        if datos.numero_documento is None:
-            resultado = salida_entrega.registrar_salida(db, datos, usuario)
-            db.commit()
-            if getattr(resultado, 'repetida', False):
-                response.status_code = 200
-            return resultado
-
-        if not salida_entrega.legado_permitido():
+        # Sin vía documental propia: ninguna configuración autoriza una salida con guía interna.
+        if datos.numero_documento is not None:
             raise HTTPException(status_code=422, detail='Las entregas ya no llevan guía interna.')
-
-        pendiente = intentar_encolar_entrega(
-            db=db,
-            datos=datos,
-            usuario_id=usuario.id,
-        )
-
-        if pendiente is not None:
-            db.commit()
-            return pendiente
-
-        respuesta = registrar_entrega(
-            db=db,
-            datos=datos,
-            usuario_id=usuario.id,
-        )
-
+        resultado = salida_entrega.registrar_salida(db, datos, usuario)
         db.commit()
-
-        return respuesta
+        if getattr(resultado, 'repetida', False):
+            response.status_code = 200
+        return resultado
 
     except HTTPException:
         db.rollback()
