@@ -7,6 +7,7 @@ from app.models.lote import Lote
 from app.models.stock import StockAlmacen
 from app.models.consumo_fifo import ConsumoFIFO
 from app.services.auditoria import registrar_auditoria
+from app.services.proyecto_scope import contexto_operativo_verificado
 
 
 class AnulacionMovimientoError(Exception):
@@ -20,7 +21,7 @@ def anular_movimiento(
     usuario_id: int | None,
     motivo: str,
 ):
-
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='movimientos.anular')
     movimiento = (
         db.query(Movimiento)
         .filter(
@@ -33,6 +34,9 @@ def anular_movimiento(
         raise AnulacionMovimientoError(
             "Movimiento no encontrado"
         )
+
+    if movimiento.tipo.upper() == 'APERTURA':
+        raise AnulacionMovimientoError('La apertura no admite anulación genérica. Solicita una corrección de inventario autorizada; se conservarán sus lotes e historial.')
 
 
     if movimiento.estado != "CONFIRMADO":

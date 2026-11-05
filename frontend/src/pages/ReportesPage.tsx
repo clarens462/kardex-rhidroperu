@@ -5,10 +5,8 @@ import {
   PackageMinus,
   RefreshCw,
   RotateCcw,
-  Search,
   ShoppingCart,
   TrendingUp,
-  X,
 } from "lucide-react";
 import {
   useCallback,
@@ -29,16 +27,10 @@ import type {
 } from "../types/reporte";
 
 import "./ReportesPage.css";
-
-
-function normalizarBusqueda(
-  valor: string,
-): string {
-  return valor
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("es-PE");
-}
+import { descargarCsv } from '../utils/exportarCsv';
+import { mensajeApi } from '../api/client';
+import { ErpDataTable } from '../components/erp/ErpDataTable';
+import { ErpPageHeader, ErpState } from '../components/erp/ErpFeedback';
 
 
 function fechaLocal(): string {
@@ -190,6 +182,8 @@ const filtrosIniciales:
 
 
 export function ReportesPage() {
+  const [errorCatalogos,setErrorCatalogos]=useState('');
+  const [catalogoVersion,setCatalogoVersion]=useState(0);
   const [
     reporte,
     setReporte,
@@ -231,24 +225,6 @@ export function ReportesPage() {
   );
 
   const [
-    busquedaProyecto,
-    setBusquedaProyecto,
-  ] = useState("");
-
-  const [
-    mostrarProyectos,
-    setMostrarProyectos,
-  ] = useState(false);
-
-  const [
-    errorProyecto,
-    setErrorProyecto,
-  ] = useState<string | null>(
-    null,
-  );
-
-
-  const [
     version,
     setVersion,
   ] = useState(0);
@@ -261,12 +237,13 @@ export function ReportesPage() {
       .then((respuesta) => {
         if (activo) {
           setCatalogos(respuesta);
+          setErrorCatalogos('');
         }
       })
-      .catch(() => {
+      .catch(error => {
         if (activo) {
-          setError(
-            "No se pudieron cargar los catálogos del reporte.",
+          setErrorCatalogos(
+            mensajeApi(error,'No se pudieron cargar los catálogos del reporte.'),
           );
         }
       });
@@ -274,7 +251,7 @@ export function ReportesPage() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [catalogoVersion]);
 
 
   const cargar = useCallback(
@@ -291,14 +268,14 @@ export function ReportesPage() {
             signal,
           );
 
-        setReporte(respuesta);
-      } catch {
+        if(!signal?.aborted)setReporte(respuesta);
+      } catch (error) {
         if (signal?.aborted) {
           return;
         }
 
         setError(
-          "No se pudo generar el reporte ejecutivo.",
+          mensajeApi(error,'No se pudo generar el reporte ejecutivo.'),
         );
       } finally {
         if (!signal?.aborted) {
@@ -308,7 +285,6 @@ export function ReportesPage() {
     },
     [
       filtros,
-      version,
     ],
   );
 
@@ -324,34 +300,7 @@ export function ReportesPage() {
     return () => {
       controller.abort();
     };
-  }, [cargar]);
-
-
-  const proyectosFiltrados =
-    useMemo(() => {
-      const proyectos =
-        catalogos?.proyectos || [];
-
-      const termino =
-        normalizarBusqueda(
-          busquedaProyecto.trim(),
-        );
-
-      const resultado =
-        termino
-          ? proyectos.filter(
-              (proyecto) =>
-                normalizarBusqueda(
-                  proyecto.nombre,
-                ).includes(termino),
-            )
-          : proyectos;
-
-      return resultado.slice(0, 12);
-    }, [
-      catalogos,
-      busquedaProyecto,
-    ]);
+  }, [cargar,version]);
 
 
   const consumoChart =
@@ -571,20 +520,6 @@ export function ReportesPage() {
       return;
     }
 
-    if (
-      busquedaProyecto.trim() &&
-      !formulario.proyecto_id
-    ) {
-      setErrorProyecto(
-        "Selecciona un proyecto válido de la lista.",
-      );
-
-      setMostrarProyectos(true);
-      return;
-    }
-
-    setErrorProyecto(null);
-
     setFiltros({
       ...formulario,
     });
@@ -596,9 +531,6 @@ export function ReportesPage() {
       ...filtrosIniciales,
     };
 
-    setBusquedaProyecto("");
-    setMostrarProyectos(false);
-    setErrorProyecto(null);
 
     setFormulario(nuevos);
     setFiltros(nuevos);
@@ -609,50 +541,30 @@ export function ReportesPage() {
     reporte?.kpis
       .variacion_consumo_pct;
 
+  function exportarTendencia(){
+    if(!reporte||cargando||error)return;
+    descargarCsv(`tendencia-inventario-${reporte.periodo.fecha_desde}-${reporte.periodo.fecha_hasta}.csv`,[['Desde','Hasta','Periodo','Compras','Entregas','Devoluciones','Apertura','Ajustes'],...reporte.tendencia.map(item=>[reporte.periodo.fecha_desde,reporte.periodo.fecha_hasta,item.periodo,item.compras,item.entregas,item.devoluciones,item.apertura,item.ajustes])]);
+  }
+  // Full report as one Excel-compatible CSV: every value comes from the confirmed server response.
+  function exportarReporte(){
+    if(!reporte||cargando||error)return;
+    const k=reporte.kpis,p=reporte.periodo;
+    descargarCsv(`reporte-inventario-${p.fecha_desde}-${p.fecha_hasta}.csv`,[
+      ['Reporte de inventario y consumo','Desde',p.fecha_desde,'Hasta',p.fecha_hasta],[],
+      ['Indicador','Valor (S/)'],['Movimientos',k.total_movimientos],['Valor movido',k.valor_movido],['Compras',k.compras_valor],['Entregas',k.entregas_valor],['Devoluciones',k.devoluciones_valor],['Apertura',k.apertura_valor],['Ajustes positivos',k.ajustes_positivos_valor],['Ajustes negativos',k.ajustes_negativos_valor],['Consumo neto',k.consumo_neto],[],
+      ['Distribución por tipo','Movimientos','Valor (S/)'],...reporte.distribucion.map(i=>[i.tipo,i.movimientos,i.valor]),[],
+      ['Consumo por proyecto','Valor (S/)'],...reporte.top_proyectos.map(i=>[i.nombre,i.valor_consumo]),[],
+      ['Producto','Descripción','Unidad','Cantidad neta','Valor consumo (S/)'],...reporte.top_productos.map(i=>[i.codigo,i.descripcion,i.unidad,i.cantidad_neta,i.valor_consumo]),[],
+      ['Proveedor','Compras','Valor compras (S/)'],...reporte.top_proveedores.map(i=>[i.razon_social,i.compras,i.valor_compras]),[],
+      ['Periodo','Compras','Entregas','Devoluciones','Apertura','Ajustes'],...reporte.tendencia.map(i=>[i.periodo,i.compras,i.entregas,i.devoluciones,i.apertura,i.ajustes]),
+    ]);
+  }
+
 
   return (
     <section className="reportes-page">
-      <header className="reportes-header">
-        <div>
-          <div className="reportes-kicker">
-            <BarChart3 size={18} />
-            Reporte ejecutivo
-          </div>
+      <ErpPageHeader title="Inventario y consumo" description="Compras, entregas, devoluciones y consumo valorizado según el periodo confirmado por el servidor." actions={<><button type="button" className="erp-button" disabled={cargando} onClick={()=>setVersion(v=>v+1)}>Actualizar reporte</button><button type="button" className="erp-button" disabled={!reporte||cargando||!!error} onClick={exportarTendencia}>Exportar tendencia CSV</button><button type="button" className="erp-button" disabled={!reporte||cargando||!!error} onClick={exportarReporte} title="Archivo CSV con todo el reporte; se abre en Excel.">Exportar reporte CSV (Excel)</button><button type="button" className="erp-button" disabled={!reporte||cargando||!!error} onClick={()=>window.print()} title="Abre el diálogo de impresión del navegador; elige «Guardar como PDF» para obtener el archivo. No es un PDF generado por el servidor.">Imprimir o guardar PDF (navegador)</button></>}/>
 
-          <h1>
-            Inventario y consumo
-          </h1>
-
-          <p>
-            Lectura gerencial de compras,
-            entregas, devoluciones y consumo
-            valorizado.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="reportes-refresh"
-          disabled={cargando}
-          onClick={() =>
-            setVersion(
-              (actual) =>
-                actual + 1,
-            )
-          }
-        >
-          <RefreshCw
-            size={17}
-            className={
-              cargando
-                ? "reportes-spin"
-                : undefined
-            }
-          />
-
-          Actualizar
-        </button>
-      </header>
 
 
       <form
@@ -700,143 +612,7 @@ export function ReportesPage() {
           />
         </label>
 
-        <div className="reportes-project-filter">
-          <span className="reportes-filter-label">
-            Proyecto
-          </span>
-
-          <div
-            className={
-              errorProyecto
-                ? "reportes-project-input has-error"
-                : "reportes-project-input"
-            }
-          >
-            <Search size={16} />
-
-            <input
-              type="text"
-              value={busquedaProyecto}
-              placeholder="Todos los proyectos"
-              autoComplete="off"
-              onFocus={() =>
-                setMostrarProyectos(
-                  true,
-                )
-              }
-              onBlur={() => {
-                window.setTimeout(
-                  () =>
-                    setMostrarProyectos(
-                      false,
-                    ),
-                  150,
-                );
-              }}
-              onChange={(event) => {
-                setBusquedaProyecto(
-                  event.target.value,
-                );
-
-                setFormulario(
-                  (actual) => ({
-                    ...actual,
-                    proyecto_id:
-                      undefined,
-                  }),
-                );
-
-                setErrorProyecto(null);
-                setMostrarProyectos(
-                  true,
-                );
-              }}
-            />
-
-            {busquedaProyecto && (
-              <button
-                type="button"
-                className="reportes-project-clear"
-                aria-label="Quitar proyecto"
-                onMouseDown={(event) =>
-                  event.preventDefault()
-                }
-                onClick={() => {
-                  setBusquedaProyecto("");
-
-                  setFormulario(
-                    (actual) => ({
-                      ...actual,
-                      proyecto_id:
-                        undefined,
-                    }),
-                  );
-
-                  setErrorProyecto(null);
-                  setMostrarProyectos(
-                    true,
-                  );
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {mostrarProyectos && (
-            <div className="reportes-project-options">
-              {proyectosFiltrados.length === 0 ? (
-                <div className="reportes-project-message">
-                  No existe un proyecto con ese nombre.
-                </div>
-              ) : (
-                proyectosFiltrados.map(
-                  (proyecto) => (
-                    <button
-                      type="button"
-                      key={proyecto.id}
-                      onMouseDown={(event) =>
-                        event.preventDefault()
-                      }
-                      onClick={() => {
-                        setBusquedaProyecto(
-                          proyecto.nombre,
-                        );
-
-                        setFormulario(
-                          (actual) => ({
-                            ...actual,
-                            proyecto_id:
-                              proyecto.id,
-                          }),
-                        );
-
-                        setErrorProyecto(null);
-                        setMostrarProyectos(
-                          false,
-                        );
-                      }}
-                    >
-                      <span>
-                        {proyecto.nombre}
-                      </span>
-
-                      <small>
-                        {proyecto.estado}
-                      </small>
-                    </button>
-                  ),
-                )
-              )}
-            </div>
-          )}
-
-          {errorProyecto && (
-            <small className="reportes-project-error">
-              {errorProyecto}
-            </small>
-          )}
-        </div>
+        <label><span>Proyecto</span><select aria-label="Proyecto del reporte" value={formulario.proyecto_id||''} onChange={event=>cambiarFiltro('proyecto_id',event.target.value)} disabled={!catalogos||!!errorCatalogos}><option value="">Todos los proyectos</option>{catalogos?.proyectos.map(item=><option key={item.id} value={item.id}>{item.nombre} - {item.estado}</option>)}</select></label>
 
         <label>
           <span>
@@ -940,6 +716,9 @@ export function ReportesPage() {
       )}
 
 
+      {errorCatalogos&&<ErpState kind="error" title="Catálogos del reporte no disponibles" description={errorCatalogos} onRetry={()=>setCatalogoVersion(v=>v+1)}/>}
+      {cargando&&reporte&&<ErpState kind="loading" title="Actualizando reporte…" description="Los datos visibles pertenecen al último periodo confirmado. La exportación se habilitará al terminar."/>}
+      {error&&reporte&&<p role="status">Se conservan los datos del último periodo confirmado, indicado a continuación. Corrige los filtros o actualiza antes de exportar.</p>}
       {cargando && !reporte ? (
         <div className="reportes-loading">
           <RefreshCw
@@ -1585,6 +1364,22 @@ export function ReportesPage() {
           </section>
 
 
+          <details className="erp-card reportes-datos"><summary>Ver datos de la tendencia y distribución</summary>
+            <p>Valores del servidor para el periodo confirmado. La tabla permite consultar el gráfico con teclado o lector de pantalla.</p>
+            <ErpDataTable rows={reporte.tendencia} rowKey={item=>item.periodo} caption="Tendencia mensual del reporte" columns={[
+              {key:'periodo',label:'Periodo',render:item=>item.periodo},
+              {key:'compras',label:'Compras',render:item=>moneda(item.compras)},
+              {key:'entregas',label:'Entregas',render:item=>moneda(item.entregas)},
+              {key:'devoluciones',label:'Devoluciones',render:item=>moneda(item.devoluciones)},
+              {key:'apertura',label:'Apertura',render:item=>moneda(item.apertura)},
+              {key:'ajustes',label:'Ajustes',render:item=>moneda(item.ajustes)},
+            ]}/>
+            <ErpDataTable rows={reporte.distribucion} rowKey={item=>item.tipo} caption="Distribución por tipo de movimiento" columns={[
+              {key:'tipo',label:'Tipo',render:item=>item.tipo},
+              {key:'movimientos',label:'Movimientos',render:item=>item.movimientos},
+              {key:'valor',label:'Valor',render:item=>moneda(item.valor)},
+            ]}/>
+          </details>
           <section className="reportes-insights">
             <div className="reportes-card-heading">
               <div>

@@ -1,0 +1,46 @@
+{
+  "version": "E2_C1_GUARD_V1",
+  "owner_authorization": "Official three definition capabilities and QA user3/tenant2 only; 2026-10-26",
+  "catalog_revision": "a0c6fd54e738",
+  "frozen_files": {
+    ".kardex-ai/tools/authorization_static_contract.py": "28979dde1c25ec110586e4da8ec1226dd7aa4be2eeb1cb25a851fd9c00baf98b",
+    ".kardex-ai/tools/authorization_post_v121_m03.json": "f0b6d7fa93f72ca68f7c252f836cb27a1de760c7432429494fb942cc39adad66",
+    "backend/tests/test_permission_route_batch_v121.py": "51a713c46c986e1d966466dca876e927c6e1b89daca5b0d73d11204aac71c930",
+    "backend/tests/test_authorization_post_v121_contract.py": "1357dcf6facb4599d270cd90fc47f50c0a9477850550bd8767f7352be1a1cfe7"
+  },
+  "current_files": {
+    "backend/app/api/roles_definiciones.py": "f7c524c0ee8061ae91b900115636296f74ed742eaf01b0d149c93b4af35e3d36",
+    "backend/app/core/dependencies.py": "d9038fe2b05de15c591cf1a65bf5f3e2fd628397bc9486f0748b6b5955ca996a",
+    "backend/app/services/roles_definiciones.py": "b79dac2984e55d0acc7a4703846427fd1e9518067525e69c6138bd29eda65f68",
+    "backend/app/services/permission.py": "ead8cac0113cac50b50be44f35f7d77e92947a62c4ed53d01e7530124e381b2c",
+    "backend/migrations/versions/a0c6fd54e738_e2_c1_capability_catalog.py": "62057d8cbef4e108c004fa8eb06332591e1ed5bf716c7448aaebe7754ee0e888"
+  },
+  "routes": [
+    [
+      "get",
+      "",
+      "listar"
+    ],
+    [
+      "get",
+      "/{rol_id}",
+      "detalle"
+    ],
+    [
+      "post",
+      "",
+      "crear"
+    ],
+    [
+      "patch",
+      "/{rol_id}",
+      "editar"
+    ],
+    [
+      "post",
+      "/{rol_id}/copiar",
+      "copiar"
+    ]
+  ],
+  "scope": "RESTRICTED tenant only; no auto ADMIN grant, GLOBAL, E2-C2 or V2 policy activation"
+}

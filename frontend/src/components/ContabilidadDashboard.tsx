@@ -359,7 +359,8 @@ export function ContabilidadDashboard({
   );
 
   return (
-    <section className="conta-dashboard">
+    <section id="resumen-contabilidad" className="conta-dashboard" aria-label="Resumen contable documental">
+      <header className="conta-summary-heading"><h2>Resumen contable documental</h2><p>Compras disponibles según área y fechas. Los indicadores abren sus expedientes y filtros.</p></header>
       <div className="conta-kpis">
         <button
           type="button"
@@ -499,6 +500,7 @@ export function ContabilidadDashboard({
               <button
                 type="button"
                 key={item.estado}
+                aria-label={`${item.etiqueta}: ${item.cantidad} compras. Filtrar estado.`}
                 onClick={() =>
                   onFiltrarEstado?.(
                     item.estado,

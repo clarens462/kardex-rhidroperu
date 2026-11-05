@@ -1,0 +1,80 @@
+{
+ "id": "MT12-CLEAN-V2",
+ "version": 2,
+ "status": "COMPLETE",
+ "additive_to": "MT12-CLEAN-V1",
+ "v1_manifest_sha256": "23af612c9e8185b0331e3eeb694c6aa0e38f33eee496f55e9e104b805f8c86c0",
+ "replaces": null,
+ "scope": "Same clean dataset and same 1274-case security selection as V1 on the CURRENT tree; V1 and historical MT-12 untouched",
+ "source_dump_sha256": "a5319959084d7d5cdb2697335411467f029fef6bd7f1b1f627d74d5a63752c14",
+ "source_content_sha256": "30a31537039556e4b0f72536a66653d0514fd3a0eda8aedf2a0170b5cc7e8115",
+ "product_files": [
+  "backend/app/models/empresa_gestionada.py",
+  "backend/app/schemas/empresa_gestionada.py",
+  "backend/app/api/empresas_gestionadas.py",
+  "backend/app/services/empresa_ruc.py",
+  "backend/app/schemas/empresa_ruc.py",
+  "backend/app/services/gre.py",
+  "frontend/src/api/empresasGestionadas.ts",
+  "frontend/src/pages/MaestrosEmpresasPage.tsx"
+ ],
+ "product_variants": {
+  "current": {
+   "backend/app/models/empresa_gestionada.py": "910d403e309e548f4d7ffc2200a335627a742db037ddfe5e48d05f4b9ef4ef91",
+   "backend/app/schemas/empresa_gestionada.py": "8bbcdeb29b1f994d4b2740ef9c9250ef6ee5867b5c144e697940216db87787f3",
+   "backend/app/api/empresas_gestionadas.py": "69f7574938e7696b894d1b45d8f6190d4de181bf9b734995355c9da77da95854",
+   "backend/app/services/empresa_ruc.py": "be9854d6d80be1a4bc72645ab75a936b2ae464faf2dd8e854a9b2198d4221510",
+   "backend/app/schemas/empresa_ruc.py": "684d8582e9fd138e48bf440b7d0cf03e9df05d12fe87357de20fcc6c4a725587",
+   "backend/app/services/gre.py": "07bb953d4c6de0037d287b7d5fb1ca4e52a86f4535cb83a73c894991ff552544",
+   "frontend/src/api/empresasGestionadas.ts": "007174c045a5024a866fe9aee7f08fb4873dba19a98c7f98f956eb623ccd88e8",
+   "frontend/src/pages/MaestrosEmpresasPage.tsx": "abbb460d0455afcfa60442a03d2a120cec45edb1128ec8594ad2a9b18f74829d"
+  }
+ },
+ "backend_app_inputs_sha256": "0641299a2d578130f0c63473a6340720afffbbde518145f1f5dff98985f215b8",
+ "tests": {
+  "tests": 1274,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "comparison_with_v1_baseline": {
+  "same_initial_dataset": true,
+  "same_final_dataset": true,
+  "same_fixture_initial": true,
+  "same_fixture_final": true,
+  "v1_tests": {
+   "tests": 1274,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "v2_tests": {
+   "tests": 1274,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "evidence_hashes": {
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/APP_SOURCE_INPUTS.json": "aaa91ebfedbfa123c6bd646e003f98673c082ae5fe052a20ac5d4a6649a023aa",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/CANONICAL_PREREQUISITES.json": "b691584bc5b5e80ddc566daae91e042777e538cd928eead10707e7a7ebce56cb",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/DOCUMENT_RELATIONSHIPS.jsonl": "02f92af0cf79793da05d2f26c72c07540785fb521586ada970947ffbebc7eca5",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/IDENTITY.json": "e30471b63ba152e04dcca0ce86c8d04445cc358f1980d7aec2ad4fa70f891e83",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/IMPORTS.json": "98c4a9938b80dcf24bfbc94703d2faa0898bb0908a4f47f94422d70808fc0cd8",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/PG_RESTORE.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/TESTS.log": "80a65ccfcca831bfd9125fd839227114e3f14b165326a1f5253828add99ca658",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/TESTS.xml": "439619d6ca208eba14c44651781e1d6506f94ae94f31e3a8528e3f942d9d3884",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/current/TRACE.json": "486972d540f8997ac449d558c445da8266fe0180e32ea92e5c463ef05eec69c3",
+  ".kardex-ai/diagnostics/mt12-clean-v2/runs/20261028-182127/RESULT.json": "a126a6f1c3fd64ceffacc41bfa26694606847da1a47ea97d96ef1936e929676a",
+  ".kardex-ai/diagnostics/mt12-clean-v2/run_certification_v2.py": "7ac9658012578907e870d2d856fb6c23d0cf634a2df84545d7fcbd089a72d089",
+  ".kardex-ai/diagnostics/mt12-clean-v2/prepare_tests.py": "a84ab406bcfbbb2e4b06df97de1db2387b10d5889bea7712486bf12668f1ae0a",
+  ".kardex-ai/diagnostics/mt12-clean-v2/canonical_prerequisites.py": "9ce349459c86450a7fab5a8ab95edfc0f5954d88c2598f6d09a7bbcb8afd7a68",
+  ".kardex-ai/diagnostics/mt12-clean-v2/test_clean_documents.py": "69a92e3c1499f9ddbc27e57ad0225f55504ee320558a84eb398e028425f3e0dd",
+  ".kardex-ai/diagnostics/mt12-clean-v2/test_mt12_clean_warehouse.py": "d12098a9ecb95ecaa457d9699f9ad5a27b2b7d81010c3302717ad6566d5b6075",
+  ".kardex-ai/diagnostics/mt12-clean-v2/test_clean_internal_files.py": "8f68386c9b715be31ac30babb53740d3d1aaae877835a8f74d266774e6fc011c",
+  ".kardex-ai/diagnostics/mt12-clean-v2/architecture/test_authorization_architecture.py": "e5704c99137b222725e7a841cb163eaa7491b43507b8cef966a6ead22cbcc534",
+  ".kardex-ai/diagnostics/mt12-clean-v2/certify_v2.py": "f2124f1b533cc6bca13797db9488bd0cd0b9baa5f31d304c51886a4855f19833"
+ },
+ "frontend": "Build chain (check:text, tsc -b, vite build) PASS in GRE R2; no browser E2E re-run for MaestrosEmpresasPage.tsx",
+ "historical_profile": "Historical MT-12 assertions remain immutable and FAIL_DATASET_INCOMPATIBLE on the clean dataset; V2 never converts them"
+}

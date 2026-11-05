@@ -6,7 +6,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import obtener_usuario_actual, requerir_permiso, requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.inventario_fisico import (
@@ -52,11 +52,8 @@ def listar_inventarios(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-            "CONSULTA",
+        requerir_permiso(
+            "inventarios_fisicos.ver"
         )
     ),
 ):
@@ -68,6 +65,28 @@ def listar_inventarios(
     )
 
 
+CAPACIDADES_INVENTARIO = (
+    "inventarios_fisicos.ver", "inventarios_fisicos.crear", "inventarios_fisicos.iniciar",
+    "inventarios_fisicos.conteos.editar", "inventarios_fisicos.analizar", "inventarios_fisicos.volver_conteo",
+    "inventarios_fisicos.cancelar", "inventarios_fisicos.cerrar.simular", "inventarios_fisicos.cerrar",
+    "positivos.simular", "positivos.crear", "negativos.simular", "negativos.crear",
+)
+
+
+@router.get(
+    "/capacidades",
+    response_model=dict[str, bool],
+)
+def capacidades_inventario(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(obtener_usuario_actual),
+):
+    """Effective capabilities of the signed-in user, so the UI only offers usable actions. Every action keeps its own guard."""
+    from app.services.permission import contexto_permiso_catalogo, tiene_permiso
+    return {codigo: bool(tiene_permiso(db, usuario, codigo, **contexto_permiso_catalogo(db, usuario, codigo)))
+            for codigo in CAPACIDADES_INVENTARIO}
+
+
 @router.get(
     "/{inventario_id}",
     response_model=InventarioFisicoRespuesta,
@@ -76,11 +95,8 @@ def obtener_inventario(
     inventario_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-            "CONSULTA",
+        requerir_permiso(
+            "inventarios_fisicos.ver",
         )
     ),
 ):
@@ -100,11 +116,7 @@ def crear_inventario(
     datos: InventarioFisicoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.crear')
     ),
 ):
     try:
@@ -136,11 +148,7 @@ def iniciar_inventario(
     inventario_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.iniciar')
     ),
 ):
     try:
@@ -173,11 +181,7 @@ def guardar_conteos(
     datos: InventarioConteosGuardar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("inventarios_fisicos.conteos.editar")
     ),
 ):
     try:
@@ -210,11 +214,7 @@ def analizar_inventario(
     inventario_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("inventarios_fisicos.analizar")
     ),
 ):
     try:
@@ -245,11 +245,7 @@ def volver_conteo(
     inventario_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.volver_conteo')
     ),
 ):
     try:
@@ -280,11 +276,7 @@ def cancelar_inventario(
     inventario_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.cancelar')
     ),
 ):
     try:
@@ -315,11 +307,7 @@ def simular_cierre_inventario(
     datos: InventarioCerrarCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.cerrar.simular')
     ),
 ):
     try:
@@ -329,6 +317,7 @@ def simular_cierre_inventario(
             datos=datos,
             usuario_id=usuario.id,
             usuario_rol=usuario.rol,
+        simular=True,
         )
 
         db.rollback()
@@ -353,11 +342,7 @@ def cerrar_inventario(
     datos: InventarioCerrarCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('inventarios_fisicos.cerrar')
     ),
 ):
     try:

@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from decimal import (
     Decimal,
     ROUND_HALF_UP,
@@ -87,6 +88,7 @@ def _obtener_contexto(
     db: Session,
     inspeccion_detalle_id: int,
     bloquear: bool = False,
+    actor=None,
 ):
     stmt = select(
         InspeccionHSEDetalle
@@ -151,12 +153,22 @@ def _obtener_contexto(
             ),
         )
 
-    return (
-        detalle,
-        inspeccion,
-        activo,
-        item,
-    )
+    if item.checklist_id != inspeccion.checklist_id:
+        raise HTTPException(status_code=409, detail="Referencias de inspeccion HSE inconsistentes.")
+    if actor is not None and inspeccion.asignacion_id is not None:
+        from app.services.proyecto_scope import proyectos_visibles
+        from app.services.permission import resolver_rol_efectivo
+        from app.models.proyecto import Proyecto
+        assignment = db.get(ActivoHSEAsignacion, inspeccion.asignacion_id)
+        if assignment is None or assignment.activo_hse_id != activo.id:
+            raise HTTPException(status_code=404, detail="Asignacion HSE no encontrada.")
+        if assignment.proyecto_id is not None:
+            visible = proyectos_visibles(actor.tenant_id, actor.id, resolver_rol_efectivo(db, actor))
+            if db.scalar(select(Proyecto.__table__.c.id).where(
+                Proyecto.__table__.c.id == assignment.proyecto_id,
+                Proyecto.__table__.c.id.in_(visible))) is None:
+                raise HTTPException(status_code=403, detail="Proyecto del actor HSE fuera de alcance.")
+    return (detalle, inspeccion, activo, item)
 
 
 def _cantidad_repuesta(
@@ -188,11 +200,16 @@ def _cantidad_repuesta(
 # =========================================================
 
 
-def obtener_estado_reposicion_hse(
+def obtener_estado_reposicion_hse(db: Session, inspeccion_detalle_id: int) -> EstadoReposicionHSERespuesta:
+    actor = contexto_sesion_verificado(db, permiso_codigo='detalles.ver')
+    return _estado_reposicion_hse(db, inspeccion_detalle_id, actor=actor)
+
+
+def _estado_reposicion_hse(
     db: Session,
     inspeccion_detalle_id: int,
+    actor=None,
 ) -> EstadoReposicionHSERespuesta:
-
     (
         detalle,
         inspeccion,
@@ -203,6 +220,7 @@ def obtener_estado_reposicion_hse(
         inspeccion_detalle_id=(
             inspeccion_detalle_id
         ),
+        actor=actor,
     )
 
     if not detalle.requiere_reposicion:
@@ -305,6 +323,7 @@ def registrar_reposicion_hse(
     usuario_rol: str,
 ) -> ReposicionHSERespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='reposiciones.crear')
     rol = usuario_rol.strip().upper()
 
     if rol not in {
@@ -337,6 +356,7 @@ def registrar_reposicion_hse(
             datos.inspeccion_detalle_id
         ),
         bloquear=True,
+        actor=actor,
     )
 
     if not detalle_inspeccion.requiere_reposicion:

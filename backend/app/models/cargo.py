@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String, func
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
@@ -8,6 +8,8 @@ from app.database.base import Base
 
 class Cargo(Base):
     __tablename__ = "cargos"
+    __table_args__ = (UniqueConstraint('tenant_id','nombre',name='uq_cargos_tenant_nombre'),)
+    tenant_id: Mapped[int] = mapped_column(BigInteger,ForeignKey('tenants.id',name='fk_cargos_tenant',ondelete='RESTRICT'),nullable=False,index=True)
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -15,7 +17,7 @@ class Cargo(Base):
 
     nombre: Mapped[str] = mapped_column(
         String(150),
-        unique=True,
+        unique=False,
         nullable=False,
         index=True,
     )

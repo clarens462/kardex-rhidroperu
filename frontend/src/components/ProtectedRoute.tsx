@@ -3,6 +3,7 @@ import {
   Outlet,
 } from "react-router-dom";
 
+import { ErpState } from "./erp/ErpFeedback";
 import { useAuth } from "../auth/AuthContext";
 
 import type {
@@ -26,10 +27,7 @@ export function ProtectedRoute({
 
   if (cargando) {
     return (
-      <div className="screen-center">
-        <div className="loader" />
-        <p>Validando sesión...</p>
-      </div>
+      <div className="screen-center"><ErpState kind="loading" title="Validando sesión…" description="Comprobando tu acceso al sistema." /></div>
     );
   }
 
@@ -40,6 +38,11 @@ export function ProtectedRoute({
         replace
       />
     );
+  }
+
+  // Suppliers never render the internal ERP shell, including direct deep links.
+  if (usuario.rol === 'PROVEEDOR' && !roles?.includes('PROVEEDOR')) {
+    return <Navigate to="/proveedor" replace />;
   }
 
   if (

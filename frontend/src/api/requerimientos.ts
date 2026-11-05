@@ -1,11 +1,12 @@
 import { api } from "./client";
+import type { Requerimiento } from "../types/requerimiento";
 
 
-export async function obtenerRequerimientos(){
+export async function obtenerRequerimientos(params?: { estado?: string; buscar?: string; limite?: number; offset?: number }): Promise<{ total: number; items: Requerimiento[] }> {
 
   const respuesta =
     await api.get(
-      "/api/requerimientos"
+      "/api/requerimientos", { params }
     );
 
   return respuesta.data;

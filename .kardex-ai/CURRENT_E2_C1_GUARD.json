@@ -1,0 +1,13 @@
+{
+  "version": "E2_C1_GUARD_V1",
+  "status": "PASS_STATIC_AND_FOCUSED_ISOLATED",
+  "manifest": ".kardex-ai\\tools\\authorization_e2_c1_v1.json",
+  "manifest_sha256": "f63a859e5fe846005a7ae1794044706e45b39c77fcc5bcba1f953f9cc671665a",
+  "validator": ".kardex-ai\\tools\\authorization_e2_c1_contract.py",
+  "validator_sha256": "53d714b16ea32f57f62daa46707db1d60eb7ae425df628f35f463803088c0da7",
+  "checkpoint": ".kardex-ai/diagnostics/e2-c1-official-access-v1/STATE.json",
+  "guard_tests": 5,
+  "isolated_check_groups": 9,
+  "historical_contracts_unchanged": true,
+  "global_runtime_certification": false
+}

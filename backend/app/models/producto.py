@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String, func
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Index, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
@@ -8,14 +8,16 @@ from app.database.base import Base
 
 class Producto(Base):
     __tablename__ = "productos"
+    __table_args__ = (Index('uq_productos_tenant_codigo','tenant_id','codigo',unique=True),)
+
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id',name='fk_productos_tenant',ondelete='RESTRICT'), nullable=False,index=True,
+        server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
     codigo: Mapped[str] = mapped_column(
         String(50),
-        unique=True,
         nullable=False,
-        index=True,
     )
 
     descripcion: Mapped[str] = mapped_column(

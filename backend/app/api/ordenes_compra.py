@@ -9,7 +9,7 @@ from fastapi import (
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_roles, requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.orden_compra import (
@@ -63,7 +63,7 @@ def crear_orden_compra(
     datos: OrdenCompraCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(*ROLES_GESTION)
+        requerir_permiso("cotizaciones.orden_compra.crear")
     ),
 ):
     try:
@@ -92,7 +92,9 @@ def listar_ordenes_compra(
     cotizacion_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(*ROLES_LECTURA)
+        requerir_permiso(
+            "cotizaciones.ordenes_compra.ver",
+        )
     ),
 ):
     return listar_ordenes_cotizacion(
@@ -111,7 +113,9 @@ def consultar_orden_compra(
     orden_compra_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(*ROLES_LECTURA)
+        requerir_permiso(
+            "ordenes_compra.ver",
+        )
     ),
 ):
     return obtener_orden_compra(
@@ -131,7 +135,9 @@ def descargar_pdf_orden_compra(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(*ROLES_LECTURA)
+        requerir_permiso(
+            "ordenes_compra.pdf.ver",
+        )
     ),
 ):
     contenido, nombre = generar_pdf_orden_compra(
@@ -168,11 +174,7 @@ def enviar_oc_aprobacion(
     datos: OrdenCompraAccionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("ordenes_compra.enviar_aprobacion")
     ),
 ):
     try:
@@ -202,10 +204,7 @@ def aprobar_oc(
     datos: OrdenCompraAccionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "CONTABILIDAD",
-        )
+        requerir_permiso('ordenes_compra.aprobar')
     ),
 ):
     try:
@@ -235,11 +234,7 @@ def enviar_oc_proveedor(
     datos: OrdenCompraAccionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("ordenes_compra.enviar_proveedor")
     ),
 ):
     try:
@@ -269,7 +264,7 @@ def crear_nueva_version_oc(
     datos: OrdenCompraVersionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(*ROLES_GESTION)
+        requerir_permiso('ordenes_compra.nueva_version')
     ),
 ):
     try:

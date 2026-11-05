@@ -1,5 +1,8 @@
 from hashlib import sha256
+import os
 from pathlib import Path
+
+from app.core.storage import storage_root
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
@@ -20,6 +23,7 @@ from app.schemas.documento_compra import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.models.usuario import Usuario
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 
 
 # =========================================================
@@ -29,8 +33,7 @@ from app.models.usuario import Usuario
 MAX_ARCHIVO_BYTES = 20 * 1024 * 1024  # 20 MB
 
 STORAGE_COMPRAS = (
-    Path(__file__).resolve().parents[2]
-    / "storage"
+    storage_root()
     / "compras"
 )
 
@@ -144,6 +147,56 @@ def _detectar_archivo(
 # CONSULTA DE COMPRA
 # =========================================================
 
+def ruta_empresarial_documento(storage: Path, ruta_relativa: str, nombre: str, suffix: Path, tenant_id: int) -> Path:
+    """Shared MT-05 physical-file boundary; suffix derives from authorized DB row."""
+    relative = Path(ruta_relativa)
+    if (not nombre or Path(nombre).name != nombre or '/' in nombre or '\\' in nombre
+        or ':' in nombre or nombre in {'.', '..'}
+        or relative.is_absolute() or relative.drive or '..' in relative.parts
+        or '\\' in ruta_relativa or ':' in ruta_relativa
+        or suffix.is_absolute() or suffix.drive or '..' in suffix.parts):
+        raise HTTPException(status_code=500, detail='La ruta almacenada del documento no es valida.')
+    root=storage.parent.resolve()
+    ruta=(root/ruta_relativa).resolve()
+    candidates=[storage.resolve()/f'tenant_{tenant_id}'/suffix/nombre,storage.resolve()/suffix/nombre]
+    if not any(ruta==p and p.resolve()==p for p in candidates):
+        raise HTTPException(status_code=500, detail='La ruta almacenada del documento no es valida.')
+    try:ruta.relative_to(root)
+    except ValueError:raise HTTPException(status_code=500,detail='La ruta almacenada del documento no es valida.')
+    return ruta
+
+
+def guardar_archivo_exclusivo(temporal: Path, destino: Path, contenido: bytes) -> None:
+    """Publish without replacing files; clean up only files created by this call.
+
+    Reuses the MAAR evidence contract. Callers validate the authorized resource
+    directory before invoking this storage primitive. Storage must be writable
+    only by the backend service account, never by an interactive client.
+    """
+    temp_created = final_created = False
+    try:
+        with temporal.open('xb') as stream:
+            temp_created = True
+            stream.write(contenido)
+        os.link(temporal, destino)
+        final_created = True
+        temporal.unlink()
+    except Exception:
+        if final_created:
+            destino.unlink(missing_ok=True)
+        if temp_created:
+            temporal.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail='No se pudo almacenar el archivo.')
+
+
+def _contexto_documental(db: Session, usuario_rol: str) -> int:
+    principal = db.info.get('project_principal')
+    if principal is None:
+        raise HTTPException(status_code=403, detail='Contexto empresarial documental requerido.')
+    contexto_operativo_verificado(db, principal[1], usuario_rol)
+    return principal[0]
+
+
 def obtener_compra_y_expediente(
     db: Session,
     movimiento_id: int,
@@ -153,6 +206,7 @@ def obtener_compra_y_expediente(
     Almacen,
     ExpedienteCompra,
 ]:
+    _contexto_documental(db, usuario_rol)
     resultado = db.execute(
         select(
             Movimiento,
@@ -237,6 +291,8 @@ async def guardar_documento_compra(
     DocumentoCompraRespuesta,
     Path,
 ]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='movimientos.documentos.crear')
+    tenant_id = _contexto_documental(db, usuario_rol)
     tipo = tipo_documento.strip().upper()
 
     if tipo not in TIPOS_DOCUMENTO_VALIDOS:
@@ -497,11 +553,16 @@ async def guardar_documento_compra(
 
     carpeta = (
         STORAGE_COMPRAS
+        / f"tenant_{tenant_id}"
         / str(movimiento.fecha.year)
         / f"{movimiento.fecha.month:02d}"
         / f"CMP_{movimiento.id:06d}"
     )
 
+    # A directory symlink/junction must not redirect a company's write.
+    expected_folder = STORAGE_COMPRAS.resolve() / carpeta.relative_to(STORAGE_COMPRAS)
+    if carpeta.resolve() != expected_folder:
+        raise HTTPException(status_code=500, detail='La ruta de almacenamiento no es valida.')
     carpeta.mkdir(
         parents=True,
         exist_ok=True,
@@ -526,27 +587,7 @@ async def guardar_documento_compra(
     # GUARDADO ATOMICO
     # =====================================================
 
-    try:
-        ruta_temporal.write_bytes(
-            contenido
-        )
-
-        ruta_temporal.replace(
-            ruta_absoluta
-        )
-
-    except Exception:
-        if ruta_temporal.exists():
-            ruta_temporal.unlink(
-                missing_ok=True
-            )
-
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "No se pudo almacenar el archivo."
-            ),
-        )
+    guardar_archivo_exclusivo(ruta_temporal, ruta_absoluta, contenido)
 
     # Ruta que guardamos en BD, relativa a backend/storage
     ruta_relativa = (
@@ -693,7 +734,7 @@ def listar_documentos_compra(
     movimiento_id: int,
     usuario_rol: str,
 ) -> DocumentosCompraListadoRespuesta:
-
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='movimientos.documentos.ver')
     movimiento, almacen, expediente = (
         obtener_compra_y_expediente(
             db=db,
@@ -775,6 +816,8 @@ def obtener_archivo_documento_compra(
     DocumentoCompra,
     Path,
 ]:
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='documentos.archivo.ver')
+    tenant_id = _contexto_documental(db, usuario_rol)
     resultado = db.execute(
         select(
             DocumentoCompra,
@@ -834,27 +877,16 @@ def obtener_archivo_documento_compra(
     # RECONSTRUIR RUTA SIN CONFIAR EN LA ENTRADA DEL USUARIO
     # =====================================================
 
-    storage_root = (
-        STORAGE_COMPRAS.parent.resolve()
+    # Scope the physical file as well as its database row. Retain historical
+    # server-generated movement directories without relocating existing files.
+    # A stored path must match this authorized movement and saved basename.
+    name = documento.nombre_guardado
+    if not name or Path(name).name != name or '/' in name or '\\' in name:
+        raise HTTPException(status_code=500, detail='La ruta almacenada del documento no es valida.')
+    suffix = Path(str(movimiento.fecha.year)) / f"{movimiento.fecha.month:02d}" / f"CMP_{movimiento.id:06d}"
+    ruta = ruta_empresarial_documento(
+        STORAGE_COMPRAS, documento.ruta_relativa, name, suffix, tenant_id,
     )
-
-    ruta = (
-        storage_root
-        / documento.ruta_relativa
-    ).resolve()
-
-    # Protección contra path traversal.
-    try:
-        ruta.relative_to(storage_root)
-
-    except ValueError:
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "La ruta almacenada del documento "
-                "no es valida."
-            ),
-        )
 
     if not ruta.is_file():
         raise HTTPException(

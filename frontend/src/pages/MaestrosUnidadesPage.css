@@ -1,0 +1,23 @@
+.maestro-unidades { max-width: 1440px; margin: 0 auto; min-width: 0; gap: 16px; }
+.maestro-unidades .erp-page-header { margin: 0; align-items: center; gap: 16px; }
+.maestro-unidades .erp-page-header h1 { color: var(--shell-ink,var(--rh-text)); font-size: 28px; }
+.units-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.maestro-unidades .erp-button-primary { background: var(--shell-accent,var(--primary)); border-color: var(--shell-accent,var(--primary)); color: white; }
+.units-catalog { padding: 16px 20px; min-width: 0; background: var(--rh-surface); border: 1px solid var(--rh-border); border-radius: 8px; }
+.units-catalog .erp-filter-bar { margin-top: 0; }
+.units-catalog .erp-table td { overflow-wrap: anywhere; }
+.maestro-productos .units-catalog .erp-table td::before { content: none; }
+.units-form { max-width: 560px; display: grid; gap: 16px; }
+.units-notice { margin: 0; padding: 12px; color: var(--rh-success); background: var(--rh-success-soft); border-radius: var(--radius-sm); }
+.maestro-unidades :is(button,input):focus-visible { outline: 3px solid var(--shell-accent,var(--primary)); outline-offset: 3px; }
+@media(max-width:768px) {
+  .maestro-unidades .erp-page-header { align-items: stretch; }
+  .maestro-unidades .erp-page-header > div:last-child { width: 100%; }
+  .units-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .units-catalog { padding: 16px; }
+  .units-catalog .erp-search { min-width: 0; width: 100%; }
+  .units-form input,.units-catalog input { font-size: 16px; }
+}
+@media(max-width:540px) {
+  .maestro-productos .units-catalog .erp-table td:nth-child(1)::before { content: 'Unidad'; }
+}

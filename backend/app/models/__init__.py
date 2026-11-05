@@ -32,6 +32,8 @@ from app.models.producto import Producto
 from app.models.producto_epp import ProductoEPP
 from app.models.proveedor import Proveedor
 from app.models.proyecto import Proyecto
+from app.models.usuario_proyecto import UsuarioProyecto
+from app.models.organizacion import SubunidadOrganizacional, UsuarioSubunidad
 from app.models.stock import StockAlmacen
 from app.models.tipo_epp import TipoEPP
 from app.models.trabajador import Trabajador
@@ -94,3 +96,61 @@ from app.models.inventario_fisico import (
     OperacionPendienteInventario,
 )
 from app.models.orden_compra_respuesta_proveedor import OrdenCompraRespuestaProveedor
+from app.models.requerimiento import (
+    AreaRequerimiento,
+    AreaRequerimientoAlmacen,
+    CatalogoRequerimientoProducto,
+    Requerimiento,
+    RequerimientoDetalle,
+    RequerimientoEvento,
+    Cotizacion,
+    CotizacionDetalle,
+    CotizacionArchivo,
+)
+
+from app.models.empresa_gestionada import EmpresaGestionada
+from app.models.onboarding_inventario import UnidadMedidaTenant, OnboardingInventario
+
+from app.models.authorization import (
+    AlcancePermiso,
+    AreaOrganizacional,
+    AsignacionPermiso,
+    Instalacion,
+    Modulo,
+    Permiso,
+    PermisoTipoAlcance,
+    Rol,
+    Tenant,
+    TenantModulo,
+)
+
+__all__ += [
+    "SubunidadOrganizacional",
+    "UsuarioSubunidad",
+    "AlcancePermiso",
+    "AreaOrganizacional",
+    "AsignacionPermiso",
+    "Instalacion",
+    "Modulo",
+    "Permiso",
+    "PermisoTipoAlcance",
+    "Rol",
+    "Tenant",
+    "TenantModulo",
+]
+
+from app.models.identidad import IdentidadAcceso
+
+__all__ += ['IdentidadAcceso']
+
+from app.models.roles_asignaciones import AsignacionRol, AlcanceAsignacionRol, DenegacionPermiso
+
+__all__ += ['AsignacionRol', 'AlcanceAsignacionRol', 'DenegacionPermiso']
+
+from app.models.gre import Conductor, Vehiculo, SerieGre, GuiaRemision, GuiaRemisionIntento
+
+__all__ += ['Conductor', 'Vehiculo', 'SerieGre', 'GuiaRemision', 'GuiaRemisionIntento']
+
+from app.models.adjunto_operativo import AdjuntoOperativo
+
+__all__ += ['AdjuntoOperativo']

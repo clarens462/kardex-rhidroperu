@@ -9,6 +9,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.requerimiento import (
@@ -51,9 +52,7 @@ USUARIOS_REQUERIMIENTOS = (
 def consultar_catalogos(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
-        )
+        requerir_permiso('catalogos.ver')
     ),
 ):
     return listar_catalogos_requerimiento(db)
@@ -85,9 +84,7 @@ def consultar_productos_catalogo(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
-        )
+        requerir_permiso('catalogos.productos.ver')
     ),
 ):
     return listar_productos_catalogo_requerimiento(
@@ -108,9 +105,7 @@ def registrar_requerimiento(
     datos: RequerimientoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
-        )
+        requerir_permiso('requerimientos.crear')
     ),
 ):
     try:
@@ -167,9 +162,7 @@ def consultar_requerimientos(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
-        )
+        requerir_permiso("requerimientos.ver")
     ),
 ):
     if (
@@ -208,8 +201,8 @@ def consultar_requerimiento(
     requerimiento_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
+        requerir_permiso(
+            "requerimientos.ver",
         )
     ),
 ):
@@ -230,9 +223,7 @@ def enviar(
     datos: RequerimientoEnviarCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *USUARIOS_REQUERIMIENTOS
-        )
+        requerir_permiso('requerimientos.enviar')
     ),
 ):
     try:

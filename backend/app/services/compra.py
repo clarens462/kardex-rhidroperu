@@ -21,6 +21,7 @@ from app.schemas.compra import (
     CompraRespuesta,
 )
 from app.services.auditoria import registrar_auditoria
+from app.services.proyecto_scope import contexto_operativo_verificado
 
 
 ALMACENES_COMPRA_VALIDOS = {
@@ -72,6 +73,7 @@ def registrar_compra(
     # 1. VALIDAR INVENTARIO DESTINO Y PERMISOS
     # =====================================================
 
+    contexto_operativo_verificado(db,usuario_id,usuario_rol)
     almacen_codigo = datos.almacen_codigo.strip().upper()
     rol = usuario_rol.strip().upper()
 
@@ -104,6 +106,7 @@ def registrar_compra(
         .where(
             Almacen.codigo == almacen_codigo
         )
+        .with_for_update()
     )
 
     if almacen is None:

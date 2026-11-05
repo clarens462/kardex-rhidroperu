@@ -1,18 +1,4 @@
-:root {
-  --primary: #124e3d;
-  --primary-dark: #0d3b2f;
-  --primary-soft: #e8f2ee;
-  --text: #172026;
-  --muted: #65727c;
-  --border: #dfe5e8;
-  --surface: #ffffff;
-  --surface-soft: #f7f9fa;
-  --danger: #b42318;
-  --danger-soft: #fef3f2;
-  --sidebar-width: 270px;
-  --shadow:
-    0 14px 35px rgba(18, 40, 33, 0.08);
-}
+
 
 
 #root {
@@ -24,7 +10,7 @@
   display: block;
   margin-bottom: 7px;
   color: var(--primary);
-  font-size: 0.73rem;
+  font-size: var(--font-xs);
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -360,7 +346,7 @@
 .nav-group-label {
   padding: 0 10px 7px;
   color: #719086;
-  font-size: 0.66rem;
+  font-size: var(--font-xs);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -419,7 +405,7 @@
 .sidebar-user span {
   margin-top: 3px;
   color: #8eaaa1;
-  font-size: 0.67rem;
+  font-size: var(--font-xs);
 }
 
 .logout-button {
@@ -430,7 +416,7 @@
   border: 0;
   border-radius: 8px;
   color: #b8cbc4;
-  font-size: 0.72rem;
+  font-size: var(--font-xs);
   background: transparent;
 }
 
@@ -469,7 +455,7 @@
 .topbar-left .eyebrow {
   margin: 0;
   color: #8a969d;
-  font-size: 0.59rem;
+  font-size: var(--font-xs);
 }
 
 .topbar-left strong {
@@ -498,7 +484,7 @@
 .topbar-user span {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 0.67rem;
+  font-size: var(--font-xs);
 }
 
 .user-avatar {

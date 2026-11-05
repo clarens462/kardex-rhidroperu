@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 
 from fastapi import HTTPException
@@ -113,9 +114,9 @@ def _checklist_usado(
 ) -> bool:
 
     encontrado = db.scalar(
-        select(InspeccionHSE.id)
+        select(InspeccionHSE.__table__.c.id)
         .where(
-            InspeccionHSE.checklist_id
+            InspeccionHSE.__table__.c.checklist_id
             == checklist_id
         )
         .limit(1)
@@ -434,6 +435,7 @@ def crear_checklist_hse(
     usuario_id: int,
 ) -> ChecklistHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='checklists.crear')
     codigo = (
         datos.codigo
         .strip()
@@ -718,6 +720,7 @@ def listar_checklists_hse(
     solo_activos: bool = True,
 ) -> list[ChecklistHSERespuesta]:
 
+    contexto_sesion_verificado(db, permiso_codigo='checklists.ver')
     stmt = select(
         ChecklistHSE
     )
@@ -783,6 +786,7 @@ def obtener_checklist_hse(
     checklist_id: int,
 ) -> ChecklistHSERespuesta:
 
+    contexto_sesion_verificado(db, permiso_codigo='checklists.ver')
     checklist = _obtener_checklist(
         db,
         checklist_id,
@@ -806,6 +810,7 @@ def actualizar_checklist_hse(
     usuario_id: int,
 ) -> ChecklistHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='checklists.editar')
     checklist = _obtener_checklist(
         db=db,
         checklist_id=checklist_id,
@@ -936,6 +941,7 @@ def agregar_item_checklist_hse(
     usuario_id: int,
 ) -> ChecklistHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='checklists.items.crear')
     checklist = _obtener_checklist(
         db=db,
         checklist_id=checklist_id,
@@ -1084,6 +1090,7 @@ def actualizar_item_checklist_hse(
     usuario_id: int,
 ) -> ChecklistHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='items.editar')
     item = db.scalar(
         select(ChecklistHSEItem)
         .where(

@@ -16,6 +16,7 @@ from app.schemas.usuario import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.usuario import crear_usuario
+from app.core.dependencies import requerir_permiso
 
 
 router = APIRouter(
@@ -24,9 +25,27 @@ router = APIRouter(
 )
 
 
+def _tenant_actual(
+    usuario_actual: Usuario,
+) -> int:
+    if usuario_actual.tenant_id is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "El usuario autenticado no tiene "
+                "tenant asignado."
+            ),
+        )
+
+    return int(
+        usuario_actual.tenant_id
+    )
+
+
 # =========================================================
 # LISTAR USUARIOS
 # SOLO ADMIN
+# MISMO TENANT
 # =========================================================
 
 
@@ -37,11 +56,20 @@ router = APIRouter(
 def listar_usuarios(
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles("ADMIN")
+        requerir_permiso('usuarios.ver')
     ),
 ):
+    tenant_id = _tenant_actual(
+        usuario_actual
+    )
+
     usuarios = db.scalars(
-        select(Usuario).order_by(
+        select(Usuario)
+        .where(
+            Usuario.tenant_id
+            == tenant_id
+        )
+        .order_by(
             Usuario.nombre,
             Usuario.id,
         )
@@ -53,6 +81,7 @@ def listar_usuarios(
 # =========================================================
 # CREAR USUARIO
 # SOLO ADMIN
+# MISMO TENANT DEL ADMIN
 # =========================================================
 
 
@@ -65,13 +94,18 @@ def registrar_usuario(
     datos: UsuarioCrear,
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles("ADMIN")
+        requerir_permiso('usuarios.crear')
     ),
 ):
+    tenant_id = _tenant_actual(
+        usuario_actual
+    )
+
     try:
         usuario = crear_usuario(
             db=db,
             datos=datos,
+            tenant_id=tenant_id,
         )
 
         registrar_auditoria(
@@ -82,7 +116,11 @@ def registrar_usuario(
             entidad_id=usuario.id,
             detalle=(
                 f"Creado usuario {usuario.username} "
-                f"con rol {usuario.rol}"
+                f"con rol {usuario.rol}, "
+                f"tenant_id {usuario.tenant_id}, "
+                f"area_id "
+                f"{usuario.area_organizacional_id}, "
+                f"rol_id {usuario.rol_id}"
             ),
         )
 
@@ -104,6 +142,7 @@ def registrar_usuario(
 # =========================================================
 # ACTIVAR / DESACTIVAR USUARIO
 # SOLO ADMIN
+# MISMO TENANT
 # =========================================================
 
 
@@ -116,12 +155,21 @@ def cambiar_estado_usuario(
     datos: UsuarioEstadoActualizar,
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles("ADMIN")
+        requerir_permiso('usuarios.estado.editar')
     ),
 ):
-    usuario = db.get(
-        Usuario,
-        usuario_id,
+    tenant_id = _tenant_actual(
+        usuario_actual
+    )
+
+    usuario = db.scalar(
+        select(Usuario)
+        .where(
+            Usuario.id
+            == usuario_id,
+            Usuario.tenant_id
+            == tenant_id,
+        )
     )
 
     if usuario is None:

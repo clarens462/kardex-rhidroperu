@@ -1,0 +1,130 @@
+/* Kardex V2: design-system/kardex/MASTER.md. Todo bajo .kx: no alcanza a pantallas no migradas.
+   Source Sans 3 (SIL Open Font License 1.1), subconjunto latino, autoalojada. */
+@font-face { font-family: 'Source Sans 3'; src: url('../assets/fonts/SourceSans3-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+
+.kx { --ink:#15202B; --ink2:#26333F; --ink3:#3A4956; --inkt:#C9D3DC; --mesa:#F2F4F6; --sup:#FFFFFF; --txt:#15202B; --txt2:#4A5866; --linea:#D9DEE3; --ctrl:#7E8B9C; --pri:#0A5C6B; --prih:#084A57; --pris:#E3F0F2; --ok:#1C6B48; --oks:#E6F3EC; --av:#8A4B08; --avs:#FCF0DD; --err:#A8261F; --errs:#FBE9E7; --neu:#445261; --neus:#EBEEF1;
+  font-family:'Source Sans 3','Segoe UI',system-ui,sans-serif; font-size:15px; line-height:1.4; color:var(--txt); font-variant-numeric:tabular-nums; }
+.kx *, .kx *::before, .kx *::after { box-sizing:border-box; }
+.kx :where(h1,h2,h3,p,dl,dd,ul,figure) { margin:0; padding:0; } .kx :where(ul) { list-style:none; }
+.kx :where(a) { color:var(--pri); } .kx :where(button,input,select,textarea) { font:inherit; color:inherit; letter-spacing:normal; }
+.kx :focus-visible { outline:3px solid var(--pri); outline-offset:1px; }
+.kx .solo-movil { display:none; }
+.kx .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Armazón */
+.kx-shell { display:grid; grid-template-columns:216px minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:100dvh; background:var(--sup); }
+body:has(#qa-environment) .kx-shell { height:calc(100dvh - 30px); }
+.kx-shell.rail { grid-template-columns:56px minmax(0,1fr); }
+.kx .skip-link { position:fixed; z-index:50; left:8px; top:-60px; padding:8px 16px; background:var(--pri); color:#fff; } .kx .skip-link:focus { top:8px; }
+.kx .na { display:flex; flex-direction:column; min-height:0; padding:16px 0 0; overflow:hidden; background:var(--ink); color:#fff; }
+.kx .logo { padding:0 16px 12px; font-size:18px; font-weight:700; letter-spacing:-.01em; } .kx-shell.rail .logo { padding:0 0 12px; text-align:center; }
+.kx .emp { padding:8px 16px; border-top:1px solid var(--ink3); border-bottom:1px solid var(--ink3); overflow-wrap:anywhere; }
+.kx .nvq { padding:8px 16px; } .kx .nvq input { width:100%; height:32px; padding:0 8px; border:1px solid var(--ink3); border-radius:4px; background:var(--ink2); color:#fff; } .kx .nvq input::placeholder { color:var(--inkt); opacity:1; } .kx .nvq input:focus-visible { outline:3px solid #fff; outline-offset:1px; }
+.kx .nvl { flex:1; min-height:0; overflow:auto; padding-top:4px; scrollbar-width:thin; }
+.kx .nvi,.kx .nvg { display:flex; align-items:center; justify-content:space-between; width:100%; height:36px; padding:0 16px; border:0; border-radius:0; background:none; color:#fff; font-weight:500; text-align:left; text-decoration:none; cursor:pointer; }
+.kx .nvi:hover,.kx .nvg:hover,.kx .nvc:hover,.kx .rg :is(a,button):hover { background:var(--ink2); }
+.kx .nvi.activo { background:var(--sup); color:var(--ink); font-weight:600; } .kx .nvg.actual { font-weight:600; box-shadow:inset 3px 0 0 var(--inkt); }
+.kx .nvc { display:flex; align-items:center; min-height:32px; padding:0 16px 0 28px; color:var(--inkt); text-decoration:none; } .kx .nvc.activo { background:var(--sup); color:var(--ink); font-weight:600; }
+.kx .rg { display:grid; justify-items:center; align-content:start; gap:4px; flex:1; min-height:0; overflow:auto; padding-top:12px; border-top:1px solid var(--ink3); }
+.kx .rg :is(a,button) { display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:4px; background:none; color:#fff; cursor:pointer; } .kx .rg .activo { background:var(--sup); color:var(--ink); }
+.kx .nvb { display:flex; align-items:center; justify-content:center; width:100%; min-height:40px; border:0; border-top:1px solid var(--ink3); border-radius:0; background:none; color:var(--inkt); cursor:pointer; } .kx .nvb:hover { background:var(--ink2); color:#fff; }
+.kx :is(.nvi,.nvg,.nvc,.nvb,.rg a,.rg button):focus-visible { outline:3px solid #fff; outline-offset:-3px; }
+.kx .ma { display:flex; flex-direction:column; min-width:0; min-height:0; height:100%; }
+.kx .kx-main { display:flex; flex:1; flex-direction:column; min-height:0; overflow:hidden; outline:0; background:var(--sup); }
+.kx .ta { display:flex; align-items:center; gap:12px; flex:none; height:48px; padding:0 20px; border-bottom:1px solid var(--linea); background:var(--sup); color:var(--txt2); }
+.kx .ta strong { color:var(--ink); font-weight:600; } .kx .ta .us { margin-left:auto; } .kx .ta .btn { min-height:32px; padding:0 8px; }
+
+/* Página */
+.kx .kx-page { display:flex; flex:1; flex-direction:column; min-height:0; }
+.kx .ph { display:flex; flex:none; align-items:center; gap:12px; min-height:64px; padding:16px 20px 12px; background:var(--sup); }
+.kx .ph h1 { color:var(--txt); font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-.01em; } .kx .ph small { color:var(--txt2); font-size:15px; } .kx .ph .ac { display:flex; gap:8px; margin-left:auto; }
+
+/* Botones */
+.kx :is(.btn,.erp-button) { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 16px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt); font-weight:500; text-decoration:none; cursor:pointer; white-space:nowrap; box-shadow:none; }
+.kx :is(.btn,.erp-button):hover { background:var(--mesa); }
+.kx :is(.btp,.erp-button-primary) { border-color:var(--pri); background:var(--pri); color:#fff; font-weight:600; } .kx :is(.btp,.erp-button-primary):hover { background:var(--prih); }
+.kx .bte { padding:0 8px; border:0; background:none; color:var(--pri); } .kx .bte:hover { background:var(--mesa); }
+.kx :is(.btd,.erp-button-danger) { border-color:var(--err); background:var(--sup); color:var(--err); } .kx :is(.btd,.erp-button-danger):hover { background:var(--errs); }
+.kx .bmd { width:100%; min-height:44px; }
+.kx :is(.btn,.erp-button):disabled { border-color:var(--linea); background:var(--mesa); color:var(--txt2); cursor:not-allowed; opacity:1; }
+
+/* Campos */
+.kx .f { display:grid; gap:4px; min-width:0; align-content:start; } .kx .f > label,.kx .f > .lb { color:var(--txt); font-size:14px; font-weight:600; } .kx .f i { color:var(--err); font-style:normal; } .kx .f small { color:var(--txt2); font-size:13px; }
+.kx .in { width:100%; height:36px; padding:0 12px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt); box-shadow:none; } .kx textarea.in { height:60px; padding:8px 12px; resize:vertical; } .kx .in::placeholder { color:var(--txt2); opacity:1; }
+.kx .in[aria-invalid=true] { border:2px solid var(--err); } .kx .fe { color:var(--err); font-size:13px; font-weight:600; } .kx .in:disabled { background:var(--mesa); } .kx .in[readonly] { background:var(--mesa); }
+.kx .dos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:start; }
+.kx input[type=checkbox] { accent-color:var(--pri); }
+.kx .compra-combobox > label { display:block; margin:0 0 4px; color:var(--txt); font-size:14px; font-weight:600; }
+.kx .compra-combobox-required { margin-left:3px; color:var(--err); }
+.kx .compra-combobox-control { display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt2); }
+.kx .compra-combobox-control:focus-within { outline:3px solid var(--pri); outline-offset:1px; }
+.kx .compra-combobox-control:has(input[aria-invalid=true]) { border:2px solid var(--err); }
+.kx .compra-combobox-control input { width:100%; min-width:0; height:100%; min-height:0; padding:0; border:0; outline:0; background:transparent; color:var(--txt); box-shadow:none; } .kx .compra-combobox-control input::placeholder { color:var(--txt2); opacity:1; }
+.kx .compra-combobox-clear { display:grid; place-items:center; flex:none; width:24px; height:24px; min-width:24px; min-height:24px; padding:0; border:0; border-radius:4px; background:none; color:var(--txt2); cursor:pointer; }
+.kx .compra-combobox-popup { position:absolute; z-index:6; left:0; right:0; top:calc(100% + 4px); width:auto; max-height:260px; margin:0; overflow:auto; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); box-shadow:0 8px 20px rgb(21 32 43 / 16%); }
+.kx .compra-combobox-popup ul { margin:0; padding:0; } .kx .compra-combobox-popup p { padding:8px 12px; color:var(--txt2); }
+.kx .compra-combobox-popup li { display:flex; justify-content:space-between; gap:12px; padding:8px 12px; border-bottom:1px solid var(--linea); border-radius:0; cursor:pointer; } .kx .compra-combobox-popup li:last-child { border-bottom:0; }
+.kx .compra-combobox-popup li strong { font-weight:400; } .kx .compra-combobox-popup li :is(span,small) { flex:none; color:var(--txt2); font-size:14px; }
+.kx .compra-combobox-popup li.active,.kx .compra-combobox-popup li:hover { background:var(--pris); } .kx .compra-combobox-popup li[aria-disabled=true] { color:var(--txt2); }
+.kx .erp-field-error { display:block; margin-top:4px; color:var(--err); font-size:13px; font-weight:600; }
+
+/* Tabla */
+.kx .erp-table-scroll { overflow:auto; border:0; border-radius:0; background:var(--sup); }
+.kx .erp-table { width:100%; min-width:0; border-collapse:collapse; background:none; font-size:15px; } .kx .erp-table caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.kx .erp-table th { position:static; height:34px; padding:0 12px; border:0; border-bottom:1px solid var(--ctrl); background:var(--sup); color:var(--txt2); font-size:14px; font-weight:600; letter-spacing:normal; text-align:left; text-transform:none; white-space:nowrap; }
+.kx .erp-table td { height:40px; padding:0 12px; border:0; border-bottom:1px solid var(--linea); background:none; color:var(--txt); font-size:15px; } .kx .erp-table tbody tr,.kx .erp-table tbody tr:hover { background:none; } .kx .erp-table tbody tr:hover td { background:var(--mesa); }
+.kx .erp-table :is(th,td):first-child { padding-left:20px; } .kx .erp-table :is(th,td):last-child { padding-right:20px; } .kx .erp-table :is(th,td).n { text-align:right; }
+.kx .cod { color:var(--pri); font-weight:600; }
+.kx .mk { width:100%; border-collapse:collapse; font-size:14px; } .kx .mk th { padding:4px 0; border-bottom:1px solid var(--ctrl); background:none; color:var(--txt2); font-weight:600; text-align:left; } .kx .mk td { padding:4px 0; border-bottom:1px solid var(--linea); } .kx .mk .n { padding-left:12px; text-align:right; white-space:nowrap; }
+.kx .falta { color:var(--err); font-weight:600; }
+
+/* Estado: texto y forma, nunca solo color */
+.kx .st { display:inline-flex; align-items:center; gap:8px; font-weight:600; } .kx .st::before { content:''; flex:none; width:9px; height:9px; background:currentColor; }
+.kx .so { color:var(--ok); } .kx .so::before { border-radius:50%; } .kx .sa2 { color:var(--av); } .kx .sa2::before { clip-path:polygon(50% 0,100% 100%,0 100%); } .kx .se { color:var(--err); } .kx .se::before { transform:rotate(45deg); } .kx .si { color:var(--pri); } .kx .sn { color:var(--neu); } .kx .sn::before { border:2px solid currentColor; border-radius:50%; background:none; }
+
+/* Paneles */
+.kx .pnh { padding:16px 20px 12px; border-bottom:1px solid var(--linea); } .kx .pnh h2 { color:var(--txt); font-size:18px; font-weight:600; line-height:1.25; } .kx .pnh p { color:var(--txt2); }
+.kx .sc { padding:12px 20px; border-bottom:1px solid var(--linea); } .kx .sc h3 { margin-bottom:8px; color:var(--txt); font-size:15px; font-weight:600; }
+.kx .dl { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 16px; } .kx .dl dt { color:var(--txt2); } .kx .dl dd { font-weight:500; }
+.kx .stk { display:grid; gap:12px; }
+.kx .grd2 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 20px; } .kx .kv dt { color:var(--txt2); font-size:14px; } .kx .kv dd { font-weight:500; }
+.kx .sl { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:12px 20px; background:var(--ink); color:#fff; } .kx .sl span { color:var(--inkt); } .kx .sl strong { color:#fff; font-size:26px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
+.kx .acb { display:grid; gap:8px; padding:12px 20px; border-top:1px solid var(--linea); background:var(--sup); } .kx .acb.fila { display:flex; flex-wrap:wrap; } .kx .acb.fila .btn { padding:0 12px; } .kx .acb small { color:var(--txt2); font-size:13px; }
+.kx .fif { margin-top:8px; } .kx .fif summary { display:flex; align-items:center; gap:4px; min-height:32px; color:var(--pri); font-weight:600; cursor:pointer; list-style:none; } .kx .fif summary::before { content:'\25B8'; } .kx .fif[open] summary::before { content:'\25BE'; } .kx .fif summary::-webkit-details-marker { display:none; }
+
+/* Mensajes */
+.kx .msg { padding:12px 16px; border:1px solid; border-radius:4px; color:var(--txt); } .kx .msg b { font-weight:600; } .kx .msg:focus { outline:0; }
+.kx .mo { border-color:var(--ok); background:var(--oks); } .kx .me { border-color:var(--err); background:var(--errs); } .kx .mi { border-color:var(--ctrl); background:var(--mesa); }
+.kx .mw { padding:12px 20px 0; background:var(--sup); }
+.kx .emp2 { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:32px 20px; } .kx .emp2 h2 { color:var(--txt); font-size:18px; font-weight:600; } .kx .emp2 p { color:var(--txt2); }
+
+/* Diálogo */
+.kx .erp-dialog { width:calc(100% - 32px); max-width:520px; padding:0; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); color:var(--txt); box-shadow:0 18px 44px rgb(21 32 43 / 30%); } .kx .erp-dialog::backdrop { background:rgb(21 32 43 / 52%); }
+.kx .erp-dialog-header { display:block; padding:16px 20px 8px; border:0; background:none; } .kx .erp-dialog-header h2 { color:var(--txt); font-size:18px; font-weight:600; } .kx .erp-dialog-header .erp-button { display:none; }
+.kx .erp-dialog-body { display:grid; gap:8px; padding:0 20px 12px; } .kx .erp-dialog-body p { color:var(--txt2); }
+.kx .erp-dialog-actions { display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid var(--linea); background:none; }
+
+/* Móvil */
+.kx .mt { display:none; align-items:center; gap:8px; flex:none; height:52px; padding:0 8px 0 16px; background:var(--ink); color:#fff; } .kx .mt h1 { flex:1; min-width:0; color:#fff; font-size:18px; font-weight:600; } .kx .mt button { height:44px; padding:0 12px; border:0; background:none; color:#fff; font-weight:500; cursor:pointer; } .kx .mt button:focus-visible { outline:3px solid #fff; outline-offset:-3px; }
+.kx .mb { display:none; flex:none; border-top:1px solid var(--ctrl); background:var(--sup); } .kx .mb :is(a,button) { display:flex; flex:1; align-items:center; justify-content:center; height:52px; padding:0; border:0; border-radius:0; background:none; color:var(--txt2); font-size:14px; text-decoration:none; cursor:pointer; } .kx .mb .activo { color:var(--ink); font-weight:600; box-shadow:inset 0 3px 0 var(--pri); }
+.kx .mas { display:flex; flex:1; flex-direction:column; min-height:0; overflow:auto; background:var(--sup); }
+.kx .mas-q { padding:12px 16px; border-bottom:1px solid var(--linea); } .kx .mas-q input { width:100%; height:44px; padding:0 12px; border:1px solid var(--ctrl); border-radius:4px; background:var(--sup); }
+.kx .mgr { padding:0 16px; border-bottom:1px solid var(--linea); } .kx .mga { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; padding:0; border:0; background:none; color:var(--txt); font-weight:600; text-align:left; cursor:pointer; } .kx .mga span { flex:1; } .kx .mga small { color:var(--txt2); font-size:14px; font-weight:400; }
+.kx .mmo { display:flex; align-items:center; min-height:44px; padding-left:12px; border-top:1px solid var(--linea); color:var(--txt); text-decoration:none; } .kx .mmo.activo { background:var(--pris); color:var(--ink); font-weight:600; box-shadow:inset 3px 0 0 var(--pri); }
+
+@media (max-width: 768px) {
+  .kx { font-size:16px; }
+  .kx .solo-movil { display:revert; } .kx .solo-escritorio { display:none; }
+  .kx-shell,.kx-shell.rail { display:flex; flex-direction:column; }
+  .kx .na,.kx .ta,.kx .ph { display:none; }
+  .kx .mt { display:flex; } .kx .mb { display:flex; }
+  .kx-shell:has(.kx-task) .mb { display:none; }
+  .kx .in,.kx .compra-combobox-control,.kx :is(.btn,.erp-button) { min-height:44px; height:44px; }
+  .kx textarea.in { height:60px; }
+  .kx .sc { padding:12px 16px; } .kx .pnh { padding:12px 16px; } .kx .sl { padding:8px 16px; } .kx .sl strong { font-size:20px; } .kx .acb { padding:12px 16px; border-top:1px solid var(--ctrl); }
+  .kx .mw { padding:12px 16px 0; } .kx .emp2 { padding:32px 16px; }
+  .kx .fif summary { min-height:44px; }
+  .kx .acb.fila .btn { flex:1 1 auto; }
+  .kx .erp-dialog { width:100%; max-width:none; margin:auto 0 0; border-radius:4px 4px 0 0; } .kx .erp-dialog-actions { display:grid; } .kx .erp-dialog-actions .erp-button:last-child { order:-1; } .kx .erp-dialog-actions .erp-button { width:100%; min-height:44px; }
+}
+@media (prefers-reduced-motion: reduce) { .kx * { transition:none; scroll-behavior:auto; } }

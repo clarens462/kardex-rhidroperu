@@ -2,6 +2,7 @@ import { api } from "./client";
 
 import type {
   CotizacionesListadoRespuesta,
+  CotizacionCompleta,
 } from "../types/cotizacion";
 
 
@@ -25,7 +26,7 @@ export async function obtenerCotizacion(
 ) {
 
   const response =
-    await api.get(
+    await api.get<CotizacionCompleta>(
       `/api/cotizaciones/${cotizacionId}`,
     );
 

@@ -1,0 +1,105 @@
+{
+ "id": "E2_C2A_SUCCESSOR_V1",
+ "version": 1,
+ "status": "CANDIDATE_NOT_REGISTERED",
+ "predecessor": {
+  "id": "E2_C1_GUARD_V1",
+  "manifest_sha256": "f63a859e5fe846005a7ae1794044706e45b39c77fcc5bcba1f953f9cc671665a"
+ },
+ "approval_evidence": [
+  {
+   "path": ".kardex-ai/diagnostics/role-management-continuation-v1/PROMOTED.json",
+   "sha256": "0f3719a5ea9bce4f235fd7a7c80ec96c39b8f2d7716cbc915af180467d7e8c4f"
+  },
+  {
+   "path": ".kardex-ai/diagnostics/role-management-continuation-v1/QA_ACTIVATION.json",
+   "sha256": "821fe1b27222932d6fc3196ab77449b54cf434d6afa4c22f90969654ad5710d9"
+  },
+  {
+   "path": ".kardex-ai/diagnostics/e2-c2a-role-permissions-v1/E2_C2A_REVIEW.patch",
+   "sha256": "71b68178ed6e86bb74199192047105a7c9d429b477b350a68ee481b515f4c150"
+  }
+ ],
+ "justification": "Owner-authorized E2-C2A promotion (role-management-continuation-v1, PROMOTED.json pins these exact current hashes): role capability configuration API and an explicit policy argument for the E2-B PDP; global V2 registry stays empty.",
+ "files": {
+  "backend/app/api/roles_definiciones.py": {
+   "historical_sha256": "f7c524c0ee8061ae91b900115636296f74ed742eaf01b0d149c93b4af35e3d36",
+   "predecessor_sha256": "f7c524c0ee8061ae91b900115636296f74ed742eaf01b0d149c93b4af35e3d36",
+   "current_sha256": "115659011de02535ce87bbdcf707e0c3b95924e249e9504705a35758378f1627",
+   "reverse": [
+    {
+     "truncate_from": "\r\n\r\n# E2-C2A uses its own administrative capabilities; roles.editar is insufficient.\r\nfrom app.services import roles_capacidades as role_permissions\r\n\r\nclass ConfigurarCapacidades(BaseModel):\r\n    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)\r\n    codigos: list[str] = Field(max_length=500)\r\n    esperado_actualizado_en: AwareDatetime\r\n    motivo: str = Field(min_length=1, max_length=500)\r\n\r\n@router.get('/catalogo/capacidades')\r\ndef catalogo_capacidades(db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):\r\n    return role_permissions.catalogo(db, actor_id=usuario.id)\r\n\r\n@router.get('/{rol_id}/capacidades')\r\ndef capacidades_rol(rol_id: int = Path(gt=0), db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):\r\n    return role_permissions.consultar(db, actor_id=usuario.id, rol_id=rol_id)\r\n\r\n@router.put('/{rol_id}/capacidades')\r\ndef configurar_capacidades(datos: ConfigurarCapacidades, rol_id: int = Path(gt=0),\r\n                          db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):\r\n    return guardar(db, usuario, role_permissions.actualizar, rol_id=rol_id, **datos.model_dump())\r\n",
+     "keep": ""
+    },
+    {
+     "eol": "crlf_to_lf"
+    }
+   ],
+   "diff": "E2_C2A_REVIEW.patch hunk 1 (3 routes appended) + whole-file LF->CRLF carried by the promoted workspace copy"
+  },
+  "backend/app/services/permission.py": {
+   "historical_sha256": "ead8cac0113cac50b50be44f35f7d77e92947a62c4ed53d01e7530124e381b2c",
+   "predecessor_sha256": "ead8cac0113cac50b50be44f35f7d77e92947a62c4ed53d01e7530124e381b2c",
+   "current_sha256": "2824e75c11540b4877b0baaa3a5cd9ec150caeb7a27fd8b3ff9e13da4e50b770",
+   "reverse": [
+    {
+     "replace": [
+      "recurso_clave, recursos_adicionales=(), politicas=None):",
+      "recurso_clave, recursos_adicionales=()):"
+     ]
+    },
+    {
+     "replace": [
+      "policy = (POLITICAS_ROLES_V2 if politicas is None else politicas).get(codigo)",
+      "policy = POLITICAS_ROLES_V2.get(codigo)"
+     ]
+    }
+   ],
+   "diff": "E2_C2A_REVIEW.patch hunks 2-3: optional politicas argument; default None keeps the global registry"
+  }
+ },
+ "routes_added": [
+  [
+   "get",
+   "/catalogo/capacidades",
+   "catalogo_capacidades"
+  ],
+  [
+   "get",
+   "/{rol_id}/capacidades",
+   "capacidades_rol"
+  ],
+  [
+   "put",
+   "/{rol_id}/capacidades",
+   "configurar_capacidades"
+  ]
+ ],
+ "invariants": [
+  "unchanged E2-C1 validator passes on the reconstructed predecessor",
+  "global POLITICAS_ROLES_V2 literal empty",
+  "politicas=None preserves every existing caller",
+  "RESTRICTED tenant grants only; legacy/assigned roles read-only; atomic 403; audit per change"
+ ],
+ "evidence": [
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V2_E2C2A_GATE_EMPTY.xml",
+   "sha256": "707f15d3db1caa9c4135f6ec178eb4e4ec120746658a242abc3fbbfb788ec13d",
+   "tests": 29
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V1_MATRIX_CURRENT.xml",
+   "sha256": "7c64db3f8f87b76ccde82593d8c69d06ec32a5aee73dc7fe0f70fc39537a16ba",
+   "tests": 786
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V1_MATRIX_PREDECESSOR.xml",
+   "sha256": "373ddd1261713556269c504508073fb23ab859c31b59db6de130be6cf6cf1883",
+   "tests": 786
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V1_RESULT.json",
+   "sha256": "65204a7eceac486846caac7d886263575feabea651a1c6795fa28692f29fe7c9"
+  }
+ ]
+}

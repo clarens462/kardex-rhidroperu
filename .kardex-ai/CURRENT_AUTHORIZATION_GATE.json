@@ -1,0 +1,117 @@
+{
+ "version": "AUTHORIZATION_GATE_V6",
+ "registered": "2026-10-31T16:07:02-05:00",
+ "approval": "Owner 2026-10-31 (V1 comercial web + GRE): register GRE_OFFICIAL_PERSISTENCE_SUCCESSOR_V1 after static, reconstructed chain, 5 negative controls, CDR guard, context writers, inventories and integrity",
+ "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v6_active.py validate-state --static-only [--negative-controls]",
+ "supersedes_entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v5.py validate-state [--static-only]",
+ "chain": [
+  "V121 baseline (133)",
+  "POST_V121_M03 (+7 = 140)",
+  "AUTHORIZATION_SUCCESSORS_CHAIN(E2_C2A,V2_SLICE1)",
+  "ATTACHMENTS_SUCCESSOR_V1 (+12 permission routes = 152; HTTP 204->216)",
+  "GRE_BACKEND_SUCCESSOR_V1 (HTTP 216->219, 3 SERVICE_GUARDED routes; proyecto_scope.py configurar_contexto_gre)",
+  "GRE_GUIAS_SUCCESSOR_V1 (HTTP 219->220, GET /api/gre/guias SERVICE_GUARDED; DEMO signer profile)",
+  "INVENTARIO_CAPACIDADES_SUCCESSOR_V1 (HTTP 220->221, GET /api/inventarios-fisicos/capacidades AUTHENTICATED_SELF)",
+  "GRE_OFFICIAL_PERSISTENCE_SUCCESSOR_V1 (HTTP 221->222, GET /api/gre/guias/{id}/envio/cdr SERVICE_GUARDED; permission routes 152; context writers unchanged; V5 inventory chain + GRE_OUTBOX_R2_SUCCESSOR_V3 unchanged on the reconstructed predecessor)"
+ ],
+ "inventories": {
+  "permission_routes": "140 predecessor -> 152 current: literal requerir_permiso route signatures (POST_V121_M03 accounting); 133 = certified V121 historical baseline",
+  "http_routes": "204 predecessor -> 216 current: every HTTP route classified by ROUTE_COVERAGE_V1 (ROUTE_GUARD/SERVICE_GUARDED/ROUTER_GUARD/PUBLIC/AUTHENTICATED_SELF); the 12 new are ROUTE_GUARD",
+  "gre_backend": "Permission routes stay 152; HTTP routes 219 (3 GRE offline preparation routes, service-guarded by gre.autorizar + configurar_contexto_gre)",
+  "gre_official_persistence": "HTTP routes 222 (1 new SERVICE_GUARDED read-only route); permission routes 152"
+ },
+ "successor_pins": {
+  ".kardex-ai/tools/authorization_gate_v6.py": "53cb24e288d359ce49da27357e41ae644b0cd330a48025644073b312a0f72ecf",
+  ".kardex-ai/tools/gre_official_persistence_successor_v1_contract.py": "1352c2c926866287e8bedd2ecc400abb410dc5240d8bb626c74fd1f80bffc5de",
+  ".kardex-ai/tools/gre_official_persistence_successor_v1.json": "54cd617ca4a44798f1c7c7b84b8f279114cd1b02681c60a82e20a33f73100215",
+  ".kardex-ai/tools/authorization_gate_v5.py": "354266c42c51fc0a14a6e781ef82035096e9b3b75dd968d4d6eb1b2ec5192728",
+  ".kardex-ai/tools/authorization_gate_v4.py": "41768c0d2726100b94d0205c3271cdd9244871aa1252f19676f650be92020b5c",
+  ".kardex-ai/tools/authorization_gate_v3.py": "bcaf9cd969f22e84391aa853e3434accdcd101863d10a551c6a7a0542d2e8e33",
+  ".kardex-ai/tools/authorization_gate_v2.py": "96e44e3b5dded73d86e8ca259a719d0c669068230ea795c278e1df7470406e0d",
+  ".kardex-ai/tools/authorization_gate_v5_record_20261029.json": "ec9fe05aac6de0bd32cd172f63e993e13e7b6a9980c27d093c3832c45b26fa07",
+  ".kardex-ai/tools/authorization_gate_v6_active.py": "dac1510b28b9d19718bc14ffe9983c866b2140b284cfcecc89b4f0d0bb199556"
+ },
+ "related_successors": {
+  "GRE_OUTBOX_R2_SUCCESSOR_V2": [
+   ".kardex-ai/tools/gre_outbox_r2_successor_v2_contract.py",
+   ".kardex-ai/tools/gre_outbox_r2_successor_v2.json"
+  ],
+  "GRE_OUTBOX_R2_SUCCESSOR_V3": [
+   ".kardex-ai/tools/gre_outbox_r2_successor_v3_contract.py",
+   ".kardex-ai/tools/gre_outbox_r2_successor_v3.json"
+  ]
+ },
+ "negative_controls": {
+  "gre_official_persistence": [
+   "productive_cli_enabled",
+   "provenance_mutable",
+   "route_actor_replaced",
+   "tenant_boundary_removed",
+   "trust_verifier_removed"
+  ],
+  "previous": {
+   "inventario_capacidades": [
+    "route_unauthenticated",
+    "route_writes",
+    "existing_inventory_guard_weakened",
+    "extra_unreviewed_route"
+   ],
+   "previous": {
+    "gre_guias": [
+     "list_route_actor_replaced",
+     "list_tenant_filter_removed",
+     "wrapper_authorization_removed",
+     "demo_profile_check_removed",
+     "extra_setter_in_listing"
+    ],
+    "previous": {
+     "gre_backend": [
+      "extra_setter_in_service",
+      "historical_scope_function_changed",
+      "gre_guc_renamed",
+      "tenant_filter_removed",
+      "route_guard_weakened"
+     ],
+     "previous": [
+      "guard weakened",
+      "company boundary widened",
+      "tenant filter removed",
+      "unreviewed route",
+      "pinned driver changed",
+      "ownership anchor missing"
+     ]
+    }
+   }
+  }
+ },
+ "known_environment_limit": "Full validate-state certified-DB block expects kardex_rhidroperu (MT certification); backend/.env points to kardex_rhidroperu_clean_v1 since 2026-10-16 (0 vs 1 documentos_compra). Static mode PASS; full mode must be run by owner against the certified DB.",
+ "history": [
+  {
+   "version": "AUTHORIZATION_GATE_V2",
+   "registered": "2026-10-29T11:12:25-05:00",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v2.py validate-state [--static-only]",
+   "status_on_new_tree": "FAIL by design (pins proyecto_scope.py); see diagnostics/gre-backend-r2-successor-v1/GATE_V2_ON_NEW_TREE.txt"
+  },
+  {
+   "version": "AUTHORIZATION_GATE_V3",
+   "registered": "2026-10-29",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v3.py validate-state [--static-only]",
+   "status_on_new_tree": "expected FAIL (pins api/gre.py, services/gre.py, material.py)"
+  },
+  {
+   "version": "AUTHORIZATION_GATE_V4",
+   "registered": "2026-10-29",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v4.py validate-state [--static-only]",
+   "status_on_new_tree": "expected FAIL (pins api/inventarios_fisicos.py)"
+  },
+  {
+   "version": "AUTHORIZATION_GATE_V5",
+   "registered": "2026-10-29",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v5.py validate-state [--static-only]",
+   "record_snapshot": ".kardex-ai/tools/authorization_gate_v5_record_20261029.json",
+   "record_sha256": "ec9fe05aac6de0bd32cd172f63e993e13e7b6a9980c27d093c3832c45b26fa07",
+   "status_on_new_tree": "expected FAIL (GATE_V5_RECORD_VERSION_MISMATCH; its chain also pins api/gre.py)"
+  }
+ ],
+ "full_mode": "PENDING (authorized operator, certified DB; not run)"
+}

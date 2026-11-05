@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import (
     BaseModel,
@@ -6,8 +7,16 @@ from pydantic import (
     field_validator,
 )
 
+from app.schemas.ubicacion import UbicacionDatos, UbicacionRespuesta
 
-class ProyectoCrear(BaseModel):
+
+TipoProyecto = Literal['PROYECTO', 'TORRE', 'FRENTE', 'ETAPA']
+
+
+class ProyectoCrear(UbicacionDatos):
+    tipo: TipoProyecto = 'PROYECTO'
+    padre_id: int | None = Field(default=None, gt=0)
+    empresa_id: int | None = Field(default=None, gt=0)
     nombre: str = Field(
         min_length=2,
         max_length=200,
@@ -31,7 +40,10 @@ class ProyectoCrear(BaseModel):
         return valor
 
 
-class ProyectoNombreActualizar(BaseModel):
+class ProyectoNombreActualizar(UbicacionDatos):
+    tipo: TipoProyecto | None = None
+    padre_id: int | None = Field(default=None, gt=0)
+    empresa_id: int | None = Field(default=None, gt=0)
     nombre: str = Field(
         min_length=2,
         max_length=200,
@@ -59,7 +71,14 @@ class ProyectoEstadoActualizar(BaseModel):
     activo: bool
 
 
-class ProyectoRespuesta(BaseModel):
+class ProyectoAsignacionActualizar(BaseModel):
+    activo: bool
+
+
+class ProyectoRespuesta(UbicacionRespuesta):
+    tipo: TipoProyecto = 'PROYECTO'
+    padre_id: int | None = None
+    empresa_id: int | None = None
     id: int
     nombre: str
     estado: str

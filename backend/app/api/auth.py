@@ -11,10 +11,10 @@ from app.models.usuario import Usuario
 from app.schemas.auth import (
     LoginCrear,
     TokenRespuesta,
+    UsuarioSesion,
 )
-from app.schemas.usuario import UsuarioRespuesta
 from app.services.auditoria import registrar_auditoria
-from app.services.auth import autenticar_usuario
+from app.services.auth import autenticar_usuario, obtener_usuario_sesion
 
 
 router = APIRouter(
@@ -87,9 +87,7 @@ def login(
         access_token=access_token,
         token_type="bearer",
         expires_in=expires_in,
-        usuario=UsuarioRespuesta.model_validate(
-            usuario
-        ),
+        usuario=obtener_usuario_sesion(db, usuario),
     )
 
 
@@ -100,11 +98,12 @@ def login(
 
 @router.get(
     "/me",
-    response_model=UsuarioRespuesta,
+    response_model=UsuarioSesion,
 )
 def obtener_mi_usuario(
+    db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
         obtener_usuario_actual
     ),
 ):
-    return usuario_actual
+    return obtener_usuario_sesion(db, usuario_actual)

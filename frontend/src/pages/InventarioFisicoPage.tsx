@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -28,6 +29,9 @@ import type {
 } from "../types/inventarioFisico";
 
 import "./InventarioFisicoPage.css";
+import { ErpPageHeader, ErpState } from '../components/erp/ErpFeedback';
+import { useErpConfirmation } from '../components/erp/useErpConfirmation';
+import { puedeInventario, useCapacidadesInventario } from '../hooks/useCapacidadesInventario';
 
 
 type FiltroCambio =
@@ -226,6 +230,7 @@ function escaparHtml(
 
 function imprimirChecklist(
   inventario: InventarioFisico,
+  avisar: (mensaje: string) => void,
 ): void {
   const ventana = window.open(
     "",
@@ -234,8 +239,8 @@ function imprimirChecklist(
   );
 
   if (!ventana) {
-    window.alert(
-      "El navegador bloqueó la ventana de impresión.",
+    avisar(
+      "El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes de Kardex y vuelve a intentarlo.",
     );
     return;
   }
@@ -310,6 +315,13 @@ function imprimirChecklist(
 
 
 export default function InventarioFisicoPage() {
+  // Only offer the actions the signed-in user can really execute (server guards stay authoritative).
+  const capacidadesInv = useCapacidadesInventario();
+  const puede = (accion: string) => puedeInventario(capacidadesInv, `inventarios_fisicos.${accion}`);
+  const { request: confirmarOperacion, dialog: dialogoOperacion } = useErpConfirmation();
+  const envioEnCurso = useRef(false);
+  const cargaActual = useRef(0);
+  const errorRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
   const esContextoHse =
@@ -465,6 +477,7 @@ export default function InventarioFisicoPage() {
     async (
       seleccionarId?: number,
     ) => {
+      const solicitud = ++cargaActual.current;
       setCargando(true);
       setError(null);
 
@@ -473,6 +486,7 @@ export default function InventarioFisicoPage() {
           await listarInventariosFisicos({
             almacen_codigo: almacenCodigo,
           });
+        if (solicitud !== cargaActual.current) return;
 
         setInventarios(resultado.items);
 
@@ -490,6 +504,7 @@ export default function InventarioFisicoPage() {
             await obtenerInventarioFisico(
               idObjetivo,
             );
+          if (solicitud !== cargaActual.current) return;
 
           setInventario(detalle);
           sincronizarFormulario(detalle);
@@ -497,6 +512,7 @@ export default function InventarioFisicoPage() {
           setInventario(null);
         }
       } catch (e) {
+        if (solicitud !== cargaActual.current) return;
         setError(
           obtenerMensajeError(
             e,
@@ -504,7 +520,7 @@ export default function InventarioFisicoPage() {
           ),
         );
       } finally {
-        setCargando(false);
+        if (solicitud === cargaActual.current) setCargando(false);
       }
     };
 
@@ -531,13 +547,15 @@ export default function InventarioFisicoPage() {
       || item.estado === "EN_REVISION",
   );
 
-  const cambiarAlmacenHse = (
+  const cambiarAlmacenHse = async (
     nuevoAlmacen: "HSE-EPP" | "HSE-BOT" | "HSE-KIT",
   ) => {
     if (
       !esContextoHse
       || nuevoAlmacen === almacenHseSeleccionado
       || procesando
+      || cargando
+      || envioEnCurso.current
     ) {
       return;
     }
@@ -546,18 +564,17 @@ export default function InventarioFisicoPage() {
       inventario?.estado === "EN_CONTEO"
       || inventario?.estado === "EN_REVISION"
     ) {
-      const continuar = window.confirm(
-        "Vas a cambiar de almacén HSE. "
-        + "Cualquier dato de conteo que aún no hayas "
-        + "guardado dejará de mostrarse. "
-        + "¿Deseas continuar?",
-      );
+      envioEnCurso.current = true;
+      const continuar = await confirmarOperacion({ title: 'Cambiar almacén HSE', confirmLabel: 'Cambiar almacén',
+        body: <p>Vas a cambiar de {almacenCodigo} a {nuevoAlmacen}. Los conteos que no hayas guardado dejarán de mostrarse. Cancela para conservar el contexto actual.</p> });
+      envioEnCurso.current = false;
 
       if (!continuar) {
         return;
       }
     }
 
+    setCargando(true);
     setAlmacenHseSeleccionado(
       nuevoAlmacen,
     );
@@ -641,6 +658,7 @@ export default function InventarioFisicoPage() {
 
   const crearEIniciarAjuste =
     async () => {
+      if (envioEnCurso.current) return;
       const responsableLimpio =
         responsable.trim();
 
@@ -658,15 +676,13 @@ export default function InventarioFisicoPage() {
         return;
       }
 
-      const continuar = window.confirm(
-        "Al iniciar el ajuste se congelará el stock actual "
-        + "de " + almacenCodigo + " para compararlo con el conteo físico. "
-        + "Las operaciones registradas durante el proceso "
-        + "se aplicarán automáticamente al finalizar. "
-        + "¿Deseas continuar?",
-      );
+      envioEnCurso.current = true;
+      const continuar = await confirmarOperacion({ title: 'Iniciar inventario físico', confirmLabel: 'Iniciar conteo',
+        body: <><p>Almacén: {almacenCodigo}. Responsable: {responsableLimpio}. Fecha: {fechaAjuste}.</p>
+          <p>El servidor congelará el stock de referencia. Las operaciones que se registren durante el conteo permanecerán en cola hasta finalizar.</p></> });
 
       if (!continuar) {
+        envioEnCurso.current = false;
         return;
       }
 
@@ -715,6 +731,7 @@ export default function InventarioFisicoPage() {
         );
       } finally {
         setProcesando(false);
+        envioEnCurso.current = false;
       }
     };
 
@@ -905,18 +922,18 @@ export default function InventarioFisicoPage() {
 
 
   const actualizarInventario = async () => {
-    if (!inventario) {
+    if (!inventario || envioEnCurso.current) {
       return;
     }
 
-    const continuar = window.confirm(
-      "Se actualizará el stock con los cambios mostrados. "
-      + "Luego se aplicarán automáticamente las operaciones "
-      + "registradas durante el ajuste. "
-      + "¿Deseas actualizar el inventario?",
-    );
+    envioEnCurso.current = true;
+    const continuar = await confirmarOperacion({ title: 'Cerrar inventario físico', destructive: true, confirmLabel: 'Actualizar inventario',
+      body: <><p>{inventario.codigo} · {almacenCodigo} · Fecha {inventario.fecha_ajuste}.</p>
+        <p>Se aplicarán {inventario.resumen.ajustes_positivos} ajustes positivos y {inventario.resumen.ajustes_negativos} negativos según el conteo revisado. Operaciones pendientes: {inventario.resumen.operaciones_pendientes}.</p>
+        <p>El backend validará el cierre, actualizará el stock y procesará su cola. Revisa las diferencias antes de confirmar.</p></> });
 
     if (!continuar) {
+      envioEnCurso.current = false;
       return;
     }
 
@@ -960,20 +977,22 @@ export default function InventarioFisicoPage() {
       );
     } finally {
       setProcesando(false);
+      envioEnCurso.current = false;
     }
   };
 
 
   const cancelarAjuste = async () => {
-    if (!inventario) {
+    if (!inventario || envioEnCurso.current) {
       return;
     }
 
-    const continuar = window.confirm(
-      `¿Deseas cancelar ${inventario.codigo}?`,
-    );
+    envioEnCurso.current = true;
+    const continuar = await confirmarOperacion({ title: 'Cancelar inventario físico', destructive: true, confirmLabel: 'Cancelar inventario',
+      body: <p>{inventario.codigo} · {almacenCodigo}. Se conservará el historial y no se aplicarán las diferencias del conteo. El servidor comprobará las operaciones pendientes.</p> });
 
     if (!continuar) {
+      envioEnCurso.current = false;
       return;
     }
 
@@ -1005,6 +1024,7 @@ export default function InventarioFisicoPage() {
       );
     } finally {
       setProcesando(false);
+      envioEnCurso.current = false;
     }
   };
 
@@ -1108,28 +1128,11 @@ export default function InventarioFisicoPage() {
   };
 
 
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
   return (
-    <div className="inventario-page">
-      <header className="inventario-heading">
-        <div>
-          <span className="inventario-eyebrow">
-            {esContextoHse
-              ? "HSE"
-              : "ALMACÉN"}
-          </span>
-
-          <h1>
-            {esContextoHse
-              ? "Ajuste de inventario HSE"
-              : "Ajuste de inventario"}
-          </h1>
-
-          <p>
-            Registra el conteo físico, revisa las
-            diferencias y actualiza el stock.
-          </p>
-        </div>
-      </header>
+    <div className="inventario-page erp-page" aria-busy={procesando}>
+      {dialogoOperacion}
+      <ErpPageHeader module={esContextoHse ? 'HSE' : 'Almacén'} title={esContextoHse ? 'Inventario físico HSE' : 'Inventario físico'} description="Registra el conteo, revisa las diferencias y confirma el cierre del almacén seleccionado." />
 
       {esContextoHse && (
         <section
@@ -1166,7 +1169,7 @@ export default function InventarioFisicoPage() {
               aria-pressed={
                 almacenCodigo === "HSE-EPP"
               }
-              disabled={procesando}
+              disabled={procesando || cargando}
               onClick={() =>
                 cambiarAlmacenHse(
                   "HSE-EPP",
@@ -1198,7 +1201,7 @@ export default function InventarioFisicoPage() {
               aria-pressed={
                 almacenCodigo === "HSE-BOT"
               }
-              disabled={procesando}
+              disabled={procesando || cargando}
               onClick={() =>
                 cambiarAlmacenHse(
                   "HSE-BOT",
@@ -1230,7 +1233,7 @@ export default function InventarioFisicoPage() {
               aria-pressed={
                 almacenCodigo === "HSE-KIT"
               }
-              disabled={procesando}
+              disabled={procesando || cargando}
               onClick={() =>
                 cambiarAlmacenHse(
                   "HSE-KIT",
@@ -1251,7 +1254,7 @@ export default function InventarioFisicoPage() {
           </div>
         </section>
       )}
-<section className="inventario-card ajuste-create-card">
+{puede('crear') ? (<section className="inventario-card ajuste-create-card">
         <div className="ajuste-create-grid">
           <label>
             <span>Fecha del ajuste *</span>
@@ -1332,10 +1335,13 @@ export default function InventarioFisicoPage() {
             en curso para {almacenCodigo}.
           </p>
         )}
-      </section>
+      </section>) : (<section className="inventario-card ajuste-create-card inventario-solo-lectura" role="note">
+        <strong>Solo consulta</strong>
+        <span>Tu cuenta puede revisar los ajustes de inventario registrados, pero no registrar, contar, cerrar ni cancelar ajustes.</span>
+      </section>)}
 
       <div className="inventario-layout">
-        <aside className="inventario-history">
+        <aside className="inventario-history" aria-label="Historial de inventarios">
           <div className="inventario-section-head">
             <div>
               <strong>Historial</strong>
@@ -1355,19 +1361,16 @@ export default function InventarioFisicoPage() {
           </div>
 
           {cargando ? (
-            <div className="inventario-empty">
-              Cargando...
-            </div>
+            <ErpState kind="loading" title="Cargando historial…" />
           ) : inventarios.length === 0 ? (
-            <div className="inventario-empty">
-              Aún no hay ajustes.
-            </div>
+            <ErpState kind="empty" title="Sin inventarios" description={puede('crear') ? "Inicia un conteo para este almacén cuando corresponda." : "Aún no hay inventarios físicos registrados para este almacén."} />
           ) : (
             <div className="inventario-history-list">
               {inventarios.map((item) => (
                 <button
                   type="button"
                   key={item.id}
+                  disabled={procesando || cargando}
                   className={
                     inventario?.id === item.id
                       ? "inventario-history-item active"
@@ -1406,11 +1409,13 @@ export default function InventarioFisicoPage() {
           )}
         </aside>
 
-        <main className="inventario-main">
+        <div className="inventario-main">
           {error && (
             <div
               className="inventario-alert error"
               role="alert"
+              ref={errorRef}
+              tabIndex={-1}
             >
               {error}
             </div>
@@ -1428,8 +1433,7 @@ export default function InventarioFisicoPage() {
           {!inventario ? (
             <section className="inventario-card inventario-empty-main">
               <strong>
-                Inicia un ajuste de inventario
-                o selecciona uno del historial.
+                {puede('crear') ? 'Inicia un ajuste de inventario o selecciona uno del historial.' : 'Selecciona un inventario del historial para consultarlo.'}
               </strong>
             </section>
           ) : (
@@ -1470,7 +1474,7 @@ export default function InventarioFisicoPage() {
                 </div>
 
                 <div className="ajuste-actions">
-                  {inventario.estado === "BORRADOR" && (
+                  {inventario.estado === "BORRADOR" && puede('iniciar') && (
                     <button
                       type="button"
                       className="inventario-primary"
@@ -1491,13 +1495,14 @@ export default function InventarioFisicoPage() {
                         onClick={() =>
                           imprimirChecklist(
                             inventario,
+                            setError,
                           )
                         }
                       >
                         Imprimir hoja de conteo
                       </button>
 
-                      <button
+                      {puede('cancelar') && (<button
                         type="button"
                         className="inventario-danger"
                         disabled={procesando}
@@ -1506,7 +1511,7 @@ export default function InventarioFisicoPage() {
                         }
                       >
                         Cancelar ajuste
-                      </button>
+                      </button>)}
                     </>
                   )}
                 </div>
@@ -1538,13 +1543,14 @@ export default function InventarioFisicoPage() {
                     />
                   </div>
 
-                  <div className="inventario-table-wrap">
+                  <div className="inventario-table-wrap" role="region" aria-label="Conteo físico por producto" tabIndex={0}>
                     <table className="inventario-table">
+                      <caption>Conteo físico por producto y unidad</caption>
                       <thead>
                         <tr>
-                          <th>Código</th>
-                          <th>Producto</th>
-                          <th>Unidad</th>
+                          <th scope="col">Código</th>
+                          <th scope="col">Producto</th>
+                          <th scope="col">Unidad</th>
                           <th className="num">
                             Conteo físico
                           </th>
@@ -1581,6 +1587,8 @@ export default function InventarioFisicoPage() {
                               <td className="num">
                                 <input
                                   id={`conteo-${item.id}`}
+                                  aria-label={`Conteo físico de ${item.descripcion} (${item.unidad})`}
+                                  disabled={procesando || cargando || !puede('conteos.editar')}
                                   className="inventario-count-input"
                                   type="text"
                                   inputMode={
@@ -1624,6 +1632,8 @@ export default function InventarioFisicoPage() {
                               <td>
                                 <input
                                   className="inventario-observation-input"
+                                  aria-label={`Observación del conteo de ${item.descripcion}`}
+                                  disabled={procesando || cargando || !puede('conteos.editar')}
                                   type="text"
                                   value={
                                     observaciones[
@@ -1689,7 +1699,7 @@ export default function InventarioFisicoPage() {
                       </div>
                     )}
 
-                    <button
+                    {puede('conteos.editar') && puede('analizar') && (<button
                       type="button"
                       className="inventario-primary"
                       disabled={procesando}
@@ -1698,7 +1708,7 @@ export default function InventarioFisicoPage() {
                       }
                     >
                       Revisar cambios
-                    </button>
+                    </button>)}
                   </div>
                 </section>
               )}
@@ -1796,13 +1806,14 @@ export default function InventarioFisicoPage() {
                     </button>
                   </div>
 
-                  <div className="inventario-table-wrap">
+                  <div className="inventario-table-wrap" role="region" aria-label="Diferencias del inventario físico" tabIndex={0}>
                     <table className="inventario-table">
+                      <caption>Stock, conteo y diferencias revisadas</caption>
                       <thead>
                         <tr>
-                          <th>Código</th>
-                          <th>Producto</th>
-                          <th className="num">
+                          <th scope="col">Código</th>
+                          <th scope="col">Producto</th>
+                          <th className="num" scope="col">
                             Stock anterior
                           </th>
                           <th className="num">
@@ -1906,7 +1917,7 @@ export default function InventarioFisicoPage() {
 
                   {inventario.estado === "EN_REVISION" && (
                     <div className="inventario-footer-actions review-actions">
-                      <button
+                      {puede('volver_conteo') && (<button
                         type="button"
                         className="inventario-secondary"
                         disabled={procesando}
@@ -1915,9 +1926,9 @@ export default function InventarioFisicoPage() {
                         }
                       >
                         Corregir conteo
-                      </button>
+                      </button>)}
 
-                      <button
+                      {puede('cerrar') && (<button
                         type="button"
                         className="inventario-primary"
                         disabled={procesando}
@@ -1926,14 +1937,14 @@ export default function InventarioFisicoPage() {
                         }
                       >
                         Actualizar inventario
-                      </button>
+                      </button>)}
                     </div>
                   )}
                 </section>
               )}
             </>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

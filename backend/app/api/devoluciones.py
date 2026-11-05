@@ -21,6 +21,7 @@ from app.services.cola_inventario import (
 from app.services.devolucion import (
     registrar_devolucion,
 )
+from app.core.dependencies import requerir_permiso
 
 
 router = APIRouter(
@@ -42,10 +43,7 @@ def simular_devolucion(
     datos: DevolucionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('devoluciones.simular')
     ),
 ):
     """
@@ -103,10 +101,7 @@ def crear_devolucion(
     datos: DevolucionCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('devoluciones.crear')
     ),
 ):
     """

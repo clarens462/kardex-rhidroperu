@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { compartirLectura } from './lecturasSesion';
 
 import type {
   LoginRequest,
@@ -20,10 +21,5 @@ export async function login(
 
 export async function obtenerMiUsuario():
 Promise<Usuario> {
-  const response =
-    await api.get<Usuario>(
-      "/api/auth/me"
-    );
-
-  return response.data;
+  return compartirLectura('/api/auth/me', async () => (await api.get<Usuario>('/api/auth/me')).data, 0);
 }

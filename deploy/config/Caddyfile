@@ -1,0 +1,31 @@
+# Kardex per-client site. KARDEX_DOMAIN comes from /etc/kardex/caddy.env (e.g. kardex.cliente.pe).
+# Caddy obtains and renews the public TLS certificate automatically (ports 80/443 must reach this server).
+{$KARDEX_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8020
+	}
+	handle {
+		root * /opt/kardex/frontend
+		try_files {path} /index.html
+		file_server
+	}
+	log {
+		output file /var/log/caddy/kardex-access.log {
+			roll_size 20MiB
+			roll_keep 10
+		}
+	}
+}

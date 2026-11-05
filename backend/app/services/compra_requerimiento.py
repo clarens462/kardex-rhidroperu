@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -891,6 +892,7 @@ def finalizar_vinculo_compra_requerimiento(
     compra_movimiento_id: int,
     usuario_id: int,
 ) -> None:
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='compras.crear')
     requerimiento = db.scalar(
         select(Requerimiento)
         .where(
@@ -1079,6 +1081,7 @@ def finalizar_compra_requerimiento_desde_cola(
     movimiento_id: int,
     usuario_id: int,
 ) -> None:
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='compras.crear')
     payload = pendiente.payload or {}
 
     metadata = payload.get(
@@ -1321,6 +1324,7 @@ def registrar_compra_desde_cotizacion_legacy(
     CompraRespuesta
     | OperacionPendienteInventarioRespuesta
 ):
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='compras.crear')
     (
         cotizacion,
         requerimiento,
@@ -1361,6 +1365,7 @@ def registrar_compra_desde_pago(
     CompraRespuesta
     | OperacionPendienteInventarioRespuesta
 ):
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='compras.crear')
     (
         orden,
         cotizacion,

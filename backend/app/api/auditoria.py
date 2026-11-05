@@ -20,6 +20,8 @@ from app.schemas.auditoria import (
     AuditoriaListado,
     AuditoriaRespuesta,
 )
+from app.core.dependencies import requerir_permiso
+from app.services.auditoria import criterio_auditoria_visible
 
 
 router = APIRouter(
@@ -66,10 +68,10 @@ def listar_auditoria(
     ),
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles("ADMIN")
+        requerir_permiso('auditoria.ver')
     ),
 ):
-    filtros = []
+    filtros = [criterio_auditoria_visible(db)]
 
     # =====================================================
     # BUSQUEDA GENERAL

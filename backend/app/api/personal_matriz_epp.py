@@ -8,6 +8,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -65,10 +66,7 @@ def consultar_cargos(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('cargos.ver')
     ),
 ):
     return listar_cargos(
@@ -86,10 +84,7 @@ def registrar_cargo(
     datos: CargoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("cargos.crear")
     ),
 ):
     try:
@@ -121,10 +116,7 @@ def modificar_cargo(
     datos: CargoActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("cargos.editar")
     ),
 ):
     try:
@@ -169,10 +161,7 @@ def consultar_trabajadores(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('trabajadores.ver')
     ),
 ):
     return listar_trabajadores(
@@ -191,10 +180,7 @@ def registrar_trabajador(
     datos: TrabajadorCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("trabajadores.crear")
     ),
 ):
     try:
@@ -226,10 +212,7 @@ def modificar_trabajador(
     datos: TrabajadorActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("trabajadores.editar")
     ),
 ):
     try:
@@ -274,10 +257,7 @@ def consultar_matrices(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('matrices.ver')
     ),
 ):
     return listar_matrices_epp(
@@ -296,10 +276,7 @@ def registrar_matriz(
     datos: MatrizEPPCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("matrices.crear")
     ),
 ):
     try:
@@ -331,10 +308,7 @@ def modificar_matriz(
     datos: MatrizEPPActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("matrices.editar")
     ),
 ):
     try:
@@ -373,10 +347,7 @@ def registrar_detalle_matriz(
     datos: MatrizEPPDetalleCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("matrices.detalles.crear")
     ),
 ):
     try:
@@ -411,10 +382,7 @@ def modificar_detalle_matriz(
     datos: MatrizEPPDetalleActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("matrices.detalles.editar")
     ),
 ):
     try:

@@ -1,5 +1,5 @@
-﻿import {
-  IconActualizar,
+import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
+import {
   IconAdjunto,
   IconBuscar,
   IconCerrar,
@@ -11,6 +11,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -37,6 +38,10 @@ import type {
 } from "../types/controlDocumentario";
 
 import "./DocumentosPage.css";
+import { ErpPageHeader } from '../components/erp/ErpFeedback';
+import { ErpPagination } from '../components/erp/ErpDataTable';
+import { useErpConfirmation } from '../components/erp/useErpConfirmation';
+import { descargarCsv } from '../utils/exportarCsv';
 
 
 function dinero(
@@ -110,6 +115,10 @@ function obtenerMensajeError(
 
 export function DocumentosPage() {
   const { usuario } = useAuth();
+  const {request,dialog}=useErpConfirmation();
+  const solicitud=useRef(0),revisionLock=useRef(false),selectedRef=useRef<HTMLElement>(null),errorRef=useRef<HTMLDivElement>(null);
+  const [documentoBusy,setDocumentoBusy]=useState(false);
+  const [paginacion,setPaginacion]=useState({key:'',page:1});
 
   const puedeRevisar =
     usuario?.rol === "ADMIN" ||
@@ -190,9 +199,11 @@ export function DocumentosPage() {
 
   const cargar =
     useCallback(
-      async () => {
+      async (signal?:AbortSignal) => {
+        const seq=++solicitud.current;
         setCargando(true);
         setError(null);
+        if(fechaDesde&&fechaHasta&&fechaDesde>fechaHasta){setError('La fecha inicial no puede ser posterior a la fecha final. Corrige el rango para actualizar la consulta.');setCargando(false);return;}
 
         try {
           const resultado =
@@ -205,46 +216,31 @@ export function DocumentosPage() {
                 fechaHasta || undefined,
             });
 
+          if(seq!==solicitud.current||signal?.aborted)return;
           setDatos(resultado);
-
-          if (seleccionada) {
-            const actualizada =
-              resultado.items.find(
-                (item) =>
-                  item.movimiento_id ===
-                  seleccionada.movimiento_id,
-              );
-
-            if (actualizada) {
-              setSeleccionada(
-                actualizada,
-              );
-            }
-          }
+          setSeleccionada(actual=>actual ? resultado.items.find(item=>item.movimiento_id===actual.movimiento_id)||null : null);
         } catch (e) {
+          if(seq!==solicitud.current||signal?.aborted)return;
           setError(
             obtenerMensajeError(e),
           );
         } finally {
-          setCargando(false);
+          if(seq===solicitud.current&&!signal?.aborted)setCargando(false);
         }
       },
       [
         area,
         fechaDesde,
         fechaHasta,
-        seleccionada?.movimiento_id,
       ],
     );
 
 
   useEffect(() => {
-    void cargar();
-  }, [
-    area,
-    fechaDesde,
-    fechaHasta,
-  ]);
+    const controller=new AbortController();void cargar(controller.signal);return()=>controller.abort();
+  }, [cargar]);
+  useEffect(()=>{selectedRef.current?.focus();},[seleccionada?.movimiento_id]);
+  useEffect(()=>{if(errorRevision)errorRef.current?.focus();},[errorRevision]);
 
 
   const itemsFiltrados =
@@ -302,6 +298,15 @@ export function DocumentosPage() {
     );
 
 
+  // Documentary history export: the filtered rows exactly as confirmed by the server (no recalculation).
+  function exportarHistorial(){
+    descargarCsv(`historial-documental-${new Date().toISOString().slice(0,10)}.csv`,[['Compra','Expediente','Fecha','Área','Almacén','Proveedor','Tipo documento','Número documento','Estado documental','Motivo pendiente','Observación contabilidad','Comprobante principal','Tipo comprobante','Versión comprobante','Subido el','Antigüedad (días)','Prioridad','Costo total (S/)'],
+      ...itemsFiltrados.map(i=>[i.movimiento_id,i.expediente_compra_id,i.fecha,i.area,i.almacen_codigo,i.proveedor,i.tipo_documento,i.numero_documento,i.estado_documental,i.motivo_pendiente,i.observacion_contabilidad,i.tiene_comprobante_principal?'Sí':'No',i.comprobante_tipo,i.comprobante_version,i.fecha_subida_comprobante,i.antiguedad_dias,i.prioridad,i.costo_total])]);
+  }
+  const paginaKey=JSON.stringify([buscar,estado,area,fechaDesde,fechaHasta]);
+  const paginas=Math.max(1,Math.ceil(itemsFiltrados.length/25));
+  const pagina=Math.min(paginacion.key===paginaKey ? paginacion.page : 1,paginas);
+
   const pendientes =
     useMemo(
       () =>
@@ -330,7 +335,7 @@ export function DocumentosPage() {
     nuevoEstado:
       "VERIFICADA" | "OBSERVADA",
   ) => {
-    if (!seleccionada) {
+    if (!seleccionada||documentoBusy||revisionLock.current) {
       return;
     }
 
@@ -348,9 +353,11 @@ export function DocumentosPage() {
       return;
     }
 
+    revisionLock.current=true;
     setRevisando(nuevoEstado);
 
     try {
+      if(!await request({title:nuevoEstado==='VERIFICADA'?'Verificar documentación':'Observar documentación',confirmLabel:nuevoEstado==='VERIFICADA'?'Confirmar verificación':'Confirmar observación',body:<><p>Compra #{seleccionada.movimiento_id} · {seleccionada.proveedor} · {seleccionada.numero_documento||'Sin número'}.</p><p>Estado actual: {seleccionada.estado_documental}.</p><p>{observacionRevision.trim()||'Sin observación adicional.'}</p><p>La revisión quedará registrada en el expediente. Esta acción no registra un pago ni modifica el stock.</p></>}))return;
       await revisarDocumentoCompra(
         seleccionada.movimiento_id,
         {
@@ -378,6 +385,7 @@ export function DocumentosPage() {
       );
 
     } finally {
+      revisionLock.current=false;
       setRevisando(null);
     }
   };
@@ -398,43 +406,10 @@ export function DocumentosPage() {
 
   return (
     <div className="documentos-page">
-      <div className="documentos-heading">
-        <div>
-          <div className="documentos-eyebrow">
-            CONTROL DOCUMENTARIO
-          </div>
-
-          <h1>
-            Documentación de compras
-          </h1>
-
-          <p>
-            Consulta compras pendientes y
-            completa sus comprobantes cuando
-            sean entregados por el proveedor.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="documentos-refresh"
-          onClick={() =>
-            void cargar()
-          }
-          disabled={cargando}
-        >
-          <IconActualizar
-            size={17}
-            className={
-              cargando
-                ? "documentos-spin"
-                : ""
-            }
-          />
-
-          Actualizar
-        </button>
-      </div>
+      {dialog}
+      <fieldset className="documentos-context-controls" disabled={documentoBusy||revisando!==null}><legend className="sr-only">Consulta de documentos</legend>
+      <ErpPageHeader title="Documentación de compras" description="Compras, comprobantes privados, versiones y revisión documental." actions={<><button type="button" className="erp-button" disabled={cargando} onClick={()=>void cargar()}>Actualizar control documentario</button><button type="button" className="erp-button" disabled={cargando||!!error||!itemsFiltrados.length} onClick={exportarHistorial} title="Archivo CSV con los filtros aplicados; se abre en Excel.">Exportar historial CSV (Excel)</button></>}/>
+      <div className="adjuntos-actions" aria-label="Archivos operativos"><EvidenciasOperaciones entidad="compras" /><EvidenciasOperaciones entidad="entregas" /><EvidenciasOperaciones entidad="devoluciones" /></div>
 
       {puedeRevisar && datos && (
         <ContabilidadDashboard
@@ -536,6 +511,7 @@ export function DocumentosPage() {
 
             <input
               type="search"
+              aria-label="Buscar compras documentadas"
               value={buscar}
               onChange={(event) =>
                 setBuscar(
@@ -550,6 +526,7 @@ export function DocumentosPage() {
           </div>
 
           <select
+            aria-label="Filtrar estado documental"
             value={estado}
             onChange={(event) => {
               setEstado(
@@ -580,6 +557,7 @@ export function DocumentosPage() {
           </select>
 
           <select
+            aria-label="Filtrar área documental"
             value={area}
             onChange={(event) => {
               setArea(
@@ -601,29 +579,33 @@ export function DocumentosPage() {
             </option>
           </select>
 
-          <input
-            type="date"
-            value={fechaDesde}
-            title="Fecha desde"
-            onChange={(event) => {
-              setFechaDesde(
-                event.target.value,
-              );
-              setSeleccionada(null);
-            }}
-          />
+          <label className="documentos-date">
+            <span>Desde</span>
+            <input
+              type="date"
+              value={fechaDesde}
+              onChange={(event) => {
+                setFechaDesde(
+                  event.target.value,
+                );
+                setSeleccionada(null);
+              }}
+            />
+          </label>
 
-          <input
-            type="date"
-            value={fechaHasta}
-            title="Fecha hasta"
-            onChange={(event) => {
-              setFechaHasta(
-                event.target.value,
-              );
-              setSeleccionada(null);
-            }}
-          />
+          <label className="documentos-date">
+            <span>Hasta</span>
+            <input
+              type="date"
+              value={fechaHasta}
+              onChange={(event) => {
+                setFechaHasta(
+                  event.target.value,
+                );
+                setSeleccionada(null);
+              }}
+            />
+          </label>
 
           <button
             type="button"
@@ -640,21 +622,21 @@ export function DocumentosPage() {
           </div>
         )}
 
-        <div className="documentos-table-wrap">
-          <table className="documentos-table">
+        <div className="documentos-table-wrap" role="region" aria-label="Control documentario" tabIndex={0}>
+          <table className="documentos-table"><caption>Compras y estado de su expediente documental</caption>
             <thead>
               <tr>
-                <th>Movimiento</th>
-                <th>Fecha</th>
-                <th>Proveedor</th>
-                <th>Área / almacén</th>
-                <th>Comprobante</th>
-                <th>Estado</th>
-                <th>Antigüedad</th>
-                <th className="doc-number">
+                <th scope="col">Movimiento</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Área / almacén</th>
+                <th scope="col">Comprobante</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Antigüedad</th>
+                <th scope="col" className="doc-number">
                   Total
                 </th>
-                <th></th>
+                <th scope="col"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
 
@@ -682,7 +664,7 @@ export function DocumentosPage() {
                   </td>
                 </tr>
               ) : (
-                itemsFiltrados.map(
+                itemsFiltrados.slice((pagina-1)*25,pagina*25).map(
                   (item) => {
                     const activa =
                       seleccionada
@@ -837,8 +819,10 @@ export function DocumentosPage() {
         </div>
       </section>
 
+      <ErpPagination page={pagina} pages={paginas} total={itemsFiltrados.length} disabled={cargando||documentoBusy||revisando!==null} onChange={page=>setPaginacion({key:paginaKey,page})}/>
+      </fieldset>
       {seleccionada && (
-        <section className="documentos-selected">
+        <section ref={selectedRef} tabIndex={-1} aria-label="Expediente seleccionado" className="documentos-selected">
           <div className="documentos-selected-head">
             <div>
               <strong>
@@ -865,13 +849,15 @@ export function DocumentosPage() {
               onClick={() =>
                 setSeleccionada(null)
               }
-              title="Cerrar"
+              title="Cerrar" disabled={documentoBusy||revisando!==null}
             >
               <IconCerrar size={18} />
             </button>
           </div>
 
           <CompraDocumentosPanel
+            disabled={revisando!==null}
+            onBusy={setDocumentoBusy}
             compra={{
               movimiento_id:
                 seleccionada
@@ -909,8 +895,7 @@ export function DocumentosPage() {
           )}
 
           {puedeRevisar &&
-            seleccionada.estado_documental ===
-              "ADJUNTA" && (
+            ["ADJUNTA","VERIFICADA"].includes(seleccionada.estado_documental) && (
               <div className="documentos-review">
                 <div className="documentos-review-heading">
                   <div>
@@ -932,6 +917,7 @@ export function DocumentosPage() {
                   </span>
 
                   <textarea
+                    disabled={documentoBusy||revisando!==null}
                     value={observacionRevision}
                     onChange={(event) =>
                       setObservacionRevision(
@@ -947,7 +933,7 @@ export function DocumentosPage() {
                 </label>
 
                 {errorRevision && (
-                  <div className="documentos-review-error">
+                  <div ref={errorRef} tabIndex={-1} role="alert" className="documentos-review-error">
                     {errorRevision}
                   </div>
                 )}
@@ -963,7 +949,7 @@ export function DocumentosPage() {
                     type="button"
                     className="observe"
                     disabled={
-                      revisando !== null
+                      revisando !== null||documentoBusy
                     }
                     onClick={() =>
                       void revisarCompra(
@@ -980,7 +966,7 @@ export function DocumentosPage() {
                     type="button"
                     className="verify"
                     disabled={
-                      revisando !== null
+                      revisando !== null||documentoBusy||seleccionada.estado_documental!=='ADJUNTA'
                     }
                     onClick={() =>
                       void revisarCompra(
@@ -1020,7 +1006,7 @@ export function DocumentosPage() {
 
               <span>
                 {
-                  "La revisión documental de esta compra esta cerrada."
+                  "Documentación validada. Si detectas un problema, registra una observación con motivo."
                 }
               </span>
             </div>

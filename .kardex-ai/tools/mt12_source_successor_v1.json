@@ -1,0 +1,474 @@
+{
+ "id": "MT12_SOURCE_SUCCESSOR_V1",
+ "version": 1,
+ "predecessor": {
+  "id": "MT-12",
+  "state_sha256": "c7bdbe0b3f63f2a7d88d0576e9f34a074382ed6d9fb098d1d4e44820f3e35991",
+  "freeze": "MT-12/FREEZE.json",
+  "freeze_sha256": "24A9F4A3EE699B3F9F90AC68B4ACE3484FB57536CA5E901FF9582E66BE912D2C"
+ },
+ "scope": "MT-12 pinned sources only; every other pinned source must still equal its MT-12 hash. DB/worktree snapshot assertions stay with the historical MT validator (real certified database).",
+ "files": {
+  ".kardex-ai/tools/authorization_migration_driver.py": {
+   "mt_pin": "8da6e92c9ea1a421e2b33ad0a558daec67221f0b03fd3569caf8952ffce3a0ac",
+   "current_sha256": "f0030d34abb5b700f35ef1c72ddf0a9536485919f81a48a4e7f10fe6d2d87fdf",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/.kardex-ai/tools/authorization_migration_driver.py",
+   "diff_sha256": "760b99c3a43632ba43704ab1598a2aeeb555f44fea2baaeaab013631f5aa00bc",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/global-validation-recovery-v1/DRIVER_REGISTRATION.json",
+    "sha256": "664856df3160036fb6f24782e8d420c499be81ad34e6d2721e11b9e07c21ac58",
+    "phase": "global-validation-recovery-v1"
+   },
+   "via_successors": []
+  },
+  ".kardex-ai/tools/multi_tenant_isolation_driver.py": {
+   "mt_pin": "cdf393817b7ffc22e8a021b84ed9b6106393e205c9bf0fb3694e121dff5d48de",
+   "current_sha256": "68ea136b0c1badf31812809dbd1e6087c9f0c59098bed7b28d175a4cd6f46398",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/.kardex-ai/tools/multi_tenant_isolation_driver.py",
+   "diff_sha256": "dd8eaf3df91c702882a4a80701b20152b3d537f47d8002bae8c0a1a7590dc428",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/v121-final-closure/AFTER.json",
+    "sha256": "f2d6dd867558486b1940239b6e9bb721de9e70756bf9f4008583186023d792e6",
+    "phase": "v121-final-closure"
+   },
+   "via_successors": []
+  },
+  "backend/app/api/auth.py": {
+   "mt_pin": "efd6ebbeb474fde3b55c0831877b1eddfa2e6f35ba52c04c4356ecf5da7cd33a",
+   "current_sha256": "3ce1cb072eadd892611e296303852c24fb18d7e9f60ac2e90c28696852b8fe2e",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/api/auth.py",
+   "diff_sha256": "32e89a60a7d461f0ec3764e0b79ced8a9b4f5c2fd305ab4efe500a3dfaa6965c",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08a02-resume-gate-v1/sources-before.json",
+    "sha256": "5f995823ee8952e4908509484607f73d512ce1c94e61e983bf56fde90dde4941",
+    "phase": "m08a02-resume-gate-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/api/compras.py": {
+   "mt_pin": "f590ce31587807ff03240b38eb1b74a83a3d7319f406967824a9346157330e0f",
+   "current_sha256": "48a4cdfde8c7f270ffeaecc261aa39eb5787edd11683bdfa29a4646ed3c9d28c",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/api/compras.py",
+   "diff_sha256": "cafc8a41d74ad5ef30b4c7d5bda1e25a77cd85c226e555e268799dca9ed4cb57",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/maestros-proveedores-01/offers-activation-backup.json",
+    "sha256": "a5ac029e03a9ad3119f37e2ff4181ddc84d86549490a0c78a1d84d0825b36607",
+    "phase": "maestros-proveedores-01"
+   },
+   "via_successors": []
+  },
+  "backend/app/api/proyectos.py": {
+   "mt_pin": "ca70abc247b9a532cdd5887f3dae1df4aac10268c109be2fc998bb806d19f11c",
+   "current_sha256": "751a8874365187e44e1132dc513d48adaf3362308e3005c618818d83299b516e",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/api/proyectos.py",
+   "diff_sha256": "e1bac51cb54b25e4c9d9c5045f2c94668e2a63fd9002274f24d3bab3b7e30935",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/ubicaciones-gre-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "ab1205e0ff6464513bfb6451e9c8132e50a7c87aeb66fd9d9f6ec08e34c57fa1",
+    "phase": "ubicaciones-gre-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/api/stock.py": {
+   "mt_pin": "60f3da2e4a656ba768308cdcb533b28adcf4b750f486711273d50c45644858ab",
+   "current_sha256": "82ec84e59fe89ce18baca101bbf1bf2c4ce6da6ffd17bb00c212a03af4120f84",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/api/stock.py",
+   "diff_sha256": "8b6d4ff668253b7166c64339c83acd23a6090428f9510e291b2cf27b52dcafdd",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m05-qa-final-integration/CHANGED_SCOPE.json",
+    "sha256": "64a5daef2a2ca6e31b3258efe723d70df4039d62bbf41a73621e073b06674928",
+    "phase": "m05-qa-final-integration"
+   },
+   "via_successors": []
+  },
+  "backend/app/core/dependencies.py": {
+   "mt_pin": "1f10203dd31433f67dcb493885963f18aa6017accde86b54057a51cfeb73ab33",
+   "current_sha256": "f98065c381e1492792f07cbf644b87dee2da04b5e7c95a773543407af88ce8c8",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/core/dependencies.py",
+   "diff_sha256": "5190af8071d7b8b757278ecadfa0baa51de661c47852416efb0dfb36df83bc48",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/e2-c1-role-management-v1/CHECKPOINT.json",
+    "sha256": "35eec35505917c793c97ac0b73fdf0f530a8721be988486862a39f62dcf1ab49",
+    "phase": "e2-c1-role-management-v1"
+   },
+   "via_successors": [
+    "E2_C2A_SUCCESSOR_V1",
+    "V2_SLICE1_SUCCESSOR_V1"
+   ]
+  },
+  "backend/app/main.py": {
+   "mt_pin": "274342a327d288d6397f0b2e871f284e10c8f60380fa1dfc89aae842e1b36a42",
+   "current_sha256": "4f6f28dcb5f7c577eba6e4d5494cdf92bb7a369f5292acc31831748515acaea8",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/main.py",
+   "diff_sha256": "82c97da9febb88f658797d8609c500b099518b06cbd1a3dbc8547e9e0777b907",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/gre-fase4-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "b16abecbc107f51dd6fb6cd20f27151acc3a11360407821d72e82bf927a89f40",
+    "phase": "gre-fase4-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/models/__init__.py": {
+   "mt_pin": "f6c3398cb1751d8de252506d7753fffe7069f3581735ee8f86692611847f1a2a",
+   "current_sha256": "34571950e948f1575c0d57428563aa3cbb3020daf69dfd4268cb6e5c39408539",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/models/__init__.py",
+   "diff_sha256": "55e7c9f811704bf15cef856ce3137e6c2deaa4d88beece940451e5b8e7eb0a9a",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/gre-fase4-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "b16abecbc107f51dd6fb6cd20f27151acc3a11360407821d72e82bf927a89f40",
+    "phase": "gre-fase4-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/models/almacen.py": {
+   "mt_pin": "db936ca8c64d1661fb2a8bfc18c38fc6f011719843bf9a7e9e45be47c952915a",
+   "current_sha256": "979579d1d9057a3acf289161962e41b55a45bc477ea7274f21cb8c20bdad5667",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/models/almacen.py",
+   "diff_sha256": "68d25b801c77eb6a43b27de12746f0eb04769c0ef5a33268bbaba512d2785d80",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/ubicaciones-gre-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "ab1205e0ff6464513bfb6451e9c8132e50a7c87aeb66fd9d9f6ec08e34c57fa1",
+    "phase": "ubicaciones-gre-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/models/proveedor.py": {
+   "mt_pin": "9828fdf88d56e3b6e51c5c1053167c6d399fee5e02533652bc435c574b13daf4",
+   "current_sha256": "dbdd8adb37dc71482995d3eb1dc802d2c7e77781299c5bd74222dc87d41172a2",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/models/proveedor.py",
+   "diff_sha256": "a586a0cf1298e72b4ea0053b86441e1caaf3a4452baf612a0c385efdf95d350d",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/maestros-proveedores-01/offers-activation-backup.json",
+    "sha256": "a5ac029e03a9ad3119f37e2ff4181ddc84d86549490a0c78a1d84d0825b36607",
+    "phase": "maestros-proveedores-01"
+   },
+   "via_successors": []
+  },
+  "backend/app/models/proyecto.py": {
+   "mt_pin": "78fb7257c7b2e0e523272c981ceebdd8dffdb86675bedc681e3c9a0c9da82304",
+   "current_sha256": "045721b96b34067900e7eb5ee1ead047a1c9c3a67b3e7aa41991a2e95bec261d",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/models/proyecto.py",
+   "diff_sha256": "c8ca363a79f8bde684fafeaebf69cf7ce9d74fcc9ca7b8b4eec5d705b6fc7e23",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/ubicaciones-gre-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "ab1205e0ff6464513bfb6451e9c8132e50a7c87aeb66fd9d9f6ec08e34c57fa1",
+    "phase": "ubicaciones-gre-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/models/usuario.py": {
+   "mt_pin": "bb31d24639f7b0e3db838d8135f8a2262d3ae36dfc620965b2b02b4ec3fb0ee1",
+   "current_sha256": "0500065bc6c194811e6d4d0cee105a1a07851953f9fb5ec667d7be07b8730347",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/models/usuario.py",
+   "diff_sha256": "e5a31d15e377bc8c129c8c586e8dc940981537a3712e38124fa871fb3cd25da0",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/multitenant-e1-v1/CHECKPOINT.json",
+    "sha256": "e451cada7003f395573a7695a4619ecce1d3aab92816c7fe2b1fcf105439967d",
+    "phase": "multitenant-e1-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/schemas/auth.py": {
+   "mt_pin": "8eadc7099bd5f056eb510c069c6a0dcd20ca84a398f19eaf9a01a34daf7465d4",
+   "current_sha256": "4370dcc349305f87c6cd41b05262ed1d4d07701f482dc83134f7b8e839d0b8da",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/schemas/auth.py",
+   "diff_sha256": "37654ea796ed8018f3a6b0d00f533847d27584b80545302b652ef5c2d1f4bd2c",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08a02-resume-gate-v1/sources-before.json",
+    "sha256": "5f995823ee8952e4908509484607f73d512ce1c94e61e983bf56fde90dde4941",
+    "phase": "m08a02-resume-gate-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/schemas/compra.py": {
+   "mt_pin": "000700c8a0facd8395650fde0265d7a524242679ec2e6e98da3a288a68b69c44",
+   "current_sha256": "b488ffdd0a7ed425ffbd3e6418bd0a9de106ef894f7b3ed1ef5b70215f844cfd",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/schemas/compra.py",
+   "diff_sha256": "39c735cc3663d0ce99746559f6ee2f8b5efd9439c2b65213b85935f4833c88a6",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/maestros-proveedores-01/offers-activation-backup.json",
+    "sha256": "a5ac029e03a9ad3119f37e2ff4181ddc84d86549490a0c78a1d84d0825b36607",
+    "phase": "maestros-proveedores-01"
+   },
+   "via_successors": []
+  },
+  "backend/app/schemas/proyecto.py": {
+   "mt_pin": "35781cb64f80878eca483745c62670a53a39b06f87b37481bf2c31238df9fa82",
+   "current_sha256": "094bbd3b9a063fd874b03acbd57cc83be754f0dae9ec76609c50b704e25cc656",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/schemas/proyecto.py",
+   "diff_sha256": "9a6dda971ac3e284cc66d37f38814d6cb490f00323d833e5c7d3408c5b9113a0",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/ubicaciones-gre-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "ab1205e0ff6464513bfb6451e9c8132e50a7c87aeb66fd9d9f6ec08e34c57fa1",
+    "phase": "ubicaciones-gre-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/schemas/stock.py": {
+   "mt_pin": "f9f2014ae07256f03dbd3b428c2392591cf652fadc6a8f65bb5e6ce5e7b030c6",
+   "current_sha256": "209457809fa68da5fd1b79e9c7d450c69f10ad1f42123ab38e8a1a3bd6e3dda6",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/schemas/stock.py",
+   "diff_sha256": "d7ecfff924bf3f7ca50d3dbb80fb4752238ad960f1f303be76558e7e4178b855",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m05-qa-final-integration/CHANGED_SCOPE.json",
+    "sha256": "64a5daef2a2ca6e31b3258efe723d70df4039d62bbf41a73621e073b06674928",
+    "phase": "m05-qa-final-integration"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/anulacion_movimiento.py": {
+   "mt_pin": "0dd1209210f3744be363976270664cb27c256d333d9b40e5e6c671ac29bc28b0",
+   "current_sha256": "68f5daecd80460f562d222897d40d53014c36d39cfb8e107a16525ff394e41e2",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/anulacion_movimiento.py",
+   "diff_sha256": "6a6fe5d707255ed8d9fbcef3963ef23e18e175d24cc03042f0b31cb7c0942e3f",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/productos-apertura-onboarding-m05/TESTED_SOURCES.json",
+    "sha256": "fd96e0261d85c97081e36dce843bc23ca437afde1f9696cb8bffdba1bd82b857",
+    "phase": "productos-apertura-onboarding-m05"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/auth.py": {
+   "mt_pin": "fe685e15736011cd191cb9b97f2133c3441d4261c53108c98648f51a89a6ecd4",
+   "current_sha256": "427cf706ee0982942742ee9a0eb2c330d2946a0fed0b6a3c11af40b5ed46bbf2",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/auth.py",
+   "diff_sha256": "0b1b6ca874b914cd1b7e5995d59c9cfd59acf972a3404596d2b1a9f66850474b",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08a02-resume-gate-v1/sources-before.json",
+    "sha256": "5f995823ee8952e4908509484607f73d512ce1c94e61e983bf56fde90dde4941",
+    "phase": "m08a02-resume-gate-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/catalogos_compra.py": {
+   "mt_pin": "70b7f66d6abd5348b33def051205652e4849e233344c0ca97fb4079bf93234a0",
+   "current_sha256": "93f7eb8d177dcdf9171fa744717a8d4c3d778263d5b828eb1d2a111b3b864d6c",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/catalogos_compra.py",
+   "diff_sha256": "8710d85819855651d61fa9926d34a8e7abdcf7d122aa6a59bd22a3cfeb90d2e1",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/maestros-proveedores-01/offers-activation-backup.json",
+    "sha256": "a5ac029e03a9ad3119f37e2ff4181ddc84d86549490a0c78a1d84d0825b36607",
+    "phase": "maestros-proveedores-01"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/compra.py": {
+   "mt_pin": "a2afaa057d85dbe9c8a76197b37a2ccafd21b71e5b0ff96f472d3a60e5eb7267",
+   "current_sha256": "cee0567a5008695454986486529360c32f93a0e9cd6bfc7202e97a4b2008a24d",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/services/compra.py",
+   "diff_sha256": "f7659416e4800c52036f8b7288e03a30335e4b20a74fd77301cd410a233074bf",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08-design-foundation-v1/preservation-before.json",
+    "sha256": "2f301fb685dae30ac1eed9f2c709c6f69ecfb6df9c7ee5d54bd5f0790da4076e",
+    "phase": "m08-design-foundation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/devolucion.py": {
+   "mt_pin": "30e8c4a3f2f1dc23a3b20227cf07427cb681902bb73c6e3bcf95b51bc6600f1f",
+   "current_sha256": "b5cfeb15daf23b4b4e6d6c422498d2f137c74f0427de975028839ddf86ff299a",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/services/devolucion.py",
+   "diff_sha256": "961610f98cae67b947ef3d64adc68c21c387f079d34d7bed78e92eef60f44d8b",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08-design-foundation-v1/preservation-before.json",
+    "sha256": "2f301fb685dae30ac1eed9f2c709c6f69ecfb6df9c7ee5d54bd5f0790da4076e",
+    "phase": "m08-design-foundation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/entrega.py": {
+   "mt_pin": "92bb283f076f617b06335f0b3ad0f8e8f0f700691e1f7dc71485871214edc607",
+   "current_sha256": "8ce78df5f9b684eb5ee926bd8ae1d3f897745f868dc49ec925a5c6a55292504d",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/services/entrega.py",
+   "diff_sha256": "6a201bd9a867dee78e31ea46304057edb17dee51bc90c3a8c73a5e715c10c3fe",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08-design-foundation-v1/preservation-before.json",
+    "sha256": "2f301fb685dae30ac1eed9f2c709c6f69ecfb6df9c7ee5d54bd5f0790da4076e",
+    "phase": "m08-design-foundation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/permission.py": {
+   "mt_pin": "108958af0f682c20dc994c055c0e62364ed1c5825835b6b39bea5b61bf62faee",
+   "current_sha256": "2824e75c11540b4877b0baaa3a5cd9ec150caeb7a27fd8b3ff9e13da4e50b770",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/permission.py",
+   "diff_sha256": "c055204fb625d361936369da9b80a5398c85c3e24ddc1b381b0567da2f4aec8e",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/e2-c2a-role-permissions-v1/CHECKPOINT.json",
+    "sha256": "98c0b191e43f8538009413062a0cf4ab1604ab00631e9f5c1ac71bd8d109f904",
+    "phase": "e2-c2a-role-permissions-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/personal_matriz_epp.py": {
+   "mt_pin": "20f18d07317854ab01c5add0759cb32e72ad2f9d7f6800e5f1a8220f1ebb3dec",
+   "current_sha256": "c03c45ff88f6d6590227243ee737eee16fc34be2610c07eff106cc5cde49c12e",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-10/source/backend/app/services/personal_matriz_epp.py",
+   "diff_sha256": "72c77c10628cb4dad107c97c6d88c3f625b402000a8c2d01cdbeeef55ade3a68",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08-design-foundation-v1/preservation-before.json",
+    "sha256": "2f301fb685dae30ac1eed9f2c709c6f69ecfb6df9c7ee5d54bd5f0790da4076e",
+    "phase": "m08-design-foundation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/proyecto.py": {
+   "mt_pin": "7d15161645707564a8f8b8a76f68d46bca3abe0705226cf2d4ec5ecd48d1f7cb",
+   "current_sha256": "0cca67447f80c7be70745e7df6437b2b7032c777ed3fc0b43ee5cf330d791f45",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/proyecto.py",
+   "diff_sha256": "34cb511c0cd3c64282ee20b3e33b71a8ef1fc0e3377f01fa763c2775854f8afa",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/ubicaciones-gre-v1/promotion/PROMOTED_FILES.json",
+    "sha256": "ab1205e0ff6464513bfb6451e9c8132e50a7c87aeb66fd9d9f6ec08e34c57fa1",
+    "phase": "ubicaciones-gre-v1"
+   },
+   "via_successors": []
+  },
+  "backend/app/services/proyecto_scope.py": {
+   "mt_pin": "f373214ce07b235231a334caa2c9f8f2a11f1c60e76173735009382239af8757",
+   "current_sha256": "9402f52fe8d8570c54520bd41f26d2c878b49dbece47d330b78bc8eedf51a884",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/app/services/proyecto_scope.py",
+   "diff_sha256": "31e9c7fdb7beebc4ac848880d3a06af8a59e23c86dea489f79fa938efe87f2a5",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/m08-design-foundation-v1/preservation-before.json",
+    "sha256": "2f301fb685dae30ac1eed9f2c709c6f69ecfb6df9c7ee5d54bd5f0790da4076e",
+    "phase": "m08-design-foundation-v1"
+   },
+   "via_successors": [
+    "E2_C2A_SUCCESSOR_V1",
+    "V2_SLICE1_SUCCESSOR_V1"
+   ]
+  },
+  "backend/migrations/versions/679d725bd77b_agregar_roles_hse_contabilidad_y_.py": {
+   "mt_pin": "ea2259fc4b0b69d555e0f2c402b80a2e460aea41b9239fc7bcafdfbf633492cc",
+   "current_sha256": "413ec9afa74009a5fbd46003cf472181be2cf0c6393b8a40e57a0519b98b21c1",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/679d725bd77b_agregar_roles_hse_contabilidad_y_.py",
+   "diff_sha256": "9d5ad651b7e7111911a0b3dee4848540435bd68b226065c4486cb6e6f59e87fc",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/b96d4f72c1aa_crear_requerimientos_cotizaciones_tracker.py": {
+   "mt_pin": "b3707e1830684a9398daa0d97e8f70e213de55189f749ca164040a1d4dc469d3",
+   "current_sha256": "ceb973af85d6b8dd04d558ba46d454f7e66d2b668ea9298fa1450efc0360987a",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/b96d4f72c1aa_crear_requerimientos_cotizaciones_tracker.py",
+   "diff_sha256": "b63bb100b7520a64b0ad4512b36ea2190e91d5fbb70238005cc46193c808b6d9",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/c2d7a9e41180_get_read_permission_catalog.py": {
+   "mt_pin": "8918806a2fe91a82748d8e1cfe19d907768470202391e28dccc7036d3bd433c1",
+   "current_sha256": "7a2298733c2bce84a0a7ae9c17aa212c28cb2ff288c946edc927363180b9bb6a",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/c2d7a9e41180_get_read_permission_catalog.py",
+   "diff_sha256": "96aef0ee81a48fda150f87ca6ad222ea2fc1c4cf0870ff933a06197be8066cbb",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/d82a4c61f730_agregar_almacen_hse_gen.py": {
+   "mt_pin": "99bfaeffb43aea0fa0b46e1816afa422a219cfffde0a76ca396dcb487d783290",
+   "current_sha256": "046efd6be300faa148edd39fe55811dd46e5f9b5d382694534f873cc4e0fdb43",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/d82a4c61f730_agregar_almacen_hse_gen.py",
+   "diff_sha256": "31223e9c7a9094e2cd86b1b0b8ca730c11bcc7dfb1c7815d7783cccc6ee13086",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/e8b2c6a105d9_hse_create_permission_catalog_extension.py": {
+   "mt_pin": "a015dd85c17fafe9f27925108536bed5ebf89387704a2d208e7b705dc0c72806",
+   "current_sha256": "4665e4a225f1043c860f3362fe4faa9a93f9e7f7f66065f9ffa0617e807f1048",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/e8b2c6a105d9_hse_create_permission_catalog_extension.py",
+   "diff_sha256": "635cc66b5806c9ac31a676949780551864f50056b30b0dbfd61047abe89197bf",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/f6a0d3b427c5_project_read_assignment_permissions.py": {
+   "mt_pin": "78e34251dda67b05655cdd127d62f0bda42763362b825c8a429933affe992f76",
+   "current_sha256": "5570a7687813b5f59371fe8d6062a3fbd1f8ea9bfd1767a4d9685152563a1efe",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/f6a0d3b427c5_project_read_assignment_permissions.py",
+   "diff_sha256": "0ec0013037891c8eb2cd4c8c6b31eccdca4126da3de8a39bc1e9d91bf1a2b8a8",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/migrations/versions/f9c3d7b216e0_non_get_tail_permission_catalog.py": {
+   "mt_pin": "0fd9bc66d95a5edbf89dd368c42163fdaac820e93aac7ea76c8d34f897cced4c",
+   "current_sha256": "99f9b3d2c25237dba951d21fc557b00a2a94aa7f8e0d421bb966b71fdc4ea336",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/migrations/versions/f9c3d7b216e0_non_get_tail_permission_catalog.py",
+   "diff_sha256": "96aef0ee81a48fda150f87ca6ad222ea2fc1c4cf0870ff933a06197be8066cbb",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/clean-db-implementation-v1/APPLIED_PROPOSAL.json",
+    "sha256": "ef2aed66e56c3068c79b5964b42c1de3496b78a9f11f7a0e48fd29668e6282f6",
+    "phase": "clean-db-implementation-v1"
+   },
+   "via_successors": []
+  },
+  "backend/tests/test_permission_route_batch_v121.py": {
+   "mt_pin": "c23d554948d640aef9555bc36a5ac16f7ced593a99b168527a479811ccf578c2",
+   "current_sha256": "51a713c46c986e1d966466dca876e927c6e1b89daca5b0d73d11204aac71c930",
+   "frozen_copy": ".kardex-ai/diagnostics/multi-tenant-isolation/MT-11/source/backend/tests/test_permission_route_batch_v121.py",
+   "diff_sha256": "d259e7e0a8e5f94c0946c03239511bf15aea3aaf476fef3d8ff8197c5559b7d1",
+   "eol_only": false,
+   "attribution": {
+    "path": ".kardex-ai/diagnostics/v121-final-closure/AFTER.json",
+    "sha256": "f2d6dd867558486b1940239b6e9bb721de9e70756bf9f4008583186023d792e6",
+    "phase": "v121-final-closure"
+   },
+   "via_successors": []
+  }
+ }
+}

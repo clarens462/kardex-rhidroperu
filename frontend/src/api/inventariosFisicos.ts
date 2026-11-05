@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { compartirLectura } from "./lecturasSesion";
 
 import type {
   InventarioCerrarCrear,
@@ -130,3 +131,6 @@ export async function cerrarInventarioFisico(
 
   return response.data;
 }
+
+export type CapacidadesInventario = Record<string, boolean>;
+export const capacidadesInventario = (): Promise<CapacidadesInventario> => compartirLectura("/api/inventarios-fisicos/capacidades", async () => (await api.get<CapacidadesInventario>("/api/inventarios-fisicos/capacidades")).data);

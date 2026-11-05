@@ -7,6 +7,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -67,10 +68,7 @@ def crear_entrega_epp(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("entregas.crear")
     ),
 ):
     try:
@@ -122,9 +120,8 @@ def obtener_historial_epp(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "trabajadores.historial.ver",
         )
     ),
 ):
@@ -152,9 +149,8 @@ def obtener_dotacion_epp(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "trabajadores.dotacion.ver",
         )
     ),
 ):

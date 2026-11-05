@@ -1,0 +1,13 @@
+.auditoria-page{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2xl)}
+.auditoria-page .erp-page-header>div:nth-child(2),.auditoria-page .erp-form-actions{display:flex;flex-wrap:wrap;gap:var(--space-md)}
+.auditoria-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.auditoria-filtros .erp-form-actions{grid-column:1/-1}
+.auditoria-resultados{min-width:0}
+.auditoria-page td{vertical-align:top;overflow-wrap:anywhere}
+.auditoria-page td small{display:block;color:var(--rh-text-muted);margin-top:var(--space-sm)}
+.auditoria-page .erp-table{min-width:1000px}
+.auditoria-page details{min-width:230px;max-width:500px}
+.auditoria-page summary{color:var(--rh-navy);cursor:pointer;min-height:44px}
+.auditoria-page pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--space-lg);background:var(--rh-surface-alt);border-radius:var(--radius-sm);font:inherit}
+@media(max-width:1000px){.auditoria-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.auditoria-filtros{grid-template-columns:minmax(0,1fr)}}

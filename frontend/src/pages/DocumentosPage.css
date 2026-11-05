@@ -82,7 +82,7 @@
 }
 
 .documentos-summary span {
-  color: #7a867e;
+  color: var(--rh-text-muted);
   font-size: var(--font-sm);
 }
 
@@ -100,7 +100,7 @@
 
 .documentos-filters {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 9px;
   padding: 15px;
   border-bottom: 1px solid #e7ece8;
@@ -113,9 +113,14 @@
   min-width: 220px;
   height: 40px;
   padding-left: 10px;
-  border: 1px solid #d7dfd9;
+  border: 1px solid var(--rh-border-strong);
   border-radius: 9px;
-  color: #758078;
+  color: var(--rh-text-muted);
+}
+
+.documentos-search:focus-within {
+  outline: 3px solid var(--rh-focus-ring);
+  outline-offset: 2px;
 }
 
 .documentos-search input {
@@ -128,11 +133,19 @@
   background: transparent;
 }
 
+.documentos-date {
+  display: grid;
+  gap: 4px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--rh-text-soft);
+}
+
 .documentos-filters select,
-.documentos-filters > input {
+.documentos-date input {
   height: 40px;
   padding: 0 9px;
-  border: 1px solid #d7dfd9;
+  border: 1px solid var(--rh-border-strong);
   border-radius: 9px;
   background: #fff;
 }
@@ -196,7 +209,7 @@
 
 .documentos-table td small {
   margin-top: 2px;
-  color: #7c867f;
+  color: var(--rh-text-muted);
   font-size: var(--font-sm);
 }
 
@@ -259,7 +272,7 @@
 
 .documentos-empty {
   height: 140px;
-  color: #7a857e !important;
+  color: var(--rh-text-muted) !important;
   text-align: center;
 }
 
@@ -290,7 +303,7 @@
 }
 
 .documentos-selected-head span {
-  color: #758078;
+  color: var(--rh-text-muted);
   font-size: var(--font-sm);
 }
 
@@ -367,7 +380,7 @@
 }
 
 .documentos-review-heading span {
-  color: #748078;
+  color: var(--rh-text-muted);
   font-size: var(--font-sm);
 }
 
@@ -388,9 +401,8 @@
   min-height: 82px;
   box-sizing: border-box;
   padding: 10px;
-  border: 1px solid #d5ded8;
+  border: 1px solid var(--rh-border-strong);
   border-radius: 8px;
-  outline: 0;
   resize: vertical;
   font: inherit;
   font-size: 12px;
@@ -501,3 +513,28 @@
   background: #f2faf4;
   color: #2f683f;
 }
+
+/* Existing documentary workflow, aligned with the master system. */
+.documentos-page,.documentos-context-controls{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2xl)}
+.documentos-context-controls{border:0;padding:0;margin:0}
+.documentos-context-controls>legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.documentos-page .erp-page-header>div:nth-child(2){display:flex;flex-wrap:wrap;gap:var(--space-md)}
+.documentos-panel,.documentos-selected{min-width:0;border:1px solid var(--rh-border);border-radius:var(--radius-lg);background:var(--rh-surface);box-shadow:var(--shadow-sm)}
+.documentos-table-wrap{max-width:100%;overflow-x:auto}
+.documentos-table{background:var(--rh-surface);font-size:var(--font-md);font-variant-numeric:tabular-nums}
+.documentos-table caption{padding:var(--space-xl);text-align:left;color:var(--rh-text-soft)}
+.documentos-table th{background:var(--rh-surface-alt);color:var(--rh-text-soft);border-color:var(--rh-border)}
+.documentos-table td{font-size:var(--font-md);color:var(--rh-text);border-color:var(--rh-border)}
+.documentos-table td small{color:var(--rh-text-muted)}
+.documentos-table tr.selected{background:var(--rh-navy-soft)}
+.documentos-action,.documentos-clear,.documentos-selected-head button,.documentos-review-actions button{min-height:44px;border-radius:var(--radius-sm);border-color:var(--rh-border-strong);color:var(--rh-navy);background:var(--rh-surface)}
+.documentos-review-actions .verify{background:var(--rh-navy);color:var(--rh-surface)}
+.documentos-filters select,.documentos-filters input{min-width:0;min-height:44px;border-color:var(--rh-border-strong);color:var(--rh-text)}
+.documentos-selected-head strong,.documentos-review-heading strong{color:var(--rh-text)}
+.documentos-review-state.observed,.documentos-review-error{background:var(--rh-danger-soft);color:var(--rh-danger)}
+.documentos-review-state.verified,.documentos-review-success{background:var(--rh-success-soft);color:var(--rh-success)}
+.documentos-review{border:1px solid var(--rh-border);background:var(--rh-surface-alt)}
+.documentos-review label{color:var(--rh-text)}
+.documentos-review textarea{width:100%;border:1px solid var(--rh-border-strong);color:var(--rh-text);background:var(--rh-surface)}
+@media(max-width:900px){.documentos-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.documentos-search{grid-column:1/-1}.documentos-selected-head{flex-wrap:wrap}}
+@media(max-width:600px){.documentos-filters{grid-template-columns:minmax(0,1fr)}}

@@ -1,10 +1,13 @@
 import type {
   OperacionPendienteInventarioRespuesta,
 } from "./inventarioFisico";
+import type { CategoriaProveedor } from './proveedorOferta';
 
 export interface CompraProveedor {
   id: number;
   razon_social: string;
+  categorias_oferta?: CategoriaProveedor[];
+  detalle_oferta?: string | null;
 }
 
 export interface CompraProducto {
@@ -32,6 +35,8 @@ export interface CompraDetalleCrear {
 export interface CompraProveedorCrear {
   razon_social: string;
   ruc?: string | null;
+  categorias_oferta?: CategoriaProveedor[];
+  detalle_oferta?: string | null;
 }
 
 export interface CompraProductoCrear {
@@ -120,7 +125,19 @@ export interface CompraHistorialItem {
 }
 
 
+export interface CompraHistorialFiltros {
+  buscar?: string; fecha_desde?: string; fecha_hasta?: string; proveedor_id?: string; estado?: string;
+}
+export interface CompraHistorialDetalle {
+  id: number; fecha: string; proveedor: string | null; tipo_documento: string | null;
+  numero_documento: string | null; estado: string; almacen_codigo: string; almacen: string;
+  observacion: string | null; costo_total: string | number;
+  detalles: { id: number; codigo: string; descripcion: string; unidad: string;
+    cantidad: string | number; costo_unitario: string | number | null; subtotal: string | number | null }[];
+}
 export interface CompraHistorialListado {
+  estados_disponibles?: string[];
+  proveedores_disponibles?: CompraProveedor[];
   total: number;
 
   pagina: number;

@@ -9,6 +9,6 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 import "./styles/typography.css";
-import "./styles/rhidroperu-theme.css";
 import "./styles/erp-ui.css";
 import "./styles/stock-priority.css";
+import "./styles/rhidroperu-theme.css";

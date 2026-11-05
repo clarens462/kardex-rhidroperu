@@ -1,0 +1,209 @@
+{
+  "version": "POST_V121_M03",
+  "historical_functions": {
+    "test_batch_v121_owns_global_guard_accounting": "054700251d717fc7a6a66b0bc67ba6e2684aef02536fcf6b49f205019f543804",
+    "test_exact_v1_v2_v3_v4_v5_v6_v7_v8_v9_v10_v11_v12_v13_v14_v15_v16_v17_v18_v19_v20_v21_v22_v23_v24_v25_v26_v27_v28_v29_v30_v31_v32_v33_v34_v35_v36_v37_v38_v39_v40_v41_v42_v43_v44_v45_v46_v47_v48_v49_v50_v51_v52_v53_v54_v55_v56_v57_v58_v59_v60_v61_v62_v63_v64_v65_v66_v67_v68_v69_v70_v71_v72_v73_v74_v75_v76_v77_v78_v79_v80_v81_v82_v83_v84_v85_v86_v87_v88_v89_v90_v91_v92_v93_v94_v95_v96_v97_v98_v99_v100_v101_v102_v103_v104_v105_v106_v107_v108_v109_v110_v111_v112_v113_v114_v115_v116_v117_v118_v119_v120_v121_permission_route_inventory": "c5cc32d8e04cd76fccead0cd5ae889079a45f9271e09a9b532bdf910cbfe1028"
+  },
+  "extensions": [
+    {
+      "entry": [
+        "app/api/empresas_gestionadas.py",
+        "listar_empresas",
+        "proyectos.ver"
+      ],
+      "line": 17,
+      "permission_line": 18,
+      "method": "GET",
+      "route": "/api/empresas-gestionadas",
+      "decision": "JUSTIFICADA",
+      "evidence": "M03",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/empresas_gestionadas.py",
+        "capacidades_empresas",
+        "proyectos.ver"
+      ],
+      "line": 26,
+      "permission_line": 27,
+      "method": "GET",
+      "route": "/api/empresas-gestionadas/capacidades",
+      "decision": "JUSTIFICADA",
+      "evidence": "M03",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/empresas_gestionadas.py",
+        "crear_empresa",
+        "empresas.crear"
+      ],
+      "line": 44,
+      "permission_line": 45,
+      "method": "POST",
+      "route": "/api/empresas-gestionadas",
+      "decision": "JUSTIFICADA",
+      "evidence": "M03",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/empresas_gestionadas.py",
+        "editar_empresa",
+        "empresas.editar"
+      ],
+      "line": 50,
+      "permission_line": 51,
+      "method": "PATCH",
+      "route": "/api/empresas-gestionadas/{empresa_id}",
+      "decision": "JUSTIFICADA",
+      "evidence": "M03",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/empresas_gestionadas.py",
+        "estado_empresa",
+        "empresas.estado.editar"
+      ],
+      "line": 56,
+      "permission_line": 57,
+      "method": "PATCH",
+      "route": "/api/empresas-gestionadas/{empresa_id}/estado",
+      "decision": "JUSTIFICADA",
+      "evidence": "M03",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/proyectos.py",
+        "consultar_capacidades_proyectos",
+        "proyectos.ver"
+      ],
+      "line": 89,
+      "permission_line": 91,
+      "method": "GET",
+      "route": "/api/proyectos/capacidades",
+      "decision": "JUSTIFICADA",
+      "evidence": "M01",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    },
+    {
+      "entry": [
+        "app/api/compras.py",
+        "consultar_detalle_historial_compra",
+        "historial.ver"
+      ],
+      "line": 268,
+      "permission_line": 270,
+      "method": "GET",
+      "route": "/api/compras/historial/{compra_id}",
+      "decision": "JUSTIFICADA",
+      "evidence": "WEB-COMPRAS-02",
+      "roles": "internal canonical roles plus effective grant; PROVEEDOR denied"
+    }
+  ],
+  "reviewed_nodes": [
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "listar_empresas",
+      "sha256": "c43719e1258980eb104d3c92d83590b83639e51a1c1decd46f179438f49eef46"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "capacidades_empresas",
+      "sha256": "fbd939445c3c497b5015f69dc1f4d309eb90d84819c1e0b902822d1e20812971"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "crear_empresa",
+      "sha256": "17dc005d7489a2384bcc6b529b9cddd40bb4df7954698811ab3361b22a5c362f"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "editar_empresa",
+      "sha256": "a0b99e24b5a281bc728ab8fc1c0183a178f199bd773877ea32db6ad61220c2c1"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "estado_empresa",
+      "sha256": "9b0d33e407ae593ee7e5ee604c9efad75ae1484191e205f4d1127367687207a9"
+    },
+    {
+      "file": "backend/app/api/proyectos.py",
+      "name": "consultar_capacidades_proyectos",
+      "sha256": "2f0b9e8875eba7504d2d4190a96fed4372a2dd8ba30e422fa843c36309648141"
+    },
+    {
+      "file": "backend/app/api/compras.py",
+      "name": "consultar_detalle_historial_compra",
+      "sha256": "a22b15602db75f621b820c1cf4931526a8feac43fe03238969ea28baa020be85"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "LECTORES",
+      "sha256": "4dd1fa4e92e574fbec6842f2cb13669841bb0562f5d73ed4701c80481e3f77fc"
+    },
+    {
+      "file": "backend/app/api/empresas_gestionadas.py",
+      "name": "guardar",
+      "sha256": "6474bb41c2839366fba345f737cf92f98e65afffcac392ebb94a95e4820bc9e5"
+    },
+    {
+      "file": "backend/app/services/empresa_gestionada.py",
+      "name": "guardar_empresa",
+      "sha256": "30d5f8bb8caea4a34c015b7411021ba62691fffc0b2742fb3689c45ecf86b943"
+    },
+    {
+      "file": "backend/app/core/dependencies.py",
+      "name": "obtener_usuario_actual",
+      "sha256": "ab2accc68ae42e024c46c7802344e0c2b7360416f897b0b1f806c1e80e3770aa"
+    },
+    {
+      "file": "backend/app/core/dependencies.py",
+      "name": "requerir_roles",
+      "sha256": "4c9b690ed07fbd0bc287a791e2432ce4baf7d00a2b6b521cc3e24e13651fb4fe"
+    },
+    {
+      "file": "backend/app/core/dependencies.py",
+      "name": "requerir_permiso",
+      "sha256": "de6896c5794b920d2517b9084c930561742694d7b191262d77ad61acbd079de1"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "EMPRESARIAL_ROOTS",
+      "sha256": "fc436816e1b0edde06bf551746a0b131ac914fd67b7b8ab70d1570e3945e6933"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "proyectos_visibles",
+      "sha256": "5f236b396c5672fdb2dd0a9bb3dcbbccb32c8383b16de6c5db96a76ddf8a9240"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "_fronteras",
+      "sha256": "b79b6122e54db1759245a930b5c55024e2a82c9bdc543d70c7cbdca6c2468c9a"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "configurar_scope_proyectos",
+      "sha256": "c9c2ba34d76d51059c4fd5f9c06f8e910e37e38a4ffbd58610f59c0624f568ee"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "MT02_WAREHOUSE_ENDPOINTS",
+      "sha256": "4afdbc9208ec9cc4c27c700f13b1716e5f491389c285db752da48f3b3a3fd155"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "contexto_operativo_verificado",
+      "sha256": "8198accd8c6f14f973c86ebbe516b594cf675dfb12e0863a06645c289ebc67ba"
+    },
+    {
+      "file": "backend/app/services/proyecto_scope.py",
+      "name": "endpoint_empresarial_habilitado",
+      "sha256": "ea50da1f00f70cf4bde9aa8d0a65d488f300086fa46c9afaa7b3b8f1fa69e9af"
+    }
+  ]
+}

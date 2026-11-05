@@ -1,124 +1,36 @@
-
-.historial-compras-card {
-  overflow: hidden;
-  border: 1px solid #dce4ed;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(20 42 70 / 4%);
-}
-
-
-.historial-compras-header {
-  padding: 16px 18px;
-  border-bottom: 1px solid #e7ece8;
-}
-
-
-.historial-compras-header h2 {
-  margin: 0;
-  color: #233328;
-  font-size: 16px;
-}
-
-
-.historial-compras-header p {
-  margin: 4px 0 0;
-  color: #778178;
-  font-size: 12px;
-}
-
-
-.historial-compras-table-scroll {
-  overflow-x: auto;
-}
-
-
-.historial-compras-table {
-  width: 100%;
-  min-width: 950px;
-  border-collapse: collapse;
-  color: #334e68;
-  font-size: 0.82rem;
-}
-
-
-.historial-compras-table thead {
-  background: #f6f8fb;
-}
-
-
-.historial-compras-table th {
-  padding: 11px 12px;
-  border-bottom: 1px solid #dce4ed;
-  color: #50647a;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-
-.historial-compras-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid #edf1f5;
-  vertical-align: middle;
-}
-
-
-.historial-compras-table tbody tr:hover {
-  background: #fafcff;
-}
-
-
-.historial-compras-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-
-.historial-compras-table .numeric {
-  text-align: right;
-}
-
-
-.historial-compras-table .money {
-  color: #173b63;
-  font-weight: 700;
-  white-space: nowrap;
-  text-align: right;
-}
-
-
-.historial-compras-status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 25px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 0.69rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-
-.historial-compras-status.confirmado {
-  background: #e9f6ef;
-  color: #28734d;
-}
-
-
-.historial-compras-status.anulado {
-  background: #fff0ef;
-  color: #9d403c;
-}
-
-
-.historial-compras-empty {
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #718096;
-}
+.compras-history { min-width:0; width:100%; }
+.compras-history .erp-card-header { padding:16px 18px; }
+.history-toolbar { display:flex; align-items:end; flex-wrap:wrap; gap:12px; padding:16px 18px; border-top:1px solid var(--rh-border); }
+.history-search { flex:1; min-width:220px; font-weight:600; }
+.history-search > span { display:block; margin-bottom:6px; }
+.history-search > div { display:flex; align-items:center; gap:8px; border:1px solid var(--rh-border-strong); border-radius:var(--radius-sm); padding:0 12px; }
+.history-search input { flex:1; min-width:0; min-height:44px; border:0; background:transparent; color:var(--rh-text); font:inherit; }
+.history-search > div:focus-within { outline:2px solid var(--rh-navy); outline-offset:2px; }
+.history-search input:focus { outline:none; }
+.history-filters:not([hidden]) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:end; gap:12px; padding:16px 18px; border-top:1px solid var(--rh-border); background:var(--rh-surface-alt); }
+.history-table { width:100%; min-width:700px; border-collapse:collapse; font-size:var(--font-md); font-variant-numeric:tabular-nums; }
+.history-table caption { text-align:left; color:var(--rh-text-soft); font-size:var(--font-sm); padding:12px 16px; }
+.history-table th { background:var(--rh-surface-alt); text-align:left; font-size:var(--font-sm); font-weight:600; padding:12px 16px; border-bottom:1px solid var(--rh-border); }
+.history-table td { padding:12px 16px; border-bottom:1px solid var(--rh-border); vertical-align:middle; overflow-wrap:anywhere; }
+.history-table td strong,.history-table td span:not(.erp-badge) { display:block; }
+.history-table td > span:not(.erp-badge) { color:var(--rh-text-soft); margin-top:3px; font-size:var(--font-sm); }
+.history-table tbody tr:hover { background:var(--rh-surface-alt); }
+.history-list td:nth-child(2) { max-width:340px; }
+.history-table .history-number { text-align:right; white-space:nowrap; }
+.history-table .history-total { color:var(--rh-navy); font-weight:650; }
+.history-list td:last-child { white-space:nowrap; }
+.compras-history .erp-pagination { padding:16px 18px; }
+.compras-history-dialog { width:min(1100px,calc(100% - 32px)); }
+.compras-history-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
+.compras-history-dialog .erp-dialog-header,.compras-history-dialog .erp-dialog-actions { flex-shrink:0; }
+.compras-history-dialog .erp-dialog-body { overflow-y:auto; min-height:0; }
+.history-detail-data { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0 0 20px; }
+.history-detail-data dt { font-size:var(--font-sm); color:var(--rh-text-soft); }
+.history-detail-data dd { margin:4px 0 0; font-weight:600; overflow-wrap:anywhere; white-space:pre-wrap; }
+.history-detail-total { display:flex; justify-content:flex-end; gap:16px; padding:16px 0; font-size:var(--font-xl); }
+.history-documents { list-style:none; padding:0; }
+.history-documents li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--rh-border); }
+.history-documents span { display:block; color:var(--rh-text-soft); overflow-wrap:anywhere; }
+.compras-history :is(button,input,select,[tabindex]):focus-visible,.compras-history-dialog :is(button,[tabindex]):focus-visible { outline:2px solid var(--rh-navy); outline-offset:3px; }
+@media(max-width:1000px) { .history-filters:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .history-filters:not([hidden]),.history-detail-data { grid-template-columns:minmax(0,1fr); } .history-search { flex-basis:100%; min-width:0; } .history-search input,.history-filters input,.history-filters select { font-size:16px; } .compras-history-dialog .erp-dialog-body { padding:16px; } }

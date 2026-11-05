@@ -1,12 +1,14 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     Date,
     DateTime,
     ForeignKey,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -16,6 +18,8 @@ from app.database.base import Base
 
 class Trabajador(Base):
     __tablename__ = "trabajadores"
+    __table_args__ = (UniqueConstraint('tenant_id','documento',name='uq_trabajadores_tenant_documento'),)
+    tenant_id: Mapped[int] = mapped_column(BigInteger,ForeignKey('tenants.id',name='fk_trabajadores_tenant',ondelete='RESTRICT'),nullable=False,index=True)
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -23,7 +27,7 @@ class Trabajador(Base):
 
     documento: Mapped[str | None] = mapped_column(
         String(20),
-        unique=True,
+        unique=False,
         nullable=True,
         index=True,
     )

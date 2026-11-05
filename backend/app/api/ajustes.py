@@ -5,7 +5,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_roles, requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.ajuste import (
@@ -39,10 +39,7 @@ def simular_ajuste_positivo(
     datos: AjustePositivoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("positivos.simular")
     ),
 ):
     """
@@ -68,6 +65,7 @@ def simular_ajuste_positivo(
             db=db,
             datos=datos,
             usuario_id=usuario.id,
+        simular=True,
         )
 
         db.rollback()
@@ -97,10 +95,7 @@ def crear_ajuste_positivo(
     datos: AjustePositivoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("positivos.crear")
     ),
 ):
     """
@@ -155,10 +150,7 @@ def simular_ajuste_negativo(
     datos: AjusteNegativoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("negativos.simular")
     ),
 ):
     """
@@ -184,6 +176,7 @@ def simular_ajuste_negativo(
             db=db,
             datos=datos,
             usuario_id=usuario.id,
+        simular=True,
         )
 
         db.rollback()
@@ -213,10 +206,7 @@ def crear_ajuste_negativo(
     datos: AjusteNegativoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("negativos.crear")
     ),
 ):
     """

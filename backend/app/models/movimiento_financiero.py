@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
+    BigInteger,
+    text,
     CheckConstraint,
     Date,
     DateTime,
@@ -21,6 +23,8 @@ from app.database.base import Base
 
 class MovimientoFinanciero(Base):
     __tablename__ = "movimientos_financieros"
+
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True, server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
 
     __table_args__ = (
         CheckConstraint(

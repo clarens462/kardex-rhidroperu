@@ -1,0 +1,87 @@
+{
+  "architecture_completion": {
+    "independent_resource_catalog_revisions": [
+      "d4e8b1f205a3",
+      "e5f9c2a316b4",
+      "f6a0d3b427c5"
+    ],
+    "new_grants": 6,
+    "new_permissions": [
+      "proyectos.ver",
+      "proyectos.asignaciones.gestionar"
+    ],
+    "old_catalog_preserved": true,
+    "old_grants_preserved": true,
+    "project_policy": "COMPOSED_TENANT_ASSIGNMENT",
+    "route_legacy_guards": 0
+  },
+  "authorization_db_sha256": "00348AAB7951593CD43D90AE9B489E689D837071089962A1B4628BE43AAB4F03",
+  "authorization_tests": 1167,
+  "catalog_extension_reconciliation": {
+    "new_permission_codes": [
+      "auditoria.ver",
+      "compras.catalogos.productos.ver",
+      "usuarios.ver"
+    ],
+    "old_catalog_rows_preserved": true,
+    "route_sources_preserved": true,
+    "status": "PASS"
+  },
+  "classification_counts": {},
+  "current_isolation_checkpoint": "MT-10",
+  "current_version": "V121",
+  "database_migration": false,
+  "database_revision": "637d4012fa92",
+  "evidence_directory": ".kardex-ai/diagnostics/scope-auth-resolution-v67",
+  "generated_at": "2026-10-13T16:48:15.563891+00:00",
+  "grants_changed": false,
+  "listar_proyectos": "COMPOSED_TENANT_ASSIGNMENT",
+  "migration_authorized": false,
+  "next": "MODULE_TENANT_ISOLATION_FOLLOW_UP",
+  "permission_created": false,
+  "phase": "RESOLVED",
+  "productive_app_changed": false,
+  "productive_projection": {
+    "worktree_entries": 260,
+    "worktree_sha256": "085190B3CAB83396FEE688DCD50C24387201B0A438362CAF794C534471AFF546"
+  },
+  "proof_limits": "Actual permission DB, six-role principal identity/state checks and downstream helper runtime with allowed/denied synthetic resources and live warehouse codes; row SQL compared where applicable. No business writes, route migration or new tenant isolation. Queued/immediate purchase and rollback simulation need dedicated scope runtime proof.",
+  "recommended_v68_plus_cohort": [],
+  "resource_scope_proof_review": {
+    "evidence": ".kardex-ai/diagnostics/resource-scope-proof-v73/REVIEW.json",
+    "evidence_sha256": "1771C224E9FF26AE525E4952108AB9CD293DC8BC550741E334DA860928B83020",
+    "phase": "DESIGN_ONLY",
+    "recommended_v74_plus_cohort": [
+      "crear_compra",
+      "simular_compra"
+    ],
+    "routes": [
+      {
+        "classification": "SAFE_AFTER_SCOPE_PROOF",
+        "function": "crear_compra",
+        "proof_limits": "Full successful queue/immediate/simulation services run with a synthetic SQL adapter and real models. Live PostgreSQL exercises rejection, lock acquisition and permission resolution only; no live successful writes, sequence increments or rollback side effects were performed.",
+        "proposed_permission": "compras.crear",
+        "reason": "Same authenticated id/rol and exact grants preserve warehouse gates in queue and immediate writer; resource SQL and full synthetic service execution preserve inventory/stock/audit scope and commit/rollback. Live lazy ASGI allow/deny rejection matrix passes; existing tenant membership is retained."
+      },
+      {
+        "classification": "SAFE_AFTER_SCOPE_PROOF",
+        "function": "simular_compra",
+        "proof_limits": "Full successful queue/immediate/simulation services run with a synthetic SQL adapter and real models. Live PostgreSQL exercises rejection, lock acquisition and permission resolution only; no live successful writes, sequence increments or rollback side effects were performed.",
+        "proposed_permission": "compras.simular",
+        "reason": "Same authenticated id/rol and exact grants preserve warehouse gates in queue and immediate writer; resource SQL and full synthetic service execution preserve inventory/stock/audit scope and commit/rollback. Live lazy ASGI allow/deny rejection matrix passes; existing tenant membership is retained."
+      }
+    ],
+    "status": "PASS"
+  },
+  "routes": [],
+  "scope_cohort_size": 0,
+  "source_accounting": {
+    "non_route_legacy_calls": 2,
+    "permission_routes": 133,
+    "route_legacy_guards": 0,
+    "total_legacy_calls": 2
+  },
+  "source_body_snapshot": ".kardex-ai/CURRENT_BODY_AUTH_RESOLUTION.json",
+  "source_body_snapshot_sha256": "FB63F808B5B9C8A8F96A5797E34C4F2F2DA5FBAE4D8A9969878CF836548DABD2",
+  "status": "PASS"
+}

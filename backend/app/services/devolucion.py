@@ -20,6 +20,7 @@ from app.schemas.devolucion import (
     DevolucionRespuesta,
 )
 from app.services.auditoria import registrar_auditoria
+from app.services.proyecto_scope import contexto_operativo_verificado
 
 MONEDA_4 = Decimal("0.0001")
 COSTO_6 = Decimal("0.000001")
@@ -47,11 +48,13 @@ def registrar_devolucion(
     # 1. ALMACEN
     # =====================================================
 
+    contexto_operativo_verificado(db, usuario_id)
     almacen = db.scalar(
         select(Almacen)
         .where(
             Almacen.codigo == "ALM-001"
         )
+        .with_for_update()
     )
 
     if almacen is None:

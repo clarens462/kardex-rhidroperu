@@ -1,3 +1,8 @@
+import { useCallback, useEffect, useState } from "react";
+import { obtenerStock } from "../api/stock";
+import { mensajeApi } from "../api/client";
+import type { StockListado } from "../types/stock";
+import { ErpPageHeader, ErpState } from "../components/erp/ErpFeedback";
 import {
   IconDocumentos,
   IconEpp,
@@ -107,6 +112,18 @@ export function DashboardPage() {
     usuario,
   } = useAuth();
 
+  const canViewStock = !!usuario && ['ADMIN', 'ALMACEN', 'CONSULTA'].includes(usuario.rol);
+  const [stock, setStock] = useState<StockListado | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    if (!canViewStock) return;
+    setLoading(true); setError(null);
+    try { setStock(await obtenerStock({ pagina: 1, limite: 1 })); }
+    catch (failure) { setError(mensajeApi(failure, 'No se pudieron obtener los indicadores del almacén.')); }
+    finally { setLoading(false); }
+  }, [canViewStock]);
+  useEffect(() => { void load(); }, [load]);
   if (!usuario) {
     return null;
   }
@@ -121,64 +138,26 @@ export function DashboardPage() {
 
   return (
     <div className="page-stack">
-      <section className="page-heading">
-        <div>
-          <span className="eyebrow">
-            Panel principal
-          </span>
-
-          <h1>
-            Hola, {usuario.nombre}
-          </h1>
-
-          <p>
-            Accede a los módulos
-            habilitados para tu rol
-            <strong>
-              {" "}
-              {usuario.rol}
-            </strong>
-            .
-          </p>
-        </div>
+      <ErpPageHeader title={`Hola, ${usuario.nombre}`} module="Panel principal"
+        description="Tu espacio de trabajo: consulta existencias y continúa tus operaciones."
+        actions={canViewStock && <button className="erp-button" type="button" disabled={loading} onClick={() => void load()}>{loading ? 'Actualizando…' : 'Actualizar indicadores'}</button>} />
+      <section className="dashboard-summary" aria-label="Resumen de acceso">
+        <article className="summary-card"><span>Módulos para tu rol</span><strong>{visibles.length}</strong><small>Accesos del perfil {usuario.rol}</small></article>
+        <article className="summary-card"><span>Usuario</span><strong className="summary-status">{usuario.nombre}</strong><small>{usuario.username}</small></article>
+        <article className="summary-card"><span>Empresa de la sesión</span><strong className="summary-status">{usuario.tenant_id ? `#${usuario.tenant_id}` : 'Asignada'}</strong><small>Identidad recibida del servidor</small></article>
       </section>
-
-      <section className="dashboard-summary">
-        <article className="summary-card">
-          <span>
-            Módulos disponibles
-          </span>
-          <strong>
-            {visibles.length}
-          </strong>
-          <small>
-            según tu perfil
-          </small>
-        </article>
-
-        <article className="summary-card">
-          <span>
-            Sesión
-          </span>
-          <strong className="summary-status">
-            Activa
-          </strong>
-          <small>
-            autenticación validada
-          </small>
-        </article>
-
-        <article className="summary-card">
-          <span>
-            Plataforma
-          </span>
-          <strong className="summary-status">
-            Operativa
-          </strong>
-          <small>
-            Kardex + HSE
-          </small>
-        </article>
+      {canViewStock && <section className="dashboard-stock" aria-label="Indicadores de stock">
+        <div className="section-heading"><div><h2>Situación del almacén</h2><p>Existencias físicas de todos los almacenes accesibles para tu sesión.</p></div><Link className="erp-button" to="/almacen/stock">Consultar stock</Link></div>
+        {loading && !stock ? <ErpState kind="loading" title="Cargando indicadores…" /> : error ? <ErpState kind="error" title="Indicadores no disponibles" description={error} onRetry={() => void load()} /> : stock &&
+          <div className="dashboard-summary">
+            <article className="summary-card"><span>Valor del inventario</span><strong>{new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(Number(stock.valor_inventario))}</strong><small>Lotes con saldo actual</small></article>
+            <article className="summary-card"><span>Productos por almacén</span><strong>{stock.total}</strong><small>Registros en el alcance consultado</small></article>
+            <article className="summary-card"><span>Requieren reposición</span><strong>{stock.productos_bajo_minimo}</strong><small>Bajo el mínimo configurado</small></article>
+          </div>}
+      </section>}
+      <section className="dashboard-quick-actions" aria-label="Acciones frecuentes">
+        {['ADMIN', 'ALMACEN'].includes(usuario.rol) && <><Link className="erp-button erp-button-primary" to="/almacen/compras">Registrar compra</Link><Link className="erp-button" to="/almacen/entregas">Registrar entrega</Link><Link className="erp-button" to="/almacen/devoluciones">Registrar devolución</Link></>}
+        {usuario.rol === 'ADMIN' && <Link className="erp-button" to="/administracion">Administrar proyectos y usuarios</Link>}
       </section>
 
       <section>

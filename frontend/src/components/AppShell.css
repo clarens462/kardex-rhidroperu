@@ -1,0 +1,153 @@
+/* M08A01: approved M08 shell, scoped to layout chrome. Business page tokens unchanged. */
+.app-layout.kardex-shell {
+  --sidebar-width: 232px;
+  --shell-ink: #0f172a;
+  --shell-muted: #475569;
+  --shell-accent: #0369a1;
+  --shell-active: #edf6fb;
+  --shell-border: #e2e8f0;
+  --shell-canvas: #f8fafc;
+  background: var(--shell-canvas);
+}
+.app-layout.kardex-shell .sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100dvh;
+  padding: 24px 16px 16px;
+  border-right: 1px solid var(--shell-border);
+  background: #fff;
+  color: var(--shell-ink);
+  box-shadow: none;
+}
+body:has(#qa-environment) .app-layout.kardex-shell .sidebar { height: calc(100dvh - 30px); }
+.app-layout.kardex-shell .sidebar .brand {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 8px;
+  margin-bottom: 24px;
+  border: 0;
+}
+.app-layout.kardex-shell .brand .kardex-platform span { margin: 0; }
+.app-layout.kardex-shell .brand .kardex-platform { display: inline-flex; }
+.app-layout.kardex-shell .brand .kardex-platform-mark { display: grid; font-size: 22px; color: #fff; }
+.app-layout.kardex-shell .brand .kardex-platform-name { color: var(--shell-ink); font-size: 21px; }
+.app-layout.kardex-shell .shell-menu-toggle { display: none; }
+.app-layout.kardex-shell .shell-client {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  margin-bottom: 16px;
+  border-top: 1px solid var(--shell-border);
+  border-bottom: 1px solid var(--shell-border);
+  min-width: 0;
+}
+.app-layout.kardex-shell .shell-client > div { min-width: 0; }
+.app-layout.kardex-shell .shell-client strong { display: block; font-size: 13px; color: var(--shell-ink); overflow-wrap: anywhere; }
+.app-layout.kardex-shell .shell-client > div > span { display: block; color: var(--shell-muted); font-size: 12px; }
+.app-layout.kardex-shell .shell-client-symbol {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #334155;
+  background: var(--shell-canvas);
+}
+.app-layout.kardex-shell .shell-navigation { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.app-layout.kardex-shell .shell-client-symbol img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 7px; background: white; }
+.app-layout.kardex-shell .shell-navigation[hidden] { display: none; }
+.app-layout.kardex-shell .nav-search {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #8794a5;
+  border-radius: 6px;
+  color: var(--shell-muted);
+  background: #fff;
+}
+.app-layout.kardex-shell .nav-search input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--shell-ink); font-size: 13px; }
+.app-layout.kardex-shell .nav-search input::placeholder { color: var(--shell-muted); opacity: 1; }
+.app-layout.kardex-shell .nav-search:focus-within { outline: 3px solid var(--shell-accent); outline-offset: 3px; }
+.app-layout.kardex-shell .sidebar .sidebar-nav { flex: 1; min-height: 0; padding: 0; overflow-y: auto; overflow-x: hidden; }
+.app-layout.kardex-shell .nav-group { margin: 0 0 16px; }
+.app-layout.kardex-shell .nav-group-label { padding: 0 12px 7px; color: var(--shell-muted); font-size: 12px; font-weight: 600; letter-spacing: .07em; overflow-wrap: anywhere; }
+.app-layout.kardex-shell .sidebar .nav-link {
+  min-height: 44px;
+  padding: 10px 12px;
+  gap: 10px;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  margin: 0 0 3px;
+  background: transparent;
+  color: var(--shell-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: none;
+}
+.app-layout.kardex-shell .sidebar .nav-link:hover { background: #f1f5f9; color: var(--shell-ink); }
+.app-layout.kardex-shell .sidebar .nav-link-active { border-left-color: var(--shell-accent); color: #035680; background: var(--shell-active); font-weight: 650; }
+.app-layout.kardex-shell .sidebar-user { flex-shrink: 0; margin-top: 8px; padding: 16px 0 0; border-top: 1px solid var(--shell-border); gap: 8px; }
+.app-layout.kardex-shell .sidebar-user > div { min-width: 0; }
+.app-layout.kardex-shell .sidebar-user strong, .app-layout.kardex-shell .sidebar-user span { max-width: none; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; color: var(--shell-ink); font-size: 13px; }
+.app-layout.kardex-shell .sidebar-user span { color: var(--shell-muted); font-size: 12px; }
+.app-layout.kardex-shell .logout-button { min-height: 44px; flex-shrink: 0; color: var(--shell-muted); font-size: 12px; }
+.app-layout.kardex-shell .logout-button:hover { color: var(--shell-ink); background: #f1f5f9; }
+.app-layout.kardex-shell .main-area { min-width: 0; background: var(--shell-canvas); }
+.app-layout.kardex-shell .topbar { position: static; min-height: 72px; padding: 12px 28px; gap: 16px; border-color: var(--shell-border); background: #fff; backdrop-filter: none; color: var(--shell-ink); }
+.app-layout.kardex-shell .topbar-left, .app-layout.kardex-shell .topbar-left > div { min-width: 0; }
+.app-layout.kardex-shell .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: var(--shell-muted); }
+.app-layout.kardex-shell .breadcrumbs [aria-current] { color: var(--shell-ink); }
+.app-layout.kardex-shell .company-context { display: block; font-size: 12px; margin-top: 4px; color: var(--shell-muted); overflow-wrap: anywhere; }
+.app-layout.kardex-shell .topbar-user { flex-shrink: 0; }
+.app-layout.kardex-shell .topbar-user strong { color: var(--shell-ink); font-size: 13px; }
+.app-layout.kardex-shell .topbar-user span { color: var(--shell-muted); font-size: 12px; }
+.app-layout.kardex-shell .user-avatar { background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 650; }
+.app-layout.kardex-shell .content-area { padding: 28px; width: 100%; }
+.app-layout.kardex-shell .skip-link { background: var(--shell-accent); }
+.app-layout.kardex-shell :is(.sidebar, .topbar, .skip-link) :focus-visible { outline: 3px solid var(--shell-accent); outline-offset: 3px; }
+@media (max-width: 1024px) {
+  body:has(#qa-environment) .app-layout.kardex-shell .sidebar { height: auto; }
+  .app-layout.kardex-shell { display: block; }
+  .app-layout.kardex-shell .sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: 100%;
+    height: auto;
+    padding: 12px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--shell-border);
+    transform: none;
+    transition: none;
+  }
+  .app-layout.kardex-shell .sidebar .brand { grid-column: 1 / -1; padding: 0; margin: 0; justify-content: space-between; gap: 12px; }
+  .app-layout.kardex-shell .shell-menu-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid #8794a5; border-radius: 6px; color: var(--shell-ink); background: #fff; font-size: 13px; }
+  .app-layout.kardex-shell .shell-client { grid-column: 1; grid-row: 2; border: 0; padding: 12px 0 0; margin: 0; }
+  .app-layout.kardex-shell .sidebar-user { grid-column: 2; grid-row: 2; margin: 0; padding: 12px 0 0; border: 0; }
+  .app-layout.kardex-shell .sidebar-user > div { display: none; }
+  .app-layout.kardex-shell .shell-navigation { grid-column: 1 / -1; grid-row: 3; margin-top: 20px; }
+  .app-layout.kardex-shell .sidebar .sidebar-nav { overflow: visible; }
+  .app-layout.kardex-shell .main-area { width: 100%; margin-left: 0; }
+  .app-layout.kardex-shell .topbar { padding: 12px 24px; }
+  .app-layout.kardex-shell .content-area { padding: 24px; }
+}
+@media (max-width: 640px) {
+  .app-layout.kardex-shell .sidebar { padding: 12px 16px; }
+  .app-layout.kardex-shell .sidebar .brand { flex-wrap: wrap; }
+  .app-layout.kardex-shell .topbar { padding: 12px 16px; align-items: flex-start; }
+  .app-layout.kardex-shell .topbar-user > div:last-child { display: none; }
+  .app-layout.kardex-shell .content-area { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-layout.kardex-shell .sidebar .nav-link { transition: none; }
+}

@@ -8,7 +8,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso, requerir_roles
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.control_documentario import (
@@ -51,11 +51,8 @@ def consultar_control_documentario(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-            "CONTABILIDAD",
+        requerir_permiso(
+            "movimientos.documentos.ver"
         )
     ),
 ):
@@ -79,10 +76,7 @@ def revisar_documentacion(
     datos: RevisionDocumentalCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "CONTABILIDAD",
-        )
+        requerir_permiso("movimientos.revision.editar")
     ),
 ):
     try:

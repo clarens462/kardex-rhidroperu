@@ -14,18 +14,18 @@
 
 .devoluciones-heading h1 {
   margin: 4px 0 5px;
-  color: #17324d;
+  color: var(--rh-navy);
 }
 
 .devoluciones-heading p {
   margin: 0;
-  color: #697a8d;
+  color: var(--rh-text-muted);
 }
 
 .devoluciones-eyebrow {
-  color: #2079b0;
+  color: var(--rh-blue-dark);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
 }
 
@@ -35,16 +35,16 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: #eef7fc;
-  color: #2079b0;
+  background: var(--rh-navy-soft);
+  color: var(--rh-blue-dark);
 }
 
 .devoluciones-card {
   padding: 22px;
-  border: 1px solid #dfe7ef;
+  border: 1px solid var(--rh-border);
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 18px rgb(22 50 77 / 5%);
+  background: var(--rh-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .devoluciones-section-title {
@@ -54,12 +54,12 @@
 }
 
 .devoluciones-section-title strong {
-  color: #17324d;
+  color: var(--rh-navy);
   font-size: 16px;
 }
 
 .devoluciones-section-title span {
-  color: #758397;
+  color: var(--rh-text-muted);
   font-size: 13px;
 }
 
@@ -78,9 +78,9 @@
 
 .devoluciones-form-grid label > span,
 .devoluciones-line label > span {
-  color: #40546a;
+  color: var(--rh-text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .devoluciones-form-grid input,
@@ -90,12 +90,11 @@
 .devoluciones-search {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #ccd8e3;
+  border: 1px solid var(--rh-border-strong);
   border-radius: 10px;
-  background: #fff;
-  color: #17324d;
+  background: var(--rh-surface);
+  color: var(--rh-navy);
   font: inherit;
-  outline: none;
 }
 
 .devoluciones-form-grid input,
@@ -117,13 +116,13 @@
 .devoluciones-form-grid textarea:focus,
 .devoluciones-line input:focus,
 .devoluciones-search:focus {
-  border-color: #2079b0;
-  box-shadow: 0 0 0 3px rgb(32 121 176 / 10%);
+  border-color: var(--rh-blue-dark);
+  box-shadow: var(--rh-focus);
 }
 
 .devoluciones-form-grid input[readonly] {
-  background: #f4f7fa;
-  color: #667689;
+  background: var(--rh-surface-alt);
+  color: var(--rh-text-muted);
 }
 
 .devoluciones-full {
@@ -140,15 +139,15 @@
 }
 
 .devoluciones-alert.error {
-  border: 1px solid #f0caca;
-  background: #fff5f5;
-  color: #963737;
+  border: 1px solid var(--rh-border);
+  background: var(--rh-danger-soft);
+  color: var(--rh-danger);
 }
 
 .devoluciones-alert.success {
-  border: 1px solid #bfe4d0;
-  background: #effaf4;
-  color: #17623b;
+  border: 1px solid var(--rh-border);
+  background: var(--rh-success-soft);
+  color: var(--rh-success);
 }
 
 .devoluciones-alert.success > div {
@@ -160,9 +159,9 @@
   padding: 9px 12px;
   border: 0;
   border-radius: 9px;
-  background: #fff;
+  background: var(--rh-surface);
   color: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -183,16 +182,16 @@
   justify-content: space-between;
   gap: 18px;
   padding: 12px 14px;
-  border: 1px solid #dce5ed;
+  border: 1px solid var(--rh-border);
   border-radius: 11px;
-  background: #fff;
+  background: var(--rh-surface);
   text-align: left;
   cursor: pointer;
 }
 
 .devoluciones-product:hover {
-  border-color: #9bc4dd;
-  background: #f8fcfe;
+  border-color: var(--rh-border-strong);
+  background: var(--rh-surface-alt);
 }
 
 .devoluciones-product:disabled {
@@ -206,23 +205,23 @@
 }
 
 .devoluciones-product strong {
-  color: #17324d;
+  color: var(--rh-navy);
 }
 
 .devoluciones-product span {
-  color: #50657a;
+  color: var(--rh-text-soft);
 }
 
 .devoluciones-product small {
-  color: #7e8d9d;
+  color: var(--rh-text-muted);
 }
 
 .devoluciones-empty {
   padding: 22px;
-  border: 1px dashed #ccd7e1;
+  border: 1px dashed var(--rh-border);
   border-radius: 11px;
-  background: #fafcfd;
-  color: #748397;
+  background: var(--rh-surface-alt);
+  color: var(--rh-text-muted);
   text-align: center;
 }
 
@@ -240,7 +239,7 @@
   gap: 14px;
   align-items: center;
   padding: 12px;
-  border: 1px solid #dce5ed;
+  border: 1px solid var(--rh-border);
   border-radius: 11px;
 }
 
@@ -250,26 +249,26 @@
 }
 
 .devoluciones-line-product strong {
-  color: #17324d;
+  color: var(--rh-navy);
 }
 
 .devoluciones-line-product span {
-  color: #53687c;
+  color: var(--rh-text-soft);
   font-size: 13px;
 }
 
 .devoluciones-line-product small {
-  color: #82909e;
+  color: var(--rh-text-muted);
 }
 
 .devoluciones-remove {
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid #e5d0d0;
+  border: 1px solid var(--rh-border);
   border-radius: 9px;
-  background: #fff;
-  color: #9b4242;
-  font-weight: 700;
+  background: var(--rh-surface);
+  color: var(--rh-danger);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -281,7 +280,7 @@
   gap: 18px;
   margin-top: 17px;
   padding-top: 16px;
-  border-top: 1px solid #e5ecf2;
+  border-top: 1px solid var(--rh-border);
 }
 
 .devoluciones-actions > div,
@@ -292,12 +291,12 @@
 
 .devoluciones-actions span,
 .devoluciones-confirm span {
-  color: #738296;
+  color: var(--rh-text-muted);
   font-size: 12px;
 }
 
 .devoluciones-actions strong {
-  color: #17324d;
+  color: var(--rh-navy);
   font-size: 22px;
 }
 
@@ -306,10 +305,10 @@
   padding: 0 16px;
   border: 0;
   border-radius: 10px;
-  background: #17324d;
-  color: #fff;
+  background: var(--rh-navy);
+  color: var(--rh-surface);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -330,18 +329,18 @@
   display: grid;
   gap: 4px;
   padding: 13px 14px;
-  border: 1px solid #e0e8ef;
+  border: 1px solid var(--rh-border);
   border-radius: 11px;
-  background: #f8fafc;
+  background: var(--rh-surface-alt);
 }
 
 .devoluciones-summary span {
-  color: #738296;
+  color: var(--rh-text-muted);
   font-size: 12px;
 }
 
 .devoluciones-summary strong {
-  color: #17324d;
+  color: var(--rh-navy);
   font-size: 18px;
 }
 
@@ -352,7 +351,7 @@
 
 .devoluciones-result {
   padding: 14px;
-  border: 1px solid #dce5ed;
+  border: 1px solid var(--rh-border);
   border-radius: 12px;
 }
 
@@ -369,7 +368,7 @@
 }
 
 .devoluciones-result-head span {
-  color: #708093;
+  color: var(--rh-text-muted);
   font-size: 13px;
 }
 
@@ -386,21 +385,21 @@
   gap: 3px;
   padding: 11px 12px;
   border-radius: 10px;
-  background: #f5f7fa;
+  background: var(--rh-surface-alt);
 }
 
 .devoluciones-stock-flow span {
-  color: #758397;
+  color: var(--rh-text-muted);
   font-size: 12px;
 }
 
 .devoluciones-stock-flow strong {
-  color: #17324d;
+  color: var(--rh-navy);
   font-size: 18px;
 }
 
 .devoluciones-arrow {
-  color: #8ca0b3 !important;
+  color: var(--rh-text-muted) !important;
   font-size: 20px !important;
 }
 
@@ -408,8 +407,8 @@
   display: flex !important;
   align-items: center;
   gap: 9px !important;
-  background: #edf7fd !important;
-  color: #2079b0;
+  background: var(--rh-navy-soft) !important;
+  color: var(--rh-blue-dark);
 }
 
 .devoluciones-stock-final > div {
@@ -419,16 +418,16 @@
 
 .devoluciones-cost {
   margin-top: 10px;
-  color: #748397;
+  color: var(--rh-text-muted);
   font-size: 12px;
 }
 
 .devoluciones-cost strong {
-  color: #41566a;
+  color: var(--rh-text);
 }
 
 .devoluciones-context {
-  color: #758397;
+  color: var(--rh-text-muted);
   font-size: 12px;
   text-align: right;
 }
@@ -485,174 +484,9 @@
 }
 
 .devoluciones-label-row > span {
-  color: #40546a;
+  color: var(--rh-text);
   font-size: 13px;
-  font-weight: 700;
-}
-
-.devoluciones-project-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.devoluciones-project-new,
-.devoluciones-project-manage {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 7px;
-  border: 0;
-  background: transparent;
-  color: #2079b0;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.devoluciones-project-search {
-  position: relative;
-}
-
-.devoluciones-project-search > svg {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 12px;
-  transform: translateY(-50%);
-  color: #78899a;
-  pointer-events: none;
-}
-
-.devoluciones-project-search > input {
-  width: 100%;
-  min-height: 42px;
-  box-sizing: border-box;
-  padding: 0 42px 0 39px;
-  border: 1px solid #ccd8e3;
-  border-radius: 10px;
-  background: #fff;
-  color: #17324d;
-  font: inherit;
-  outline: none;
-}
-
-.devoluciones-project-search > input:focus {
-  border-color: #2079b0;
-  box-shadow:
-    0 0 0 3px rgb(32 121 176 / 10%);
-}
-
-.devoluciones-project-clear {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  transform: translateY(-50%);
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: #718297;
-  cursor: pointer;
-}
-
-.devoluciones-project-clear:hover {
-  background: #edf3f7;
-}
-
-.devoluciones-project-options {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 5px);
-  right: 0;
-  left: 0;
-  max-height: 280px;
-  overflow-y: auto;
-  padding: 5px;
-  border: 1px solid #d5e0e9;
-  border-radius: 11px;
-  background: #fff;
-  box-shadow:
-    0 12px 30px rgb(23 50 77 / 14%);
-}
-
-.devoluciones-project-options > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  width: 100%;
-  padding: 10px 11px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #31495f;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.devoluciones-project-options > button:hover,
-.devoluciones-project-options > button.selected {
-  background: #edf7fc;
-}
-
-.devoluciones-project-options span {
-  font-weight: 700;
-}
-
-.devoluciones-project-options small {
-  flex: 0 0 auto;
-  color: #8493a2;
-}
-
-.devoluciones-project-empty {
-  padding: 13px;
-  color: #748397;
-  font-size: 13px;
-  text-align: center;
-}
-
-.devoluciones-project-create {
-  display: grid;
-  grid-template-columns:
-    minmax(0, 1fr) auto;
-  gap: 8px;
-}
-
-.devoluciones-project-create input {
-  width: 100%;
-  min-height: 40px;
-  box-sizing: border-box;
-  padding: 0 11px;
-  border: 1px solid #ccd8e3;
-  border-radius: 9px;
-  color: #17324d;
-  font: inherit;
-  outline: none;
-}
-
-.devoluciones-project-create button {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 9px;
-  background: #17324d;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.devoluciones-project-create button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  font-weight: 600;
 }
 
 @media (max-width: 620px) {
@@ -663,12 +497,7 @@
 
   .devoluciones-project-actions {
     flex-wrap: wrap;
-  }
-
-  .devoluciones-project-create {
-    grid-template-columns: 1fr;
-  }
-}
+  }}
 
 
 /* ICONOGRAFIA UNIFICADA - DEVOLUCIONES */
@@ -684,7 +513,7 @@
   top: 50%;
   left: 13px;
   transform: translateY(-50%);
-  color: #718397;
+  color: var(--rh-text-muted);
   pointer-events: none;
 }
 
@@ -706,8 +535,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #edf7fd;
-  color: #2079b0;
+  background: var(--rh-navy-soft);
+  color: var(--rh-blue-dark);
 }
 
 .devoluciones-summary-copy {
@@ -724,7 +553,7 @@
 }
 
 .devoluciones-section-title-icon > svg {
-  color: #2079b0;
+  color: var(--rh-blue-dark);
 }
 
 .devoluciones-section-title-icon > div {
@@ -745,7 +574,7 @@
 }
 
 .devoluciones-stock-flow > svg {
-  color: #8ca0b3;
+  color: var(--rh-text-muted);
 }
 
 @media (max-width: 900px) {
@@ -754,3 +583,6 @@
     transform: rotate(90deg);
   }
 }
+
+.devoluciones-page .devoluciones-card { border-radius: var(--radius-md); }
+.devoluciones-page .devoluciones-primary { background: var(--rh-navy); border-color: var(--rh-navy); color: var(--rh-surface); min-height: 44px; }

@@ -1,3 +1,14 @@
+/* Reused ErpForm family: shared presentation for existing and new forms. */
+.erp-form-section { border: 1px solid var(--rh-border); border-radius: var(--radius-md); background: var(--rh-surface); }
+.erp-form-section-header { display: flex; align-items: flex-start; gap: var(--space-lg); padding: var(--space-xl); border-bottom: 1px solid var(--rh-border); }
+.erp-form-section-header h2 { margin: 0; color: var(--rh-text); font-size: var(--font-xl); font-weight: 650; }
+.erp-form-section-header p { margin: 6px 0 0; color: var(--rh-text-soft); font-size: var(--font-sm); }
+.erp-form-section-body { padding: var(--space-xl); }
+.erp-field { display: flex; flex-direction: column; gap: var(--space-md); }
+.erp-field-label { color: var(--rh-text); font-size: var(--font-md); font-weight: 600; }
+.erp-field-required, .erp-field-error { color: var(--rh-danger); }
+.erp-field-hint { color: var(--rh-text-soft); font-size: var(--font-sm); }
+
 /*
 =========================================================
 RHIDROPERU - ERP UI SYSTEM

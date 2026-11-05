@@ -29,6 +29,7 @@ from app.services.inventario_fisico import (
     encolar_operacion_pendiente,
 )
 from app.schemas.entrega_epp import EntregaEPPCrear
+from app.services.proyecto_scope import contexto_operativo_verificado
 
 
 def _bloquear_almacen(
@@ -389,6 +390,7 @@ def intentar_encolar_compra(
     OperacionPendienteInventarioRespuesta
     | None
 ):
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='compras.crear')
     codigo = datos.almacen_codigo.strip().upper()
 
     _validar_permiso_compra(
@@ -489,6 +491,7 @@ def intentar_encolar_entrega(
     OperacionPendienteInventarioRespuesta
     | None
 ):
+    contexto_operativo_verificado(db, usuario_id,permiso_codigo='movimientos.entregas.crear')
     almacen = _bloquear_almacen(
         db,
         "ALM-001",
@@ -578,6 +581,7 @@ def intentar_encolar_devolucion(
     OperacionPendienteInventarioRespuesta
     | None
 ):
+    contexto_operativo_verificado(db, usuario_id,permiso_codigo='devoluciones.crear')
     almacen = _bloquear_almacen(
         db,
         "ALM-001",
@@ -668,6 +672,7 @@ def intentar_encolar_entrega_epp(
     OperacionPendienteInventarioRespuesta
     | None
 ):
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='entregas.crear')
     from app.models.movimiento import (
         Movimiento,
     )
@@ -952,6 +957,7 @@ def intentar_encolar_reposicion_hse(
     usuario_id: int,
     usuario_rol: str,
 ):
+    actor = contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='reposiciones.crear')
     from decimal import Decimal
 
     from fastapi import HTTPException
@@ -966,7 +972,7 @@ def intentar_encolar_reposicion_hse(
         encolar_operacion_pendiente,
     )
     from app.services.reposicion_hse import (
-        obtener_estado_reposicion_hse,
+        _estado_reposicion_hse,
     )
 
     rol = usuario_rol.strip().upper()
@@ -983,11 +989,12 @@ def intentar_encolar_reposicion_hse(
             ),
         )
 
-    estado = obtener_estado_reposicion_hse(
+    estado = _estado_reposicion_hse(
         db=db,
         inspeccion_detalle_id=(
             datos.inspeccion_detalle_id
         ),
+        actor=actor,
     )
 
     almacen_por_tipo = {

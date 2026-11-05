@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado,contexto_sesion_verificado
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -125,6 +126,7 @@ def crear_tipo_epp(
     usuario_id: int,
 ) -> TipoEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='tipos.crear')
     codigo = datos.codigo.strip().upper()
     nombre = datos.nombre.strip()
 
@@ -227,6 +229,7 @@ def listar_tipos_epp(
     solo_activos: bool = True,
 ) -> list[TipoEPPRespuesta]:
 
+    contexto_sesion_verificado(db,permiso_codigo='tipos.ver')
     stmt = select(TipoEPP)
 
     if solo_activos:
@@ -256,6 +259,7 @@ def actualizar_tipo_epp(
     usuario_id: int,
 ) -> TipoEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='tipos.editar')
     tipo = _obtener_tipo_epp(
         db=db,
         tipo_epp_id=tipo_epp_id,
@@ -415,6 +419,7 @@ def crear_producto_epp(
     usuario_id: int,
 ) -> ProductoEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='productos.crear')
     codigo = datos.codigo.strip().upper()
 
     codigo_existente = db.scalar(
@@ -505,6 +510,7 @@ def listar_productos_epp(
     solo_activos: bool = True,
 ) -> list[ProductoEPPRespuesta]:
 
+    contexto_sesion_verificado(db,permiso_codigo='productos.ver')
     stmt = (
         select(
             ProductoEPP,
@@ -563,6 +569,7 @@ def actualizar_producto_epp(
     usuario_id: int,
 ) -> ProductoEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='productos.editar')
     resultado = db.execute(
         select(
             ProductoEPP,

@@ -7,6 +7,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -53,10 +54,7 @@ def crear_reposicion_hse(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('reposiciones.crear')
     ),
 ):
     try:
@@ -108,9 +106,8 @@ def consultar_estado_reposicion(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "detalles.ver",
         )
     ),
 ):

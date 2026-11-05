@@ -1,0 +1,51 @@
+{
+ "id": "GRE_OUTBOX_R2_SUCCESSOR_V1",
+ "status": "ACTIVE",
+ "created": "2026-10-29",
+ "predecessor": "R2 backend boundary (gre-fase5f-b2b-r2-v1/test_gre_backend_boundary.py), executed unchanged",
+ "approval": "Owner 2026-10-29: successor test/contract to integrate outbox_pg.py without modifying or weakening R2",
+ "scope": "Worker-side adapter only; backend-side preparar/pendiente HELD (needs kardex.gre5e_* GUC; only proyecto_scope.py may write context and it is frozen)",
+ "adapter": "backend/app/services/gre5e/outbox_pg.py",
+ "adapter_sha256": "007bc667f243cd51d6e05e8215e8f341fdad56c65c6ae1247b3173e72ad8a74f",
+ "pins": {
+  ".kardex-ai/diagnostics/gre-fase5f-b2b-r2-v1/test_gre_backend_boundary.py": "dee37a6dec90eb78a9c89ef4999cb250fce2f41713e2514576cd6bbd9d771c45",
+  "backend/app/services/proyecto_scope.py": "9402f52fe8d8570c54520bd41f26d2c878b49dbece47d330b78bc8eedf51a884",
+  "backend/app/core/dependencies.py": "f98065c381e1492792f07cbf644b87dee2da04b5e7c95a773543407af88ce8c8",
+  ".kardex-ai/diagnostics/gre-fase5f-b2a-v1/candidate/gre5e/outbox_pg.py": "8bfa22364b6140850c5bae993c94d008448bf75fdb24a25c1520ad26c4c714b4",
+  "backend/migrations/versions/a7b3c9d1e2f4_gre_role_separation.py": "fe79480f22b0661ed920567e4d541815a4221c57e99130cfdf72070ce36eac26",
+  "backend/migrations/versions/b9c4d2e5f6a7_gre_protect_drop_schema.py": "3033cdd8957104b5eb81c405f25fb5466eb8ee93412f23345c5e55561c9291c0",
+  ".kardex-ai/diagnostics/gre-fase5f-b2b-role-v1/migration/PROVISION_WORKER.sql": "ffcdbeea8adee75a2ca13e4edfeaa12123490de47c1f8800b8a3699da04262b1",
+  "backend/app/services/gre5e/contracts.py": "6d3b5a777ba76886ba328c6abfaf6d05486be8b3809ad287cdd4b3dfc29c6422",
+  "backend/app/services/gre5e/packet.py": "af812d7636c0be7fbc31d8a061abd7e2374916d94e2f29bee8fdd8b5a1b4ad9b"
+ },
+ "allowed_tables": [
+  "{self.table}",
+  "{self.audit}",
+  "public.gre5e_worker_scope",
+  "pg_roles",
+  "pg_settings"
+ ],
+ "allowed_imports": [
+  "json",
+  "re",
+  "uuid",
+  "hashlib",
+  "contextlib",
+  "datetime",
+  "sqlalchemy",
+  ".contracts",
+  ".packet"
+ ],
+ "forbidden_methods": [
+  "preparar",
+  "pendiente",
+  "_scope"
+ ],
+ "dynamic_evidence": ".kardex-ai/diagnostics/gre-outbox-adapter-v1/ADAPTER_SUITE_RESULT.json",
+ "semantic_sha256": {
+  "_verificar": "cbbf2c3a22c69f8db67d194d61093e3988017ef9bdc73550eaad146394d12ec6",
+  "_tx": "6383c57ced3dae282a9b8fdee1f9741f15f84ea7ebe8a9232be5365584382c3d",
+  "_read": "9df9e1bbf7810d60277cd43510d4d0e99c141d66b82407f452f1472dd0a5bafe",
+  "_row": "f013029e0a8178937586ec1d2b35734dfb772d6fc846b43a339712e37c5eef72"
+ }
+}

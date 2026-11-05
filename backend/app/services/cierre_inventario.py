@@ -13,6 +13,7 @@ from app.models.inventario_fisico import (
     OperacionPendienteInventario,
 )
 from app.models.stock import StockAlmacen
+from app.models.movimiento import Movimiento
 from app.models.usuario import Usuario
 from app.schemas.ajuste import (
     AjusteDetalleCrear,
@@ -26,8 +27,8 @@ from app.schemas.inventario_fisico import (
     InventarioCerrarCrear,
 )
 from app.services.ajuste import (
-    registrar_ajuste_negativo,
-    registrar_ajuste_positivo,
+    _registrar_ajuste_negativo_verificado as registrar_ajuste_negativo,
+    _registrar_ajuste_positivo_verificado as registrar_ajuste_positivo,
 )
 from app.services.compra import registrar_compra
 from app.services.compra_requerimiento import (
@@ -430,12 +431,85 @@ def _aplicar_operacion_pendiente(
     pendiente: OperacionPendienteInventario,
     usuario_aplicacion_id: int | None = None,
 ) -> int:
+    from app.services.proyecto_scope import contexto_sesion_verificado,contexto_operativo_verificado
+    codes={'COMPRA':'compras.crear','ENTREGA':'movimientos.entregas.crear','DEVOLUCION':'devoluciones.crear',
+           'ENTREGA_EPP':'entregas.crear','REPOSICION_HSE':'reposiciones.crear'}
+    # The caller supplies only an ID. Reload and lock the stored message before
+    # selecting a capability or trusting its actor, payload or state. A detached
+    # object (or stale ORM identity) is not an authorized message envelope.
+    processor=contexto_sesion_verificado(db)
+    if usuario_aplicacion_id is not None and usuario_aplicacion_id!=processor.id:
+        raise HTTPException(status_code=403,detail='Ejecutor de cola no valido.')
+    with db.no_autoflush:
+        pendiente=db.scalar(select(OperacionPendienteInventario).where(
+            OperacionPendienteInventario.id==pendiente.id).with_for_update()
+            .execution_options(populate_existing=True))
+    if pendiente is None:
+        raise HTTPException(status_code=404,detail='Operacion pendiente no encontrada.')
+    code=codes.get(pendiente.tipo)
+    if code is None:
+        raise HTTPException(status_code=409,detail='Tipo de operacion pendiente no soportado.')
+    contexto_sesion_verificado(db,permiso_codigo=code)
+    actor=contexto_operativo_verificado(db,pendiente.usuario_id,permiso_codigo=code)
+    if pendiente.tipo in {'ENTREGA_EPP','REPOSICION_HSE'}:
+        from app.services.permission import resolver_rol_efectivo
+        if resolver_rol_efectivo(db,actor) not in {'ADMIN','HSE'}:
+            raise HTTPException(status_code=403,detail='Actor no autorizado para operaciones HSE.')
+    if pendiente.proyecto_id is not None:
+        from app.services.proyecto_scope import proyectos_visibles
+        from app.services.permission import resolver_rol_efectivo
+        from app.models.proyecto import Proyecto
+        allowed=proyectos_visibles(actor.tenant_id,actor.id,resolver_rol_efectivo(db,actor))
+        if db.scalar(select(Proyecto.__table__.c.id).where(
+                Proyecto.__table__.c.id==pendiente.proyecto_id,
+                Proyecto.__table__.c.id.in_(allowed))) is None:
+            raise HTTPException(status_code=403,detail='Proyecto del actor de cola fuera de alcance.')
+    almacen=db.get(Almacen,pendiente.almacen_id,populate_existing=True)
+    inventario=db.get(InventarioFisico,pendiente.inventario_id,populate_existing=True)
+    if almacen is None or inventario is None or inventario.almacen_id!=almacen.id:
+        raise HTTPException(status_code=409,detail='Contexto de inventario pendiente invalido.')
+    payload=pendiente.payload
+    if not isinstance(payload,dict):
+        raise HTTPException(status_code=409,detail='Mensaje pendiente invalido.')
+    if 'tenant_id' in payload and (type(payload['tenant_id']) is not int or payload['tenant_id']!=almacen.tenant_id):
+        raise HTTPException(status_code=403,detail='Empresa del mensaje pendiente invalida.')
+    # Historical messages derive company from the verified warehouse, inventory
+    # and actor; no company default is used. New producers add the server value.
+    if pendiente.estado=='APLICADO':
+        movimiento=db.get(Movimiento,
+            pendiente.movimiento_id) if pendiente.movimiento_id is not None else None
+        expected_type = 'COMPRA' if pendiente.tipo=='COMPRA' else 'DEVOLUCION' if pendiente.tipo=='DEVOLUCION' else 'ENTREGA'
+        if (movimiento is None or movimiento.almacen_id!=almacen.id
+                or movimiento.usuario_id!=pendiente.usuario_id or movimiento.tipo!=expected_type
+                or (pendiente.tipo!='REPOSICION_HSE' and movimiento.proyecto_id!=pendiente.proyecto_id)
+                or (pendiente.tipo=='COMPRA' and movimiento.proveedor_id!=pendiente.proveedor_id)):
+            raise HTTPException(status_code=409,detail='Resultado de operacion pendiente invalido.')
+        return movimiento.id
+    if pendiente.estado not in {'PENDIENTE','ERROR'} or pendiente.movimiento_id is not None:
+        raise HTTPException(status_code=409,detail='Estado de operacion pendiente no procesable.')
+    schemas={'COMPRA':CompraCrear,'ENTREGA':EntregaCrear,'DEVOLUCION':DevolucionCrear,
+        'ENTREGA_EPP':EntregaEPPCrear,'REPOSICION_HSE':ReposicionHSECrear}
+    datos=schemas[pendiente.tipo].model_validate(payload)
+    if pendiente.tipo=='REPOSICION_HSE':
+        from app.services.reposicion_hse import _obtener_contexto, ALMACEN_POR_TIPO_ACTIVO
+        _, _, activo, _ = _obtener_contexto(db,datos.inspeccion_detalle_id,actor=actor)
+        if ALMACEN_POR_TIPO_ACTIVO.get(activo.tipo)!=almacen.codigo:
+            raise HTTPException(status_code=409,detail='Almacen del mensaje HSE invalido.')
+    expected_warehouse = (datos.almacen_codigo.strip().upper() if pendiente.tipo=='COMPRA'
+        else 'HSE-EPP' if pendiente.tipo=='ENTREGA_EPP'
+        else 'ALM-001' if pendiente.tipo in {'ENTREGA','DEVOLUCION'} else None)
+    if expected_warehouse is not None and expected_warehouse!=almacen.codigo:
+        raise HTTPException(status_code=409,detail='Almacen del mensaje pendiente invalido.')
+    for field in ('proveedor_id','proyecto_id'):
+        if hasattr(datos,field) and getattr(datos,field)!=getattr(pendiente,field):
+            raise HTTPException(status_code=409,detail='Referencias del mensaje pendiente invalidas.')
     pendiente.estado = "APLICANDO"
     pendiente.intentos += 1
     pendiente.error_detalle = None
 
     db.flush()
 
+    transaction=db.begin_nested()
     try:
         if pendiente.tipo == "COMPRA":
             datos = CompraCrear.model_validate(
@@ -559,6 +633,13 @@ def _aplicar_operacion_pendiente(
         movimiento_id = _movimiento_id(
             respuesta
         )
+        # Every dispatcher result must belong to the exact queue warehouse and
+        # original actor before releasing the savepoint. This also covers the
+        # HSE services that derive a warehouse from an inspection's asset type.
+        movimiento=db.get(Movimiento,movimiento_id,populate_existing=True)
+        if (movimiento is None or movimiento.almacen_id!=pendiente.almacen_id
+                or movimiento.usuario_id!=pendiente.usuario_id):
+            raise HTTPException(status_code=409,detail='Resultado de cola empresarial invalido.')
 
         if pendiente.tipo == "COMPRA":
             finalizar_compra_requerimiento_desde_cola(
@@ -578,11 +659,15 @@ def _aplicar_operacion_pendiente(
 
         db.flush()
 
+        transaction.commit()
         return movimiento_id
 
-    except Exception as error:
+    except Exception:
+        # Roll back stock, lots, movement, audit and linked purchasing together,
+        # even when a direct caller catches the error and commits its Session.
+        transaction.rollback()
         pendiente.estado = "ERROR"
-        pendiente.error_detalle = str(error)[:4000]
+        pendiente.error_detalle = 'No se pudo aplicar la operacion pendiente.'
         db.flush()
         raise
 
@@ -651,7 +736,7 @@ def _liberar_cola(
     return movimientos
 
 
-def cerrar_inventario_fisico(
+def _cerrar_inventario_verificado(
     db: Session,
     inventario_id: int,
     datos: InventarioCerrarCrear,
@@ -756,3 +841,18 @@ def cerrar_inventario_fisico(
         inventario,
         incluir_detalles=True,
     )
+
+
+def cerrar_inventario_fisico(db, inventario_id, datos, usuario_id, usuario_rol, *, simular=False):
+    from app.services.proyecto_scope import contexto_operativo_verificado
+    code='inventarios_fisicos.cerrar.simular' if simular else 'inventarios_fisicos.cerrar'
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo=code)
+    if not simular:
+        return _cerrar_inventario_verificado(db,inventario_id,datos,usuario_id,usuario_rol)
+    transaction=db.begin_nested()
+    try:
+        result=_cerrar_inventario_verificado(db,inventario_id,datos,usuario_id,usuario_rol)
+        db.flush()
+        return result
+    finally:
+        transaction.rollback()

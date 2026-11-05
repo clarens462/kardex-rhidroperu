@@ -1,8 +1,13 @@
+from datetime import date
+from decimal import Decimal
+from sqlalchemy import cast, String
+
 from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
     Query,
+    Response,
 )
 from sqlalchemy import (
     func,
@@ -11,7 +16,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import (
+    requerir_permiso,
+    requerir_roles,
+)
 from app.database.connection import get_db
 from app.models.almacen import Almacen
 from app.models.movimiento import (
@@ -35,8 +43,11 @@ from app.schemas.compra import (
     CompraRespuesta,
     CompraHistorialListado,
     CompraHistorialItem,
+    CompraHistorialDetalle,
+    CompraHistorialLinea,
 )
 from app.services.catalogos_compra import (
+    proveedores_catalogo,
     crear_producto_compra,
     crear_proveedor_compra,
 )
@@ -79,15 +90,37 @@ def listar_historial_compras(
         ge=1,
         le=100,
     ),
+    buscar: str | None = Query(default=None, max_length=100),
+    fecha_desde: date | None = Query(default=None),
+    fecha_hasta: date | None = Query(default=None),
+    proveedor_id: int | None = Query(default=None),
+    estado: str | None = Query(default=None, max_length=30),
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
-        )
+        requerir_permiso('historial.ver')
     ),
 ):
+
+    if fecha_desde and fecha_hasta and fecha_desde > fecha_hasta:
+        raise HTTPException(status_code=422, detail="La fecha desde no puede ser posterior a la fecha hasta.")
+    # Keep the established session/project criteria and add an explicit company
+    # boundary through the warehouse (movimientos has no tenant_id column).
+    condiciones = [Movimiento.tipo == "COMPRA", Movimiento.almacen_id.in_(
+        select(Almacen.id).where(Almacen.tenant_id == usuario_actual.tenant_id))]
+    universo = select(Movimiento.id).where(*condiciones)
+    estados = list(db.scalars(select(Movimiento.estado).where(Movimiento.id.in_(universo)).distinct().order_by(Movimiento.estado)))
+    proveedores = db.execute(select(Proveedor.id, Proveedor.razon_social).join(Movimiento, Movimiento.proveedor_id == Proveedor.id)
+        .where(Movimiento.id.in_(universo)).distinct().order_by(Proveedor.razon_social)).all()
+    if buscar and buscar.strip():
+        # Literal search: wildcard characters do not broaden the result set.
+        termino = "%" + buscar.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+        condiciones.append(or_(cast(Movimiento.id, String).ilike(termino, escape="!"),
+            Movimiento.numero_documento.ilike(termino, escape="!"),
+            Movimiento.proveedor_id.in_(select(Proveedor.id).where(Proveedor.razon_social.ilike(termino, escape="!")))))
+    if fecha_desde: condiciones.append(Movimiento.fecha >= fecha_desde)
+    if fecha_hasta: condiciones.append(Movimiento.fecha <= fecha_hasta)
+    if proveedor_id is not None: condiciones.append(Movimiento.proveedor_id == proveedor_id)
+    if estado: condiciones.append(Movimiento.estado == estado)
 
     base = (
         select(
@@ -97,7 +130,7 @@ def listar_historial_compras(
             Movimiento
         )
         .where(
-            Movimiento.tipo == "COMPRA"
+            *condiciones
         )
     )
 
@@ -177,7 +210,7 @@ def listar_historial_compras(
             == Movimiento.proveedor_id,
         )
         .where(
-            Movimiento.tipo == "COMPRA"
+            *condiciones
         )
         .group_by(
             Movimiento.id,
@@ -208,6 +241,8 @@ def listar_historial_compras(
 
 
     return CompraHistorialListado(
+        estados_disponibles=estados,
+        proveedores_disponibles=[dict(id=p.id, razon_social=p.razon_social) for p in proveedores],
         total=total,
         pagina=pagina,
         limite=limite,
@@ -229,6 +264,34 @@ def listar_historial_compras(
         ],
     )
 
+
+
+@router.get("/historial/{compra_id}", response_model=CompraHistorialDetalle)
+def consultar_detalle_historial_compra(
+    compra_id: int, db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(requerir_permiso('historial.ver')),
+):
+    fila = db.execute(select(Movimiento, Proveedor.razon_social, Almacen.codigo, Almacen.nombre)
+        .join(Almacen, Almacen.id == Movimiento.almacen_id)
+        .outerjoin(Proveedor, Proveedor.id == Movimiento.proveedor_id)
+        .where(Movimiento.id == compra_id, Movimiento.tipo == 'COMPRA',
+               Almacen.tenant_id == usuario_actual.tenant_id)).first()
+    if fila is None:
+        raise HTTPException(status_code=404, detail='Compra no encontrada.')
+    movimiento, proveedor, codigo, almacen = fila
+    lineas = db.execute(select(MovimientoDetalle, Producto.codigo)
+        .join(Producto, Producto.id == MovimientoDetalle.producto_id)
+        .where(MovimientoDetalle.movimiento_id == movimiento.id)
+        .order_by(MovimientoDetalle.id)).all()
+    return CompraHistorialDetalle(id=movimiento.id, fecha=movimiento.fecha, proveedor=proveedor,
+        tipo_documento=movimiento.tipo_documento, numero_documento=movimiento.numero_documento,
+        estado=movimiento.estado, almacen_codigo=codigo, almacen=almacen,
+        observacion=movimiento.observacion,
+        costo_total=sum((linea.costo_total or Decimal('0') for linea, _ in lineas), Decimal('0')),
+        detalles=[CompraHistorialLinea(id=linea.id, codigo=producto_codigo,
+            descripcion=linea.descripcion_snapshot, unidad=linea.unidad_snapshot,
+            cantidad=linea.cantidad, costo_unitario=linea.costo_unitario,
+            subtotal=linea.costo_total) for linea, producto_codigo in lineas])
 
 
 def almacenes_permitidos(
@@ -260,11 +323,7 @@ def almacenes_permitidos(
 def listar_almacenes_compra(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('catalogos.almacenes.ver')
     ),
 ):
     codigos = almacenes_permitidos(
@@ -304,16 +363,15 @@ def listar_almacenes_compra(
     ],
 )
 def listar_proveedores_compra(
+    response: Response,
     buscar: str | None = Query(
         default=None,
         max_length=100,
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
+        requerir_permiso(
+            "cotizaciones.catalogos.proveedores.ver",
         )
     ),
 ):
@@ -330,11 +388,16 @@ def listar_proveedores_compra(
         buscar = buscar.strip()
 
         if buscar:
-            stmt = stmt.where(
-                Proveedor.razon_social.ilike(
-                    f"%{buscar}%"
-                )
-            )
+            from app.models.proveedor import ProveedorCategoriaOferta
+            from app.schemas.proveedor_oferta import CATEGORIAS_OFERTA
+            terms = [Proveedor.razon_social.ilike(f"%{buscar}%"), Proveedor.detalle_oferta.ilike(f"%{buscar}%")]
+            codes = [code for code,label in CATEGORIAS_OFERTA.items() if buscar.casefold() in label.casefold() or buscar.casefold() in code.casefold()]
+            if codes:
+                terms.append(select(ProveedorCategoriaOferta.proveedor_id).where(
+                    ProveedorCategoriaOferta.proveedor_id == Proveedor.id,
+                    ProveedorCategoriaOferta.tenant_id == Proveedor.tenant_id,
+                    ProveedorCategoriaOferta.categoria.in_(codes)).exists())
+            stmt = stmt.where(or_(*terms))
 
     stmt = stmt.order_by(
         Proveedor.razon_social
@@ -345,15 +408,8 @@ def listar_proveedores_compra(
         .all()
     )
 
-    return [
-        CompraProveedorCatalogoItem(
-            id=item.id,
-            razon_social=(
-                item.razon_social
-            ),
-        )
-        for item in proveedores
-    ]
+    response.headers['X-Proveedores-Oferta'] = '1'
+    return proveedores_catalogo(db, proveedores)
 
 
 @router.post(
@@ -365,10 +421,7 @@ def crear_proveedor_catalogo_compra(
     datos: CompraProveedorCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("catalogos.proveedores.crear")
     ),
 ):
     try:
@@ -380,10 +433,7 @@ def crear_proveedor_catalogo_compra(
 
         db.commit()
 
-        return CompraProveedorCatalogoItem(
-            id=proveedor.id,
-            razon_social=proveedor.razon_social,
-        )
+        return proveedores_catalogo(db, [proveedor])[0]
 
     except HTTPException:
         db.rollback()
@@ -401,11 +451,7 @@ def crear_proveedor_catalogo_compra(
 def listar_unidades_compra(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('catalogos.unidades.ver')
     ),
 ):
     valores = db.scalars(
@@ -456,11 +502,7 @@ def listar_productos_compra(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('compras.catalogos.productos.ver')
     ),
 ):
     stmt = (
@@ -524,10 +566,7 @@ def crear_producto_catalogo_compra(
     datos: CompraProductoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("catalogos.productos.crear")
     ),
 ):
     try:
@@ -569,11 +608,7 @@ def crear_compra_desde_cotizacion_pagada(
     datos: CompraDesdePagoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('compras.crear')
     ),
 ):
     try:
@@ -615,11 +650,7 @@ def crear_compra_desde_pago_oc(
     datos: CompraDesdePagoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso('compras.crear')
     ),
 ):
     try:
@@ -654,11 +685,7 @@ def simular_compra(
     datos: CompraCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("compras.simular")
     ),
 ):
     try:
@@ -694,11 +721,7 @@ def crear_compra(
     datos: CompraCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("compras.crear")
     ),
 ):
     try:

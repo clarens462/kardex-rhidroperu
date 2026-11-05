@@ -1,0 +1,317 @@
+{
+ "id": "ATTACHMENTS_SUCCESSOR_V1",
+ "version": 1,
+ "status": "ACTIVE",
+ "predecessor": {
+  "id": "AUTHORIZATION_SUCCESSORS_CHAIN(E2_C2A,V2_SLICE1)+POST_V121_M03",
+  "validator": ".kardex-ai/tools/authorization_successors_contract.py",
+  "pins": {
+   ".kardex-ai/tools/authorization_successors_contract.py": "99cd46b36a16cef603d444bc0470e470785ca9a86d33f2ba8cceea39d25b3269",
+   ".kardex-ai/tools/authorization_e2_c2a_successor_v1.json": "fc3bd4348d8fb6b526b788b683cea14f68ef09fc0c13eaadd0771df0b7bfc5b4",
+   ".kardex-ai/tools/authorization_v2_slice1_successor_v1.json": "87180b931320f695e300ea0fd0e9848629419795320e9638f536b19b4bdff5d5",
+   ".kardex-ai/tools/authorization_static_contract.py": "28979dde1c25ec110586e4da8ec1226dd7aa4be2eeb1cb25a851fd9c00baf98b",
+   ".kardex-ai/tools/authorization_post_v121_m03.json": "f0b6d7fa93f72ca68f7c252f836cb27a1de760c7432429494fb942cc39adad66",
+   ".kardex-ai/tools/authorization_route_coverage.py": "4b4e30e5a7d98781f47e6f73aa6e3fe252d582d551be5e7d2732ed0e994fb816",
+   ".kardex-ai/tools/authorization_route_coverage_v1.json": "2ffea2f7087c048f5611eeaff3786ea5459415a8fbf834100b717aa1a0ad754a",
+   "backend/tests/test_permission_route_batch_v121.py": "51a713c46c986e1d966466dca876e927c6e1b89daca5b0d73d11204aac71c930"
+  }
+ },
+ "justification": "Pilot V2 operational attachments add 12 permission-guarded routes (4 entities x list/upload/file) reusing 7 existing capabilities. The frozen chain copies backend/ whole and pins only its own files, so a new route module is reported as INVENTORY_DRIFT. This successor proves the frozen chain PASSes unchanged on the predecessor tree and that the delta is exactly these reviewed routes. Frozen manifests, the 133-entry V121 baseline and the 204-route historical accounting are not modified.",
+ "module": "app.api.adjuntos_operativos",
+ "fail_closed_sources": [
+  "backend/app/core/dependencies.py",
+  "backend/app/services/proyecto_scope.py"
+ ],
+ "files": {
+  "backend/app/api/adjuntos_operativos.py": {
+   "current_sha256": "4dc5f3710a55a6a1498ba90746be5dbd33ac056bb139441ac8d7a85e4a7b9801",
+   "predecessor_sha256": "ABSENT"
+  },
+  "backend/app/main.py": {
+   "current_sha256": "f68a28e274cc76cc4c87488c96155dc85813af87a696a3d935e87598265d4623",
+   "predecessor_sha256": "4f6f28dcb5f7c577eba6e4d5494cdf92bb7a369f5292acc31831748515acaea8",
+   "reverse": [
+    {
+     "replace": [
+      "from app.api.adjuntos_operativos import router as adjuntos_operativos_router\r\n",
+      ""
+     ]
+    },
+    {
+     "replace": [
+      "app.include_router(adjuntos_operativos_router)\r\n",
+      ""
+     ]
+    }
+   ]
+  },
+  "backend/app/models/__init__.py": {
+   "current_sha256": "61362063903fe2197b478675ec6b862a272015f16bf0c18a97f65204d9edb8af",
+   "predecessor_sha256": "34571950e948f1575c0d57428563aa3cbb3020daf69dfd4268cb6e5c39408539",
+   "reverse": [
+    {
+     "replace": [
+      "\r\nfrom app.models.adjunto_operativo import AdjuntoOperativo\r\n\r\n__all__ += ['AdjuntoOperativo']\r\n",
+      ""
+     ]
+    }
+   ],
+   "attribution": "operational attachments model registration"
+  },
+  "backend/app/services/cotizacion.py": {
+   "current_sha256": "72cefaf0901538b072cd6ad1d3b1125ceeb25af24aa78155fc5d26f7f7e7be1d",
+   "predecessor_sha256": "ba372a423e3055e3ef757c202aeaf51e4835ec958443b8c6a7c5539f273185c4",
+   "reverse": [
+    {
+     "replace": [
+      "MAX_ARCHIVO_BYTES = 20 * 1024 * 1024\r\nSTORAGE_COTIZACIONES = storage_root() / \"cotizaciones\"\r\n",
+      "MAX_ARCHIVO_BYTES = 20 * 1024 * 1024\r\nSTORAGE_COTIZACIONES = Path(__file__).resolve().parents[2] / \"storage\" / \"cotizaciones\"\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "from pathlib import Path\r\n\r\nfrom app.core.storage import storage_root\r\n",
+      "from pathlib import Path\r\n"
+     ]
+    }
+   ],
+   "attribution": "pilot storage_root(): KARDEX_STORAGE_ROOT, unset keeps historical backend/storage (pilot CHECKPOINT done[0])"
+  },
+  "backend/app/services/documento_compra.py": {
+   "current_sha256": "5f4a196f447ec41920d07bddad803666eb80ac31fdcf22f35e548a6c7cb362af",
+   "predecessor_sha256": "43de47ef87cb21a7cd865c40eabb530913e1730c54a4aac4b86c1c30cd352896",
+   "reverse": [
+    {
+     "replace": [
+      "STORAGE_COMPRAS = (\r\n    storage_root()\r\n",
+      "STORAGE_COMPRAS = (\r\n    Path(__file__).resolve().parents[2]\r\n    / \"storage\"\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "from pathlib import Path\r\n\r\nfrom app.core.storage import storage_root\r\n",
+      "from pathlib import Path\r\n"
+     ]
+    }
+   ],
+   "attribution": "pilot storage_root(): KARDEX_STORAGE_ROOT, unset keeps historical backend/storage (pilot CHECKPOINT done[0])"
+  },
+  "backend/app/services/maar_evidencia.py": {
+   "current_sha256": "270fada2e906234effaa14c3e641ab997373578cb93a8775577b41b12a1419cf",
+   "predecessor_sha256": "0de2a05f0e73edbc384dab93aac28e81ada29edfecffba74a32194969b9b1d17",
+   "reverse": [
+    {
+     "replace": [
+      "STORAGE_MAAR = (\r\n    storage_root()\r\n",
+      "STORAGE_MAAR = (\r\n    Path(__file__).resolve().parents[2]\r\n    / \"storage\"\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "from pathlib import Path\r\n\r\nfrom app.core.storage import storage_root\r\n",
+      "from pathlib import Path\r\n"
+     ]
+    }
+   ],
+   "attribution": "pilot storage_root(): KARDEX_STORAGE_ROOT, unset keeps historical backend/storage (pilot CHECKPOINT done[0])"
+  },
+  "backend/app/services/movimiento_financiero.py": {
+   "current_sha256": "d367bdec7c26a756cd6cfc4acd870325d6d511dd293735cad5740d84b42b510f",
+   "predecessor_sha256": "b02cdee714216f18a29199d520226f926f803815e2d605e949b605545215cb4c",
+   "reverse": [
+    {
+     "replace": [
+      "STORAGE_FINANZAS = (\r\n    storage_root()\r\n",
+      "STORAGE_FINANZAS = (\r\n    Path(__file__).resolve().parents[2]\r\n    / \"storage\"\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "from pathlib import Path\r\n\r\nfrom app.core.storage import storage_root\r\n",
+      "from pathlib import Path\r\n"
+     ]
+    }
+   ],
+   "attribution": "pilot storage_root(): KARDEX_STORAGE_ROOT, unset keeps historical backend/storage (pilot CHECKPOINT done[0])"
+  }
+ },
+ "routes": [
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "listar_adjuntos_producto",
+    "productos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "a5dd4c0a5e2eade1449caa3c854b7f62abfffbfa8a7394a1f4f913466d98556e"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "subir_adjunto_producto",
+    "productos.editar"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "29a6cec046f08b0f4f4ccf731b99a730ed0000c623f3374666e9ada00c724170"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "archivo_adjunto_producto",
+    "productos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "b875efe6554ed6ef39beefbe97a0c6230289c1c0f3269b5db5da1fc1f99e86c1"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "listar_adjuntos_compra",
+    "documentos.archivo.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "b6f1ce3014fa1b3d1c830b9c27c35b26d75ca210c53361851d87476ddcb9dbed"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "subir_adjunto_compra",
+    "movimientos.documentos.crear"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "cd778ff8aa022567debeb276ce006e92b1beef0afa0467a825f58c0d30307fe9"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "archivo_adjunto_compra",
+    "documentos.archivo.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "3f12fd995650ceb4ea8afebaab852e6b75fdd35fdd4e0ad451212d26aa5aa45f"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "listar_adjuntos_entrega",
+    "movimientos.documentos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "84eb49abb9f797b10b084a5ee3d69620a959b271b16d3b2a59ac2ab9fe0b1692"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "subir_adjunto_entrega",
+    "movimientos.entregas.crear"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "cf08eb4c8e36b7f2da71e623c2d292122f14fb5e06ca932ecd6d5bc9cfe804c1"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "archivo_adjunto_entrega",
+    "movimientos.documentos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "1c60623748aef51b018c5b843406192469b57212c88e557085d77fd20ba758ba"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "listar_adjuntos_devolucion",
+    "movimientos.documentos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "0e1cad71c671f9f5a6b8094b05ee03437eb58e9fd76c5d8b853c7b59bc9e5ff1"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "subir_adjunto_devolucion",
+    "devoluciones.crear"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "365c0e5e529cbad2a1c559e112921ddefaa5aa4618781e082958cc708b5b4daf"
+  },
+  {
+   "entry": [
+    "app/api/adjuntos_operativos.py",
+    "archivo_adjunto_devolucion",
+    "movimientos.documentos.ver"
+   ],
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "sha256": "21adfeb22e639dae5bcadc011e6b2519c631ac546490ecb5cb81cba5d91d0610"
+  }
+ ],
+ "reviewed_nodes": [
+  {
+   "file": "backend/app/api/adjuntos_operativos.py",
+   "name": "_archivo",
+   "sha256": "e91078dd7c2c26cb0e9af4fef026313a470276943e2cfa0455da09b24740e064"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "_puede_subir",
+   "sha256": "6be4151cf5d656b67d70a51bccfac612978595157e150d6046423089df2f82a3"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "_validar_imagen",
+   "sha256": "ac099c58e8a02fd4d1f24d429232f28a96500f1c29a70535a1d7d9cf4735a315"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "_contexto",
+   "sha256": "5fa7f1a6ccb856c43262469824acbd821be3a8b3b0cfce37a2ac4242f22e5a85"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "_validar_registro",
+   "sha256": "6d6e0615e71e6618c5bdcb716cbb67dd819550e717bcd31e48a20135fc7d3c05"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "listar_adjuntos",
+   "sha256": "1a636c4f7a8ca43104e951c9ae140f8b54dbed11e75ee05ea878b68235fbf513"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "subir_adjunto",
+   "sha256": "a0307bdd331e672bb647c12671ef57852d0073f8a5bd5e8b167d682451d4f83b"
+  },
+  {
+   "file": "backend/app/services/adjunto_operativo.py",
+   "name": "obtener_archivo_adjunto",
+   "sha256": "21dba7d89c9a15093240d70d2013320a973326f371da1339663d335191d252f5"
+  }
+ ],
+ "evidence": [
+  {
+   "path": ".kardex-ai/diagnostics/kardex-pilot-release-v2/functional-v2/evidence/attachments-junit.xml",
+   "sha256": "3c325bc7ce05b814b94ffe9d52393881b8f89e175d93df50fe496f567e086a7a",
+   "tests": 42,
+   "runner": ".kardex-ai/diagnostics/kardex-pilot-release-v2/run_attachment_tests.py",
+   "db": "kardex_piloto rollback-only fixtures; physical identity asserted by runner",
+   "includes": [
+    "enabled-tenant actor vs foreign records/files (service decides, not company boundary)",
+    "enabled-tenant six roles follow explicit grants; PROVEEDOR confined",
+    "invalid/oversize/truncated/appended/extension-mismatch",
+    "missing/tampered/traversal",
+    "replace keeps history",
+    "audit row",
+    "no public /storage URL"
+   ],
+   "mutation_check": "_validar_registro disabled -> 4 enabled-tenant foreign tests FAIL; 4 legacy B-side tests still PASS (they only exercise the company boundary)"
+  }
+ ],
+ "registration": {
+  "status": "REGISTERED_AUTHORIZATION_GATE_V2",
+  "approved_by": "owner",
+  "approved_on": "2026-10-29",
+  "entrypoint": ".kardex-ai/tools/authorization_gate_v2.py validate-state",
+  "mechanism": "Orchestrator supersedes exactly one statement of ownership() in the MT driver copy of authorization_migration_driver (no historical file edited).",
+  "previous_reason": "authorization_migration_driver.py hard-wires authorization_successors_contract.py; its CHAIN tuple is frozen."
+ }
+}

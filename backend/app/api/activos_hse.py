@@ -8,6 +8,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -63,9 +64,8 @@ def consultar_activos_hse(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "activos.ver",
         )
     ),
 ):
@@ -91,10 +91,7 @@ def registrar_activo_hse(
     datos: ActivoHSECrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('activos.crear')
     ),
 ):
     try:
@@ -130,9 +127,8 @@ def consultar_activo_hse(
     activo_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "activos.ver",
         )
     ),
 ):
@@ -156,10 +152,7 @@ def modificar_activo_hse(
     datos: ActivoHSEActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("activos.editar")
     ),
 ):
     try:
@@ -198,10 +191,7 @@ def asignar_o_trasladar_activo(
     datos: ActivoHSEAsignar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('activos.asignaciones.crear')
     ),
 ):
     try:
@@ -239,10 +229,7 @@ def cerrar_asignacion(
     datos: ActivoHSECerrarAsignacion,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('activos.cerrar_asignacion')
     ),
 ):
     try:
@@ -283,9 +270,8 @@ def consultar_historial_activo(
     activo_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "activos.historial.ver",
         )
     ),
 ):

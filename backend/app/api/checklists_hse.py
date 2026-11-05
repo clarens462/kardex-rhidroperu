@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import (
     requerir_roles,
 )
+from app.core.dependencies import requerir_permiso
 
 from app.database.connection import get_db
 from app.models.usuario import Usuario
@@ -56,10 +57,7 @@ def consultar_checklists(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('checklists.ver')
     ),
 ):
     return listar_checklists_hse(
@@ -79,10 +77,7 @@ def registrar_checklist(
     datos: ChecklistHSECrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('checklists.crear')
     ),
 ):
     try:
@@ -113,9 +108,8 @@ def consultar_checklist(
     checklist_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "checklists.ver",
         )
     ),
 ):
@@ -134,10 +128,7 @@ def modificar_checklist(
     datos: ChecklistHSEActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("checklists.editar")
     ),
 ):
     try:
@@ -171,10 +162,7 @@ def registrar_item(
     datos: ChecklistHSEItemCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("checklists.items.crear")
     ),
 ):
     try:
@@ -207,10 +195,7 @@ def modificar_item(
     datos: ChecklistHSEItemActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("items.editar")
     ),
 ):
     try:

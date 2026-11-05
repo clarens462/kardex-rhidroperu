@@ -1,0 +1,8 @@
+.ubigeo-selector { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; min-width:0; }
+.ubigeo-selector label { display:grid; gap:6px; min-width:0; }
+.ubigeo-selector label { font-weight:600; color:var(--rh-text); }
+/* Same field look as ErpField controls (rhidroperu-theme.css). */
+.ubigeo-selector select { width:100%; min-width:0; min-height:44px; box-sizing:border-box; padding:8px 12px; border:1px solid var(--rh-border-strong);
+  border-radius:var(--radius-sm); background:white; color:var(--rh-text); font:inherit; font-weight:400; }
+.ubigeo-codigo { grid-column:1 / -1; margin:0; color:var(--rh-text-muted, #475467); }
+@media (max-width:640px) { .ubigeo-selector { grid-template-columns:1fr; } }

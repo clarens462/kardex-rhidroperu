@@ -8,6 +8,7 @@ Create Date: 2026-09-10
 
 from alembic import op
 import sqlalchemy as sa
+from migrations.installation_mode import generic_empty_installation
 
 
 revision = "d82a4c61f730"
@@ -17,23 +18,24 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.execute(
-        sa.text(
-            """
-            INSERT INTO almacenes (
-                codigo,
-                nombre,
-                activo
+    if not generic_empty_installation(op.get_bind()):
+        op.execute(
+            sa.text(
+                """
+                INSERT INTO almacenes (
+                    codigo,
+                    nombre,
+                    activo
+                )
+                VALUES (
+                    'HSE-GEN',
+                    'HSE - Recursos generales',
+                    TRUE
+                )
+                ON CONFLICT (codigo) DO NOTHING
+                """
             )
-            VALUES (
-                'HSE-GEN',
-                'HSE - Recursos generales',
-                TRUE
-            )
-            ON CONFLICT (codigo) DO NOTHING
-            """
         )
-    )
 
 
 def downgrade() -> None:

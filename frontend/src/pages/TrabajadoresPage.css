@@ -1,0 +1,47 @@
+.personal-hse-tabs, .personal-hse-actions { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.personal-hse-tabs { margin-bottom: var(--space-2xl); }
+.personal-hse-card { padding: var(--space-2xl); border: 1px solid var(--rh-border); background: var(--rh-surface); min-width: 0; }
+.personal-hse-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); }
+.personal-hse-wide { grid-column: 1 / -1; }
+.personal-hse-form { margin-bottom: var(--space-2xl); scroll-margin-top: 96px; }
+.personal-hse-meta { display: block; margin-top: var(--space-sm); color: var(--rh-text-muted); }
+.personal-hse-notice { padding: var(--space-xl); background: var(--rh-success-soft); color: var(--rh-success); border-radius: var(--radius-sm); }
+.personal-hse-page .erp-filter-bar { align-items: end; }
+@media(max-width: 768px) { .personal-hse-grid { grid-template-columns: 1fr; } .personal-hse-card { padding: var(--space-xl); } }
+.maestro-trabajadores { min-width: 0; max-width: 1440px; margin: 0 auto; }
+.maestro-trabajadores .erp-table td { overflow-wrap: anywhere; }
+.maestro-trabajadores .personal-hse-form textarea {
+  box-sizing: border-box; width: 100%; min-height: 96px; padding: 10px 12px;
+  border: 1px solid var(--rh-border-strong); border-radius: var(--radius-sm);
+  background: var(--rh-surface); color: var(--rh-text); font: inherit; line-height: 1.5; resize: vertical;
+}
+.maestro-trabajadores .personal-hse-form .erp-form-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+.maestro-trabajadores #importar-trabajadores input[type=file] { display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; margin-top: 6px; font: inherit; }
+.maestro-trabajadores #importar-trabajadores input[type=file]::file-selector-button {
+  min-height: 44px; max-width: 100%; margin-right: 8px; padding: 8px 12px;
+  border: 1px solid var(--rh-border-strong); border-radius: var(--radius-sm);
+  background: var(--rh-surface); color: var(--rh-text); font: inherit; cursor: pointer;
+}
+@media(max-width: 540px) {
+  .maestro-trabajadores .erp-search { min-width: 0; }
+  .maestro-trabajadores :is(input,select,textarea) { font-size: 16px; }
+  .maestro-trabajadores .erp-table, .maestro-trabajadores .erp-table tbody { display: block; }
+  .maestro-trabajadores .erp-table caption { display: block; text-align: left; }
+  .maestro-trabajadores .erp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .maestro-trabajadores .erp-table thead:focus-within { position: static; display: block; width: auto; height: auto; clip-path: none; }
+  .maestro-trabajadores .erp-table tr { display: block; border-bottom: 1px solid var(--rh-border); padding: var(--space-md); }
+  .maestro-trabajadores .erp-table td { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: var(--space-md); padding: var(--space-md) 0; border: 0; }
+  .maestro-trabajadores .erp-table td::before { color: var(--rh-text-muted); font-size: var(--font-sm); }
+  .maestro-trabajadores .erp-table td:nth-child(1)::before { content: 'Nombre'; }
+  .maestro-trabajadores .erp-table td:nth-child(2)::before { content: 'Documento'; }
+  .maestro-trabajadores .erp-table td:nth-child(3)::before { content: 'Cargo / área'; }
+  .maestro-trabajadores .erp-table td:nth-child(4)::before { content: 'Ingreso'; }
+  .maestro-trabajadores .erp-table td:nth-child(5)::before { content: 'Estado'; }
+  .maestro-trabajadores .erp-table td:nth-child(6)::before { content: 'Acciones'; }
+  .maestro-trabajadores .erp-badge { justify-self: start; }
+  .maestro-trabajadores .erp-table .personal-hse-actions { flex-wrap: wrap; gap: 8px; }
+  .maestro-trabajadores .erp-table .personal-hse-actions .erp-button { flex: 0 0 auto; white-space: nowrap; }
+}
+
+.personal-hse-cargo-rapido { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.personal-hse-cargo-rapido > :first-child:not(button) { flex: 1 1 200px; }

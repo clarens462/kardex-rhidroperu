@@ -32,6 +32,14 @@ const problemas = [
 
 const errores = [];
 
+// Reviewed false positives of "signo ? entre letras" only: URL query strings after a path segment
+// ("/ruta?param=") and exact lines (file + full trimmed text). A changed line is checked again.
+const CONSULTA_URL = /(\/[A-Za-z0-9_-]+)\?(?=[A-Za-z_][A-Za-z0-9_]*=)/g;
+const LINEAS_REVISADAS = new Set([
+  "src/components/compras/Cotizaciones.tsx|if (!archivo.size || archivo.size > 20 * 1024 * 1024 || !/\\.(pdf|jpe?g|png)$/i.test(archivo.name)) { setError('Selecciona un PDF, JPG, JPEG o PNG no vacío de hasta 20 MB.'); return; }",
+  "src/components/UsuariosAdministracion.tsx|setLista(prev=>prev.map(u=>u.id===actualizado.id?actualizado:u));setAviso(`Usuario ${actualizado.username}: ${actualizado.activo?'activo':'inactivo'}.`);",
+]);
+
 function revisarArchivo(archivo) {
   const texto = fs.readFileSync(
     archivo,
@@ -40,11 +48,19 @@ function revisarArchivo(archivo) {
 
   const lineas = texto.split(/\r?\n/);
 
+  const relativo = path.relative(process.cwd(), archivo).split(path.sep).join("/");
+
   lineas.forEach((linea, indice) => {
     for (const problema of problemas) {
       problema.regex.lastIndex = 0;
+      let objetivo = linea;
 
-      if (problema.regex.test(linea)) {
+      if (problema.nombre === "signo ? entre letras") {
+        if (LINEAS_REVISADAS.has(`${relativo}|${linea.trim()}`)) continue;
+        objetivo = linea.replace(CONSULTA_URL, "$1&");
+      }
+
+      if (problema.regex.test(objetivo)) {
         errores.push({
           archivo:
             path.relative(

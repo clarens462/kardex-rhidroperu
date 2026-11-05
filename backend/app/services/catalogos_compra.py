@@ -1,14 +1,26 @@
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models.producto import Producto
-from app.models.proveedor import Proveedor
+from app.models.proveedor import Proveedor, ProveedorCategoriaOferta
 from app.schemas.compra import (
     CompraProductoCrear,
     CompraProveedorCrear,
 )
 from app.services.auditoria import registrar_auditoria
+from app.services.proyecto_scope import contexto_operativo_verificado
+from app.schemas.compra import CompraProveedorCatalogoItem
+
+
+def proveedores_catalogo(db: Session, proveedores: list[Proveedor]):
+    categories = {}
+    if proveedores:
+        ids = [p.id for p in proveedores]
+        for row in db.scalars(select(ProveedorCategoriaOferta).where(ProveedorCategoriaOferta.proveedor_id.in_(ids))):
+            categories.setdefault((row.tenant_id, row.proveedor_id), []).append(row.categoria)
+    return [CompraProveedorCatalogoItem(id=p.id, razon_social=p.razon_social,
+            categorias_oferta=sorted(categories.get((p.tenant_id,p.id), [])), detalle_oferta=p.detalle_oferta) for p in proveedores]
 
 
 def _texto_limpio(
@@ -24,6 +36,7 @@ def crear_proveedor_compra(
     datos: CompraProveedorCrear,
     usuario_id: int,
 ) -> Proveedor:
+    usuario = contexto_operativo_verificado(db,usuario_id,permiso_codigo='catalogos.proveedores.crear')
     razon_social = _texto_limpio(
         datos.razon_social
     )
@@ -73,13 +86,18 @@ def crear_proveedor_compra(
             )
 
     proveedor = Proveedor(
+        tenant_id=usuario.tenant_id,
         razon_social=razon_social,
         ruc=ruc,
         estado="ACTIVO",
+        detalle_oferta=datos.detalle_oferta,
     )
 
     db.add(proveedor)
     db.flush()
+
+    db.add_all([ProveedorCategoriaOferta(tenant_id=usuario.tenant_id, proveedor_id=proveedor.id, categoria=category)
+                for category in datos.categorias_oferta])
 
     registrar_auditoria(
         db=db,
@@ -102,7 +120,10 @@ def crear_producto_compra(
     db: Session,
     datos: CompraProductoCrear,
     usuario_id: int,
+    *, contexto_recurso: dict | None = None,
 ) -> Producto:
+    usuario = contexto_operativo_verificado(db,usuario_id,permiso_codigo='catalogos.productos.crear', **(contexto_recurso or {}))
+    db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'), {'key':f'M05:{usuario.tenant_id}'})
     codigo = _texto_limpio(
         datos.codigo
     ).upper()
@@ -143,6 +164,7 @@ def crear_producto_compra(
         )
 
     producto = Producto(
+        tenant_id=usuario.tenant_id,
         codigo=codigo,
         descripcion=descripcion,
         marca=marca,

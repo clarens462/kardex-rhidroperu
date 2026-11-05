@@ -1,15 +1,16 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from app.schemas.proveedor_oferta import OfertaProveedorDatos
 
 
-class CompraProveedorCatalogoItem(BaseModel):
+class CompraProveedorCatalogoItem(OfertaProveedorDatos):
     id: int
     razon_social: str
 
 
-class CompraProveedorCrear(BaseModel):
+class CompraProveedorCrear(OfertaProveedorDatos):
     razon_social: str = Field(
         min_length=2,
         max_length=200,
@@ -32,6 +33,8 @@ class CompraProductoCatalogoItem(BaseModel):
 
 
 class CompraProductoCrear(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
     codigo: str = Field(
         min_length=1,
         max_length=50,
@@ -189,7 +192,34 @@ class CompraHistorialItem(BaseModel):
     costo_total: Decimal
 
 
+class CompraHistorialLinea(BaseModel):
+    id: int
+    codigo: str
+    descripcion: str
+    unidad: str
+    cantidad: Decimal
+    costo_unitario: Decimal | None
+    subtotal: Decimal | None
+
+
+class CompraHistorialDetalle(BaseModel):
+    id: int
+    fecha: date
+    proveedor: str | None
+    tipo_documento: str | None
+    numero_documento: str | None
+    estado: str
+    almacen_codigo: str
+    almacen: str
+    observacion: str | None
+    costo_total: Decimal
+    detalles: list[CompraHistorialLinea]
+
+
 class CompraHistorialListado(BaseModel):
+    estados_disponibles: list[str] = Field(default_factory=list)
+    proveedores_disponibles: list[CompraProveedorCatalogoItem] = Field(default_factory=list)
+
     total: int
 
     pagina: int

@@ -24,6 +24,7 @@ from app.services.entrega import (
     anular_entrega,
     registrar_entrega,
 )
+from app.core.dependencies import requerir_permiso
 
 
 router = APIRouter(
@@ -45,10 +46,7 @@ def simular_entrega(
     datos: EntregaCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('movimientos.entregas.simular')
     ),
 ):
     """
@@ -105,10 +103,7 @@ def crear_entrega(
     datos: EntregaCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('movimientos.entregas.crear')
     ),
 ):
     """
@@ -174,10 +169,7 @@ def anular_entrega_registrada(
     datos: EntregaAnular,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('movimientos.anular')
     ),
 ):
     """

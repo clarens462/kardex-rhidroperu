@@ -1,12 +1,15 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     DateTime,
     Integer,
+    ForeignKey,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import (
@@ -20,6 +23,8 @@ from app.database.base import Base
 class TipoEPP(Base):
     __tablename__ = "tipos_epp"
     __table_args__ = (
+        UniqueConstraint('tenant_id','codigo',name='uq_tipos_epp_tenant_codigo'),
+        UniqueConstraint('tenant_id','nombre',name='uq_tipos_epp_tenant_nombre'),
         CheckConstraint(
             """
             (
@@ -48,16 +53,18 @@ class TipoEPP(Base):
         primary_key=True,
     )
 
+    tenant_id: Mapped[int] = mapped_column(BigInteger,ForeignKey('tenants.id',name='fk_tipos_epp_tenant',ondelete='RESTRICT'),nullable=False,index=True)
+
     codigo: Mapped[str] = mapped_column(
         String(30),
-        unique=True,
+        unique=False,
         nullable=False,
         index=True,
     )
 
     nombre: Mapped[str] = mapped_column(
         String(150),
-        unique=True,
+        unique=False,
         nullable=False,
         index=True,
     )

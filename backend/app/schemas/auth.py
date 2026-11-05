@@ -15,9 +15,18 @@ class LoginCrear(BaseModel):
     )
 
 
+class IdentidadTenant(BaseModel):
+    tenant_id: int
+    nombre_mostrado: str
+
+
+class UsuarioSesion(UsuarioRespuesta):
+    identidad_tenant: IdentidadTenant | None = None
+
+
 class TokenRespuesta(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
 
-    usuario: UsuarioRespuesta
+    usuario: UsuarioSesion

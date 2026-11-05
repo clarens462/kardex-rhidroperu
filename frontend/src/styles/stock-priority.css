@@ -10,21 +10,7 @@ Regla:
 - Cambios de stock = ANTES -> DESPUES claramente visibles.
 */
 
-:root {
-  --stock-primary: #282c73;
-  --stock-secondary: #58a4ce;
 
-  --stock-bg: #edf7fc;
-  --stock-bg-strong: #e5f4fb;
-
-  --stock-available-bg: #f3fde8;
-  --stock-available-border: #bfe58f;
-  --stock-available-text: #416b21;
-
-  --stock-border: #b9d9ea;
-
-  --stock-radius: 9px;
-}
 
 
 /* =====================================================

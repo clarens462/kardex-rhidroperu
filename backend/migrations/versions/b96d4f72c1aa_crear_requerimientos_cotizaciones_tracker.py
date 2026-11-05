@@ -7,6 +7,7 @@ Create Date: 2026-09-21
 
 from alembic import op
 import sqlalchemy as sa
+from migrations.installation_mode import generic_empty_installation
 
 
 revision = "b96d4f72c1aa"
@@ -816,54 +817,56 @@ def upgrade() -> None:
     # Areas preparadas.
     # Solo Constructoras y HSE quedan habilitadas.
     # -----------------------------------------------------
-    op.execute(
-        sa.text(
-            """
-            INSERT INTO areas_requerimiento
-                (codigo, nombre, habilitada)
-            VALUES
-                ('CONSTRUCTORAS', 'Constructoras', true),
-                ('HSE', 'HSE', true),
-                ('HABILITACIONES', 'Habilitaciones', false),
-                ('TESORERIA', 'Tesoreria', false),
-                ('PUERTAS', 'Puertas', false)
-            """
+    if not generic_empty_installation(op.get_bind()):
+        op.execute(
+            sa.text(
+                """
+                INSERT INTO areas_requerimiento
+                    (codigo, nombre, habilitada)
+                VALUES
+                    ('CONSTRUCTORAS', 'Constructoras', true),
+                    ('HSE', 'HSE', true),
+                    ('HABILITACIONES', 'Habilitaciones', false),
+                    ('TESORERIA', 'Tesoreria', false),
+                    ('PUERTAS', 'Puertas', false)
+                """
+            )
         )
-    )
 
     # -----------------------------------------------------
     # Destinos habilitados para la primera beta.
     # -----------------------------------------------------
-    op.execute(
-        sa.text(
-            """
-            INSERT INTO areas_requerimiento_almacenes
-                (
-                    area_requerimiento_id,
-                    almacen_id,
-                    activo
-                )
-            SELECT
-                ar.id,
-                a.id,
-                true
-            FROM areas_requerimiento ar
-            JOIN almacenes a
-              ON (
-                    ar.codigo = 'CONSTRUCTORAS'
-                    AND a.codigo = 'ALM-001'
-                 )
-              OR (
-                    ar.codigo = 'HSE'
-                    AND a.codigo IN (
-                        'HSE-EPP',
-                        'HSE-BOT',
-                        'HSE-KIT'
+    if not generic_empty_installation(op.get_bind()):
+        op.execute(
+            sa.text(
+                """
+                INSERT INTO areas_requerimiento_almacenes
+                    (
+                        area_requerimiento_id,
+                        almacen_id,
+                        activo
                     )
-                 )
-            """
+                SELECT
+                    ar.id,
+                    a.id,
+                    true
+                FROM areas_requerimiento ar
+                JOIN almacenes a
+                  ON (
+                        ar.codigo = 'CONSTRUCTORAS'
+                        AND a.codigo = 'ALM-001'
+                     )
+                  OR (
+                        ar.codigo = 'HSE'
+                        AND a.codigo IN (
+                            'HSE-EPP',
+                            'HSE-BOT',
+                            'HSE-KIT'
+                        )
+                     )
+                """
+            )
         )
-    )
 
     # -----------------------------------------------------
     # Catalogo inicial:
@@ -873,28 +876,29 @@ def upgrade() -> None:
     # La columna de stock del Excel de requerimientos
     # no participa del flujo.
     # -----------------------------------------------------
-    op.execute(
-        sa.text(
-            """
-            INSERT INTO catalogo_requerimiento_productos
-                (
-                    area_requerimiento_id,
-                    almacen_id,
-                    producto_id,
-                    activo
-                )
-            SELECT DISTINCT
-                ara.area_requerimiento_id,
-                s.almacen_id,
-                s.producto_id,
-                true
-            FROM stock_almacen s
-            JOIN areas_requerimiento_almacenes ara
-              ON ara.almacen_id = s.almacen_id
-             AND ara.activo = true
-            """
+    if not generic_empty_installation(op.get_bind()):
+        op.execute(
+            sa.text(
+                """
+                INSERT INTO catalogo_requerimiento_productos
+                    (
+                        area_requerimiento_id,
+                        almacen_id,
+                        producto_id,
+                        activo
+                    )
+                SELECT DISTINCT
+                    ara.area_requerimiento_id,
+                    s.almacen_id,
+                    s.producto_id,
+                    true
+                FROM stock_almacen s
+                JOIN areas_requerimiento_almacenes ara
+                  ON ara.almacen_id = s.almacen_id
+                 AND ara.activo = true
+                """
+            )
         )
-    )
 
 
 def downgrade() -> None:

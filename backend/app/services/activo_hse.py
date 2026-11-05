@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from fastapi import HTTPException
 
 from sqlalchemy import (
@@ -65,6 +66,18 @@ def _texto(
     return valor or None
 
 
+def _alcance_activos(db: Session):
+    from app.services.proyecto_scope import proyectos_visibles
+    tenant, usuario, rol = db.info['project_principal']
+    a = ActivoHSEAsignacion.__table__.c
+    return ~select(a.id).where(
+        a.activo_hse_id == ActivoHSE.id,
+        a.fecha_hasta.is_(None),
+        a.proyecto_id.is_not(None),
+        a.proyecto_id.not_in(proyectos_visibles(tenant, usuario, rol)),
+    ).exists()
+
+
 def _obtener_activo(
     db: Session,
     activo_id: int,
@@ -74,7 +87,8 @@ def _obtener_activo(
     stmt = select(
         ActivoHSE
     ).where(
-        ActivoHSE.id == activo_id
+        ActivoHSE.id == activo_id,
+        _alcance_activos(db),
     )
 
     if bloquear:
@@ -323,6 +337,7 @@ def crear_activo_hse(
     usuario_id: int,
 ) -> ActivoHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='activos.crear')
     codigo = (
         datos.codigo
         .strip()
@@ -453,9 +468,10 @@ def listar_activos_hse(
     solo_activos: bool = True,
 ) -> list[ActivoHSERespuesta]:
 
+    contexto_sesion_verificado(db, permiso_codigo='activos.ver')
     stmt = select(
         ActivoHSE
-    )
+    ).where(_alcance_activos(db))
 
     if tipo is not None:
         tipo_limpio = (
@@ -527,6 +543,7 @@ def obtener_activo_hse(
     activo_id: int,
 ) -> ActivoHSERespuesta:
 
+    contexto_sesion_verificado(db, permiso_codigo='activos.ver')
     activo = _obtener_activo(
         db,
         activo_id,
@@ -550,6 +567,7 @@ def actualizar_activo_hse(
     usuario_id: int,
 ) -> ActivoHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='activos.editar')
     activo = _obtener_activo(
         db=db,
         activo_id=activo_id,
@@ -733,6 +751,7 @@ def asignar_activo_hse(
     usuario_id: int,
 ) -> ActivoHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='activos.asignaciones.crear')
     activo = _obtener_activo(
         db=db,
         activo_id=activo_id,
@@ -932,6 +951,7 @@ def cerrar_asignacion_activo_hse(
     usuario_id: int,
 ) -> ActivoHSERespuesta:
 
+    contexto_operativo_verificado(db, usuario_id, permiso_codigo='activos.cerrar_asignacion')
     activo = _obtener_activo(
         db=db,
         activo_id=activo_id,
@@ -1013,6 +1033,7 @@ def obtener_historial_activo_hse(
     activo_id: int,
 ) -> ActivoHSEHistorialRespuesta:
 
+    contexto_sesion_verificado(db, permiso_codigo='activos.historial.ver')
     activo = _obtener_activo(
         db,
         activo_id,

@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 from decimal import Decimal
 
@@ -218,6 +219,7 @@ def consultar_dotacion_trabajador(
     usuario_rol: str,
 ) -> DotacionEPPTrabajadorRespuesta:
 
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='trabajadores.dotacion.ver')
     rol = usuario_rol.strip().upper()
 
     if rol not in {
@@ -360,59 +362,8 @@ def consultar_dotacion_trabajador(
     # Guardaremos solo la última por tipo.
     # =====================================================
 
-    filas_historial = db.execute(
-        select(
-            EntregaEPPDetalle,
-            Movimiento,
-            MovimientoDetalle,
-            ProductoEPP,
-            Producto,
-        )
-        .join(
-            EntregaEPP,
-            EntregaEPP.id
-            == EntregaEPPDetalle.entrega_epp_id,
-        )
-        .join(
-            Movimiento,
-            Movimiento.id
-            == EntregaEPP.movimiento_id,
-        )
-        .join(
-            MovimientoDetalle,
-            MovimientoDetalle.id
-            == EntregaEPPDetalle.movimiento_detalle_id,
-        )
-        .join(
-            ProductoEPP,
-            ProductoEPP.id
-            == EntregaEPPDetalle.producto_epp_id,
-        )
-        .join(
-            Producto,
-            Producto.id
-            == ProductoEPP.producto_id,
-        )
-        .where(
-            EntregaEPP.trabajador_id
-            == trabajador.id,
-
-            ProductoEPP.tipo_epp_id.in_(
-                ids_tipos
-            ),
-
-            Movimiento.estado
-            == "CONFIRMADO",
-
-            Movimiento.fecha
-            <= fecha_referencia,
-        )
-        .order_by(
-            Movimiento.fecha.desc(),
-            Movimiento.id.desc(),
-            EntregaEPPDetalle.id.desc(),
-        )
-    ).all()
+    from app.services.entrega_epp import _filas_historial_vida_util
+    filas_historial = _filas_historial_vida_util(db, trabajador.id, ids_tipos, fecha_referencia)
 
     ultima_por_tipo = {}
 

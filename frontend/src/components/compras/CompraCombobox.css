@@ -1,0 +1,21 @@
+.compra-combobox { position:relative; }
+.compra-combobox > label { display:block; font-weight:600; margin-bottom:8px; }
+.compra-combobox-control { display:flex; align-items:center; gap:8px; padding:0 12px; border:1px solid var(--rh-border-strong); border-radius:var(--radius-sm); background:var(--rh-surface); }
+.compra-combobox-control:focus-within { outline:2px solid var(--rh-navy); outline-offset:2px; }
+.compra-combobox-control input { width:100%; min-width:0; min-height:44px; border:0; outline:0; background:transparent; color:var(--rh-text); font:inherit; }
+.compra-combobox-popup { position:absolute; z-index:30; top:100%; margin-top:6px; width:100%; max-height:300px; overflow:auto; background:var(--rh-surface); border:1px solid var(--rh-border-strong); border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); }
+.compra-combobox-popup p { padding:12px; margin:0; }
+.compra-combobox-popup ul { list-style:none; padding:4px; margin:0; }
+.compra-combobox-popup li { padding:10px 12px; border-radius:var(--radius-sm); cursor:pointer; overflow-wrap:anywhere; }
+.compra-combobox-popup li.active,.compra-combobox-popup li:hover { background:var(--rh-navy-soft); }
+.compra-combobox-popup li[aria-disabled=true] { color:var(--rh-text-muted); cursor:default; }
+.compra-combobox-popup li strong,.compra-combobox-popup li span,.compra-combobox-popup li small { display:block; }
+.compra-combobox-popup li span { color:var(--rh-text-soft); font-size:var(--font-sm); }
+.compra-combobox-required { color: var(--rh-danger); margin-left: 2px; }
+.compra-combobox-clear { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 32px; min-height: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--rh-text-soft); cursor: pointer; }
+.compra-combobox-clear:hover { background: var(--rh-surface-alt); }
+/* Dentro de los formularios de Entregas y Devoluciones hereda su etiqueta, sin los estilos genéricos de campo. */
+:is(.entregas-form-grid, .devoluciones-form-grid) .compra-combobox > label { display: block; margin-bottom: 7px; color: var(--rh-text); font-size: var(--font-sm); font-weight: 600; }
+:is(.entregas-form-grid, .devoluciones-form-grid) .compra-combobox-control input,
+:is(.entregas-form-grid, .devoluciones-form-grid) .compra-combobox-control input:focus { height: auto; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:is(.entregas-form-grid, .devoluciones-form-grid) .compra-combobox-control input:focus-visible { outline: 0; }

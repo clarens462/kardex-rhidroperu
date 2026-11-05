@@ -33,6 +33,7 @@ from app.services.cotizacion import _crear_evento
 from app.services.orden_compra import _respuesta
 from app.services.orden_compra_pdf import (
     construir_pdf_orden_compra,
+    perfil_empresa_documental,
 )
 
 
@@ -86,6 +87,8 @@ def _orden_visible_proveedor(
     usuario: Usuario,
     bloquear: bool = False,
 ) -> OrdenCompra:
+    from app.services.proyecto_scope import contexto_operativo_verificado
+    usuario=contexto_operativo_verificado(db,usuario.id,'PROVEEDOR',permiso_codigo='__supplier_portal__')
     proveedor_id = _validar_usuario_proveedor(
         usuario
     )
@@ -215,6 +218,8 @@ def listar_ordenes_proveedor(
     *,
     usuario: Usuario,
 ) -> OrdenCompraProveedorListadoRespuesta:
+    from app.services.proyecto_scope import contexto_operativo_verificado
+    usuario=contexto_operativo_verificado(db,usuario.id,'PROVEEDOR',permiso_codigo='__supplier_portal__')
     proveedor_id = _validar_usuario_proveedor(
         usuario
     )
@@ -548,7 +553,7 @@ def generar_pdf_orden_proveedor(
     )
 
     contenido = construir_pdf_orden_compra(
-        respuesta_interna
+        respuesta_interna, empresa=perfil_empresa_documental(db)
     )
 
     base = "".join(

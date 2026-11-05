@@ -1,0 +1,7 @@
+.maar-page, .maar-detalle, .maar-evidencias, .maar-page .erp-card { display: grid; gap: var(--space-xl); min-width: 0; }
+.maar-page .erp-page-header > div:nth-child(2), .maar-row-actions { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.maar-filtros fieldset, .maar-evidencia-form fieldset { display: grid; gap: var(--space-xl); border: 1px solid var(--rh-border); border-radius: var(--radius-md); padding: var(--space-xl); min-width: 0; }
+.maar-filtros legend, .maar-evidencia-form legend { padding: 0 var(--space-md); font-weight: 600; color: var(--rh-navy); }
+.maar-evidencias { border-top: 1px solid var(--rh-border); padding-top: var(--space-xl); }
+.maar-texto, .maar-detalle dd, .maar-page td { overflow-wrap: anywhere; }
+.maar-evidencia-form progress { width: 100%; margin-top: var(--space-md); accent-color: var(--rh-navy); }

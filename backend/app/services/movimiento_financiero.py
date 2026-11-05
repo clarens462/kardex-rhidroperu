@@ -1,7 +1,11 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
+from app.services.documento_compra import ruta_empresarial_documento, guardar_archivo_exclusivo
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from hashlib import sha256
 from pathlib import Path
+
+from app.core.storage import storage_root
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
@@ -46,8 +50,7 @@ from app.services.requerimiento import (
 MAX_ARCHIVO_BYTES = 20 * 1024 * 1024
 
 STORAGE_FINANZAS = (
-    Path(__file__).resolve().parents[2]
-    / "storage"
+    storage_root()
     / "finanzas"
 )
 
@@ -265,6 +268,7 @@ def crear_movimiento_financiero(
     usuario_id: int,
     usuario_rol: str,
 ) -> MovimientoFinancieroRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='contabilidad.movimientos.crear')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -397,6 +401,7 @@ def listar_movimientos_financieros(
     limite: int,
     offset: int,
 ) -> MovimientosFinancierosListadoRespuesta:
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='contabilidad.movimientos.ver')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -493,6 +498,7 @@ def obtener_movimiento_financiero(
     movimiento_id: int,
     usuario_rol: str,
 ) -> MovimientoFinancieroRespuesta:
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='contabilidad.movimientos.ver')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -515,6 +521,7 @@ def obtener_saldos_financieros(
     fecha_desde: date | None,
     fecha_hasta: date | None,
 ) -> SaldosFinancierosRespuesta:
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='contabilidad.movimientos.saldos.ver')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -612,6 +619,7 @@ async def guardar_evidencia_financiera(
     MovimientoFinancieroArchivoRespuesta,
     Path,
 ]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='contabilidad.movimientos.evidencia.crear')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -746,11 +754,14 @@ async def guardar_evidencia_financiera(
 
     carpeta = (
         STORAGE_FINANZAS
+        / f"tenant_{db.info['project_principal'][0]}"
         / str(movimiento.fecha.year)
         / f"{movimiento.fecha.month:02d}"
         / f"MOV_{movimiento.id:06d}"
     )
 
+    if carpeta.resolve()!=STORAGE_FINANZAS.resolve()/carpeta.relative_to(STORAGE_FINANZAS):
+        raise HTTPException(status_code=500,detail='La ruta de almacenamiento no es valida.')
     carpeta.mkdir(
         parents=True,
         exist_ok=True,
@@ -772,26 +783,7 @@ async def guardar_evidencia_financiera(
         / f".{nombre_guardado}.tmp"
     )
 
-    try:
-        temporal.write_bytes(
-            contenido
-        )
-
-        temporal.replace(
-            ruta
-        )
-
-    except Exception:
-        temporal.unlink(
-            missing_ok=True
-        )
-
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "No se pudo almacenar la evidencia."
-            ),
-        )
+    guardar_archivo_exclusivo(temporal, ruta, contenido)
 
     ruta_relativa = (
         ruta
@@ -885,6 +877,7 @@ def obtener_evidencia_financiera(
     MovimientoFinancieroArchivo,
     Path,
 ]:
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='contabilidad.movimientos.evidencia.ver')
     _validar_rol_finanzas(
         usuario_rol
     )
@@ -929,6 +922,8 @@ def obtener_evidencia_financiera(
         root
         / archivo.ruta_relativa
     ).resolve()
+    ruta = ruta_empresarial_documento(STORAGE_FINANZAS,archivo.ruta_relativa,archivo.nombre_guardado,
+        Path(str(movimiento.fecha.year))/f"{movimiento.fecha.month:02d}"/f"MOV_{movimiento.id:06d}",db.info['project_principal'][0])
 
     try:
         ruta.relative_to(
@@ -971,6 +966,7 @@ async def registrar_pago_cotizacion(
     PagoCotizacionRespuesta,
     Path,
 ]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.pago.crear')
     _validar_rol_finanzas(usuario_rol)
 
     cotizacion, requerimiento, _almacen = _cot_contexto(
@@ -1328,6 +1324,7 @@ def obtener_pago_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> MovimientoFinancieroRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.pago.ver')
     _validar_rol_finanzas(
         usuario_rol
     )

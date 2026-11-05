@@ -6,6 +6,7 @@ import {
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -41,7 +42,6 @@ import type {
 import {
   IconBuscar,
   IconCantidad,
-  IconCerrar,
   IconConfirmar,
   IconCosto,
   IconEliminar,
@@ -51,6 +51,10 @@ import {
 } from "../ui/iconBank";
 
 import "./AjustesPage.css";
+import { ErpPageHeader, ErpState } from '../components/erp/ErpFeedback';
+import { Link } from 'react-router-dom';
+import { puedeInventario, useCapacidadesInventario } from '../hooks/useCapacidadesInventario';
+import { useErpConfirmation } from '../components/erp/useErpConfirmation';
 
 
 interface ProductoAjuste {
@@ -184,12 +188,21 @@ function normalizarStock(
 
 
 export default function AjustesPage() {
+  const { request: confirmarOperacion, dialog: dialogoOperacion } = useErpConfirmation();
+  const envioEnCurso = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [versionProductos, setVersionProductos] = useState(0);
   const [
     tipo,
     setTipo,
   ] = useState<AjusteTipo>(
     "positivo",
   );
+  // Only offer adjustment types the signed-in user can register (the server keeps the 403 for direct requests).
+  const capacidadesInv = useCapacidadesInventario();
+  const puedePositivo = puedeInventario(capacidadesInv, 'positivos.crear');
+  const puedeNegativo = puedeInventario(capacidadesInv, 'negativos.crear');
+  useEffect(() => { if (!puedePositivo && puedeNegativo) setTipo('negativo'); }, [puedePositivo, puedeNegativo]);
 
   const [
     fecha,
@@ -245,7 +258,7 @@ export default function AjustesPage() {
   const [
     cargandoProductos,
     setCargandoProductos,
-  ] = useState(false);
+  ] = useState(true);
 
   const [
     procesando,
@@ -316,6 +329,7 @@ export default function AjustesPage() {
   }, [
     busqueda,
     tipo,
+    versionProductos,
   ]);
 
 
@@ -341,6 +355,8 @@ export default function AjustesPage() {
   const cambiarTipo = (
     nuevoTipo: AjusteTipo,
   ) => {
+    if (nuevoTipo === tipo || procesando) return;
+    setCargandoProductos(true);
     setTipo(nuevoTipo);
     setBusqueda("");
     setProductos([]);
@@ -551,6 +567,7 @@ export default function AjustesPage() {
 
   const registrarAjuste =
     async () => {
+      if (envioEnCurso.current) return;
       const datos =
         construirPayload();
 
@@ -558,17 +575,14 @@ export default function AjustesPage() {
         return;
       }
 
-      const accion =
-        tipo === "positivo"
-          ? "aumentara"
-          : "disminuira";
-
-      const continuar =
-        window.confirm(
-          `Se registrara el ajuste y ${accion} el stock. ¿Deseas continuar?`,
-        );
+      envioEnCurso.current = true;
+      const continuar = await confirmarOperacion({ title: tipo === 'positivo' ? 'Aumentar stock' : 'Disminuir stock', destructive: tipo === 'negativo', confirmLabel: 'Registrar ajuste',
+        body: <><p>Documento: {datos.numero_documento}. Motivo: {datos.motivo}.</p>
+          <ul>{lineas.map(linea => <li key={linea.producto.producto_id}>{linea.producto.descripcion}: {tipo === 'positivo' ? '+' : '−'}{linea.cantidad} {linea.producto.unidad}</li>)}</ul>
+          <p>Valor simulado: {mostrarDinero(simulacion.costo_total)}. El servidor validará el stock y aplicará la valorización correspondiente.</p></> });
 
       if (!continuar) {
+        envioEnCurso.current = false;
         return;
       }
 
@@ -597,11 +611,14 @@ export default function AjustesPage() {
         );
       } finally {
         setProcesando(false);
+        envioEnCurso.current = false;
       }
     };
 
 
   const nuevoAjuste = () => {
+    setCargandoProductos(true);
+    setVersionProductos(actual => actual + 1);
     setFecha(fechaLocalHoy());
     setNumeroDocumento("");
     setMotivo("");
@@ -619,46 +636,25 @@ export default function AjustesPage() {
     simulacion ?? registrado;
 
 
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
+  if (!puedePositivo && !puedeNegativo) return (
+    <div className="ajustes-page erp-page">
+      <ErpPageHeader module="Almacén" title="Ajustes de inventario" description="Registra diferencias físicas con motivo, simulación y valorización del servidor." />
+      <ErpState kind="empty" title="Tu cuenta no puede registrar ajustes" description="Puedes consultar los ajustes ya registrados en Movimientos (tipo Ajuste)." />
+      <p className="ajustes-solo-lectura"><Link className="erp-button" to="/almacen/movimientos">Consultar movimientos</Link></p>
+    </div>
+  );
   return (
-    <div className="ajustes-page">
-      <header className="ajustes-heading">
-        <div>
-          <span className="ajustes-eyebrow">
-            ALMAC&Eacute;N
-          </span>
-
-          <h1>
-            Ajustes de inventario
-          </h1>
-
-          <p>
-            Corrige diferencias f&iacute;sicas de
-            inventario con trazabilidad y
-            valorizaci&oacute;n controlada.
-          </p>
-        </div>
-
-        <div className="ajustes-heading-icon">
-          <IconStockEvolucion size={24} />
-        </div>
-      </header>
+    <div className="ajustes-page erp-page" aria-busy={procesando}>
+      {dialogoOperacion}
+      <ErpPageHeader module="Almacén" title="Ajustes de inventario" description="Registra diferencias físicas con motivo, simulación y valorización del servidor." />
 
       {error && (
-        <div className="ajustes-alert error">
-          <span>{error}</span>
-
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            aria-label="Cerrar mensaje"
-          >
-            <IconCerrar size={16} />
-          </button>
-        </div>
+        <div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa el ajuste" description={error} /></div>
       )}
 
       {registrado && (
-        <div className="ajustes-alert success">
+        <div className="ajustes-alert success" role="status">
           <div>
             <strong>
               Ajuste registrado
@@ -703,6 +699,8 @@ export default function AjustesPage() {
                 ? "ajustes-type active positive"
                 : "ajustes-type"
             }
+            aria-pressed={tipo === 'positivo'}
+            disabled={procesando || !puedePositivo}
             onClick={() => {
               cambiarTipo("positivo");
             }}
@@ -729,6 +727,8 @@ export default function AjustesPage() {
                 ? "ajustes-type active negative"
                 : "ajustes-type"
             }
+            aria-pressed={tipo === 'negativo'}
+            disabled={procesando || !puedeNegativo}
             onClick={() => {
               cambiarTipo("negativo");
             }}
@@ -855,6 +855,8 @@ export default function AjustesPage() {
 
           <input
             value={busqueda}
+            type="search"
+            aria-label="Buscar productos para ajuste"
             placeholder="Buscar por codigo, descripcion o marca"
             onChange={(event) => {
               setBusqueda(
@@ -865,10 +867,8 @@ export default function AjustesPage() {
         </div>
 
         {cargandoProductos ? (
-          <div className="ajustes-empty">
-            Cargando productos...
-          </div>
-        ) : (
+          <ErpState kind="loading" title="Cargando productos…" />
+        ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos disponibles" description="Prueba otra búsqueda. Los ajustes negativos requieren stock disponible." /> : (
           <div className="ajustes-products">
             {productos.map(
               (producto) => {
@@ -997,6 +997,7 @@ export default function AjustesPage() {
 
                     <input
                       type="text"
+                      aria-label={`Cantidad de ajuste de ${linea.producto.descripcion} (${linea.producto.unidad})`}
                       inputMode={
                         esUnidadEntera(
                           linea.producto.unidad,

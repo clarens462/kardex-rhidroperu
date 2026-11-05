@@ -1,5 +1,6 @@
 ﻿import { api } from "./client";
 
+import axios from 'axios';
 import type {
   DocumentoCompra,
   DocumentoCompraSubir,
@@ -9,6 +10,7 @@ import type {
 
 export async function subirDocumentoCompra(
   datos: DocumentoCompraSubir,
+  onProgress?: (value:number|null)=>void,
 ): Promise<DocumentoCompra> {
   const formData = new FormData();
 
@@ -47,6 +49,7 @@ export async function subirDocumentoCompra(
       `/api/compras/${datos.movimiento_id}/documentos`,
       formData,
       {
+        onUploadProgress:event=>onProgress?.(event.total ? Math.min(100,Math.round(event.loaded/event.total*100)) : null),
         headers: {
           "Content-Type":
             "multipart/form-data",
@@ -73,15 +76,10 @@ export async function listarDocumentosCompra(
 export async function abrirDocumentoCompra(
   documentoId: number,
 ): Promise<void> {
-  const response = await api.get(
-    `/api/compras/documentos/${documentoId}/archivo`,
-    {
-      responseType: "blob",
-    },
-  );
+  const blob=await obtenerArchivoDocumentoCompra(documentoId);
 
   const url = URL.createObjectURL(
-    response.data,
+    blob,
   );
 
   window.open(
@@ -94,4 +92,14 @@ export async function abrirDocumentoCompra(
     () => URL.revokeObjectURL(url),
     60000,
   );
+}
+
+export async function obtenerArchivoDocumentoCompra(id:number,descargar=false):Promise<Blob>{
+  try{return (await api.get<Blob>(`/api/compras/documentos/${id}/archivo`,{params:{descargar},responseType:'blob'})).data;}
+  catch(error){
+    if(axios.isAxiosError(error)&&error.response?.data instanceof Blob){
+      try{const body:unknown=JSON.parse(await error.response.data.text());if(body&&typeof body==='object'&&'detail' in body)error.response.data=body;}catch{/* Preserve the original HTTP failure. */}
+    }
+    throw error;
+  }
 }

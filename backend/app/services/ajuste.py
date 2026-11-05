@@ -328,7 +328,7 @@ def _obtener_mayor_costo_historico(
 # =========================================================
 
 
-def registrar_ajuste_positivo(
+def _registrar_ajuste_positivo_verificado(
     db: Session,
     datos: Any,
     usuario_id: int,
@@ -690,7 +690,7 @@ def registrar_ajuste_positivo(
 # =========================================================
 
 
-def registrar_ajuste_negativo(
+def _registrar_ajuste_negativo_verificado(
     db: Session,
     datos: Any,
     usuario_id: int,
@@ -1115,6 +1115,7 @@ def registrar_ajuste_negativo(
                     "consumo_id": (
                         consumo.id
                     ),
+                    "lote_legacy_id": lote.legacy_id,
 
                     "lote_id": (
                         lote.id
@@ -1231,6 +1232,8 @@ def registrar_ajuste_negativo(
                     stock_nuevo
                 ),
 
+                "costo_unitario_promedio": costo_unitario,
+                "lotes_consumidos": len(consumos_respuesta),
                 "consumos_fifo": (
                     consumos_respuesta
                 ),
@@ -1299,3 +1302,33 @@ def registrar_ajuste_negativo(
             detalles_respuesta
         ),
     }
+
+
+def registrar_ajuste_positivo(db,datos,usuario_id,almacen_codigo='ALM-001',*,simular=False):
+    from app.services.proyecto_scope import contexto_operativo_verificado
+    code='positivos.simular' if simular else 'positivos.crear'
+    # The physical inventory close is independently authorized by its wrapper;
+    # its trusted adjustment worker carries the same verified principal.
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo=code)
+    if not simular:return _registrar_ajuste_positivo_verificado(db,datos,usuario_id,almacen_codigo)
+    transaction=db.begin_nested()
+    try:
+        result=_registrar_ajuste_positivo_verificado(db,datos,usuario_id,almacen_codigo)
+        db.flush()
+        return result
+    finally:transaction.rollback()
+
+
+def registrar_ajuste_negativo(db,datos,usuario_id,almacen_codigo='ALM-001',*,simular=False):
+    from app.services.proyecto_scope import contexto_operativo_verificado
+    code='negativos.simular' if simular else 'negativos.crear'
+    # The physical inventory close is independently authorized by its wrapper;
+    # its trusted adjustment worker carries the same verified principal.
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo=code)
+    if not simular:return _registrar_ajuste_negativo_verificado(db,datos,usuario_id,almacen_codigo)
+    transaction=db.begin_nested()
+    try:
+        result=_registrar_ajuste_negativo_verificado(db,datos,usuario_id,almacen_codigo)
+        db.flush()
+        return result
+    finally:transaction.rollback()

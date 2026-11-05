@@ -9,11 +9,12 @@ from fastapi import (
     Query,
     UploadFile,
 )
-from fastapi.responses import FileResponse
+from app.core.file_response import VerifiedFileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso
 from app.database.connection import get_db
 from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
@@ -55,7 +56,7 @@ ROLES_REVISION = ("ADMIN", "CONTABILIDAD")
 def listar_proveedores(
     buscar: str | None = Query(default=None, max_length=100),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_GESTION)),
+    usuario: Usuario = Depends(requerir_permiso('cotizaciones.catalogos.proveedores.ver')),
 ):
     stmt = select(Proveedor).where(Proveedor.estado.ilike("ACTIVO"))
     if buscar and buscar.strip():
@@ -78,7 +79,7 @@ def listar_proveedores(
 def crear_proveedor(
     datos: CompraProveedorCrear,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_GESTION)),
+    usuario: Usuario = Depends(requerir_permiso("cotizaciones.catalogos.proveedores.crear")),
 ):
     try:
         proveedor = crear_proveedor_compra(
@@ -108,7 +109,7 @@ def registrar_cotizacion(
     requerimiento_id: int,
     datos: CotizacionCrear,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_GESTION)),
+    usuario: Usuario = Depends(requerir_permiso("requerimientos.cotizaciones.crear")),
 ):
     try:
         out = crear_cotizacion(
@@ -135,7 +136,9 @@ def registrar_cotizacion(
 def listar_cotizaciones(
     requerimiento_id: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_LECTURA)),
+    usuario: Usuario = Depends(requerir_permiso(
+            "requerimientos.cotizaciones.ver",
+        )),
 ):
     return listar_cotizaciones_requerimiento(
         db,
@@ -153,7 +156,7 @@ def enviar_revision(
     requerimiento_id: int,
     datos: CotizacionesEnviarRevisionCrear,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_GESTION)),
+    usuario: Usuario = Depends(requerir_permiso('requerimientos.cotizaciones.enviar_revision')),
 ):
     try:
         out = enviar_cotizaciones_revision(
@@ -180,7 +183,9 @@ def enviar_revision(
 def consultar_cotizacion(
     cotizacion_id: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_LECTURA)),
+    usuario: Usuario = Depends(requerir_permiso(
+            "cotizaciones.ver",
+        )),
 ):
     return obtener_cotizacion(
         db,
@@ -200,7 +205,7 @@ async def subir_archivo(
     observacion: str | None = Form(default=None),
     archivo: UploadFile = File(...),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_GESTION)),
+    usuario: Usuario = Depends(requerir_permiso("cotizaciones.archivo.crear")),
 ):
     ruta_guardada: Path | None = None
     try:
@@ -233,7 +238,9 @@ def ver_archivo(
     cotizacion_id: int,
     descargar: bool = Query(default=False),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(requerir_roles(*ROLES_LECTURA)),
+    usuario: Usuario = Depends(requerir_permiso(
+            "cotizaciones.archivo.ver",
+        )),
 ):
     archivo, ruta = obtener_archivo_cotizacion(
         db,
@@ -242,8 +249,10 @@ def ver_archivo(
         usuario_rol=usuario.rol,
     )
 
-    return FileResponse(
+    return VerifiedFileResponse(
         path=str(ruta),
+        expected_sha256=archivo.hash_sha256,
+        expected_size=archivo.tamano_bytes,
         media_type=archivo.mime_type,
         filename=archivo.nombre_original,
         content_disposition_type=("attachment" if descargar else "inline"),
@@ -263,9 +272,7 @@ def aprobar_para_pago(
     datos: CotizacionAprobarPagoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_REVISION
-        )
+        requerir_permiso('cotizaciones.aprobar_pago')
     ),
 ):
     try:

@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 from uuid import uuid4
 
@@ -490,6 +491,7 @@ def crear_maar(
     usuario_id: int,
 ) -> MAARRespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, permiso_codigo='maar.crear')
     tipo_hallazgo = (
         _validar_tipo_hallazgo(
             datos.tipo_hallazgo
@@ -722,6 +724,7 @@ def listar_maars(
     fecha_hasta: date | None = None,
 ) -> list[MAARRespuesta]:
 
+    actor = contexto_sesion_verificado(db, permiso_codigo='maar.ver')
     if (
         fecha_desde is not None
         and fecha_hasta is not None
@@ -839,6 +842,7 @@ def obtener_maar(
     maar_id: int,
 ) -> MAARRespuesta:
 
+    actor = contexto_sesion_verificado(db, permiso_codigo='maar.ver')
     maar = _obtener_maar(
         db=db,
         maar_id=maar_id,
@@ -862,6 +866,7 @@ def agregar_seguimiento_maar(
     usuario_id: int,
 ) -> MAARSeguimientoRespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, permiso_codigo='maar.seguimientos.crear')
     maar = _obtener_maar(
         db=db,
         maar_id=maar_id,
@@ -992,7 +997,12 @@ def agregar_seguimiento_maar(
 # =========================================================
 
 
-def obtener_historial_maar(
+def obtener_historial_maar(db: Session, maar_id: int) -> MAARHistorialRespuesta:
+    contexto_sesion_verificado(db, permiso_codigo='maar.seguimientos.ver')
+    return _historial_maar(db, maar_id)
+
+
+def _historial_maar(
     db: Session,
     maar_id: int,
 ) -> MAARHistorialRespuesta:
@@ -1050,6 +1060,7 @@ def cerrar_maar(
     usuario_id: int,
 ) -> MAARHistorialRespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, permiso_codigo='maar.cerrar')
     maar = _obtener_maar(
         db=db,
         maar_id=maar_id,
@@ -1141,7 +1152,7 @@ def cerrar_maar(
 
     db.flush()
 
-    return obtener_historial_maar(
+    return _historial_maar(
         db=db,
         maar_id=maar.id,
     )
@@ -1159,6 +1170,7 @@ def anular_maar(
     usuario_id: int,
 ) -> MAARRespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, permiso_codigo='maar.anular')
     maar = _obtener_maar(
         db=db,
         maar_id=maar_id,

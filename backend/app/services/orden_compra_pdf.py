@@ -333,8 +333,29 @@ def _normalizar_nombre_archivo(
     )
 
 
+def perfil_empresa_documental(db: Session) -> dict:
+    """Explicit server configuration; never borrow RH's fiscal identity."""
+    import json,os
+    from app.models.authorization import Tenant
+    from app.services.proyecto_scope import contexto_sesion_verificado
+    actor=contexto_sesion_verificado(db)
+    tenant=db.get(Tenant,actor.tenant_id)
+    if tenant.codigo=='RHIDROPERU':
+        return dict(nombre=EMPRESA_FACTURACION,ruc=EMPRESA_RUC,domicilio=EMPRESA_DOMICILIO,
+                    direccion_documentos=EMPRESA_DIRECCION_DOCUMENTOS,autor='RHIDROPERU')
+    try:
+        profile=json.loads(os.environ.get('KARDEX_EMPRESAS_DOCUMENTOS','{}'))[tenant.codigo]
+        if not all(isinstance(profile[k],str) and profile[k].strip() for k in ('nombre','ruc','domicilio','direccion_documentos')):
+            raise ValueError('INCOMPLETE_PROFILE')
+        if len(profile['ruc'])!=11 or not profile['ruc'].isdigit():raise ValueError('INVALID_RUC')
+    except (KeyError,ValueError,TypeError):
+        raise HTTPException(status_code=503,detail='Perfil fiscal empresarial no configurado.')
+    return {**profile,'autor':profile['nombre']}
+
+
 def construir_pdf_orden_compra(
     orden: OrdenCompraRespuesta,
+    *, empresa: dict,
 ) -> bytes:
     salida = BytesIO()
 
@@ -346,7 +367,7 @@ def construir_pdf_orden_compra(
         topMargin=8 * mm,
         bottomMargin=8 * mm,
         title=orden.codigo,
-        author="RHIDROPERU",
+        author=empresa['autor'],
         subject="Orden de compra",
     )
 
@@ -977,13 +998,13 @@ def construir_pdf_orden_compra(
 
     facturacion = (
         "Factura a Nombre de: "
-        f"{EMPRESA_FACTURACION}\n"
+        f"{empresa['nombre']}\n"
         "DNI O RUC: "
-        f"{EMPRESA_RUC}\n"
+        f"{empresa['ruc']}\n"
         "Domicilio: "
-        f"{EMPRESA_DOMICILIO}\n"
+        f"{empresa['domicilio']}\n"
         "Direccion para entrega de Facturas y/o Boletas:\n"
-        f"{EMPRESA_DIRECCION_DOCUMENTOS}"
+        f"{empresa['direccion_documentos']}"
     )
 
     caja_facturacion = Table(
@@ -1336,7 +1357,7 @@ def generar_pdf_orden_compra(
     )
 
     contenido = construir_pdf_orden_compra(
-        orden
+        orden, empresa=perfil_empresa_documental(db)
     )
 
     nombre = _normalizar_nombre_archivo(

@@ -1,0 +1,171 @@
+{
+ "id": "GRE_BACKEND_SUCCESSOR_V1",
+ "status": "ACTIVE",
+ "created": "2026-10-29",
+ "approval": "Owner 2026-10-29: controlled versioned evolution of proyecto_scope.py for GRE outbox preparation (pilot); historical R2 contracts preserved",
+ "predecessor": {
+  "id": "ATTACHMENTS_SUCCESSOR_V1",
+  "validator": ".kardex-ai/tools/authorization_attachments_successor_contract.py",
+  "pins": {
+   ".kardex-ai/tools/authorization_attachments_successor_contract.py": "dd551d129f903879155270f1f85016944ca01256bece201f279f488effa34372",
+   ".kardex-ai/tools/authorization_attachments_successor_v1.json": "305d74298e9f02a1a28e4ad1c4906cced60d9f32b90337fc31e075766fe9e553"
+  }
+ },
+ "files": {
+  "backend/app/services/proyecto_scope.py": {
+   "current_sha256": "c1eeb269359bd747451be76dcde27f56e581f1689d204812971b7468b4a3ee39",
+   "predecessor_sha256": "9402f52fe8d8570c54520bd41f26d2c878b49dbece47d330b78bc8eedf51a884",
+   "reverse": [
+    {
+     "replace": [
+      "\r\n\r\nGRE_CONTEXTO_PERMISOS = ('gre.preparar', 'gre.ver')\r\n\r\n\r\ndef configurar_contexto_gre(db, usuario_id: int, guia_id: int, *, permiso_codigo: str):\r\n    \"\"\"GRE outbox scope (kardex.gre5e_tenant/empresa) for ONE verified backend transaction; the only GRE context writer.\r\n\r\n    Identity comes from the database (verified principal), never from headers, payload or token claims. The guide must\r\n    belong to the actor's company, its issuing company must be active, of that company and with the remitente RUC.\r\n    The scope is transaction-local (set_config(..., true)): it vanishes on COMMIT/ROLLBACK, so pooled connections\r\n    never carry it over, and a transaction can never switch to another company. Worker logins are not affected: their\r\n    isolation is the PostgreSQL login itself (gre5e_worker_scope).\r\n    \"\"\"\r\n    from sqlalchemy import text\r\n    from app.services.gre import permitido\r\n    from app.services.gre_catalogos import ruc_valido\r\n    if permiso_codigo not in GRE_CONTEXTO_PERMISOS or type(guia_id) is not int or guia_id <= 0:\r\n        raise HTTPException(status_code=403, detail='Contexto GRE no permitido.')\r\n    if db.get_bind().dialect.name != 'postgresql' or not db.in_transaction():\r\n        raise HTTPException(status_code=403, detail='Contexto GRE requiere una transaccion PostgreSQL activa.')\r\n    actor = contexto_operativo_verificado(db, usuario_id)\r\n    if not permitido(db, actor, permiso_codigo):\r\n        raise HTTPException(status_code=403, detail='No tienes permiso para esta operación de guías o transporte.')\r\n    guia = db.execute(text(\"\"\"SELECT g.empresa_id, g.destinatario->'remitente'->>'ruc' FROM guias_remision g\r\n        WHERE g.id=:guia AND g.tenant_id=:tenant FOR SHARE\"\"\"), {'guia': guia_id, 'tenant': actor.tenant_id}).first()\r\n    if guia is None:\r\n        raise HTTPException(status_code=404, detail='Guía no encontrada.')\r\n    empresa = db.execute(text('SELECT id, ruc FROM empresas_gestionadas WHERE id=:empresa AND tenant_id=:tenant AND activo FOR SHARE'),\r\n                         {'empresa': guia[0], 'tenant': actor.tenant_id}).first()\r\n    if empresa is None or not empresa[1] or not ruc_valido(empresa[1]) or empresa[1] != guia[1]:\r\n        raise HTTPException(status_code=409, detail='La empresa remitente de la guía no está activa o su RUC no coincide.')\r\n    contexto = dict(tenant_id=int(actor.tenant_id), empresa_id=int(empresa[0]), ruc=empresa[1], guia_id=guia_id, actor_id=int(actor.id))\r\n    vigente = db.info.get('gre_contexto')\r\n    if vigente is not None and vigente[0] is db.get_transaction() and (vigente[1]['tenant_id'], vigente[1]['empresa_id']) != (contexto['tenant_id'], contexto['empresa_id']):\r\n        raise HTTPException(status_code=403, detail='No se puede cambiar el contexto GRE de la transacción.')\r\n    if not db.info.get('gre_contexto_limpieza'):\r\n        def limpiar(session, transaction):\r\n            if transaction.parent is None:\r\n                session.info.pop('gre_contexto', None)\r\n        event.listen(db, 'after_transaction_end', limpiar)\r\n        db.info['gre_contexto_limpieza'] = True\r\n    db.execute(text(\"SELECT set_config('kardex.gre5e_tenant',:tenant,true), set_config('kardex.gre5e_empresa',:empresa,true)\"),\r\n               {'tenant': str(contexto['tenant_id']), 'empresa': str(contexto['empresa_id'])})\r\n    db.info['gre_contexto'] = (db.get_transaction(), contexto)\r\n    return contexto\r\n",
+      ""
+     ]
+    }
+   ]
+  },
+  "backend/app/api/gre.py": {
+   "current_sha256": "1910103f36344e2cfc051925c1656443283f5ed59e1e3cbddd567b858d944cab",
+   "predecessor_sha256": "cd69f259d44b020818c48338a106b91e10472257b5451f9559cf253d31de51b5",
+   "reverse": [
+    {
+     "replace": [
+      "from uuid import UUID\r\n\r\nfrom fastapi import APIRouter, Depends, HTTPException, Path, Response\r\n",
+      "from fastapi import APIRouter, Depends, HTTPException, Path\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "class PrepararEnvio(BaseModel):\r\n    model_config = {'extra': 'forbid'}\r\n    operacion_id: UUID\r\n\r\n\r\n@router.post('/guias/{guia_id}/preparar-envio')\r\ndef preparar_envio(datos: PrepararEnvio, guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):\r\n    \"\"\"Offline preparation only: XML, local validation and a PENDIENTE_ENVIO record. Never transmits to SUNAT.\"\"\"\r\n    return _tx(db, service.preparar_envio, actor.id, guia_id, datos.operacion_id)\r\n\r\n\r\n@router.get('/guias/{guia_id}/envio')\r\ndef estado_envio(guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):\r\n    return service.estado_envio(db, actor.id, guia_id)\r\n\r\n\r\n@router.get('/guias/{guia_id}/envio/xml')\r\ndef xml_envio(guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):\r\n    nombre, contenido = service.xml_envio(db, actor.id, guia_id)\r\n    return Response(contenido, media_type='application/xml', headers={'Content-Disposition': f'attachment; filename=\"{nombre}\"',\r\n                                                                     'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})\r\n\r\n\r\n",
+      ""
+     ]
+    }
+   ]
+  },
+  "backend/app/services/gre.py": {
+   "current_sha256": "3cc571774044434dd75547fef528998cdfe32d56b44db8b2460a86db7f3fbace",
+   "predecessor_sha256": "07bb953d4c6de0037d287b7d5fb1ca4e52a86f4535cb83a73c894991ff552544",
+   "reverse": [
+    {
+     "replace": [
+      "def preparar_envio(db, usuario_id, guia_id, operacion_id):\r\n    \"\"\"Offline outbox preparation up to PENDIENTE_ENVIO; never transmits (emitir() stays 409).\"\"\"\r\n    autorizar(db, usuario_id, 'gre.preparar')\r\n    from app.services.gre5e.preparacion import preparar_envio as preparar\r\n    return preparar(db, usuario_id, guia_id, operacion_id)\r\n\r\n\r\ndef estado_envio(db, usuario_id, guia_id):\r\n    autorizar(db, usuario_id, 'gre.ver', 'gre.preparar')\r\n    from app.services.gre5e.preparacion import estado_envio as estado\r\n    return estado(db, usuario_id, guia_id)\r\n\r\n\r\ndef xml_envio(db, usuario_id, guia_id):\r\n    autorizar(db, usuario_id, 'gre.ver', 'gre.preparar')\r\n    from app.services.gre5e.preparacion import xml_envio as xml\r\n    return xml(db, usuario_id, guia_id)\r\n\r\n\r\n",
+      ""
+     ]
+    }
+   ]
+  },
+  "backend/app/services/gre5e/outbox_backend.py": {
+   "current_sha256": "202946373a5ac602fa6649ebc609f4bafe3b984373d7a10e10ea5a6952b0e766",
+   "predecessor_sha256": "ABSENT",
+   "reverse": []
+  },
+  "backend/app/services/gre5e/material.py": {
+   "current_sha256": "50aff8b685544e5e6746f811cffbeef39b2d8817d69fd0c0e5d5e1a6c9e4c99b",
+   "predecessor_sha256": "ABSENT",
+   "reverse": []
+  },
+  "backend/app/services/gre5e/preparacion.py": {
+   "current_sha256": "c855013c7e993c89c58c754f616f62ae7b985246744a7c5f527503b22ddd3fe4",
+   "predecessor_sha256": "ABSENT",
+   "reverse": []
+  }
+ },
+ "context": {
+  "writer_functions": [
+   "configurar_contexto_gre",
+   "configurar_scope_proyectos"
+  ],
+  "gre_gucs": [
+   "kardex.gre5e_empresa",
+   "kardex.gre5e_tenant"
+  ]
+ },
+ "reviewed_nodes": [
+  {
+   "file": "backend/app/services/proyecto_scope.py",
+   "name": "configurar_contexto_gre",
+   "semantic_sha256": "7351f168f0fce51e7e5ee83ad02976f96bf6aad65a8bc99755c7c75809ea7bfd"
+  },
+  {
+   "file": "backend/app/services/gre.py",
+   "name": "preparar_envio",
+   "semantic_sha256": "8812d3b0706f812eb74522dd80ae173acab63a6ebc4f92b8aea5d5fad816b02a"
+  },
+  {
+   "file": "backend/app/services/gre.py",
+   "name": "estado_envio",
+   "semantic_sha256": "7178827bc6ffbe94ef9a46d597be997d73784fbaec332e619e6366ed266baeb7"
+  },
+  {
+   "file": "backend/app/services/gre.py",
+   "name": "xml_envio",
+   "semantic_sha256": "784a8e793dd07f39073c2b241e447c419575078de661652bde778b9728107d7f"
+  },
+  {
+   "file": "backend/app/services/gre5e/preparacion.py",
+   "name": "_contexto",
+   "semantic_sha256": "9d548f443801f2d9842796679b3d209d675eb89f318a31ce136b99e9442595ac"
+  },
+  {
+   "file": "backend/app/services/gre5e/preparacion.py",
+   "name": "preparar_envio",
+   "semantic_sha256": "54a48e6f14e45c23aa167a86af378bc1fc6cff80b682e29bc884bc89c8c5b4e7"
+  },
+  {
+   "file": "backend/app/services/gre5e/preparacion.py",
+   "name": "estado_envio",
+   "semantic_sha256": "f4e5402d2023a788aa12048bb1dfc74275d96903b9e682a37d75038b7da654b6"
+  },
+  {
+   "file": "backend/app/services/gre5e/preparacion.py",
+   "name": "xml_envio",
+   "semantic_sha256": "17ceb7160460b4e917f3dba04f2923f7889ed0a1de064b149f957137ab1ba61d"
+  },
+  {
+   "file": "backend/app/services/gre5e/outbox_backend.py",
+   "name": "_c",
+   "semantic_sha256": "2fb8d8e180f4b1d245ff8c9a48a719c57169acf82bdb12ff5d5aa8675817f82c"
+  },
+  {
+   "file": "backend/app/services/gre5e/outbox_backend.py",
+   "name": "existente",
+   "semantic_sha256": "a2da864a4f4304fa660b521eed9eb4507c57d15a81365516f49ea6b96847224a"
+  },
+  {
+   "file": "backend/app/services/gre5e/outbox_backend.py",
+   "name": "preparar",
+   "semantic_sha256": "252e3002c8cbd4ca583bf0fd76268ac463be4a08ee54a19ef0800678049de11f"
+  },
+  {
+   "file": "backend/app/services/gre5e/outbox_backend.py",
+   "name": "pendiente",
+   "semantic_sha256": "bef4789e9ce531b0f8e96df6bcec973b7f0dbe98d84dec73ff48f0c0ca735349"
+  },
+  {
+   "file": "backend/app/services/gre5e/outbox_backend.py",
+   "name": "obtener",
+   "semantic_sha256": "12ce461d63a19c1d9a6637ffefc67c2fc9d062f08060382153e60d7b5e79ea24"
+  },
+  {
+   "file": "backend/app/services/gre5e/material.py",
+   "name": "cargar",
+   "semantic_sha256": "09fbadb75c093d550ae41f65827f53981e8e4eccdc684c66d0570e60fc25ab51"
+  },
+  {
+   "file": "backend/app/services/gre5e/material.py",
+   "name": "firmante",
+   "semantic_sha256": "77b5d0f7603024fc807331752fb5dc230dd278136d1e7bc7fa21ee6bd1b34910"
+  }
+ ],
+ "route_registry_extension": {
+  "backend/app/api/gre.py:preparar_envio": "ace654bff68d6c695d4f46f0a3978a631c2422983ae80f8a551864456051c173",
+  "backend/app/api/gre.py:estado_envio": "cba0d97edd4bed7b81d20e7e460980ea667e76e8f49530b78ce74a843b3579ab",
+  "backend/app/api/gre.py:xml_envio": "b34f285e97252acb3b5dd994cb767fe15f0f702127ed5a537809cd2ced5ee5bb"
+ },
+ "evidence": {
+  "dynamic": ".kardex-ai/diagnostics/gre-backend-r2-successor-v1/BACKEND_SUITE.xml"
+ },
+ "registration": {
+  "status": "REGISTERED_AUTHORIZATION_GATE_V3"
+ }
+}

@@ -10,13 +10,12 @@ from fastapi import (
     UploadFile,
 )
 
-from fastapi.responses import (
-    FileResponse,
-)
+from app.core.file_response import VerifiedFileResponse
 
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -76,10 +75,7 @@ async def subir_evidencia_maar(
     ),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("maar.evidencias.crear")
     ),
 ):
 
@@ -166,9 +162,8 @@ def consultar_evidencias_maar(
     ),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "maar.evidencias.ver",
         )
     ),
 ):
@@ -206,9 +201,8 @@ def obtener_archivo_evidencia(
     ),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "maar.evidencias.archivo.ver",
         )
     ),
 ):
@@ -229,8 +223,10 @@ def obtener_archivo_evidencia(
         )
     )
 
-    return FileResponse(
+    return VerifiedFileResponse(
         path=str(ruta),
+        expected_sha256=evidencia.sha256,
+        expected_size=evidencia.tamano_bytes,
 
         media_type=(
             evidencia.mime_type

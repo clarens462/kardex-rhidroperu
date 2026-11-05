@@ -5,6 +5,19 @@ from sqlalchemy.orm import Session
 from app.core.security import verificar_password
 from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
+from app.services.permission import resolver_rol_efectivo
+from app.models.authorization import Tenant
+from app.schemas.auth import IdentidadTenant, UsuarioSesion
+
+
+def obtener_usuario_sesion(db: Session, usuario: Usuario) -> UsuarioSesion:
+    """Project an already authenticated principal; never resolve tenancy from client input."""
+    tenant = db.get(Tenant, usuario.tenant_id) if usuario.tenant_id is not None else None
+    identidad = (
+        IdentidadTenant(tenant_id=tenant.id, nombre_mostrado=tenant.nombre)
+        if tenant is not None and tenant.activo else None
+    )
+    return UsuarioSesion.model_validate(usuario).model_copy(update={'identidad_tenant': identidad})
 
 
 def autenticar_usuario(
@@ -68,7 +81,15 @@ def autenticar_usuario(
             ),
         )
 
-    if usuario.rol == "PROVEEDOR":
+    try:
+        rol = resolver_rol_efectivo(db, usuario)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Identidad organizacional invalida.")
+
+    from app.services.proyecto_scope import configurar_scope_proyectos
+    configurar_scope_proyectos(db, usuario, rol)
+
+    if rol == "PROVEEDOR":
         if usuario.proveedor_id is None:
             raise HTTPException(
                 status_code=403,

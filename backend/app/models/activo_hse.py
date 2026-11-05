@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -29,15 +30,18 @@ from app.database.base import Base
 
 class ActivoHSE(Base):
     __tablename__ = "activos_hse"
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tenants.id", name="fk_activos_hse_tenant", ondelete="RESTRICT"), nullable=False, index=True)
 
     __table_args__ = (
         UniqueConstraint(
+            "tenant_id",
             "codigo",
-            name="uq_activos_hse_codigo",
+            name="uq_activos_hse_tenant_codigo",
         ),
         UniqueConstraint(
+            "tenant_id",
             "qr_codigo",
-            name="uq_activos_hse_qr_codigo",
+            name="uq_activos_hse_tenant_qr_codigo",
         ),
         CheckConstraint(
             """

@@ -1,0 +1,47 @@
+{
+  "id": "GRE_OFFICIAL_PERSISTENCE_SUCCESSOR_V1",
+  "status": "DEVELOPMENT_CLONE_ONLY",
+  "authorization": "Explicit owner task; no pilot/principal/QA migration, no real SUNAT",
+  "predecessor_directory": ".kardex-ai/diagnostics/kardex-commercial-web-gre-v1/official-persistence-v1/predecessor",
+  "predecessor_files": {
+    "backend/app/services/gre5e/outbox_pg.py": "007bc667f243cd51d6e05e8215e8f341fdad56c65c6ae1247b3173e72ad8a74f",
+    "backend/app/services/gre5e/outbox_backend.py": "202946373a5ac602fa6649ebc609f4bafe3b984373d7a10e10ea5a6952b0e766",
+    "backend/app/services/gre5e/service.py": "14e2b6967a46efb7e63d8238269b1ce1d5561c58781d6e8138c011f1a01ca521",
+    "backend/app/services/gre5e/worker.py": "a988d37a98c8d04597241b063cacb7653c9d6167bf0b785e7d7f0b1a5c7c497f",
+    "backend/app/services/gre5e/cdr_documentos.py": "b2ec43d56848007061dda25e13f916cc11c26df83ade3ae9c87f43fc7ea139b6",
+    "backend/app/services/gre5e/consulta.py": "06b4f0e9188a0203d61ccc52b32b56c6f2d3e94133b37b77c00762cd0082a58b",
+    "backend/app/api/gre.py": "9c8faf488ef5a8549e4e8bb258e5b4f177a90f77d96548f83d146b434f84faff"
+  },
+  "current_files": {
+    "backend/app/services/gre5e/outbox_pg.py": "33a79402790caa031f1332f62943143c01eb4f818e225679e48e59f0cc84c91a",
+    "backend/app/services/gre5e/outbox_backend.py": "458068d680ca81e78bcb221a05aa1ca135de5011c51aeff779ed067770e6b881",
+    "backend/app/services/gre5e/service.py": "2e0d3a260fd505905b59d5d1445c137aeb1607865e5f6cbee3454d075ae535eb",
+    "backend/app/services/gre5e/worker.py": "bcc8f479f992a419eb98fd9e898d02b94b20b2c17594d6f101d19a87ae10b369",
+    "backend/app/services/gre5e/cdr_documentos.py": "da08d604ac9eeecc572aa757f5cb2cfb4c70c9843befe137647db4a7084b3aef",
+    "backend/app/services/gre5e/consulta.py": "15167c605f12ac829e43951cced7ec1b3e0cf941db9c76fdb4ddbd51f5cd75d1",
+    "backend/app/api/gre.py": "a94e18db8cbd1d1d13c71933a7d28f1bdda02fb77a4cab04dd27c084c050729e",
+    "backend/app/services/gre5e/persistencia_oficial.py": "af961f9401dbe27bed80dc38f0361472d24becb69965a4d0897941acb1207191",
+    "deploy/migrations/d0e5f1a2026_official_persistence.py": "2e95a2aa8a44876a232664f942fe80e982e51af28c3f04f53a9bf90922b4a455",
+    "backend/tests/test_gre_official_persistence.py": "ec7a3067b0821c89dfa8fe7be22f702931069e5be7eca6759be345087026da3d",
+    ".kardex-ai/tools/authorization_gate_v6.py": "53cb24e288d359ce49da27357e41ae644b0cd330a48025644073b312a0f72ecf",
+    ".kardex-ai/tools/gre_official_persistence_successor_v1_contract.py": "1352c2c926866287e8bedd2ecc400abb410dc5240d8bb626c74fd1f80bffc5de"
+  },
+  "historical_pins": {
+    "backend/app/services/gre5e/contracts.py": "6d3b5a777ba76886ba328c6abfaf6d05486be8b3809ad287cdd4b3dfc29c6422",
+    "backend/app/services/gre5e/preparacion.py": "c855013c7e993c89c58c754f616f62ae7b985246744a7c5f527503b22ddd3fe4",
+    "backend/app/services/proyecto_scope.py": "c1eeb269359bd747451be76dcde27f56e581f1689d204812971b7468b4a3ee39",
+    "backend/migrations/versions/e5c1f09a2026_gre_outbox_offline.py": "5efa1e959aafb7621e5e0ba25f037731be8c01de505d37842e0e5a92011ba7f1",
+    "backend/migrations/versions/f6b2a0c1d2e3_gre_outbox_hardening.py": "f6f87245dafb3e4532d1db75fa746dd3e5e5e2e82c016d1f43683ce5b5558d7d",
+    "backend/migrations/versions/a7b3c9d1e2f4_gre_role_separation.py": "fe79480f22b0661ed920567e4d541815a4221c57e99130cfdf72070ce36eac26",
+    "backend/migrations/versions/b9c4d2e5f6a7_gre_protect_drop_schema.py": "3033cdd8957104b5eb81c405f25fb5466eb8ee93412f23345c5e55561c9291c0",
+    ".kardex-ai/tools/authorization_gate_v5.py": "354266c42c51fc0a14a6e781ef82035096e9b3b75dd968d4d6eb1b2ec5192728",
+    ".kardex-ai/CURRENT_AUTHORIZATION_GATE.json": "ec9fe05aac6de0bd32cd172f63e993e13e7b6a9980c27d093c3832c45b26fa07",
+    ".kardex-ai/tools/authorization_inventario_capacidades_successor_contract.py": "0140e5e0aadce032a06ea5fd8318bf8530aeb257eefbe8eb4312384204f1c6b6",
+    ".kardex-ai/tools/authorization_inventario_capacidades_successor_v1.json": "60b24171f820b11c9ce6709db54502f639442761ab2dbfc883126f25b0b5c7e2",
+    ".kardex-ai/tools/gre_outbox_r2_successor_v3_contract.py": "74b66b619f508b20effc59887af26e67eec0a9cbc34ade2d7004e4c3884a5605",
+    ".kardex-ai/tools/gre_outbox_r2_successor_v3.json": "1df1b6728d9331f408a745591c0459e916d7057d1dc0aeab500482bbeccf4055"
+  },
+  "route_registry_extension": {
+    "backend/app/api/gre.py:cdr_envio": "d930ab4e6f6f9003ff24df179d84de7c36ef4d3d52732af7bef3ec340ac36249"
+  }
+}

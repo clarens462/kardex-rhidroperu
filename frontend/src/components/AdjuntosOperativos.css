@@ -1,0 +1,38 @@
+.adjuntos-operativos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 100%; }
+.adjuntos-operativos p { margin: 0; overflow-wrap: anywhere; }
+.adjuntos-operativos fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.adjuntos-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.adjuntos-form label { min-width: 0; max-width: 100%; }
+.adjuntos-form input, .adjuntos-form select, .adjuntos-form textarea { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.adjuntos-form input[type=file] { max-width: 100%; }
+.adjuntos-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adjuntos-actions h3 { margin: 0; flex: 1; }
+.adjuntos-actions .erp-field { flex: 1; min-width: 0; }
+.adjuntos-filtros { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(140px, 1fr)); gap: 12px; align-items: end; min-width: 0; }
+.adjuntos-filtros > .adjuntos-actions { grid-column: 1 / -1; }
+.adjuntos-filtros input, .adjuntos-filtros select { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 900px) { .adjuntos-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .adjuntos-filtros > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 540px) { .adjuntos-filtros { grid-template-columns: minmax(0, 1fr); } .adjuntos-filtros .erp-button { flex: 1; } }
+.adjuntos-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.adjuntos-miniatura { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
+.adjuntos-operativos td strong, .adjuntos-operativos td small, .adjuntos-operativos td span { overflow-wrap: anywhere; }
+.adjuntos-operativos progress { max-width: 100%; width: 100%; }
+@media (max-width: 600px) { .adjuntos-actions > .erp-field { flex-basis: 100%; } .adjuntos-form .erp-button { width: 100%; } }
+@media (max-width: 540px) {
+  .adjuntos-panel .erp-table, .adjuntos-panel .erp-table tbody { display: block; min-width: 0; width: 100%; }
+  .adjuntos-panel .erp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adjuntos-panel .erp-table tr { display: block; padding: 8px 0; }
+  .adjuntos-panel .erp-table tbody td { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 0; }
+  .adjuntos-panel .erp-table tbody td::before { font-weight: 600; }
+  .adjuntos-panel .erp-table tbody td:nth-child(1)::before { content: 'Archivo'; }
+  .adjuntos-panel .erp-table tbody td:nth-child(2)::before { content: 'Versión'; }
+  .adjuntos-panel .erp-table tbody td:nth-child(3)::before { content: 'Registro'; }
+  .adjuntos-panel .erp-table tbody td:nth-child(4)::before { content: 'Archivo privado'; }
+  .adjuntos-panel .erp-table .adjuntos-actions { gap: 8px; }
+  .adjuntos-seleccion .erp-table, .adjuntos-seleccion .erp-table tbody { display: block; min-width: 0; width: 100%; }
+  .adjuntos-seleccion .erp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adjuntos-seleccion .erp-table tr { display: block; padding: 8px 0; }
+  .adjuntos-seleccion .erp-table tbody td { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px 0; overflow-wrap: anywhere; }
+  .adjuntos-seleccion .erp-table tbody td::before { content: attr(data-label); font-weight: 600; }
+  .adjuntos-seleccion .erp-table .erp-button { width: 100%; }
+}

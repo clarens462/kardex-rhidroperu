@@ -1,9 +1,13 @@
 import {
   useState,
+  useId,
+  cloneElement,
+  isValidElement,
 } from "react";
 
 import type {
   ReactNode,
+  ReactElement,
 } from "react";
 
 import {
@@ -91,6 +95,7 @@ interface FieldProps {
   label: string;
   required?: boolean;
   hint?: string;
+  error?: string;
   children: ReactNode;
   className?: string;
 }
@@ -100,11 +105,18 @@ export function ErpField({
   label,
   required = false,
   hint,
+  error,
   children,
   className = "",
 }: FieldProps) {
+  const fieldId = useId();
+  const directControl = isValidElement(children) && ['input', 'select', 'textarea'].includes(String(children.type));
+  const control = children as ReactElement<{ id?: string; required?: boolean; 'aria-invalid'?: boolean; 'aria-describedby'?: string }>;
+  const controlId = directControl ? control.props.id ?? fieldId : undefined;
+  const descriptions = [directControl ? control.props['aria-describedby'] : undefined, hint ? `${fieldId}-hint` : undefined, error ? `${fieldId}-error` : undefined].filter(Boolean).join(' ') || undefined;
   return (
     <label
+      htmlFor={controlId}
       className={
         "erp-field " +
         className
@@ -123,13 +135,14 @@ export function ErpField({
         )}
       </span>
 
-      {children}
+      {directControl ? cloneElement(control, { id: controlId, required: control.props.required ?? required, 'aria-invalid': error ? true : control.props['aria-invalid'], 'aria-describedby': descriptions }) : children}
 
       {hint && (
-        <small className="erp-field-hint">
+        <small className="erp-field-hint" id={`${fieldId}-hint`}>
           {hint}
         </small>
       )}
+      {error && <small className="erp-field-error" id={`${fieldId}-error`} role="alert">{error}</small>}
     </label>
   );
 }

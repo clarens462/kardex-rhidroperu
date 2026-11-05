@@ -16,6 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso
 from app.database.connection import get_db
 
 from app.models.almacen import Almacen
@@ -106,11 +107,7 @@ def listar_movimientos(
     ),
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
-        )
+        requerir_permiso('movimientos.ver')
     ),
 ):
     filtros = []
@@ -446,10 +443,8 @@ def listar_movimientos(
 def listar_proveedores_movimiento(
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
+        requerir_permiso(
+            "inventario.catalogos.ver",
         )
     ),
 ):
@@ -489,10 +484,8 @@ def obtener_movimiento(
     movimiento_id: int,
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
+        requerir_permiso(
+            "movimientos.ver",
         )
     ),
 ):

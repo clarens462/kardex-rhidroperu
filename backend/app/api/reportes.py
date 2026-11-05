@@ -6,6 +6,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso
 from app.database.connection import get_db
 from app.models.almacen import Almacen
 from app.models.movimiento import Movimiento, MovimientoDetalle
@@ -248,11 +249,7 @@ def _meses_entre(
 def obtener_catalogos_reporte(
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
-        )
+        requerir_permiso('inventario.catalogos.ver')
     ),
 ):
     almacenes = db.execute(
@@ -331,11 +328,7 @@ def obtener_reporte_inventario(
     almacen_id: int | None = Query(default=None, ge=1),
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "CONSULTA",
-        )
+        requerir_permiso('inventario.ver')
     ),
 ):
     (

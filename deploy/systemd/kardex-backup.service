@@ -1,0 +1,7 @@
+[Unit]
+Description=Kardex encrypted backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/kardex/app/deploy/scripts/backup.sh

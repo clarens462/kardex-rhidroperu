@@ -1,8 +1,10 @@
 import {
+  useEffect,
   useState,
 } from "react";
 
 import axios from "axios";
+import { PlatformBrand } from '../components/PlatformBrand';
 
 import {
   Navigate,
@@ -53,12 +55,14 @@ const schema = z.object({
 
 
 export function LoginPage() {
+  useEffect(() => { document.title = 'Iniciar sesión · Kardex'; }, []);
   const {
     iniciarSesion,
     autenticado,
     cargando,
   } = useAuth();
 
+  const [showPassword, setShowPassword] = useState(false);
   const navigate =
     useNavigate();
 
@@ -144,16 +148,13 @@ export function LoginPage() {
   }
 
 
+
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-panel">
         <div className="login-brand">
           <div className="login-brand-badge">
-            <img
-              src="/brand/rhidroperu-logo.png"
-              alt="R-HIDRO PERU"
-              className="login-brand-image"
-            />
+            <PlatformBrand />
           </div>
         </div>
 
@@ -226,7 +227,7 @@ export function LoginPage() {
 
             <p>
               Ingresa con tu cuenta
-              de RHIDROPERU.
+              de tu empresa.
             </p>
           </div>
 
@@ -237,10 +238,14 @@ export function LoginPage() {
 
             <div className="input-with-icon">
               <IconUsuario
+                aria-hidden="true"
                 size={18}
               />
 
               <input
+                id="login-username"
+                aria-invalid={!!errors.username}
+                aria-describedby={errors.username ? 'username-error' : undefined}
                 autoComplete="username"
                 placeholder="Tu usuario"
                 {...register(
@@ -250,7 +255,7 @@ export function LoginPage() {
             </div>
 
             {errors.username && (
-              <small className="field-error">
+              <small className="field-error" id="username-error" role="alert">
                 {
                   errors
                     .username
@@ -267,11 +272,15 @@ export function LoginPage() {
 
             <div className="input-with-icon">
               <IconPassword
+                aria-hidden="true"
                 size={18}
               />
 
               <input
-                type="password"
+                id="login-password"
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? 'password-error' : undefined}
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="Tu contraseña"
                 {...register(
@@ -281,7 +290,7 @@ export function LoginPage() {
             </div>
 
             {errors.password && (
-              <small className="field-error">
+              <small className="field-error" id="password-error" role="alert">
                 {
                   errors
                     .password
@@ -291,8 +300,10 @@ export function LoginPage() {
             )}
           </label>
 
+          <button type="button" className="login-password-toggle" aria-pressed={showPassword}
+            onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}</button>
           {errorApi && (
-            <div className="form-error">
+            <div className="form-error" role="alert">
               {errorApi}
             </div>
           )}
@@ -304,7 +315,7 @@ export function LoginPage() {
               isSubmitting
             }
           >
-            <IconLogin size={19} />
+            <IconLogin size={19} aria-hidden="true" />
 
             {isSubmitting
               ? "Ingresando..."
@@ -319,6 +330,6 @@ export function LoginPage() {
           </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

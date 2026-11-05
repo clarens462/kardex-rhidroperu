@@ -1,3 +1,4 @@
+import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
 import {
   Requerimientos,
 } from "../components/compras/Requerimientos";
@@ -11,18 +12,15 @@ import {
   IconActualizar,
   IconAgregar,
   IconAdvertencia,
-  IconBuscar,
   IconCompras,
   IconEliminar,
   IconExito,
   IconProductoAgregar,
-  IconSimular,
-  IconCantidad,
-  IconCosto,
-  IconProducto,
 } from "../ui/iconBank";
 import {
   useEffect,
+  useCallback,
+  useRef,
   useMemo,
   useState,
 } from "react";
@@ -54,7 +52,6 @@ import {
   obtenerProveedoresCompra,
   obtenerUnidadesCompra,
   registrarCompra,
-  simularCompra,
   obtenerHistorialCompras,
 } from "../api/compras";
 
@@ -75,6 +72,12 @@ import {
   useAuth,
 } from "../auth/AuthContext";
 import "./ComprasPage.css";
+import { useSearchParams } from "react-router-dom";
+import { ErpConfirmationDialog, ErpPageHeader, ErpState } from "../components/erp/ErpFeedback";
+import type { OperacionPendienteInventarioRespuesta } from "../types/inventarioFisico";
+import { ErpField, ErpFormSection } from "../components/erp/ErpForm";
+import { CompraCombobox } from "../components/compras/CompraCombobox";
+import type { CompraHistorialFiltros, CompraHistorialListado } from "../types/compra";
 
 
 interface LineaCompra {
@@ -194,16 +197,24 @@ function obtenerMensajeError(
 
 export function ComprasPage() {
   const { usuario } = useAuth();
+  const [revision, setRevision] = useState<CompraCrear | null>(null);
+  const revisarRef = useRef<HTMLButtonElement>(null);
+  const registroFormRef = useRef<HTMLFieldSetElement>(null);
+  const operacionEnCurso=useRef(false);
+  const errorCompraRef=useRef<HTMLDivElement>(null);
+  const [compraPendiente,setCompraPendiente]=useState<OperacionPendienteInventarioRespuesta|null>(null);
 
-  const [seccion, setSeccion] =
-    useState<
-      "registro" |
-      "historial" |
-      "requerimientos" |
-      "cotizaciones" |
-      "ordenes" |
-      "pagos"
-    >("registro");
+  const [sectionParams, setSectionParams] = useSearchParams();
+  const validSections = ['registro', 'historial', 'requerimientos', 'cotizaciones', 'ordenes'];
+  const seccion = validSections.includes(sectionParams.get('seccion') ?? '') ? sectionParams.get('seccion')! : 'registro';
+  const setSeccion = (value: string) => { const next = new URLSearchParams(sectionParams); next.set('seccion', value); setSectionParams(next); };
+  const [busquedaProveedor, setBusquedaProveedor] = useState('');
+  const [validarCampos, setValidarCampos] = useState(false);
+  const [historialFiltros, setHistorialFiltros] = useState<CompraHistorialFiltros>({});
+  const [historialPagina, setHistorialPagina] = useState(1);
+  const [historialResumen, setHistorialResumen] = useState<CompraHistorialListado | null>(null);
+  const [historialError, setHistorialError] = useState<string | null>(null);
+  const historialRequest = useRef(0);
 
   const puedeCrearMaestros =
     usuario?.rol === "ADMIN" ||
@@ -311,12 +322,7 @@ export function ComprasPage() {
     setError,
   ] = useState<string | null>(null);
 
-  const [
-    simulacion,
-    setSimulacion,
-  ] = useState<CompraRespuesta | null>(
-    null,
-  );
+  useEffect(()=>{if(error && !revision) errorCompraRef.current?.focus();},[error, revision]);
 
   const [
     compraRegistrada,
@@ -407,62 +413,30 @@ export function ComprasPage() {
   );
 
 
-  const cargarCatalogos =
-    async () => {
-      setCargandoCatalogos(true);
-      setError(null);
+  const catalogosRequest=useRef(0);
+  const cargarCatalogos=useCallback(async(signal?:AbortSignal)=>{
+    const seq=++catalogosRequest.current;
+    setCargandoCatalogos(true);
+    try{
+      const [listaProveedores,listaAlmacenes,listaProductos,listaUnidades]=await Promise.all([obtenerProveedoresCompra(),obtenerAlmacenesCompra(),buscarProductosCompra(),obtenerUnidadesCompra()]);
+      if(seq!==catalogosRequest.current||signal?.aborted)return;
+      setProveedores(listaProveedores);setAlmacenes(listaAlmacenes);setProductos(listaProductos);setUnidades(listaUnidades);
+      setAlmacenCodigo(actual=>actual||listaAlmacenes[0]?.codigo||'');setError(null);
+    }catch(e){if(seq===catalogosRequest.current&&!signal?.aborted)setError(obtenerMensajeError(e));}
+    finally{if(seq===catalogosRequest.current&&!signal?.aborted)setCargandoCatalogos(false);}
+  },[]);
+  useEffect(()=>{const controller=new AbortController();void cargarCatalogos(controller.signal);return()=>controller.abort();},[cargarCatalogos]);
 
-      try {
-        const [
-          listaProveedores,
-          listaAlmacenes,
-          listaProductos,
-          listaUnidades,
-        ] = await Promise.all([
-          obtenerProveedoresCompra(),
-          obtenerAlmacenesCompra(),
-          buscarProductosCompra(),
-          obtenerUnidadesCompra(),
-        ]);
-
-        setProveedores(
-          listaProveedores,
-        );
-
-        setAlmacenes(
-          listaAlmacenes,
-        );
-
-        setProductos(
-          listaProductos,
-        );
-
-        setUnidades(
-          listaUnidades,
-        );
-
-        if (
-          !almacenCodigo &&
-          listaAlmacenes.length > 0
-        ) {
-          setAlmacenCodigo(
-            listaAlmacenes[0].codigo,
-          );
-        }
-      } catch (e) {
-        setError(
-          obtenerMensajeError(e),
-        );
-      } finally {
-        setCargandoCatalogos(false);
-      }
-    };
-
-
-  useEffect(() => {
-    void cargarCatalogos();
-  }, []);
-
+  const cargarHistorialCompras = useCallback(async () => {
+    const request = ++historialRequest.current;
+    setCargandoHistorial(true); setHistorialError(null);
+    try {
+      const respuesta = await obtenerHistorialCompras(historialPagina, 25, historialFiltros);
+      if (request === historialRequest.current) { setHistorialCompras(respuesta.items); setHistorialResumen(respuesta); }
+    } catch (failure) {
+      if (request === historialRequest.current) setHistorialError(obtenerMensajeError(failure));
+    } finally { if (request === historialRequest.current) setCargandoHistorial(false); }
+  }, [historialPagina, historialFiltros]);
 
   useEffect(() => {
     if (seccion !== "historial") {
@@ -471,7 +445,7 @@ export function ComprasPage() {
 
     void cargarHistorialCompras();
 
-  }, [seccion]);
+  }, [seccion, cargarHistorialCompras]);
 
 
 
@@ -525,10 +499,10 @@ export function ComprasPage() {
   }, [busquedaProducto]);
 
 
-  const invalidarSimulacion =
+  const actualizarBorrador =
     () => {
-      setSimulacion(null);
       setCompraRegistrada(null);
+      setError(null);
     };
 
 
@@ -562,7 +536,7 @@ export function ComprasPage() {
     );
 
     setError(null);
-    invalidarSimulacion();
+    actualizarBorrador();
   };
 
 
@@ -587,7 +561,7 @@ export function ComprasPage() {
         ),
     );
 
-    invalidarSimulacion();
+    actualizarBorrador();
   };
 
 
@@ -603,13 +577,14 @@ export function ComprasPage() {
         ),
     );
 
-    invalidarSimulacion();
+    actualizarBorrador();
   };
 
 
   const construirPayload =
     (): CompraCrear | null => {
       setError(null);
+      setValidarCampos(true);
 
       if (!fecha) {
         setError(
@@ -667,7 +642,7 @@ export function ComprasPage() {
       ) {
         setError(
           "Indica el motivo por el cual " +
-          "el documento est? pendiente.",
+          "el documento está pendiente.",
         );
 
         return null;
@@ -707,13 +682,14 @@ export function ComprasPage() {
         }
 
         if (
+          !linea.costo_unitario.trim() ||
           !Number.isFinite(costo) ||
           costo < 0
         ) {
           setError(
             `El costo de ` +
             `${linea.producto.codigo} ` +
-            `no puede ser negativo.`,
+            `debe indicarse y no puede ser negativo.`,
           );
 
           return null;
@@ -766,117 +742,37 @@ export function ComprasPage() {
     };
 
 
-  const ejecutarSimulacion =
-    async () => {
-      const payload =
-        construirPayload();
+  const revisarCompra = () => {
+    if (operacionEnCurso.current || compraRegistrada || compraPendiente) return;
+    setValidarCampos(true);
+    const payload = construirPayload();
+    const invalid = registroFormRef.current?.querySelector<HTMLInputElement>('input:invalid, select:invalid, textarea:invalid');
+    if (payload && invalid) { setError(invalid.validationMessage); invalid.focus(); return; }
+    if (!payload) { requestAnimationFrame(() => errorCompraRef.current?.focus()); return; }
+    setRevision(payload);
+  };
 
-      if (!payload) {
-        return;
-      }
-
-      setProcesando(true);
-      setSimulacion(null);
-      setCompraRegistrada(null);
-
-      try {
-        const resultado =
-          await simularCompra(
-            payload,
-          );
-
-        setSimulacion(
-          resultado,
-        );
-      } catch (e) {
-        setError(
-          obtenerMensajeError(e),
-        );
-      } finally {
-        setProcesando(false);
-      }
-    };
-
-
-  const ejecutarRegistro =
-    async () => {
-      const payload =
-        construirPayload();
-
-      if (!payload) {
-        return;
-      }
-
-      const confirmar =
-        window.confirm(
-          "¿Registrar esta compra? " +
-          "Esta acción actualizará " +
-          "el stock y generará los lotes.",
-        );
-
-      if (!confirmar) {
-        return;
-      }
-
-      setProcesando(true);
-      setError(null);
-
-      try {
-        const resultado =
-          await registrarCompra(
-            payload,
-          );
-        // INVENTARIO_FISICO_PENDIENTE
-        if (!("movimiento_id" in resultado)) {
-          window.alert(
-            resultado.mensaje
-            + "\n\nInventario: "
-            + resultado.inventario_codigo,
-          );
-
-          nuevaCompra();
-          return;
-        }
-
-        setCompraRegistrada(
-          resultado,
-        );
-
-        setSimulacion(null);
-      } catch (e) {
-        setError(
-          obtenerMensajeError(e),
-        );
-      } finally {
-        setProcesando(false);
-      }
-    };
-
-
-  const cargarHistorialCompras = async () => {
-    setCargandoHistorial(true);
-
+  const ejecutarRegistro = async () => {
+    if (!revision || operacionEnCurso.current || compraRegistrada || compraPendiente) return;
+    operacionEnCurso.current = true;
+    setProcesando(true); setError(null);
     try {
-      const respuesta =
-        await obtenerHistorialCompras();
-
-      setHistorialCompras(
-        respuesta.items,
-      );
-
-    } catch {
-      setError(
-        "No se pudo cargar el historial de compras."
-      );
-
+      const resultado = await registrarCompra(revision);
+      if (!("movimiento_id" in resultado)) setCompraPendiente(resultado);
+      else setCompraRegistrada(resultado);
+      setRevision(null);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('.compras-result')?.focus());
+    } catch (e) {
+      setError(obtenerMensajeError(e));
     } finally {
-      setCargandoHistorial(false);
+      operacionEnCurso.current = false; setProcesando(false);
     }
   };
 
-
-
   const nuevaCompra = () => {
+      setValidarCampos(false); setBusquedaProveedor('');
+    if(operacionEnCurso.current)return;
+    setCompraPendiente(null);
     setFecha(
       fechaLocalActual(),
     );
@@ -902,7 +798,6 @@ export function ComprasPage() {
     setObservacion("");
     setLineas([]);
     setBusquedaProducto("");
-    setSimulacion(null);
     setCompraRegistrada(null);
     setError(null);
 
@@ -913,9 +808,9 @@ export function ComprasPage() {
 
 
   return (
-    <div className="compras-page">
-
-      <div className="compras-tabs">
+    <div className={"compras-page" + (seccion === "registro" ? " compras-registro" : "")}>
+      <ErpPageHeader title={seccion === "registro" ? "Nueva compra" : "Compras"} module="Almacén" description={seccion === "registro" ? "Registra productos, costos y documentos del ingreso." : "Registro, solicitudes, cotizaciones y seguimiento de tus compras."} actions={<EvidenciasOperaciones entidad="compras" />} />
+      <nav className="compras-tabs" aria-label="Secciones de compras">
 
         <button
           type="button"
@@ -924,6 +819,7 @@ export function ComprasPage() {
               ? "active"
               : ""
           }
+          aria-current={seccion === "registro" ? 'page' : undefined}
           onClick={() =>
             setSeccion("registro")
           }
@@ -939,6 +835,7 @@ export function ComprasPage() {
               ? "active"
               : ""
           }
+          aria-current={seccion === "historial" ? 'page' : undefined}
           onClick={() =>
             setSeccion("historial")
           }
@@ -954,6 +851,7 @@ export function ComprasPage() {
               ? "active"
               : ""
           }
+          aria-current={seccion === "requerimientos" ? 'page' : undefined}
           onClick={() =>
             setSeccion("requerimientos")
           }
@@ -970,6 +868,7 @@ export function ComprasPage() {
               ? "active"
               : ""
           }
+          aria-current={seccion === "cotizaciones" ? 'page' : undefined}
           onClick={() =>
             setSeccion("cotizaciones")
           }
@@ -985,6 +884,7 @@ export function ComprasPage() {
               ? "active"
               : ""
           }
+          aria-current={seccion === "ordenes" ? 'page' : undefined}
           onClick={() =>
             setSeccion("ordenes")
           }
@@ -992,28 +892,18 @@ export function ComprasPage() {
           Órdenes
         </button>
 
-
-        <button
-          type="button"
-          className={
-            seccion === "pagos"
-              ? "active"
-              : ""
-          }
-          onClick={() =>
-            setSeccion("pagos")
-          }
-        >
-          Pagos
-        </button>
-
-      </div>
-
-
+      </nav>
       {seccion === "historial" && (
         <HistorialCompras
+          filtros={historialFiltros}
+          onFiltros={filtros => { setHistorialFiltros(filtros); setHistorialPagina(1); }}
           items={historialCompras}
           cargando={cargandoHistorial}
+          resumen={historialResumen}
+          pagina={historialPagina}
+          onPagina={setHistorialPagina}
+          error={historialError}
+          onActualizar={() => void cargarHistorialCompras()}
         />
       )}
 
@@ -1043,453 +933,69 @@ export function ComprasPage() {
               ? [cotizacionSeleccionadaOC]
               : cotizacionesDisponibles
           }
+          onIrA={setSeccion}
         />
       )}
 
 
       {seccion === "registro" && (
         <>
-
-      <div className="compras-heading">
-        <div>
-          <div className="compras-eyebrow">
-            ALMACÉN
-          </div>
-
-          <h1>Nueva compra</h1>
-
-          <p>
-            Registra el ingreso de productos,
-            costos y nuevos lotes de inventario.
-          </p>
+      <fieldset ref={registroFormRef} className="compras-registro-fields" disabled={procesando || revision !== null || cargandoCatalogos || compraRegistrada !== null || compraPendiente !== null} aria-busy={procesando || cargandoCatalogos}>
+        <legend>Registro de compra</legend>
+        <div className="compras-heading">
+          <p>Completa los campos obligatorios (*) y revisa los ítems antes de confirmar.</p>
+          <button className="erp-button compras-catalog-refresh" type="button" disabled={cargandoCatalogos} onClick={() => void cargarCatalogos()}><IconActualizar size={17} className={cargandoCatalogos ? 'compras-spin' : ''} />{cargandoCatalogos ? 'Cargando catálogos…' : 'Actualizar catálogos'}</button>
         </div>
-
-        <button
-          className="compras-refresh"
-          type="button"
-          onClick={() =>
-            void cargarCatalogos()
-          }
-          disabled={
-            cargandoCatalogos
-          }
-        >
-          <IconActualizar
-            size={17}
-            className={
-              cargandoCatalogos
-                ? "compras-spin"
-                : ""
-            }
-          />
-          Actualizar catálogos
-        </button>
-      </div>
-
-      {error && (
-        <div className="compras-alert error">
-          <IconAdvertencia size={19} />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <section className="compras-card">
-        <div className="compras-section-title">
-          <IconCompras size={19} />
-
-          <div>
-            <h2>Datos de compra</h2>
-            <p>
-              Información general del ingreso.
-            </p>
-          </div>
-        </div>
-
-        <div className="compras-form-grid">
-          <label>
-            <span>Fecha *</span>
-
-            <input
-              type="date"
-              value={fecha}
-              onChange={(event) => {
-                setFecha(
-                  event.target.value,
-                );
-                invalidarSimulacion();
-              }}
-            />
-          </label>
-
-          <div className="compras-wide compras-field">
-            <div className="compras-field-heading">
-              <span>Proveedor *</span>
-
-              {puedeCrearMaestros && (
-                <button
-                  type="button"
-                  className="compras-inline-create"
-                  onClick={() =>
-                    setMostrarNuevoProveedor(true)
-                  }
-                >
-                  + Nuevo proveedor
-                </button>
-              )}
-            </div>
-
-            <select
-              value={proveedorId}
-              onChange={(event) => {
-                setProveedorId(
-                  event.target.value,
-                );
-                invalidarSimulacion();
-              }}
-              disabled={
-                cargandoCatalogos
-              }
-            >
-              <option value="">
-                Seleccionar proveedor
-              </option>
-
-              {proveedores.map(
-                (proveedor) => (
-                  <option
-                    key={proveedor.id}
-                    value={proveedor.id}
-                  >
-                    {proveedor.razon_social}
-                  </option>
-                ),
-              )}
-            </select>
-          </div>
-
-          <label>
-            <span>Almacén destino *</span>
-
-            <select
-              value={almacenCodigo}
-              onChange={(event) => {
-                setAlmacenCodigo(
-                  event.target.value,
-                );
-                invalidarSimulacion();
-              }}
-              disabled={
-                cargandoCatalogos
-              }
-            >
-              <option value="">
-                Seleccionar
-              </option>
-
-              {almacenes.map(
-                (almacen) => (
-                  <option
-                    key={almacen.id}
-                    value={almacen.codigo}
-                  >
-                    {almacen.codigo}
-                    {" — "}
-                    {almacen.nombre}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-
-          <div className="compras-document-status compras-full">
-            <span className="compras-field-label">
-              Estado del documento *
-            </span>
-
-            <div className="compras-document-options">
-              <label
-                className={
-                  "compras-document-option" +
-                  (
-                    !documentoPendiente
-                      ? " active"
-                      : ""
-                  )
-                }
-              >
-                <input
-                  type="radio"
-                  name="estado-documento"
-                  checked={!documentoPendiente}
-                  onChange={() => {
-                    setDocumentoPendiente(false);
-
-                    if (!tipoDocumento) {
-                      setTipoDocumento("FACTURA");
-                    }
-
-                    setMotivoPendiente("");
-                    invalidarSimulacion();
-                  }}
-                />
-
-                <div>
-                  <strong>
-                    Documento disponible
-                  </strong>
-
-                  <small>
-                    Ya tienes factura, boleta
-                    u otro comprobante.
-                  </small>
-                </div>
-              </label>
-
-              <label
-                className={
-                  "compras-document-option" +
-                  (
-                    documentoPendiente
-                      ? " active"
-                      : ""
-                  )
-                }
-              >
-                <input
-                  type="radio"
-                  name="estado-documento"
-                  checked={documentoPendiente}
-                  onChange={() => {
-                    setDocumentoPendiente(true);
-                    setTipoDocumento("");
-                    setNumeroDocumento("");
-                    invalidarSimulacion();
-                  }}
-                />
-
-                <div>
-                  <strong>
-                    Documento pendiente
-                  </strong>
-
-                  <small>
-                    {"El proveedor entregará el comprobante después."}
-                  </small>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {!documentoPendiente && (
-            <>
-              <label>
-                <span>Tipo documento *</span>
-
-                <select
-                  value={tipoDocumento}
-                  onChange={(event) => {
-                    setTipoDocumento(
-                      event.target.value,
-                    );
-                    invalidarSimulacion();
-                  }}
-                >
-                  <option value="FACTURA">
-                    Factura
-                  </option>
-
-                  <option value="BOLETA">
-                    Boleta
-                  </option>
-
-                  <option value="NOTA_DE_VENTA">
-                    Nota de venta
-                  </option>
-
-                  <option value="OTRO">
-                    Otro
-                  </option>
-                </select>
-              </label>
-
-              <label>
-                <span>{"Número documento *"}</span>
-
-                <input
-                  type="text"
-                  value={numeroDocumento}
-                  onChange={(event) => {
-                    setNumeroDocumento(
-                      event.target.value,
-                    );
-                    invalidarSimulacion();
-                  }}
-                  placeholder="Ej. F001-000123"
-                  maxLength={60}
-                />
-              </label>
-            </>
-          )}
-
-          {documentoPendiente && (
-            <label className="compras-wide">
-              <span>
-                Motivo del documento pendiente *
-              </span>
-
-              <input
-                type="text"
-                value={motivoPendiente}
-                onChange={(event) => {
-                  setMotivoPendiente(
-                    event.target.value,
-                  );
-                  invalidarSimulacion();
-                }}
-                placeholder={
-                  "Ej. El proveedor enviará " +
-                  "la factura mañana"
-                }
-              />
-            </label>
-          )}
-
-          <label className="compras-full">
-            <span>Observación</span>
-
-            <textarea
-              value={observacion}
-              onChange={(event) => {
-                setObservacion(
-                  event.target.value,
-                );
-                invalidarSimulacion();
-              }}
-              rows={3}
-              placeholder="Observación opcional"
-            />
-          </label>
-        </div>
-      </section>
-
-      <section className="compras-card">
-        <div className="compras-section-title">
-          <IconProductoAgregar size={19} />
-
-          <div>
-            <h2>Productos</h2>
-            <p>
-              Agrega los productos incluidos
-              en el documento de compra.
-            </p>
-          </div>
-        </div>
-
-        <div className="compras-product-search">
-          <IconBuscar size={18} />
-
-          <input
-            type="search"
-            value={busquedaProducto}
-            onChange={(event) =>
-              setBusquedaProducto(
-                event.target.value,
-              )
-            }
-            placeholder={
-              "Buscar por código, " +
-              "descripción o marca"
-            }
-          />
-
-          {buscandoProductos && (
-            <span className="compras-search-status">
-              Buscando...
-            </span>
-          )}
-
-          {puedeCrearMaestros && (
-            <button
-              type="button"
-              className="compras-secondary-action"
-              onClick={() =>
-                setMostrarNuevoProducto(true)
-              }
-            >
-              + Nuevo producto
-            </button>
-          )}
-        </div>
-
-        <div className="compras-product-results">
-          {productos.length === 0 ? (
-            <div className="compras-empty-small">
-              No se encontraron productos.
-            </div>
-          ) : (
-            productos.map(
-              (producto) => {
-                const agregado =
-                  lineas.some(
-                    (linea) =>
-                      linea.producto.id ===
-                      producto.id,
-                  );
-
-                return (
-                  <button
-                    key={producto.id}
-                    type="button"
-                    className={
-                      "compras-product-option" +
-                      (
-                        agregado
-                          ? " selected"
-                          : ""
-                      )
-                    }
-                    disabled={agregado}
-                    onClick={() =>
-                      agregarProducto(
-                        producto,
-                      )
-                    }
-                  >
-                    <div>
-                      <strong>
-                        {producto.codigo}
-                      </strong>
-
-                      <span>
-                        {producto.descripcion}
-                      </span>
-
-                      <small>
-                        {producto.marca ||
-                          "Sin marca"}
-                        {" · "}
-                        {producto.unidad}
-                      </small>
-                    </div>
-
-                    <IconAgregar size={18} />
-                  </button>
-                );
-              },
-            )
-          )}
-        </div>
-
-        <div className="compras-lines-wrap">
-          <table className="compras-lines">
+        {error && <div ref={errorCompraRef} tabIndex={-1} role="alert" className="compras-alert error"><IconAdvertencia size={19}/><span>{error}</span></div>}
+        {cargandoCatalogos && <ErpState kind="loading" title="Cargando catálogos de compra…" />}
+        <div className="compras-workspace">
+          <div className="compras-entry">
+            <ErpFormSection title="1. Datos generales" description="Fecha de operación y destino del ingreso.">
+              <div className="compras-fields">
+                <ErpField label="Fecha" required error={validarCampos && !fecha ? 'Selecciona la fecha de compra.' : undefined}><input type="date" value={fecha} onChange={e => { setFecha(e.target.value); actualizarBorrador(); }} /></ErpField>
+                <ErpField label="Almacén destino" required error={validarCampos && !almacenCodigo ? 'Selecciona un almacén.' : undefined}><select value={almacenCodigo} onChange={e => { setAlmacenCodigo(e.target.value); actualizarBorrador(); }}><option value="">Seleccionar almacén</option>{almacenes.map(a => <option key={a.id} value={a.codigo}>{a.codigo} — {a.nombre}</option>)}</select></ErpField>
+              </div>
+            </ErpFormSection>
+            <ErpFormSection title="2. Proveedor y documento" description="Selecciona el proveedor y el comprobante que respalda la compra.">
+              <div className="compras-supplier">
+                <CompraCombobox label="Proveedor *" value={busquedaProveedor} placeholder="Buscar por razón social"
+                  error={validarCampos && !proveedorId ? 'Selecciona un proveedor de la lista.' : undefined}
+                  onChange={value => { setBusquedaProveedor(value); setProveedorId(''); actualizarBorrador(); }}
+                  options={proveedores.filter(p => p.razon_social.toLocaleLowerCase('es').includes(busquedaProveedor.trim().toLocaleLowerCase('es'))).map(p => ({ id: p.id, label: p.razon_social }))}
+                  onSelect={id => { setProveedorId(String(id)); setBusquedaProveedor(proveedores.find(p => p.id === id)?.razon_social || ''); actualizarBorrador(); }} />
+                {puedeCrearMaestros && <button type="button" className="erp-button" onClick={() => setMostrarNuevoProveedor(true)}><IconAgregar size={16}/>Nuevo proveedor</button>}
+              </div>
+              <div className="compras-document-options" role="group" aria-label="Estado del documento">
+                <label className={'compras-document-option' + (!documentoPendiente ? ' active' : '')}><input type="radio" name="estado-documento" checked={!documentoPendiente} onChange={() => { setDocumentoPendiente(false); setMotivoPendiente(''); actualizarBorrador(); }}/><span><strong>Documento disponible</strong><small>Factura, boleta u otro comprobante.</small></span></label>
+                <label className={'compras-document-option' + (documentoPendiente ? ' active' : '')}><input type="radio" name="estado-documento" checked={documentoPendiente} onChange={() => { setDocumentoPendiente(true); actualizarBorrador(); }}/><span><strong>Documento pendiente</strong><small>Registra el motivo para su seguimiento.</small></span></label>
+              </div>
+              <div className="compras-fields">
+                {!documentoPendiente ? <>
+                  <ErpField label="Tipo de documento" required><select value={tipoDocumento} onChange={e => { setTipoDocumento(e.target.value); actualizarBorrador(); }}><option value="FACTURA">Factura</option><option value="BOLETA">Boleta</option><option value="NOTA_DE_VENTA">Nota de venta</option><option value="OTRO">Otro</option></select></ErpField>
+                  <ErpField label="Número documento" required error={validarCampos && !numeroDocumento.trim() ? 'Ingresa el número de documento.' : undefined}><input value={numeroDocumento} maxLength={60} placeholder="Ej. F001-000123" onChange={e => { setNumeroDocumento(e.target.value); actualizarBorrador(); }}/></ErpField>
+                </> : <ErpField label="Motivo del documento pendiente" required error={validarCampos && !motivoPendiente.trim() ? 'Indica el motivo del documento pendiente.' : undefined}><input value={motivoPendiente} onChange={e => { setMotivoPendiente(e.target.value); actualizarBorrador(); }}/></ErpField>}
+                <ErpField className="compras-full" label="Observación" hint="Opcional."><textarea rows={2} value={observacion} onChange={e => { setObservacion(e.target.value); actualizarBorrador(); }}/></ErpField>
+              </div>
+            </ErpFormSection>
+            <section className="compras-card">
+              <div className="compras-section-title"><IconProductoAgregar size={20}/><div><h2>3. Ítems de compra</h2><p>Busca productos y edita cantidades y costos unitarios en la tabla.</p></div></div>
+              <div className="compras-product-picker">
+                <CompraCombobox label="Buscar productos" value={busquedaProducto} placeholder="Código, descripción o marca" requireQuery
+                  onChange={value => { setBusquedaProducto(value); setBuscandoProductos(true); }} loading={buscandoProductos}
+                  options={productos.map(p => ({ id: p.id, label: `${p.codigo} · ${p.descripcion}`, detail: `${p.marca || 'Sin marca'} · ${p.unidad}`, disabled: lineas.some(l => l.producto.id === p.id) }))}
+                  onSelect={id => { const p = productos.find(p => p.id === id); if (p) { agregarProducto(p); setBusquedaProducto(''); } }} />
+                {puedeCrearMaestros && <button type="button" className="erp-button" onClick={() => setMostrarNuevoProducto(true)}><IconAgregar size={16}/>Nuevo producto</button>}
+              </div>
+        <div className="compras-lines-wrap" role="region" aria-label="Ítems de la compra" tabIndex={0}>
+          <table className="compras-lines"><caption className="sr-only">Detalle editable de la compra</caption>
             <thead>
               <tr>
-                <th>Producto</th>
-                <th>Unidad</th>
-                <th>Cantidad</th>
-                <th>Costo unit.</th>
-                <th>Subtotal</th>
-                <th></th>
+                <th scope="col">Producto</th>
+                <th scope="col">Unidad</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Costo unitario PEN</th>
+                <th scope="col">Subtotal</th>
+                <th scope="col">Eliminar</th>
               </tr>
             </thead>
 
@@ -1549,6 +1055,8 @@ export function ComprasPage() {
                         <td>
                           <input
                             type="text"
+                            aria-label={`Cantidad de ${linea.producto.codigo} en ${linea.producto.unidad}`}
+                            required
                             inputMode={
                               esUnidadEntera(
                                 linea.producto.unidad,
@@ -1582,6 +1090,8 @@ export function ComprasPage() {
 
                             <input
                               type="number"
+                              aria-label={`Costo unitario de ${linea.producto.codigo}`}
+                              required
                               min="0"
                               step="0.000001"
                               value={
@@ -1619,7 +1129,7 @@ export function ComprasPage() {
                           <button
                             className="compras-delete"
                             type="button"
-                            title="Eliminar producto"
+                            aria-label={`Eliminar ${linea.producto.codigo}`} title="Eliminar producto"
                             onClick={() =>
                               eliminarLinea(
                                 linea
@@ -1641,167 +1151,44 @@ export function ComprasPage() {
             </tbody>
           </table>
         </div>
-      </section>
 
-      <section className="compras-summary">
-        <div className="compras-summary-card">
-                  <div className="compras-summary-icon product">
-                    <IconProducto size={20} />
-                  </div>
-
-                  <div className="compras-summary-content">
-                    <span>Productos</span>
-                    <strong>
-            {lineas.length}
-          </strong>
-                  </div>
-                </div>
-
-        <div className="compras-summary-card">
-                  <div className="compras-summary-icon quantity">
-                    <IconCantidad size={20} />
-                  </div>
-
-                  <div className="compras-summary-content">
-                    <span>Cantidad total</span>
-                    <strong>
-            {numero(cantidadTotal)}
-          </strong>
-                  </div>
-                </div>
-
-        <div className="compras-summary-card">
-                  <div className="compras-summary-icon cost">
-                    <IconCosto size={20} />
-                  </div>
-
-                  <div className="compras-summary-content">
-                    <span>Total compra</span>
-                    <strong>
-            {dinero(totalCompra)}
-          </strong>
-                  </div>
-                </div>
-      </section>
-
-      {simulacion && (
-        <section className="compras-simulation">
-          <div className="compras-section-title">
-            <IconSimular size={20} />
-
-            <div>
-              <h2>
-                Simulación correcta
-              </h2>
-
-              <p>
-                No se ha modificado el
-                inventario todavía.
-              </p>
-            </div>
+              {validarCampos && !lineas.length && <p className="compras-inline-error">Agrega al menos un producto para continuar.</p>}
+              {validarCampos && lineas.filter(l => !l.cantidad.trim() || !Number.isFinite(Number(l.cantidad)) || Number(l.cantidad) <= 0 || !l.costo_unitario.trim() || !Number.isFinite(Number(l.costo_unitario)) || Number(l.costo_unitario) < 0).map(l => <p key={l.producto.id} className="compras-inline-error">{l.producto.codigo}: indica una cantidad mayor a cero y un costo no negativo.</p>)}
+            </section>
           </div>
-
-          <div className="compras-simulation-summary">
-            <span>
-              {
-                simulacion
-                  .total_productos
-              }{" "}
-              productos
-            </span>
-
-            <span>
-              {numero(
-                simulacion
-                  .cantidad_total,
-              )}{" "}
-              unidades
-            </span>
-
-            <strong>
-              {dinero(
-                simulacion.costo_total,
-              )}
-            </strong>
+        </div>
+      </fieldset>
+      {!compraRegistrada && !compraPendiente && <div className="compras-bottom-bar" aria-label="Totales y revisión de compra">
+        <dl><div><dt>Productos</dt><dd>{lineas.length}</dd></div><div><dt>Cantidad total</dt><dd>{numero(cantidadTotal)} <small>(unidades de cada ítem)</small></dd></div><div className="compras-bar-total"><dt>Total PEN</dt><dd>{dinero(totalCompra)}</dd></div></dl>
+        <button ref={revisarRef} type="button" className="erp-button erp-button-primary" disabled={procesando || cargandoCatalogos || revision !== null} onClick={revisarCompra}><IconCompras size={18}/>Revisar compra</button>
+      </div>}
+      <ErpConfirmationDialog open={revision !== null} title="Revisar compra" destructive={false} busy={procesando}
+        cancelLabel="Volver a editar" confirmLabel="Confirmar registro"
+        onCancel={() => { if (!operacionEnCurso.current) { setRevision(null); setError(null); requestAnimationFrame(() => revisarRef.current?.focus()); } }}
+        onConfirm={() => void ejecutarRegistro()}>
+        {revision && <div className="compras-modal-review">
+          <dl className="compras-review-data">
+            <div><dt>Fecha</dt><dd>{revision.fecha}</dd></div>
+            <div><dt>Proveedor</dt><dd>{proveedores.find(p => p.id === revision.proveedor_id)?.razon_social}</dd></div>
+            <div><dt>Almacén destino</dt><dd>{almacenes.find(a => a.codigo === revision.almacen_codigo)?.nombre} · {revision.almacen_codigo}</dd></div>
+            <div><dt>Estado del documento</dt><dd>{revision.documento_pendiente ? 'Documento pendiente' : 'Documento disponible'}</dd></div>
+            {!revision.documento_pendiente ? <><div><dt>Tipo de documento</dt><dd>{revision.tipo_documento}</dd></div><div><dt>Número documento</dt><dd>{revision.numero_documento}</dd></div></> : <div><dt>Motivo pendiente</dt><dd>{revision.motivo_factura_pendiente}</dd></div>}
+            <div><dt>Observación</dt><dd>{revision.observacion || 'Sin observaciones'}</dd></div>
+          </dl>
+          <div className="compras-lines-wrap" role="region" aria-label="Productos por confirmar" tabIndex={0}>
+            <table className="compras-lines"><caption>Productos por confirmar</caption><thead><tr><th scope="col">Producto</th><th scope="col">Unidad</th><th scope="col">Cantidad</th><th scope="col">Costo unitario PEN</th><th scope="col">Subtotal PEN</th></tr></thead>
+              <tbody>{lineas.map(l => <tr key={l.producto.id}><td><strong>{l.producto.codigo}</strong><span>{l.producto.descripcion}</span></td><td>{l.producto.unidad}</td><td>{numero(l.cantidad)}</td><td>{l.costo_unitario}</td><td>{dinero(Number(l.cantidad) * Number(l.costo_unitario))}</td></tr>)}</tbody>
+            </table>
           </div>
-
-          <div className="compras-sim-lines">
-            {simulacion.detalles.map(
-              (detalle) => (
-                <div
-                  key={
-                    detalle.producto_id
-                  }
-                >
-                  <span>
-                    {detalle.codigo}
-                  </span>
-
-                  <span>
-                    Stock:{" "}
-                    {numero(
-                      detalle
-                        .stock_anterior,
-                    )}
-                    {" → "}
-                    {numero(
-                      detalle
-                        .stock_nuevo,
-                    )}
-                  </span>
-
-                  <strong>
-                    {dinero(
-                      detalle.costo_total,
-                    )}
-                  </strong>
-                </div>
-              ),
-            )}
-          </div>
-        </section>
-      )}
-
-      <div className="compras-actions">
-        <button
-          type="button"
-          className="compras-simulate"
-          onClick={() =>
-            void ejecutarSimulacion()
-          }
-          disabled={
-            procesando ||
-            compraRegistrada !== null
-          }
-        >
-          <IconSimular size={18} />
-
-          {procesando
-            ? "Procesando..."
-            : "Simular compra"}
-        </button>
-
-        <button
-          type="button"
-          className="compras-submit"
-          onClick={() =>
-            void ejecutarRegistro()
-          }
-          disabled={
-            procesando ||
-            compraRegistrada !== null
-          }
-        >
-          <IconCompras size={18} />
-
-          {procesando
-            ? "Procesando..."
-            : "Registrar compra"}
-        </button>
-      </div>
-
+          <p className="compras-modal-total">{lineas.length} productos · Total compra <strong>{dinero(totalCompra)}</strong></p>
+          <p>Al confirmar se registrará el ingreso. Si hay un inventario físico abierto, la compra quedará pendiente y no se modificará el stock.</p>
+          {error && <div role="alert" className="compras-alert error">{error}</div>}
+          {procesando && <p role="status">Registrando compra…</p>}
+        </div>}
+      </ErpConfirmationDialog>
+      {compraPendiente&&<section className="erp-card compras-pendiente compras-result" tabIndex={-1} role="status"><h2>Compra pendiente de inventario físico</h2><p>{compraPendiente.mensaje}</p><p>Operación #{compraPendiente.id} · {compraPendiente.inventario_codigo} · Estado {compraPendiente.estado}</p><p>No se modificó el stock ni se crearon lotes nuevos. Conserva esta referencia para su seguimiento.</p><button type="button" className="erp-button" onClick={nuevaCompra}>Registrar otra compra</button></section>}
       {compraRegistrada && (
-        <div className="compras-alert success">
+        <div className="compras-alert success compras-result" role="status" tabIndex={-1}>
           <IconExito size={20} />
 
           <div>
@@ -1820,11 +1207,6 @@ export function ComprasPage() {
                 compraRegistrada.costo_total,
               )}
 
-      {compraRegistrada && (
-        <CompraDocumentosPanel
-          compra={compraRegistrada}
-        />
-      )}
             </span>
           </div>
 
@@ -1832,10 +1214,11 @@ export function ComprasPage() {
             type="button"
             onClick={nuevaCompra}
           >
-            Nueva compra
+            Registrar otra compra
           </button>
         </div>
       )}
+      {compraRegistrada&&<CompraDocumentosPanel compra={compraRegistrada}/>}
 
 
         </>
@@ -1865,11 +1248,10 @@ export function ComprasPage() {
                 ),
               );
 
-              setProveedorId(
-                String(proveedor.id),
-              );
+              setProveedorId(String(proveedor.id));
+              setBusquedaProveedor(proveedor.razon_social);
 
-              invalidarSimulacion();
+              actualizarBorrador();
             }}
           />
 

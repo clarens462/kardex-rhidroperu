@@ -1,0 +1,93 @@
+{
+ "version": "AUTHORIZATION_GATE_V5",
+ "registered": "2026-10-29",
+ "approval": "Owner 2026-10-29 (UAT readiness): read-only self capabilities route for UI; backend authorization unchanged",
+ "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v5.py validate-state [--static-only]",
+ "supersedes_entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v4.py validate-state [--static-only]",
+ "chain": [
+  "V121 baseline (133)",
+  "POST_V121_M03 (+7 = 140)",
+  "AUTHORIZATION_SUCCESSORS_CHAIN(E2_C2A,V2_SLICE1)",
+  "ATTACHMENTS_SUCCESSOR_V1 (+12 permission routes = 152; HTTP 204->216)",
+  "GRE_BACKEND_SUCCESSOR_V1 (HTTP 216->219, 3 SERVICE_GUARDED routes; proyecto_scope.py configurar_contexto_gre)",
+  "GRE_GUIAS_SUCCESSOR_V1 (HTTP 219->220, GET /api/gre/guias SERVICE_GUARDED; DEMO signer profile)",
+  "INVENTARIO_CAPACIDADES_SUCCESSOR_V1 (HTTP 220->221, GET /api/inventarios-fisicos/capacidades AUTHENTICATED_SELF)"
+ ],
+ "inventories": {
+  "permission_routes": "140 predecessor -> 152 current: literal requerir_permiso route signatures (POST_V121_M03 accounting); 133 = certified V121 historical baseline",
+  "http_routes": "204 predecessor -> 216 current: every HTTP route classified by ROUTE_COVERAGE_V1 (ROUTE_GUARD/SERVICE_GUARDED/ROUTER_GUARD/PUBLIC/AUTHENTICATED_SELF); the 12 new are ROUTE_GUARD",
+  "gre_backend": "Permission routes stay 152; HTTP routes 219 (3 GRE offline preparation routes, service-guarded by gre.autorizar + configurar_contexto_gre)"
+ },
+ "successor_pins": {
+  ".kardex-ai/tools/authorization_inventario_capacidades_successor_contract.py": "0140e5e0aadce032a06ea5fd8318bf8530aeb257eefbe8eb4312384204f1c6b6",
+  ".kardex-ai/tools/authorization_inventario_capacidades_successor_v1.json": "60b24171f820b11c9ce6709db54502f639442761ab2dbfc883126f25b0b5c7e2",
+  ".kardex-ai/tools/authorization_gre_guias_successor_contract.py": "054239c9bf05540533ca321faf672db8c03856299aa89bcdd1bf45e5697a3798",
+  ".kardex-ai/tools/authorization_gre_guias_successor_v1.json": "09841649cdaf6677743fc201b535e9e0efd7af510f67216fbf4639e3c31b1b51"
+ },
+ "related_successors": {
+  "GRE_OUTBOX_R2_SUCCESSOR_V2": [
+   ".kardex-ai/tools/gre_outbox_r2_successor_v2_contract.py",
+   ".kardex-ai/tools/gre_outbox_r2_successor_v2.json"
+  ],
+  "GRE_OUTBOX_R2_SUCCESSOR_V3": [
+   ".kardex-ai/tools/gre_outbox_r2_successor_v3_contract.py",
+   ".kardex-ai/tools/gre_outbox_r2_successor_v3.json"
+  ]
+ },
+ "negative_controls": {
+  "inventario_capacidades": [
+   "route_unauthenticated",
+   "route_writes",
+   "existing_inventory_guard_weakened",
+   "extra_unreviewed_route"
+  ],
+  "previous": {
+   "gre_guias": [
+    "list_route_actor_replaced",
+    "list_tenant_filter_removed",
+    "wrapper_authorization_removed",
+    "demo_profile_check_removed",
+    "extra_setter_in_listing"
+   ],
+   "previous": {
+    "gre_backend": [
+     "extra_setter_in_service",
+     "historical_scope_function_changed",
+     "gre_guc_renamed",
+     "tenant_filter_removed",
+     "route_guard_weakened"
+    ],
+    "previous": [
+     "guard weakened",
+     "company boundary widened",
+     "tenant filter removed",
+     "unreviewed route",
+     "pinned driver changed",
+     "ownership anchor missing"
+    ]
+   }
+  }
+ },
+ "known_environment_limit": "Full validate-state certified-DB block expects kardex_rhidroperu (MT certification); backend/.env points to kardex_rhidroperu_clean_v1 since 2026-10-16 (0 vs 1 documentos_compra). Static mode PASS; full mode must be run by owner against the certified DB.",
+ "history": [
+  {
+   "version": "AUTHORIZATION_GATE_V2",
+   "registered": "2026-10-29T11:12:25-05:00",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v2.py validate-state [--static-only]",
+   "status_on_new_tree": "FAIL by design (pins proyecto_scope.py); see diagnostics/gre-backend-r2-successor-v1/GATE_V2_ON_NEW_TREE.txt"
+  },
+  {
+   "version": "AUTHORIZATION_GATE_V3",
+   "registered": "2026-10-29",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v3.py validate-state [--static-only]",
+   "status_on_new_tree": "expected FAIL (pins api/gre.py, services/gre.py, material.py)"
+  },
+  {
+   "version": "AUTHORIZATION_GATE_V4",
+   "registered": "2026-10-29",
+   "entrypoint": "backend/.venv/Scripts/python.exe .kardex-ai/tools/authorization_gate_v4.py validate-state [--static-only]",
+   "status_on_new_tree": "expected FAIL (pins api/inventarios_fisicos.py)"
+  }
+ ],
+ "full_mode": "PENDING (operator, server-enforced read-only; use authorization_gate_v5.py)"
+}

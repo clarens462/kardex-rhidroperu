@@ -30,3 +30,10 @@ export interface CotizacionesListadoRespuesta {
 
   items: Cotizacion[];
 }
+
+export interface CotizacionCompleta extends Cotizacion {
+  detalles: {
+    id: number; descripcion: string; unidad: string;
+    cantidad_cotizada: string | number; precio_unitario: string | number; subtotal: string | number;
+  }[];
+}

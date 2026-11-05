@@ -9,6 +9,7 @@ from app.models.lote import Lote
 from app.models.movimiento import Movimiento, MovimientoDetalle
 from app.models.producto import Producto
 from app.models.stock import StockAlmacen
+from app.services.proyecto_scope import contexto_sesion_verificado
 from app.schemas.integridad import (
     ProblemaIntegridad,
     ResultadoIntegridad,
@@ -45,6 +46,9 @@ def validar_integridad_kardex(
     - AJUSTE_NEGATIVO
     """
 
+    # Also consumed by inventory closure; its caller owns the capability.
+    # Never run this business aggregate in an unbound/global ORM session.
+    contexto_sesion_verificado(db)
     problemas: list[ProblemaIntegridad] = []
 
     diferencias_stock_lotes = 0

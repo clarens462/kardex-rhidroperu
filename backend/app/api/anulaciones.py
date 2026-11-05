@@ -9,6 +9,7 @@ from app.services.anulacion_movimiento import (
     anular_movimiento,
     AnulacionMovimientoError,
 )
+from app.core.dependencies import requerir_permiso
 
 
 router = APIRouter(
@@ -23,10 +24,7 @@ def anular_movimiento_api(
     motivo: str,
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso('movimientos.anular')
     ),
 ):
 
@@ -48,6 +46,10 @@ def anular_movimiento_api(
             "nuevo_estado": movimiento.estado,
         }
 
+
+    except HTTPException:
+        db.rollback()
+        raise
 
     except AnulacionMovimientoError as error:
 

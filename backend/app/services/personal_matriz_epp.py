@@ -1,4 +1,6 @@
+from app.services.proyecto_scope import contexto_operativo_verificado,contexto_sesion_verificado
 from datetime import date
+from sqlalchemy import text
 
 from fastapi import HTTPException
 
@@ -147,6 +149,8 @@ def crear_cargo(
     usuario_id: int,
 ) -> CargoRespuesta:
 
+    actor = contexto_operativo_verificado(db,usuario_id,permiso_codigo='cargos.crear')
+    db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'), {'key':f'PERSONAL:{actor.tenant_id}'})
     nombre = datos.nombre.strip()
 
     duplicado = db.scalar(
@@ -201,6 +205,7 @@ def listar_cargos(
     solo_activos: bool = True,
 ) -> list[CargoRespuesta]:
 
+    contexto_sesion_verificado(db,permiso_codigo='cargos.ver')
     stmt = select(Cargo)
 
     if solo_activos:
@@ -231,6 +236,8 @@ def actualizar_cargo(
     usuario_id: int,
 ) -> CargoRespuesta:
 
+    actor = contexto_operativo_verificado(db,usuario_id,permiso_codigo='cargos.editar')
+    db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'), {'key':f'PERSONAL:{actor.tenant_id}'})
     cargo = _obtener_cargo(
         db,
         cargo_id,
@@ -418,6 +425,8 @@ def crear_trabajador(
     usuario_id: int,
 ) -> TrabajadorRespuesta:
 
+    actor = contexto_operativo_verificado(db,usuario_id,permiso_codigo='trabajadores.crear')
+    db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'), {'key':f'PERSONAL:{actor.tenant_id}'})
     cargo = None
 
     if datos.cargo_id is not None:
@@ -495,6 +504,7 @@ def listar_trabajadores(
     solo_activos: bool = True,
 ) -> list[TrabajadorRespuesta]:
 
+    contexto_sesion_verificado(db,permiso_codigo='trabajadores.ver')
     stmt = (
         select(
             Trabajador,
@@ -542,6 +552,8 @@ def actualizar_trabajador(
     usuario_id: int,
 ) -> TrabajadorRespuesta:
 
+    actor = contexto_operativo_verificado(db,usuario_id,permiso_codigo='trabajadores.editar')
+    db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key,0))'), {'key':f'PERSONAL:{actor.tenant_id}'})
     trabajador = db.scalar(
         select(Trabajador)
         .where(
@@ -890,6 +902,7 @@ def crear_matriz_epp(
     usuario_id: int,
 ) -> MatrizEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='matrices.crear')
     cargo = _obtener_cargo(
         db,
         datos.cargo_id,
@@ -1037,6 +1050,7 @@ def listar_matrices_epp(
     solo_activas: bool = False,
 ) -> list[MatrizEPPRespuesta]:
 
+    contexto_sesion_verificado(db,permiso_codigo='matrices.ver')
     stmt = select(MatrizEPP)
 
     if cargo_id is not None:
@@ -1076,6 +1090,7 @@ def actualizar_matriz_epp(
     usuario_id: int,
 ) -> MatrizEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='matrices.editar')
     matriz = db.scalar(
         select(MatrizEPP)
         .where(
@@ -1189,6 +1204,7 @@ def agregar_detalle_matriz_epp(
     usuario_id: int,
 ) -> MatrizEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='matrices.detalles.crear')
     matriz = db.scalar(
         select(MatrizEPP)
         .where(
@@ -1288,6 +1304,7 @@ def actualizar_detalle_matriz_epp(
     usuario_id: int,
 ) -> MatrizEPPRespuesta:
 
+    contexto_operativo_verificado(db,usuario_id,permiso_codigo='matrices.detalles.editar')
     detalle = db.scalar(
         select(MatrizEPPDetalle)
         .where(

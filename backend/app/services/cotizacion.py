@@ -1,6 +1,10 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
+from app.services.documento_compra import ruta_empresarial_documento, guardar_archivo_exclusivo
 from decimal import Decimal, ROUND_HALF_UP
 from hashlib import sha256
 from pathlib import Path
+
+from app.core.storage import storage_root
 from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
@@ -39,7 +43,7 @@ from app.services.requerimiento import (
 )
 
 MAX_ARCHIVO_BYTES = 20 * 1024 * 1024
-STORAGE_COTIZACIONES = Path(__file__).resolve().parents[2] / "storage" / "cotizaciones"
+STORAGE_COTIZACIONES = storage_root() / "cotizaciones"
 MONEDAS_VALIDAS = {"PEN", "USD"}
 ALMACENES_GESTION = {
     "ALMACEN": {"ALM-001"},
@@ -259,6 +263,7 @@ def crear_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> CotizacionRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='requerimientos.cotizaciones.crear')
     req, almacen = _req_gestion(
         db,
         requerimiento_id,
@@ -399,6 +404,7 @@ def listar_cotizaciones_requerimiento(
     usuario_id: int,
     usuario_rol: str,
 ) -> CotizacionesListadoRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='requerimientos.cotizaciones.ver')
     stmt = (
         select(Cotizacion)
         .join(Requerimiento, Requerimiento.id == Cotizacion.requerimiento_id)
@@ -428,6 +434,7 @@ def obtener_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> CotizacionRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.ver')
     cot, _req, _almacen = _cot_contexto(
         db,
         cotizacion_id,
@@ -446,6 +453,7 @@ async def guardar_archivo_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> tuple[CotizacionArchivoRespuesta, Path]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.archivo.crear')
     cot, req, almacen = _cot_contexto(
         db,
         cotizacion_id,
@@ -509,11 +517,14 @@ async def guardar_archivo_cotizacion(
 
     carpeta = (
         STORAGE_COTIZACIONES
+        / f"tenant_{db.info['project_principal'][0]}"
         / str(cot.fecha.year)
         / f"{cot.fecha.month:02d}"
         / req.codigo
         / f"COT_{cot.id:06d}"
     )
+    if carpeta.resolve()!=STORAGE_COTIZACIONES.resolve()/carpeta.relative_to(STORAGE_COTIZACIONES):
+        raise HTTPException(status_code=500,detail='La ruta de almacenamiento no es valida.')
     carpeta.mkdir(parents=True, exist_ok=True)
 
     nombre_guardado = (
@@ -522,12 +533,7 @@ async def guardar_archivo_cotizacion(
     ruta = carpeta / nombre_guardado
     temporal = carpeta / f".{nombre_guardado}.tmp"
 
-    try:
-        temporal.write_bytes(contenido)
-        temporal.replace(ruta)
-    except Exception:
-        temporal.unlink(missing_ok=True)
-        raise HTTPException(status_code=500, detail="No se pudo almacenar el archivo.")
+    guardar_archivo_exclusivo(temporal, ruta, contenido)
 
     ruta_relativa = ruta.relative_to(STORAGE_COTIZACIONES.parent).as_posix()
 
@@ -597,6 +603,7 @@ def obtener_archivo_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> tuple[CotizacionArchivo, Path]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.archivo.ver')
     cot, _req, _almacen = _cot_contexto(
         db,
         cotizacion_id,
@@ -618,6 +625,8 @@ def obtener_archivo_cotizacion(
 
     root = STORAGE_COTIZACIONES.parent.resolve()
     ruta = (root / archivo.ruta_relativa).resolve()
+    ruta = ruta_empresarial_documento(STORAGE_COTIZACIONES,archivo.ruta_relativa,archivo.nombre_guardado,
+        Path(str(cot.fecha.year))/f"{cot.fecha.month:02d}"/_req.codigo/f"COT_{cot.id:06d}",db.info['project_principal'][0])
     try:
         ruta.relative_to(root)
     except ValueError:
@@ -637,6 +646,7 @@ def enviar_cotizaciones_revision(
     usuario_id: int,
     usuario_rol: str,
 ) -> CotizacionesRevisionRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='requerimientos.cotizaciones.enviar_revision')
     req, almacen = _req_gestion(
         db,
         requerimiento_id,
@@ -728,6 +738,7 @@ def aprobar_cotizacion_pago(
     usuario_id: int,
     usuario_rol: str,
 ) -> CotizacionAprobarPagoRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.aprobar_pago')
     rol = _normalizar_codigo(
         usuario_rol
     )

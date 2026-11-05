@@ -10,6 +10,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -82,9 +83,8 @@ def consultar_maars(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "maar.ver"
         )
     ),
 ):
@@ -116,10 +116,7 @@ def registrar_maar(
     datos: MAARCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('maar.crear')
     ),
 ):
     try:
@@ -155,9 +152,8 @@ def consultar_maar(
     maar_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "maar.ver",
         )
     ),
 ):
@@ -184,10 +180,7 @@ def registrar_seguimiento(
     datos: MAARSeguimientoCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("maar.seguimientos.crear")
     ),
 ):
     try:
@@ -228,9 +221,8 @@ def consultar_seguimientos(
     maar_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "maar.seguimientos.ver",
         )
     ),
 ):
@@ -256,10 +248,7 @@ def cerrar_reporte_maar(
     datos: MAARCerrar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("maar.cerrar")
     ),
 ):
     try:
@@ -297,10 +286,7 @@ def anular_reporte_maar(
     datos: MAARAnular,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("maar.anular")
     ),
 ):
     try:

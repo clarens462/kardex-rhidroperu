@@ -4,6 +4,8 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean,
+    BigInteger,
+    text,
     CheckConstraint,
     Date,
     DateTime,
@@ -24,8 +26,11 @@ from app.database.base import Base
 class OrdenCompra(Base):
     __tablename__ = "ordenes_compra"
 
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True, server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
+
     __table_args__ = (
         UniqueConstraint(
+            "tenant_id",
             "codigo",
             "version",
             name="uq_orden_compra_codigo_version",

@@ -2,11 +2,13 @@ from datetime import datetime
 
 from sqlalchemy import (
     DateTime,
+    BigInteger,
     ForeignKey,
     Integer,
     String,
     Text,
     func,
+    text,
 )
 from sqlalchemy.orm import (
     Mapped,
@@ -18,6 +20,9 @@ from app.database.base import Base
 
 class Auditoria(Base):
     __tablename__ = "auditoria"
+
+    tenant_id: Mapped[int] = mapped_column(BigInteger,ForeignKey('tenants.id',name='fk_auditoria_tenant',ondelete='RESTRICT'),nullable=False,index=True,
+        server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

@@ -12,7 +12,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_roles, requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.movimiento_financiero import (
@@ -56,9 +56,7 @@ async def pagar_orden_compra(
     archivo: UploadFile = File(...),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso('ordenes_compra.pagos.crear')
     ),
 ):
     ruta_guardada: Path | None = None
@@ -164,8 +162,8 @@ def consultar_pagos_orden_compra(
         get_db
     ),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
+        requerir_permiso(
+            "ordenes_compra.pagos.ver",
         )
     ),
 ):

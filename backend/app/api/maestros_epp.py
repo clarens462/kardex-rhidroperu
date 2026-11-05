@@ -7,7 +7,10 @@ from fastapi import (
 
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import (
+    requerir_permiso,
+    requerir_roles,
+)
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 
@@ -51,10 +54,7 @@ def consultar_tipos_epp(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('tipos.ver')
     ),
 ):
     return listar_tipos_epp(
@@ -72,10 +72,7 @@ def registrar_tipo_epp(
     datos: TipoEPPCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("tipos.crear")
     ),
 ):
     try:
@@ -107,10 +104,7 @@ def modificar_tipo_epp(
     datos: TipoEPPActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("tipos.editar")
     ),
 ):
     try:
@@ -155,10 +149,7 @@ def consultar_productos_epp(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso('productos.ver')
     ),
 ):
     return listar_productos_epp(
@@ -177,10 +168,7 @@ def registrar_producto_epp(
     datos: ProductoEPPCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("productos.crear")
     ),
 ):
     try:
@@ -212,10 +200,7 @@ def modificar_producto_epp(
     datos: ProductoEPPActualizar,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("productos.editar")
     ),
 ):
     try:

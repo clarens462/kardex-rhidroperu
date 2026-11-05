@@ -1,0 +1,67 @@
+.maestro-proveedores { max-width: 1440px; margin: 0 auto; min-width: 0; }
+.suppliers-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.maestro-proveedores .erp-button { min-height: 44px; }
+.suppliers-catalog { min-width: 0; padding: 20px; border: 1px solid var(--rh-border); border-radius: 8px; background: var(--rh-surface); }
+.maestro-proveedores .erp-table { table-layout: fixed; width: 100%; }
+.maestro-proveedores .erp-table th:last-child { width: 100px; }
+.maestro-proveedores .erp-table td { overflow-wrap: anywhere; }
+.maestro-proveedores { gap: 14px; }
+.maestro-proveedores .erp-page-header { align-items: flex-start; gap: 12px; }
+.maestro-proveedores .erp-page-header h1 { margin-bottom: 4px; }
+.maestro-proveedores .erp-page-header p { max-width: 620px; }
+.suppliers-actions { align-items: center; justify-content: flex-end; padding-top: 4px; }
+.suppliers-actions .erp-button:not(.erp-button-primary) { background: var(--rh-surface); color: var(--rh-text-soft); }
+.maestro-proveedores .suppliers-catalog { padding: 16px; border-radius: var(--radius-md); }
+.maestro-proveedores .suppliers-catalog > section > .erp-filter-bar {
+  display: grid; grid-template-columns: minmax(190px,240px) minmax(220px,1fr) auto;
+  align-items: end; gap: 12px; margin: 0 0 16px; padding: 0 0 16px; border-bottom: 1px solid var(--rh-border);
+}
+.maestro-proveedores .supplier-category-filter { display: block; min-width: 0; margin: 0; }
+.maestro-proveedores .supplier-category-filter label,
+.maestro-proveedores .erp-search-field { display: grid; min-width: 0; gap: 6px; font-size: 13px; font-weight: 600; color: var(--rh-text-soft); }
+.maestro-proveedores .supplier-category-filter select { width: 100%; }
+.maestro-proveedores .supplier-category-filter p { margin-top: 6px; font-weight: 400; }
+.maestro-proveedores .erp-search { position: relative; min-width: 0; max-width: none; width: 100%; gap: 0; }
+.maestro-proveedores .erp-search > svg { position: absolute; left: 12px; color: var(--rh-text-muted); pointer-events: none; }
+.maestro-proveedores .erp-search input { padding-left: 38px; font-weight: 400; font-size: 14px; }
+.maestro-proveedores .erp-filter-bar > .erp-button { white-space: nowrap; }
+.maestro-proveedores .erp-table-scroll { border: 1px solid var(--rh-border); border-radius: var(--radius-sm); }
+.maestro-proveedores .erp-table caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.maestro-proveedores .erp-table th { padding: 8px 16px; background: var(--rh-surface-alt); color: var(--rh-text-soft); font-size: 12px; font-weight: 650; }
+.maestro-proveedores .erp-table th:first-child { width: 44%; }
+.maestro-proveedores .erp-table th:last-child { width: 110px; }
+.maestro-proveedores .erp-table td { padding: 14px 16px; vertical-align: top; font-size: 14px; line-height: 1.5; }
+.maestro-proveedores .erp-table td:first-child { font-weight: 600; color: var(--rh-text); }
+.maestro-proveedores .erp-table tbody tr:last-child td { border-bottom: 0; }
+.supplier-category-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.maestro-proveedores .supplier-category-chips .erp-badge { background: var(--rh-navy-soft); color: var(--rh-navy); font-size: 12px; font-weight: 500; border-radius: 5px; padding: 3px 8px; }
+.supplier-unclassified { color: var(--rh-text-muted); font-size: 13px; font-weight: 400; }
+.maestro-proveedores .supplier-supplies { margin-top: 4px; font-weight: 400; }
+.maestro-proveedores .supplier-supplies summary { width: fit-content; min-height: 32px; padding: 5px 0; font-size: 13px; border-radius: 3px; }
+.maestro-proveedores .supplier-supplies summary:focus-visible { outline: 3px solid var(--shell-accent,var(--primary)); outline-offset: 3px; }
+.maestro-proveedores .supplier-supplies[open] summary { font-weight: 600; }
+.maestro-proveedores .supplier-supplies p { padding: 8px 12px; margin: 4px 0 0; border-left: 2px solid var(--rh-border-strong); background: var(--rh-surface-alt); color: var(--rh-text-soft); font-size: 13px; }
+.maestro-proveedores .erp-pagination { margin: 14px 0 0; gap: 12px; color: var(--rh-text-muted); font-size: 13px; }
+@media (min-width: 541px) and (max-width: 900px) {
+  .maestro-proveedores .suppliers-catalog > section > .erp-filter-bar { grid-template-columns: minmax(170px,1fr) minmax(220px,2fr); }
+  .maestro-proveedores .erp-filter-bar > .erp-button { grid-column: 2; justify-self: end; }
+}
+@media (max-width: 540px) {
+  .suppliers-actions { width: 100%; }
+  .suppliers-actions .erp-button { flex: 1; }
+  .suppliers-catalog { padding: 12px; }
+  .maestro-proveedores .erp-filter-bar, .maestro-proveedores .erp-pagination { flex-wrap: wrap; gap: 12px; }
+  .maestro-proveedores .erp-search { min-width: 0; width: 100%; }
+  .maestro-proveedores input { font-size: 16px; }
+  .maestro-proveedores .suppliers-catalog { padding: 12px; }
+  .maestro-proveedores .suppliers-catalog > section > .erp-filter-bar { grid-template-columns: minmax(0,1fr); gap: 12px; padding-bottom: 12px; margin-bottom: 12px; }
+  .maestro-proveedores .erp-filter-bar > .erp-button { justify-self: start; }
+  .maestro-proveedores .erp-search input { font-size: 16px; }
+  .maestro-proveedores .erp-table-scroll { border: 0; }
+  .maestro-proveedores .erp-table tr { padding: 14px 0; }
+  .maestro-proveedores .erp-table td { padding: 5px 0; font-size: 14px; }
+  .maestro-proveedores .erp-table td:first-child { padding-bottom: 8px; }
+  .maestro-proveedores .erp-table td:last-child { padding-top: 8px; }
+  .maestro-proveedores .erp-table td .erp-badge { justify-self: start; }
+  .maestro-proveedores .supplier-supplies summary { min-height: 40px; padding-top: 8px; }
+}

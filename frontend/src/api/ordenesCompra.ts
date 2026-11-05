@@ -1,5 +1,25 @@
 import { api } from "./client";
 
+export type OrdenCompraAccion = 'enviar-aprobacion' | 'aprobar' | 'enviar-proveedor';
+
+export async function crearVersionOrden(id: number, datos: OrdenCompraCrear & { comentario_version: string; detalles: (OrdenCompraCrear['detalles'][number] & { precio_unitario?: number })[] }) {
+  const { data } = await api.post<OrdenCompra>(`/api/ordenes-compra/${id}/nueva-version`, datos);
+  return data;
+}
+
+export async function ejecutarAccionOrden(id: number, accion: OrdenCompraAccion, comentario: string) {
+  const { data } = await api.post<{ estado_nuevo: string }>(`/api/ordenes-compra/${id}/${accion}`, { comentario: comentario.trim() || null });
+  return data;
+}
+
+export async function descargarPdfOrden(id: number): Promise<void> {
+  const { data } = await api.get<Blob>(`/api/ordenes-compra/${id}/pdf`, { params: { descargar: true }, responseType: 'blob' });
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url; link.download = `orden-compra-${id}.pdf`; link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 import type {
   OrdenCompra,
   OrdenCompraListado,
@@ -55,4 +75,15 @@ export async function obtenerOrdenCompra(
     );
 
   return response.data;
+}
+
+export interface PagoRegistrado { id: number; fecha: string; medio_pago: string; numero_operacion: string | null; monto: string | number; estado: string }
+export interface PagosOrdenResumen { moneda: string; total_oc: string | number; importe_pagado: string | number; saldo_pendiente: string | number; estado_pago: 'SIN_PAGO' | 'PAGO_PARCIAL' | 'PAGADA'; pagos: PagoRegistrado[] }
+export async function obtenerPagosOrden(id: number) { return (await api.get<PagosOrdenResumen>(`/api/ordenes-compra/${id}/pagos`)).data; }
+export async function registrarPagoOrden(id: number, datos: { fecha: string; medio_pago: string; numero_operacion: string; observacion: string | null; detalles: { cotizacion_detalle_id: number; cantidad: number }[]; archivo: File }) {
+  const form = new FormData();
+  form.append('fecha', datos.fecha); form.append('medio_pago', datos.medio_pago); form.append('numero_operacion', datos.numero_operacion);
+  if (datos.observacion) form.append('observacion', datos.observacion);
+  form.append('detalles_json', JSON.stringify(datos.detalles)); form.append('archivo', datos.archivo);
+  return (await api.post(`/api/ordenes-compra/${id}/pagos`, form, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
 }

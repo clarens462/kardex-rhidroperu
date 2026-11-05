@@ -1,0 +1,9 @@
+.matrices-page, .matrices-detail { display: grid; gap: var(--space-xl); }
+.matrices-page > .erp-page-header > div:last-child { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.matrices-page .erp-success-message { padding: var(--space-xl); color: var(--rh-success); background: var(--rh-success-soft); border-radius: var(--radius-sm); }
+.matrices-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-xl); }
+.matrices-editor fieldset { display: grid; gap: var(--space-xl); border: 1px solid var(--rh-border); border-radius: var(--radius-md); padding: var(--space-xl); min-width: 0; }
+.matrices-editor legend { padding: 0 var(--space-md); color: var(--rh-navy); font-weight: 700; }
+.matrices-editor .erp-form-section { min-width: 0; }
+.matrices-detail .erp-page-header > div:last-child { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+@media(max-width:768px) { .matrices-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,26 @@
+{
+ "status": "IMPLEMENTED_LOCAL_PENDING_OWNER_VISUAL_REVIEW",
+ "scope": "FRONTEND_ONLY",
+ "files": {
+  "AGENTS.md": "88a3e38be09c0e241b5705c22b8cdd9a6774615a724da7bd9e99cc3ec87ae610",
+  "frontend/src/pages/MaestrosEmpresasPage.tsx": "abbb460d0455afcfa60442a03d2a120cec45edb1128ec8594ad2a9b18f74829d",
+  "frontend/src/pages/MaestrosEmpresasPage.css": "4091d8242fc6b6079bf235908d6bf6d2b4251c244fae0cf7f53ce119382bd76a",
+  "frontend/src/components/erp/ErpFeedback.tsx": "6ecccc1d1d0b46b20aa7127acb9063482eecccfa64790c1a375011435b0f31ab"
+ },
+ "report": ".kardex-ai/diagnostics/empresas-ux-v1/REPORT.md",
+ "results": ".kardex-ai/diagnostics/empresas-ux-v1/RESULT.json",
+ "browser": ".kardex-ai/diagnostics/empresas-ux-v1/browser/20261028-120048/BROWSER.json",
+ "browser_checks": 18,
+ "baseline_browser": ".kardex-ai/diagnostics/empresas-ux-v1/browser/20261028-115458/BROWSER.json",
+ "typescript": "PASS",
+ "lint_focused": "PASS",
+ "lint_global": "EXIT_0_WITH_EXISTING_WARNINGS",
+ "vite": "PASS",
+ "npm_build": "FAIL_PREEXISTING_TEXT_CHECK_IDENTICAL_TO_BASELINE",
+ "static": "PASS",
+ "frozen_controls": "UNCHANGED",
+ "backend": "BYTE_IDENTICAL_TO_CERTIFIED_RUC_CANDIDATE",
+ "qa_touched": false,
+ "migrations": 0,
+ "commits": 0
+}

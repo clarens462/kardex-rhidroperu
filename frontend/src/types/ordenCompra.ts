@@ -53,6 +53,14 @@ export interface OrdenCompra {
 
   estado: string;
 
+  datos_pdf?: Record<string, string | null>;
+  condiciones_generales?: string | null;
+  condiciones_pago?: string | null;
+  plazo_entrega?: string | null;
+  garantia?: string | null;
+  lugar_entrega?: string | null;
+  observacion?: string | null;
+
   detalles: OrdenCompraDetalle[];
 }
 

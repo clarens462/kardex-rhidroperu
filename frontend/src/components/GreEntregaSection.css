@@ -1,0 +1,57 @@
+.gre-section { display:grid; gap:16px; min-width:0; }
+.gre-toggle { display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+.gre-toggle input { width:18px; height:18px; margin-top:3px; flex:0 0 18px; accent-color:var(--rh-navy); }
+.gre-toggle span { display:grid; gap:4px; }
+.gre-toggle small, .gre-hint { color:var(--rh-text-muted, #475467); margin:0; }
+.gre-body, .gre-body fieldset { display:grid; gap:16px; min-width:0; border:0; padding:0; margin:0; }
+.gre-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; align-items:end; min-width:0; }
+.gre-grid label { display:grid; gap:6px; font-weight:600; min-width:0; }
+.gre-grid input, .gre-grid select, .gre-actions select { min-height:44px; padding:8px 12px; border:1px solid var(--rh-border-strong); border-radius:var(--radius-sm);
+  background:white; color:var(--rh-text); font:inherit; font-weight:400; width:100%; box-sizing:border-box; min-width:0; }
+.gre-grid .gre-check { display:flex; align-items:center; gap:8px; font-weight:400; }
+.gre-grid .gre-check input { width:18px; height:18px; min-height:0; flex:0 0 18px; }
+.gre-wide { grid-column:1 / -1; }
+.gre-inline { display:flex; gap:8px; }
+.gre-inline select { max-width:96px; }
+.gre-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.gre-actions select { width:auto; }
+.gre-result { border:1px solid var(--rh-border); border-radius:8px; padding:16px; display:grid; gap:12px; }
+.gre-result dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; overflow-wrap:anywhere; }
+.gre-result dt { font-weight:600; }
+.gre-blockers { background:var(--rh-warning-bg, #fff8e6); border-radius:8px; padding:12px; }
+.gre-blockers ul { margin:6px 0 0; padding-left:20px; }
+.gre-error { color:var(--rh-danger, #b42318); margin:0; }
+@media (max-width:640px) { .gre-result dl { grid-template-columns:1fr; } }
+.gre-preparacion { display:grid; gap:16px; min-width:0; }
+.gre-preparacion h3, .gre-preparacion h4 { margin:0 0 8px; }
+.gre-preparacion p { margin:0; line-height:1.5; }
+.gre-preview { border:1px solid var(--rh-border); border-radius:var(--radius-sm); padding:12px; min-width:0; }
+.gre-preview summary { cursor:pointer; font-weight:600; min-height:44px; display:list-item; align-content:center; }
+.gre-preview summary:focus-visible { outline:2px solid var(--rh-navy); outline-offset:4px; }
+.gre-checklist { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; margin:12px 0 20px; }
+.gre-checklist > div { border-bottom:1px solid var(--rh-border); padding-bottom:12px; min-width:0; }
+.gre-checklist dt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-weight:600; }
+.gre-checklist dd { display:grid; gap:4px; margin:8px 0 0; overflow-wrap:anywhere; }
+.gre-checklist a { min-height:44px; align-content:center; text-decoration:underline; }
+.gre-materiales { display:grid; gap:12px; padding:0; list-style:none; }
+.gre-materiales li { display:grid; gap:4px; overflow-wrap:anywhere; }
+.gre-offline-status { border-left:4px solid var(--rh-border-strong); background:var(--rh-surface-soft,#f8fafc); padding:12px; }
+.gre-offline-status ul { padding-left:20px; line-height:1.6; }
+.gre-offline-status button { min-height:44px; margin-bottom:8px; }
+.gre-envio { display:grid; gap:12px; min-width:0; border-top:1px solid var(--rh-border); padding-top:12px; }
+.gre-envio-head { display:grid; gap:4px; }
+.gre-envio-aviso { color:var(--rh-text-muted, #475467); font-size:.875rem; }
+.gre-envio-etapas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; }
+.gre-envio-etapas li { border:1px solid var(--rh-border); border-radius:var(--radius-sm); padding:8px 10px; display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.gre-envio-etapas li.is-done { border-color:var(--rh-navy); font-weight:600; }
+.gre-envio-etapas li.is-locked { color:var(--rh-text-muted, #475467); background:var(--rh-surface-muted, #f8fafc); }
+.gre-envio-etapas small { font-weight:400; font-size:.75rem; }
+.gre-envio-datos { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; min-width:0; }
+.gre-envio-datos dt { font-weight:600; }
+.gre-envio-datos dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.gre-envio-datos code { font-size:.75rem; word-break:break-all; }
+.gre-envio-historial { margin:8px 0 0; padding-left:20px; display:grid; gap:4px; }
+.gre-envio-historial li span + span { margin-left:8px; }
+@media (max-width:640px) { .gre-envio-datos { grid-template-columns:1fr; } }
+.gre-envio-piloto { margin:0; padding:8px 12px; border-radius:var(--radius-sm); background:var(--rh-warning-bg, #fff8e6); font-weight:600; overflow-wrap:anywhere; }
+.gre-documentos { display:grid; gap:4px; margin:0 0 12px; padding:12px 12px 12px 28px; border-radius:8px; background:var(--rh-warning-bg, #fff8e6); }

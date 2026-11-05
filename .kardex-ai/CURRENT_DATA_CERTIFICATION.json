@@ -1,0 +1,15 @@
+{
+ "profile": "MT12-CLEAN-V1",
+ "status": "COMPLETE_INTEGRATED_LOCAL",
+ "report": ".kardex-ai/diagnostics/mt12-clean-v1/REPORT.md",
+ "comparison": ".kardex-ai/diagnostics/mt12-clean-v1/runs/20261028-101554/RESULT.json",
+ "promotion": ".kardex-ai/diagnostics/mt12-clean-v1/promotion/20261028-111514/RESULT.json",
+ "browser": ".kardex-ai/diagnostics/mt12-clean-v1/browser/20261028-111553/BROWSER.json",
+ "final_checks": ".kardex-ai/diagnostics/mt12-clean-v1/final/RESULT.json",
+ "historical_on_historical": "NOT_EXECUTED",
+ "historical_on_clean": "FAIL_DATASET_INCOMPATIBLE",
+ "global_legacy_pass": false,
+ "qa_touched": false,
+ "migrations_executed": 0,
+ "next_action": "Offline SUNAT catalogs, SFS and signature profile validation in isolated workspace"
+}

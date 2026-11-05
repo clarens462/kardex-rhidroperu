@@ -63,3 +63,18 @@ export interface MovimientoFiltros {
   pagina?: number;
   limite?: number;
 }
+
+export interface MovimientoDetalleCompleto {
+  id:number;producto_id:number;codigo:string;descripcion:string;marca:string|null;unidad:string;
+  cantidad:number|string;costo_unitario:number|string|null;costo_total:number|string|null;
+  metodo_valorizacion:string|null;cantidad_fifo:number|string;costo_fifo_total:number|string;
+  fifo:{consumo_id:number;lote_id:number;fecha_entrada:string;tipo_entrada:string;documento_lote:string|null;cantidad_consumida:number|string;costo_unitario_real:number|string;costo_total_real:number|string;metodo:string}[];
+  lotes_generados:{lote_id:number;fecha_entrada:string;tipo_entrada:string;cantidad_inicial:number|string;cantidad_disponible:number|string;costo_unitario:number|string}[];
+}
+export interface MovimientoCompleto {
+  id:number;fecha:string;tipo:string;proyecto:string|null;proveedor:string|null;
+  tipo_documento:string|null;numero_documento:string|null;motivo:string|null;observacion:string|null;
+  usuario_nombre:string|null;usuario:string|null;usuario_rol:string|null;usuario_legacy:string|null;
+  estado:string;origen:string;productos:number;cantidad_total:number|string;costo_total:number|string;
+  detalles:MovimientoDetalleCompleto[];
+}

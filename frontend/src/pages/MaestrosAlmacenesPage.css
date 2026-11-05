@@ -1,0 +1,13 @@
+.almacenes-page { gap: 16px; }
+.almacenes-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.almacenes-resumen > div { border: 1px solid var(--rh-border); background: var(--rh-surface); border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.almacenes-resumen strong { font-size: 24px; }
+.almacenes-page .almacenes-filtros { align-items: end; flex-wrap: wrap; margin: 0; }
+.almacenes-filtros label { display: grid; gap: 6px; }
+.almacenes-filtros input, .almacenes-filtros select { min-height: 44px; }
+.almacenes-filtros label:first-child { flex: 1; min-width: 180px; }
+.almacenes-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.almacenes-form { border: 0; padding: 0; display: grid; gap: 16px; }
+.almacenes-page .erp-table { min-width: 650px; }
+.almacenes-page .erp-table th, .almacenes-page .erp-table td { padding: 8px 12px; }
+@media (max-width: 600px) { .almacenes-resumen { grid-template-columns: 1fr; gap: 8px; } .almacenes-resumen > div { padding: 10px 14px; } .almacenes-filtros label { width: 100%; } }

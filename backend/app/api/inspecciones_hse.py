@@ -7,6 +7,7 @@ from fastapi import (
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import (
+    requerir_permiso,
     requerir_roles,
 )
 
@@ -48,10 +49,7 @@ def crear_inspeccion(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
-        )
+        requerir_permiso("inspecciones.crear")
     ),
 ):
     try:
@@ -90,9 +88,8 @@ def consultar_inspeccion(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "inspecciones.ver",
         )
     ),
 ):
@@ -119,9 +116,8 @@ def consultar_inspecciones_activo(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "HSE",
+        requerir_permiso(
+            "activos.inspecciones.ver",
         )
     ),
 ):

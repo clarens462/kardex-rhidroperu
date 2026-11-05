@@ -1,0 +1,36 @@
+/* Exact platform mark/typography from the approved M08 reference; no tenant assets. */
+.kardex-platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #0f172a;
+  font-family: Inter, system-ui, 'Segoe UI', sans-serif;
+}
+.kardex-platform .kardex-platform-mark {
+  display: grid;
+  flex: 0 0 30px;
+  place-items: center;
+  width: 30px;
+  min-height: 32px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.kardex-platform .kardex-platform-name {
+  color: #0f172a;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.7px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.kardex-platform .kardex-platform-name b {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}

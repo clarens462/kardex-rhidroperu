@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "default_profile": "HISTORICAL_MT12",
+ "selection": "EXPLICIT_ONLY_UNKNOWN_REJECTED",
+ "profiles": {
+  "HISTORICAL_MT12": {
+   "validator": ".kardex-ai/tools/authorization_migration_driver.py",
+   "validator_sha256": "f0030d34abb5b700f35ef1c72ddf0a9536485919f81a48a4e7f10fe6d2d87fdf",
+   "dataset": "kardex_rhidroperu historical snapshot"
+  },
+  "MT12-CLEAN-V1": {
+   "validator": ".kardex-ai/tools/mt12_clean_v1.py",
+   "validator_sha256": "987aca52114f0f8a1bdd7ea7daa963a0b5f43deead3ddd871eacaa1f2ddbcc81",
+   "manifest": ".kardex-ai/tools/mt12_clean_v1.json",
+   "manifest_sha256": "23af612c9e8185b0331e3eeb694c6aa0e38f33eee496f55e9e104b805f8c86c0",
+   "dataset": "Identity and provenance pinned in clean manifest"
+  }
+ }
+}

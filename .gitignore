@@ -61,3 +61,25 @@ test_versionado_*.ps1
 /.kardex-ai/diagnostics/
 /.kardex-ai/context/
 /.kardex-ai/*.before_*.md
+
+# Private runtime and regenerable local files (drive migration portability)
+.env.*
+!.env.example
+!**/.env.example
+**/pgdata/
+**/secrets/
+**/storage/
+*.dump
+*.backup
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.cache/
+**/dist/
+*.tsbuildinfo
+graphify-out/.graphify_python
+*.log
+*.key
+*.p12
+*.pfx
+*.jks

@@ -10,6 +10,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from migrations.installation_mode import generic_empty_installation
 
 
 # revision identifiers, used by Alembic.
@@ -48,34 +49,35 @@ def upgrade() -> None:
     # 2. CREAR ALMACENES LOGICOS HSE
     # ============================================================
 
-    op.execute(
-        sa.text(
-            """
-            INSERT INTO almacenes (
-                codigo,
-                nombre,
-                activo
-            )
-            VALUES
-                (
-                    'HSE-EPP',
-                    'HSE - EPP para trabajadores',
-                    TRUE
-                ),
-                (
-                    'HSE-BOT',
-                    'HSE - Insumos de botiquines',
-                    TRUE
-                ),
-                (
-                    'HSE-KIT',
-                    'HSE - Kits e insumos antiderrame',
-                    TRUE
+    if not generic_empty_installation(op.get_bind()):
+        op.execute(
+            sa.text(
+                """
+                INSERT INTO almacenes (
+                    codigo,
+                    nombre,
+                    activo
                 )
-            ON CONFLICT (codigo) DO NOTHING
-            """
+                VALUES
+                    (
+                        'HSE-EPP',
+                        'HSE - EPP para trabajadores',
+                        TRUE
+                    ),
+                    (
+                        'HSE-BOT',
+                        'HSE - Insumos de botiquines',
+                        TRUE
+                    ),
+                    (
+                        'HSE-KIT',
+                        'HSE - Kits e insumos antiderrame',
+                        TRUE
+                    )
+                ON CONFLICT (codigo) DO NOTHING
+                """
+            )
         )
-    )
 
 
 def downgrade() -> None:

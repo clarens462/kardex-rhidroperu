@@ -43,6 +43,10 @@ class UsuarioCrear(BaseModel):
         default="CONSULTA",
     )
 
+    area_organizacional_id: int = Field(
+        ge=1,
+    )
+
     proveedor_id: int | None = Field(
         default=None,
         ge=1,
@@ -141,14 +145,21 @@ class UsuarioRespuesta(BaseModel):
     username: str
     nombre: str
     email: str | None
+
     rol: str
     proveedor_id: int | None
+
+    tenant_id: int | None
+    area_organizacional_id: int | None
+    rol_id: int | None
+
     activo: bool
     creado_en: datetime
 
     model_config = {
         "from_attributes": True
     }
+
 
 class UsuarioEstadoActualizar(BaseModel):
     activo: bool

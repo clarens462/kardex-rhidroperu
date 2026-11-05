@@ -1,0 +1,40 @@
+.maestro-productos { color: #0f172a; max-width: 1440px; margin: 0 auto; }
+.maestro-productos .erp-page-header { align-items: start; gap: 16px; }
+.maestro-productos .erp-page-header h1 { color: #0f172a; font-size: 28px; }
+.products-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.maestro-productos .erp-button { min-height: 44px; }
+.maestro-productos .erp-button-primary { background: #0369a1; border-color: #0369a1; color: white; }
+.maestro-productos .erp-button-primary:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #475569; opacity: 1; }
+.products-catalog { border: 1px solid #e2e8f0; border-radius: 8px; background: white; padding: 20px; min-width: 0; }
+.products-filters { display: grid; grid-template-columns: minmax(180px,1fr) minmax(140px,200px) auto auto; gap: 12px; align-items: end; }
+.products-filters label,.products-warehouse label { display: grid; gap: 8px; font-size: 13px; color: #334155; }
+.products-filters .erp-input { width: 100%; min-width: 0; min-height: 44px; }
+.products-note { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; color: #475569; font-size: 12px; }
+.maestro-productos .erp-table-scroll { border: 0; }
+.maestro-productos .erp-table { table-layout: fixed; width: 100%; }
+.maestro-productos .erp-table th,.maestro-productos .erp-table td { padding: 10px; font-size: 14px; overflow-wrap: anywhere; }
+.maestro-productos .erp-table th:first-child { width: 135px; }
+.maestro-productos .erp-table th:nth-child(2) { width: 40%; }
+.maestro-productos .erp-table th:nth-child(4) { width: 80px; }
+.maestro-productos .erp-table th:nth-child(5) { width: 95px; }
+.products-catalog .erp-table th:nth-child(6) { width: 150px; }
+.maestro-productos :is(button,input,select):focus-visible { outline: 3px solid #0369a1; outline-offset: 3px; }
+@media(max-width:768px) { .products-filters { grid-template-columns: 1fr 1fr; } .products-filters label:first-child { grid-column: 1/-1; } .products-actions { width: 100%; } .products-actions .erp-button { flex: 1; } .products-catalog { padding: 16px; } .products-filters input,.products-filters select { font-size: 16px; } }
+@media(max-width:540px) {
+ .maestro-productos .erp-table,.maestro-productos .erp-table tbody { display: block; }
+ .maestro-productos .erp-table caption { display: block; text-align: left; }
+ .maestro-productos .erp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .maestro-productos .erp-table thead:focus-within { position: static; display: block; width: 100%; height: auto; clip-path: none; }
+ .maestro-productos .erp-table thead:focus-within th:not(:first-child) { display: none; }
+ .maestro-productos .erp-table tr { display: block; border-top: 1px solid #cbd5e1; padding: 8px 0; }
+ .maestro-productos .erp-table td { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 8px; padding: 5px 0; border: 0; }
+ .maestro-productos .erp-table td::before { color: #475569; font-size: 12px; }
+ .maestro-productos .erp-table td:nth-child(1)::before { content: 'Código'; }
+ .maestro-productos .erp-table td:nth-child(2)::before { content: 'Descripción'; }
+ .maestro-productos .erp-table td:nth-child(3)::before { content: 'Marca'; }
+ .maestro-productos .erp-table td:nth-child(4)::before { content: 'Unidad'; }
+ .maestro-productos .erp-table td:nth-child(5)::before { content: 'Estado'; }
+ .products-catalog .erp-table td:nth-child(6)::before { content: 'Fotografía'; }
+ .maestro-productos .erp-table td .erp-badge { justify-self: start; }
+ .maestro-productos .erp-pagination { flex-wrap: wrap; gap: 12px; }
+}

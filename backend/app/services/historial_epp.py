@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 from decimal import Decimal
 
@@ -71,6 +72,7 @@ def listar_historial_epp_trabajador(
     usuario_rol: str,
 ) -> HistorialEPPTrabajadorRespuesta:
 
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='trabajadores.historial.ver')
     rol = usuario_rol.strip().upper()
 
     if rol not in {

@@ -1,404 +1,57 @@
-# Kardex RHidroperu Modular ERP Engineering Skill
-
-## Purpose
-Use this skill for development, debugging, extension, refactoring, database evolution, UI/UX work, PowerShell automation, and module packaging in Kardex RHidroperu.
-
-Primary objectives:
-- prevent stale-context edits and duplicated implementation;
-- prefer reuse/adaptation over rewriting;
-- preserve modular architecture and future module sales;
-- keep database changes normalized and migration-safe;
-- maintain consistent, user-friendly ERP UI/UX;
-- ensure PowerShell 7.6.6 compatibility and UTF-8 safety.
-
-## Golden Rules
-1. REAL CURRENT CODE > VERIFIED STATE > DECISIONS > CHAT MEMORY > MODEL ASSUMPTIONS.
-2. REUSE/ADAPT > REFACTOR > CREATE NEW.
-3. BUSINESS LOGIC -> DATABASE DESIGN -> BACKEND CONTRACT -> UI/UX -> IMPLEMENTATION.
-4. CORE must remain stable; modules must be independently activatable where possible.
-
 ---
-
-## 1. Mandatory Integrity Rules
-
-1. Never assume the current contents of a source file.
-2. Never invent an endpoint, class, method, model, table, column, service, component, permission, route, folder, or database relationship without verification.
-3. Before modifying an existing file, inspect its current content or use a current context snapshot containing it.
-4. Before adding any new symbol or feature, run the Reuse Gate.
-5. Before applying any text replacement, verify anchor count:
-   - 0 matches -> STOP (`ANCHOR_NOT_FOUND`)
-   - 1 match -> patch may proceed
-   - >1 matches -> STOP (`AMBIGUOUS_ANCHOR`)
-6. Never continue after a critical preflight failure as if the task succeeded.
-7. Every change must have an explicit scope.
-8. Every modification must be followed by relevant verification.
-9. Never claim success from "patch applied" alone.
-10. Prefer full-file replacement for small/medium files when safer than fragile text patching.
-11. Do not package secrets into context snapshots.
-12. Never create a second implementation when an existing one can be reused or adapted.
-
+name: kardex-rhidroperu-modular-erp
+description: Engineering rules for Kardex RHidroperu. Risk-tiered, minimal-context implementation with security, multi-tenant and data integrity safeguards.
 ---
-
-## 2. Reuse Gate (MANDATORY)
-
-Before creating a new implementation, search for existing equivalent or similar behavior.
-
-Evaluate in this order:
-
-1. Does the exact functionality already exist?
-   - YES -> reuse it.
-2. Does similar functionality already exist?
-   - YES -> adapt/extend it.
-3. Is existing functionality usable after a small refactor?
-   - YES -> refactor minimally, then reuse.
-4. Are there multiple competing implementations?
-   - YES -> STOP and report architectural conflict.
-5. Only when none applies -> create a new implementation.
-
-### Canonical example: search engine
-If a search/filter engine already works in Purchases and Deliveries, a new search engine for Requisitions must NOT be created from zero unless the existing engine is demonstrably unsuitable.
-
-Required approach:
-- locate the working search implementation;
-- identify its reusable contract/components/services;
-- determine the minimum adaptation needed for Requisitions;
-- preserve behavior already proven in production/workflow;
-- avoid duplicate filtering logic, query parsing, pagination, debounce, state handling, or UX patterns.
-
-The existence of a working pattern is stronger evidence than remembered design intent.
-
----
-
-## 3. Source-of-Truth Priority
-
-When information conflicts, use this order:
-
-1. Current explicit user instruction, unless it requires bypassing mandatory integrity controls.
-2. Current repository / runtime / database schema / Git / generated API schema.
-3. `KARDEX_STATE.md`
-4. `KARDEX_DECISIONS.md`
-5. `KARDEX_ARCHITECTURE.md`
-6. `KARDEX_DATABASE_MODEL.md`
-7. `KARDEX_MODULES.md`
-8. `KARDEX_UI_UX_SPEC.md`
-9. Current-chat context
-10. Prior-chat memory
-11. Model assumption — never sufficient to modify code
-
----
-
-## 4. Required Workflow for Any Functional Change
-
-### Phase A — Task Scope
-Declare:
-- objective;
-- modules in scope;
-- modules out of scope;
-- expected target files;
-- database impact;
-- backend impact;
-- frontend/UI impact;
-- migration impact;
-- verification required.
-
-### Phase B — Context Gate
-Check:
-- branch/commit known?
-- target files current?
-- database schema current?
-- module boundaries known?
-- related reusable implementation already inspected?
-- user manually changed files since last verification?
-
-If not, request:
-- current target files, or
-- fresh snapshot from `scripts/kardex-context.ps1`.
-
-### Phase C — Reuse Gate
-Search for:
-- equivalent service;
-- equivalent endpoint;
-- equivalent query/filter/search;
-- equivalent UI component;
-- equivalent data model;
-- equivalent validation;
-- equivalent permission;
-- equivalent migration pattern.
-
-Do not design a new implementation before this inspection.
-
-### Phase D — Business Logic
-Validate:
-- actor;
-- business rule;
-- inputs;
-- outputs;
-- edge cases;
-- permissions;
-- module ownership;
-- cross-module dependencies.
-
-### Phase E — Database Design
-Before adding/changing schema:
-- search for existing concept/entity;
-- determine Core vs module ownership;
-- review normalization;
-- review keys/constraints/indexes;
-- check duplicate semantic fields;
-- assess migration/backward compatibility;
-- avoid destructive changes when additive migration is possible.
-
-### Phase F — Architecture Impact
-Classify:
-- LEVEL 1: local change
-- LEVEL 2: cross-layer change
-- LEVEL 3: architectural/module/database change
-
-LEVEL 3 requires an impact analysis before code:
-- business logic;
-- database;
-- backend;
-- frontend;
-- modules affected;
-- reuse opportunities;
-- backward compatibility;
-- migration;
-- risks.
-
-### Phase G — Change Design
-Prefer smallest coherent change.
-Do not write code until dependencies and reuse opportunities are verified.
-
-### Phase H — Backup / Recovery
-Create timestamped backup unless a verified Git recovery point is intentionally used.
-
-### Phase I — Apply
-Preferred order:
-1. reuse existing implementation;
-2. adapt/extend existing implementation;
-3. small refactor to make reusable;
-4. structured edit;
-5. exact single-anchor patch;
-6. raw regex only when uniquely bounded and verified.
-
-### Phase J — Postflight
-As applicable:
-- syntax/compile;
-- tests;
-- static analysis;
-- duplicate detection;
-- database migration checks;
-- API behavior;
-- UI route/render checks;
-- UTF-8 validation;
-- PowerShell parse/runtime checks;
-- Git diff;
-- unexpected modified files.
-
----
-
-## 5. Modular ERP Architecture Rules
-
-Kardex RHidroperu is sold by modules.
-
-Target conceptual structure:
-- CORE
-- Warehouse
-- Purchases
-- HSE
-- future modules
-
-Rules:
-1. Core contains shared platform capabilities, not module-specific business logic.
-2. A module should be activatable/deactivatable without breaking unrelated modules.
-3. Shared capabilities must not be duplicated across modules.
-4. Avoid circular dependencies between modules.
-5. Cross-module access should use explicit contracts/services, not arbitrary internal-table coupling.
-6. Navigation, permissions and UI visibility should reflect enabled modules.
-7. New modules must declare dependencies.
-8. Module-specific customization must not fork the whole product unnecessarily.
-
-Before adding a dependency:
-- Is this really a Core concern?
-- Can the dependency be expressed through a shared contract?
-- Does this couple two sellable modules?
-- Can one module still work if the other is disabled?
-
----
-
-## 6. Database Normalization Rules
-
-Before adding a table or column:
-1. Search whether the concept already exists.
-2. Identify semantic duplicates.
-3. Decide whether the entity belongs to Core or a module.
-4. Prefer normalized relationships over copied data.
-5. Use explicit PK/FK/unique/check constraints as appropriate.
-6. Add indexes for actual access patterns, not speculative ones.
-7. Prefer additive migrations over destructive rewrites.
-8. Never overwrite existing schema logic without inspecting migrations and current model usage.
-9. Reuse existing entities when the business concept is the same.
-10. Record significant schema decisions.
-
-If a new module needs an existing concept (e.g. person, organization, user), reference the shared entity rather than creating module-specific duplicates unless business semantics are genuinely different.
-
----
-
-## 7. UI/UX Rules
-
-Kardex RHidroperu is an operational ERP. Prioritize productivity, clarity, consistency and error prevention.
-
-### UX principles
-- frequent actions visible;
-- minimize unnecessary clicks;
-- tables are first-class operational surfaces;
-- filters/search should be predictable and reusable;
-- destructive actions require clear confirmation;
-- forms must show validation near the field;
-- loading/empty/error/success states must be explicit;
-- preserve user context after actions when possible;
-- keyboard efficiency is desirable for repetitive operational workflows;
-- avoid hidden actions for frequent tasks;
-- do not add visual complexity without operational benefit.
-
-### UI consistency rule
-Before designing a new screen:
-1. inspect related existing screens;
-2. inspect reusable components;
-3. inspect `KARDEX_UI_UX_SPEC.md`;
-4. preserve spacing, typography, hierarchy, buttons, tables, filters, modals and feedback patterns;
-5. prefer extension of existing patterns over introducing a new visual language.
-
-### Search/filter UX
-If a working search/filter pattern already exists, reuse its interaction model unless there is a documented reason not to.
-
----
-
-## 8. PowerShell 7.6.6 Standard
-
-Target runtime: PowerShell 7.6.6.
-
-Scripts must:
-- be written for PowerShell 7.6.6;
-- use `$ErrorActionPreference = 'Stop'` for critical phases;
-- avoid fragile backtick line continuations when possible;
-- prefer arrays, splatting, here-strings and explicit variables;
-- use `Join-Path`;
-- handle paths with spaces;
-- print clear PASS/FAIL sections;
-- stop on failed invariants;
-- avoid silent errors;
-- avoid destructive commands unless explicitly intended;
-- report modified files.
-
-Before delivering a modifying PowerShell script, review:
-- quoting;
-- interpolation;
-- regex escaping;
-- here-string delimiters;
-- array behavior;
-- pipeline behavior;
-- path handling;
-- encoding;
-- exception behavior.
-
----
-
-## 9. UTF-8 Safety
-
-UTF-8 errors are considered implementation failures.
-
-Rules:
-1. Detect current encoding when relevant.
-2. Preserve valid existing encoding unless migration is intentional.
-3. For new text files, prefer UTF-8 without BOM unless project tooling requires otherwise.
-4. Validate important files after write.
-5. Never corrupt accents, `ñ`, symbols, JSON, SQL or source files through implicit encoding conversion.
-6. Avoid using encoding-sensitive PowerShell operations blindly.
-
-Recommended write pattern when exact UTF-8 no-BOM behavior matters:
-
-```powershell
-$Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-[System.IO.File]::WriteAllText($Path, $Content, $Utf8NoBom)
-```
-
----
-
-## 10. Patch Safety Protocol
-
-For anchor-based edits:
-
-```text
-ANCHOR
-Expected count: 1
-Actual count: N
-```
-
-Rules:
-- N=0 -> STOP
-- N=1 -> allowed
-- N>1 -> STOP
-
-After patch:
-- verify new symbol count;
-- parse/analyze file;
-- inspect diff;
-- verify no duplicate implementation;
-- verify encoding.
-
----
-
-## 11. New Chat / Handoff Protocol
-
-Minimum:
-- `SKILL.md`
-- `KARDEX_STATE.md`
-- `KARDEX_DECISIONS.md`
-
-For code changes also require:
-- current task-relevant files, or
-- fresh context snapshot.
-
-Recommended starter message:
-> Continue Kardex RHidroperu. Apply the Kardex RHidroperu Modular ERP Engineering Skill. Review the attached state/context before proposing code changes.
-
-"Continue" means continue from latest verified repository state, not remembered code.
-
----
-
-## 12. State Freshness
-
-States:
-- VERIFIED
-- STALE
-- UNKNOWN
-- NOT_REQUIRED
-
-Any manual edit, patch, branch switch, pull, generated-file change, DB migration, or new chat without fresh context may invalidate relevant areas.
-
----
-
-## 13. Completion Standard
-
-End each implementation phase with:
-
-```text
-RESULT
-Scope: PASS
-Context: PASS
-Reuse Gate: PASS
-Business Logic: PASS / NOT REQUIRED
-Database Design: PASS / NOT REQUIRED
-Architecture Impact: PASS / NOT REQUIRED
-Backup: PASS / GIT RECOVERY VERIFIED
-Modification: PASS
-UTF-8: PASS / NOT REQUIRED
-Static Analysis: PASS / NOT RUN
-Tests: PASS / NOT RUN
-Runtime: PASS / NOT REQUIRED
-Unexpected files changed: 0
-Overall: PASS
-```
-
-Never infer PASS for checks not performed.
+# Kardex RHidroperu — Engineering Skill V2 (token-efficient)
+
+## 0. Non-negotiable
+1. Current explicit task + current repository/runtime > verified checkpoint > active decisions > historical documents > assumptions. Never invent symbols, endpoints, permissions, DB structures or test results.
+2. Reuse/adapt existing code before adding a parallel implementation. Do not recreate working workflows or redesign beyond the approved screen.
+3. Preserve V121 authorization, MT-12 application-level tenant isolation, per-tenant scope, role/permission gates, audits, stock/lots/FIFO, and historical RHidroperu records. Reported freezes are NOT a substitute for checking relevant live contracts.
+4. Never modify production data, execute migrations, bypass auth, rewrite frozen evidence, use git reset/checkout/clean, or stage/commit without explicit authorization. Existing dirty worktree files belong to their owners.
+5. Changes need verified scope, minimum safe edit and relevant evidence. Never claim PASS for an unrun test. Block only on a real safety/contract uncertainty, not on missing irrelevant documents.
+
+## 1. Token budget / context routing (mandatory)
+- Read **this file + `KARDEX_ACTIVE_CONTEXT.md`** first (if present); consult `CURRENT_AUTHORIZATION_STATE.json` only for authorization/security work. Resolve live state before trusting any snapshot.
+- Read only the target files, their direct imports/contracts, shared component/style actually reused, and applicable tests. Use `rg -n` / bounded `Get-Content`; avoid entire-repo dumps, repetitive discovery, full-file outputs and historical report sweeps.
+- Reference guide: `KARDEX_CONTEXT_INDEX.md`; open specialized canonical docs only if the task needs them: UI → `KARDEX_UI_UX_SPEC.md`; DB → `KARDEX_DATABASE_MODEL.md`; architecture → `KARDEX_ARCHITECTURE.md` / `KARDEX_MODULES.md`; PowerShell → `KARDEX_POWERSHELL_SCRIPTING_LESSONS.md`; auth → current state + `AUTHORIZATION_MIGRATION_WORKFLOW.md`.
+- Past freezes and long history are **lookup-only**. Do not load 5 CURRENT_* JSONs, old matrices, complete audit logs, full snapshots, or 1605 tests for a CSS/form task.
+- Reuse fresh evidence from the **same unchanged scope**; invalidate it only on relevant source/dependency/config/environment changes. Do not regenerate diagnostic ZIPs/checksums unless relevant to the gate.
+- Tool output: print concise PASS/FAIL, counts and error excerpts. If failure, expand ONLY the failing area. No repetitive narrations or huge final reports.
+
+## 2. Select risk tier before work
+- **L0 Read-only/UX planning:** inspect bounded code, no edits, no tests required. Propose only what source supports.
+- **L1 Local visual/UI styling:** React/CSS/layout copy with no contract or behavior change. Read component + styles + relevant shared tokens. Validate relevant lint/typecheck/build and one smoke of target route; no DB/Alembic/backend regression.
+- **L2 Frontend behavior/API integration, including purchase confirmation:** read target, direct hooks/services/types, permission impact, affected tests. Verify positive, invalid, 401/403 where appropriate, loading, double-submit and tenant boundary relevant to changed behavior. Typecheck/build + focused tests; backend integration only if behavior requires it. Never write real business data during testing.
+- **L3 Backend/business logic/permissions/tenant isolation/database/migration:** inspect current applicable schema and freeze contracts, analyze impact, backup/recovery, focused integration + required security/tenant regression; migration gates and broad suites only when necessary. No schema change without explicit owner approval.
+Escalate only the affected work, not the entire repository. Multiple tiers may apply to different hunks.
+
+## 3. Minimal execution loop
+1. **Scope:** one objective; files/modules in/out; identify tier and data-write risk in one or two lines.
+2. **Preflight:** `git status --short`; inspect live target and direct dependency; check prior user edits. Verify relevant references, not the whole repo.
+3. **Bounded Reuse Gate:** search exact/similar functionality in target module and common components; expand search only if no match. Preserve semantics and permitted boundaries.
+4. **Implement:** smallest coherent patch. If using text anchor, demand exactly 1 match (0 or >1 → STOP for that patch and choose another method). Prefer structured edits. Protect UTF-8 and current uncommitted changes; save scoped recovery backup when needed.
+5. **Verify once per cohesive change:** typecheck/build/affected tests/diff and unexpected-files check as dictated by tier. Re-run only failed or impacted checks; run final integration suite only at planned gate.
+6. **Stop:** summarize result in <=12 lines: `SCOPE | CHANGED | CHECKS(PASS/FAIL/NOT RUN) | RISKS | NEXT`. No artificial 10-phase PASS matrices, no blanket global hashing.
+
+## 4. Product architecture and UI rules
+- **Area != Module.** CORE is shared; Warehouse, Purchases, HSE etc. are capabilities. Module enablement and authorization are different concerns. Backend is authority. One user belongs to a tenant, one organizational area and one effective role; projects are multi-assignment operational context. Verify current implementation, don't implement concepts solely from old docs.
+- Shared models/services/components only when genuinely reusable; do not couple sellable modules or introduce forks.
+- ERP UI prioritizes speed, consistent tables/forms, accessibility, keyboard use, clear errors/states and minimal clicks over ornament. Follow approved screen-by-screen review: **implemented != owner visually approved**.
+- For UI design use installed UI UX Pro Max only if present; don't install or scan broadly by default. Follow existing RHidroperu theme and shared components.
+- For purchase write flow preserve invoice/document-pending validation, amount semantics, inventory-physical pending operation (not stock ingress), idempotence/double-submit prevention, single confirmation and documents. Do not add IGV, currencies, draft or stock edits absent a verified contract.
+
+## 5. Scripts, patches and history
+- PowerShell 7.6.6: explicit repo root, discover actual paths, parenthesize command invocations inside `@(...)`; avoid `exit 1` in interactive paste, brittle here-strings, backticks inside double-quoted Markdown fences, binary operators starting continued lines, mutable-hashtable iteration. Use try/catch; validate parse and encoding; do not claim PASS from mere execution. Read detailed lessons only for PowerShell/script tasks.
+- Preserve original line endings/encoding; newly authored text UTF-8 (normally no BOM). Python AST scanners for old files may use `utf-8-sig`; do not rewrite history to satisfy scanner.
+- Explicitly archive superseded auth migration/handoff notes. Current evidence for V121/MT-12 takes precedence; historical authorization workflow is NOT a standing instruction to migrate more routes.
+- **No autonomous screen hopping:** for the current frontend project, implement one owner-selected screen, then stop for visual review. REL-01 → REL-02 → DEP-01 → DEP-02 only after frontend approval.
+
+## Graphify first (permanent, owner rule 2026-10-27)
+- Navigate with `graphify query/explain/path` before reading files; read only the located fragments. Graph = map, files and tests = truth.
+- After every relevant change (code, files added/removed, API routes, models/schemas/migrations, promotions) run
+  `backend\.venv\Scripts\python.exe .kardex-ai/tools/graphify_refresh.py --label <change> --expect <symbol|symbol@path> ...`.
+  It runs the incremental `graphify update .`, checks the graph was rewritten, expected symbols exist and no stale source files remain,
+  and records HEAD/worktree fingerprint/graph sha in `.kardex-ai/GRAPHIFY_STATE.json`.
+- Never pipe `graphify update` into `head`/truncating readers: it kills the process before graph.json is written.
+- If the refresh fails, say so and fall back to targeted reads; never present a stale graph as current.

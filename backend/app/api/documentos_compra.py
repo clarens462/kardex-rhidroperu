@@ -9,10 +9,10 @@ from fastapi import (
     Query,
     UploadFile,
 )
-from fastapi.responses import FileResponse
+from app.core.file_response import VerifiedFileResponse
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_roles, requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.documento_compra import (
@@ -55,11 +55,7 @@ async def subir_documento(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-        )
+        requerir_permiso("movimientos.documentos.crear")
     ),
 ):
     ruta_guardada: Path | None = None
@@ -122,12 +118,7 @@ def consultar_documentos_compra(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-            "CONTABILIDAD",
-        )
+        requerir_permiso('movimientos.documentos.ver')
     ),
 ):
     return listar_documentos_compra(
@@ -154,11 +145,8 @@ def obtener_archivo_documento(
     db: Session = Depends(get_db),
 
     usuario: Usuario = Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-            "HSE",
-            "CONTABILIDAD",
+        requerir_permiso(
+            "documentos.archivo.ver",
         )
     ),
 ):
@@ -170,8 +158,10 @@ def obtener_archivo_documento(
         )
     )
 
-    return FileResponse(
+    return VerifiedFileResponse(
         path=str(ruta),
+        expected_sha256=documento.hash_sha256,
+        expected_size=documento.tamano_bytes,
         media_type=documento.mime_type,
         filename=documento.nombre_original,
         content_disposition_type=(

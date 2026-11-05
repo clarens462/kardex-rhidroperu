@@ -2,6 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -30,12 +31,14 @@ from app.database.base import Base
 
 class ChecklistHSE(Base):
     __tablename__ = "checklists_hse"
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tenants.id", name="fk_checklists_hse_tenant", ondelete="RESTRICT"), nullable=False, index=True)
 
     __table_args__ = (
         UniqueConstraint(
+            "tenant_id",
             "codigo",
             "version",
-            name="uq_checklists_hse_codigo_version",
+            name="uq_checklists_hse_tenant_codigo_version",
         ),
         CheckConstraint(
             """

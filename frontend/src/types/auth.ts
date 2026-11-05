@@ -3,7 +3,13 @@ export type RolUsuario =
   | "ALMACEN"
   | "HSE"
   | "CONTABILIDAD"
-  | "CONSULTA";
+  | "CONSULTA"
+  | "PROVEEDOR";
+
+export interface IdentidadTenant {
+  tenant_id: number;
+  nombre_mostrado: string;
+}
 
 export interface Usuario {
   id: number;
@@ -11,6 +17,11 @@ export interface Usuario {
   nombre: string;
   email: string | null;
   rol: RolUsuario;
+  tenant_id: number | null;
+  identidad_tenant?: IdentidadTenant | null;
+  area_organizacional_id: number | null;
+  rol_id: number | null;
+  proveedor_id: number | null;
   activo: boolean;
   creado_en: string;
 }

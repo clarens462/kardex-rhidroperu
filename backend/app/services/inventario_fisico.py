@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado,contexto_sesion_verificado
 from app.services.cantidades import validar_cantidad_por_unidad
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -179,6 +180,7 @@ def buscar_inventario_activo_por_almacen(
     db: Session,
     almacen_id: int,
 ) -> InventarioFisico | None:
+    contexto_sesion_verificado(db)
     return db.scalar(
         select(InventarioFisico)
         .where(
@@ -385,6 +387,7 @@ def crear_inventario_fisico(
     usuario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='inventarios_fisicos.crear')
     almacen = _obtener_almacen_permitido(
         db,
         datos.almacen_codigo,
@@ -455,6 +458,7 @@ def iniciar_inventario_fisico(
     usuario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='inventarios_fisicos.iniciar')
     inicial = _obtener_inventario(
         db,
         inventario_id,
@@ -595,6 +599,7 @@ def guardar_conteos_inventario(
     usuario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='inventarios_fisicos.conteos.editar')
     inventario = _obtener_inventario(
         db,
         inventario_id,
@@ -703,6 +708,7 @@ def analizar_inventario_fisico(
     inventario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.analizar')
     inventario = _obtener_inventario(
         db,
         inventario_id,
@@ -756,6 +762,7 @@ def volver_a_conteo_inventario(
     inventario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.volver_conteo')
     inventario = _obtener_inventario(
         db,
         inventario_id,
@@ -787,6 +794,7 @@ def cancelar_inventario_fisico(
     inventario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.cancelar')
     inventario = _obtener_inventario(
         db,
         inventario_id,
@@ -852,6 +860,7 @@ def obtener_inventario_fisico(
     inventario_id: int,
     usuario_rol: str,
 ) -> dict[str, Any]:
+    contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.ver')
     inventario = _obtener_inventario(
         db,
         inventario_id,
@@ -872,6 +881,7 @@ def listar_inventarios_fisicos(
     almacen_codigo: str | None = None,
     estado: str | None = None,
 ) -> dict[str, Any]:
+    contexto_sesion_verificado(db,usuario_rol,permiso_codigo='inventarios_fisicos.ver')
     permitidos = _codigos_permitidos(
         usuario_rol,
         solo_lectura=True,
@@ -954,6 +964,10 @@ def encolar_operacion_pendiente(
     tipo_documento: str | None = None,
     numero_documento: str | None = None,
 ) -> OperacionPendienteInventario:
+    codes={'COMPRA':'compras.crear','ENTREGA':'movimientos.entregas.crear','DEVOLUCION':'devoluciones.crear',
+           'ENTREGA_EPP':'entregas.crear','REPOSICION_HSE':'reposiciones.crear'}
+    code=codes.get(tipo.strip().upper())
+    actor=contexto_operativo_verificado(db,usuario_id,permiso_codigo=code)
     tipo_normalizado = tipo.strip().upper()
 
     if tipo_normalizado not in (
@@ -966,6 +980,26 @@ def encolar_operacion_pendiente(
         raise ValueError(
             "Tipo de operacion pendiente invalido."
         )
+
+    # Persist authoritative company attribution, never a client/message default.
+    almacen=db.get(Almacen,almacen_id,populate_existing=True)
+    actual=db.get(InventarioFisico,inventario.id,populate_existing=True)
+    if (almacen is None or actual is None or actual.almacen_id!=almacen.id
+            or almacen.tenant_id!=actor.tenant_id):
+        raise HTTPException(status_code=403,detail='Contexto de cola empresarial invalido.')
+    if not isinstance(payload,dict):
+        raise HTTPException(status_code=409,detail='Mensaje pendiente invalido.')
+    if 'tenant_id' in payload and (type(payload['tenant_id']) is not int or payload['tenant_id']!=actor.tenant_id):
+        raise HTTPException(status_code=403,detail='Empresa del mensaje pendiente invalida.')
+    payload={**payload,'tenant_id':actor.tenant_id}
+    if proyecto_id is not None:
+        from app.models.proyecto import Proyecto
+        from app.services.permission import resolver_rol_efectivo
+        from app.services.proyecto_scope import proyectos_visibles
+        visible=proyectos_visibles(actor.tenant_id,actor.id,resolver_rol_efectivo(db,actor))
+        if db.scalar(select(Proyecto.__table__.c.id).where(
+                Proyecto.__table__.c.id==proyecto_id,Proyecto.__table__.c.id.in_(visible))) is None:
+            raise HTTPException(status_code=403,detail='Proyecto del actor de cola fuera de alcance.')
 
     pendiente = OperacionPendienteInventario(
         inventario_id=inventario.id,

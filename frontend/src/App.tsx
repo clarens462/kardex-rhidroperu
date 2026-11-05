@@ -11,6 +11,7 @@ import {
 } from "react-router-dom";
 
 import "./App.css";
+import { ErpState } from "./components/erp/ErpFeedback";
 
 import {
   AuthProvider,
@@ -32,9 +33,6 @@ import {
   LoginPage,
 } from "./pages/LoginPage";
 
-import {
-  ModulePlaceholder,
-} from "./pages/ModulePlaceholder";
 
 
 const StockPage = lazy(() =>
@@ -61,6 +59,14 @@ const EntregasPage = lazy(() =>
   ),
 );
 
+const GuiasRemisionPage = lazy(() =>
+  import("./pages/GuiasRemisionPage").then(
+    (module) => ({
+      default: module.GuiasRemisionPage,
+    }),
+  ),
+);
+
 const DevolucionesPage = lazy(() =>
   import("./pages/DevolucionesPage"),
 );
@@ -81,6 +87,7 @@ const MovimientosPage = lazy(() =>
     }),
   ),
 );
+const AuditoriaPage = lazy(() => import('./pages/AuditoriaPage').then(module=>({default:module.AuditoriaPage})));
 
 
 const ReportesPage = lazy(() =>
@@ -100,11 +107,47 @@ const DocumentosPage = lazy(() =>
   ),
 );
 
+const AdministracionPage = lazy(() => import("./pages/AdministracionPage").then(module => ({ default: module.AdministracionPage })));
+const PerfilEmpresaPage = lazy(() => import('./pages/PerfilEmpresaPage').then(module => ({ default: module.PerfilEmpresaPage })));
+const MaestrosEmpresasPage = lazy(() => import('./pages/MaestrosEmpresasPage').then(module => ({ default: module.MaestrosEmpresasPage })));
+const MaestrosAlmacenesPage = lazy(() => import('./pages/MaestrosAlmacenesPage').then(module => ({ default: module.MaestrosAlmacenesPage })));
+const MaestrosTransportePage = lazy(() => import('./pages/MaestrosTransportePage').then(module => ({ default: module.MaestrosTransportePage })));
+const ConfiguracionAlmacenesPage = lazy(() => import('./pages/ConfiguracionAlmacenesPage').then(module => ({ default: module.ConfiguracionAlmacenesPage })));
+const MaestrosProductosPage = lazy(() => import('./pages/MaestrosProductosPage').then(module => ({ default: module.MaestrosProductosPage })));
+const MaestrosProveedoresPage = lazy(() => import('./pages/MaestrosProveedoresPage').then(module => ({ default: module.MaestrosProveedoresPage })));
+const MaestrosUnidadesPage = lazy(() => import('./pages/MaestrosUnidadesPage').then(module => ({ default: module.MaestrosUnidadesPage })));
+const MaestrosProyectosPage = lazy(() => import('./pages/MaestrosProyectosPage').then(module => ({ default: module.MaestrosProyectosPage })));
+const ConfiguracionProductosPage = lazy(() => import('./pages/ConfiguracionProductosPage').then(module => ({ default: module.ConfiguracionProductosPage })));
+const TrabajadoresPage = lazy(() => import("./pages/TrabajadoresPage").then(module => ({ default: module.TrabajadoresPage })));
+const MatricesHsePage = lazy(() => import("./pages/MatricesHsePage").then(module => ({ default: module.MatricesHsePage })));
+const EppPage = lazy(() => import("./pages/EppPage").then(module => ({ default: module.EppPage })));
+const ActivosHsePage = lazy(() => import("./pages/ActivosHsePage").then(module => ({ default: module.ActivosHsePage })));
+const InspeccionesHsePage = lazy(() => import("./pages/InspeccionesHsePage").then(module => ({ default: module.InspeccionesHsePage })));
+const ReposicionesHsePage = lazy(() => import("./pages/ReposicionesHsePage").then(module => ({ default: module.ReposicionesHsePage })));
+const MaarPage = lazy(() => import("./pages/MaarPage").then(module => ({ default: module.MaarPage })));
+const PortalProveedor = lazy(() => import('./pages/PortalProveedor').then(module => ({ default: module.PortalProveedor })));
+const PortalInicio = lazy(() => import('./pages/PortalProveedor').then(module => ({ default: module.PortalInicio })));
+const PortalOrdenes = lazy(() => import('./pages/PortalProveedor').then(module => ({ default: module.PortalOrdenes })));
+const PortalEmpresa = lazy(() => import('./pages/PortalProveedor').then(module => ({ default: module.PortalEmpresa })));
+const PortalPendiente = lazy(() => import('./pages/PortalProveedor').then(module => ({ default: module.PortalPendiente })));
+
+const RolesPage = lazy(() => import('./pages/RolesPage').then(module => ({ default: module.RolesPage })));
+
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route element={<ProtectedRoute roles={['PROVEEDOR']} />}>
+            <Route path="/proveedor" element={<Suspense fallback={<ErpState kind="loading" title="Cargando portal…" />}><PortalProveedor /></Suspense>}>
+              <Route index element={<PortalInicio />} />
+              <Route path="solicitudes" element={<PortalPendiente tipo="solicitudes" />} />
+              <Route path="cotizaciones" element={<PortalPendiente tipo="cotizaciones" />} />
+              <Route path="ordenes" element={<PortalOrdenes />} />
+              <Route path="empresa" element={<PortalEmpresa />} />
+              <Route path="*" element={<Navigate to="/proveedor" replace />} />
+            </Route>
+          </Route>
           <Route
             path="/login"
             element={
@@ -122,6 +165,23 @@ function App() {
                 <AppShell />
               }
             >
+              <Route path="/administracion/roles/:rolId?" element={<Suspense fallback={<ErpState kind="loading" title="Cargando roles…" />}><RolesPage /></Suspense>} />
+              <Route element={<ProtectedRoute roles={['ADMIN', 'ALMACEN']} />}>
+                <Route path="/maestros/unidades" element={<Suspense fallback={<ErpState kind="loading" title="Cargando unidades…" />}><MaestrosUnidadesPage /></Suspense>} />
+                <Route path="/configuracion-inicial/productos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración inicial…" />}><ConfiguracionProductosPage /></Suspense>} />
+                <Route path="/administracion/perfil" element={<Suspense fallback={<ErpState kind="loading" title="Cargando perfil empresarial…" />}><PerfilEmpresaPage /></Suspense>} />
+                <Route path="/configuracion-inicial" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración…" />}><ConfiguracionAlmacenesPage /></Suspense>} />
+              </Route>
+              <Route element={<ProtectedRoute roles={['ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA']} />}>
+                <Route path="/maestros/empresas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando empresas…" />}><MaestrosEmpresasPage /></Suspense>} />
+                <Route path="/maestros/almacenes" element={<Suspense fallback={<ErpState kind="loading" title="Cargando almacenes…" />}><MaestrosAlmacenesPage /></Suspense>} />
+                <Route path="/maestros/transporte" element={<Suspense fallback={<ErpState kind="loading" title="Cargando transporte…" />}><MaestrosTransportePage /></Suspense>} />
+                <Route path="/maestros/productos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando productos…" />}><MaestrosProductosPage /></Suspense>} />
+                <Route path="/maestros/proveedores" element={<Suspense fallback={<ErpState kind="loading" title="Cargando proveedores…" />}><MaestrosProveedoresPage /></Suspense>} />
+                <Route path="/maestros/trabajadores" element={<Suspense fallback={<ErpState kind="loading" title="Cargando trabajadores…" />}><TrabajadoresPage /></Suspense>} />
+                <Route path="/maestros/cargos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando cargos…" />}><TrabajadoresPage /></Suspense>} />
+                <Route path="/maestros/proyectos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando proyectos y obras…" />}><MaestrosProyectosPage /></Suspense>} />
+              </Route>
               <Route
                 path="/dashboard"
                 element={
@@ -145,9 +205,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <StockPage />
@@ -177,9 +235,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <ReportesPage />
@@ -204,9 +260,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <InventarioFisicoPage />
@@ -219,9 +273,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <ComprasPage />
@@ -234,12 +286,23 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <EntregasPage />
+                    </Suspense>
+                  }
+                />
+
+                <Route
+                  path="/almacen/guias"
+                  element={
+                    <Suspense
+                      fallback={
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
+                      }
+                    >
+                      <GuiasRemisionPage />
                     </Suspense>
                   }
                 />
@@ -249,9 +312,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <DevolucionesPage />
@@ -264,9 +325,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <AjustesPage />
@@ -290,9 +349,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <InventarioFisicoPage />
@@ -304,70 +361,51 @@ function App() {
                 <Route
                   path="/hse/epp"
                   element={
-                    <ModulePlaceholder
-                      title="EPP"
-                      description="Dotaciones y control de equipos de protección personal."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando equipos de protección…" />}><EppPage /></Suspense>
                   }
                 />
 
                 <Route
                   path="/hse/trabajadores"
                   element={
-                    <ModulePlaceholder
-                      title="Trabajadores"
-                      description="Maestro de personal utilizado por EPP y MAAR."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando personal…" />}>
+                      <TrabajadoresPage />
+                    </Suspense>
                   }
                 />
 
                 <Route
                   path="/hse/matrices"
                   element={
-                    <ModulePlaceholder
-                      title="Matrices EPP"
-                      description="Requerimientos de EPP por cargo."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando matrices EPP…" />}><MatricesHsePage /></Suspense>
                   }
                 />
 
                 <Route
                   path="/hse/activos"
                   element={
-                    <ModulePlaceholder
-                      title="Activos HSE"
-                      description="Botiquines, extintores y kits antiderrame."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando activos HSE…" />}><ActivosHsePage /></Suspense>
                   }
                 />
 
                 <Route
                   path="/hse/inspecciones"
                   element={
-                    <ModulePlaceholder
-                      title="Inspecciones HSE"
-                      description="Inspecciones, checklist y trazabilidad de activos."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando inspecciones HSE…" />}><InspeccionesHsePage /></Suspense>
                   }
                 />
 
                 <Route
                   path="/hse/reposiciones"
                   element={
-                    <ModulePlaceholder
-                      title="Reposiciones HSE"
-                      description="Reposiciones de insumos consumibles HSE."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando reposiciones HSE…" />}><ReposicionesHsePage /></Suspense>
                   }
                 />
 
                 <Route
                   path="/maar"
                   element={
-                    <ModulePlaceholder
-                      title="MAAR"
-                      description="Observaciones, acciones, seguimientos y evidencias de seguridad."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando reportes MAAR…" />}><MaarPage /></Suspense>
                   }
                 />
               </Route>
@@ -389,9 +427,7 @@ function App() {
                   element={
                     <Suspense
                       fallback={
-                        <div className="app-route-loading">
-                          Cargando...
-                        </div>
+                        <ErpState kind="loading" title="Cargando módulo…" description="Preparando la información de tu sesión." />
                       }
                     >
                       <DocumentosPage />
@@ -412,20 +448,16 @@ function App() {
                 <Route
                   path="/auditoria"
                   element={
-                    <ModulePlaceholder
-                      title="Auditoría"
-                      description="Trazabilidad de accesos y acciones realizadas en el sistema."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando auditoría…" />}><AuditoriaPage/></Suspense>
                   }
                 />
 
                 <Route
                   path="/administracion"
                   element={
-                    <ModulePlaceholder
-                      title="Administración"
-                      description="Usuarios, roles y configuración general."
-                    />
+                    <Suspense fallback={<ErpState kind="loading" title="Cargando administración…" />}>
+                      <AdministracionPage />
+                    </Suspense>
                   }
                 />
               </Route>

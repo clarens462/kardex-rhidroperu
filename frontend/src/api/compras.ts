@@ -10,6 +10,8 @@ import type {
   CompraRespuesta,
   CompraRegistroRespuesta,
   CompraHistorialListado,
+  CompraHistorialFiltros,
+  CompraHistorialDetalle,
 } from "../types/compra";
 
 
@@ -38,11 +40,15 @@ export async function obtenerUnidadesCompra(): Promise<
 export async function obtenerProveedoresCompra(): Promise<
   CompraProveedor[]
 > {
+  return (await obtenerCatalogoProveedoresCompra()).proveedores;
+}
+
+export async function obtenerCatalogoProveedoresCompra() {
   const response = await api.get<CompraProveedor[]>(
     "/api/compras/catalogos/proveedores",
   );
 
-  return response.data;
+  return { proveedores: response.data, ofertaDisponible: response.headers['x-proveedores-oferta'] === '1' };
 }
 
 
@@ -118,6 +124,7 @@ export async function crearProductoCompra(
 export async function obtenerHistorialCompras(
   pagina = 1,
   limite = 25,
+  filtros: CompraHistorialFiltros = {},
 ): Promise<CompraHistorialListado> {
   const response =
     await api.get<CompraHistorialListado>(
@@ -126,9 +133,14 @@ export async function obtenerHistorialCompras(
         params: {
           pagina,
           limite,
+          ...filtros,
         },
       },
     );
 
   return response.data;
+}
+
+export async function obtenerDetalleHistorialCompra(id: number, signal?: AbortSignal): Promise<CompraHistorialDetalle> {
+  return (await api.get<CompraHistorialDetalle>(`/api/compras/historial/${id}`, { signal })).data;
 }

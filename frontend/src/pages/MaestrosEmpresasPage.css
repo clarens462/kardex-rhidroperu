@@ -1,0 +1,31 @@
+.erp-dialog.empresas-editor[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+.empresas-editor .erp-dialog-header,
+.empresas-editor .erp-dialog-actions { flex: 0 0 auto; }
+.empresas-editor .erp-dialog-header h2 { min-width: 0; overflow-wrap: anywhere; }
+.empresas-editor .erp-dialog-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.empresas-editor .empresas-fields { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.empresas-editor .empresas-fields:last-child { margin-bottom: 0; }
+.empresas-editor .empresas-fields legend { margin-bottom: 16px; font-weight: 600; color: var(--rh-text); }
+.empresas-editor .empresas-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.empresas-editor .empresas-field-wide { grid-column: 1 / -1; }
+.empresas-editor .erp-field { min-width: 0; }
+.empresas-editor .erp-field input,
+.empresas-editor .erp-field select { width: 100%; min-width: 0; min-height: 44px; }
+.empresas-editor .erp-button { min-height: 44px; }
+.empresas-editor .empresas-form-error { margin-bottom: 20px; padding: 12px; border-left: 3px solid var(--rh-danger, #b42318); background: var(--rh-surface); overflow-wrap: anywhere; }
+.empresas-editor .empresas-form-error p { margin: 0 0 8px; }
+@media (max-width: 600px) {
+  .empresas-editor .erp-dialog-header,
+  .empresas-editor .erp-dialog-body,
+  .empresas-editor .erp-dialog-actions { padding: 16px; }
+  .empresas-editor .empresas-fields-grid { grid-template-columns: minmax(0, 1fr); }
+  .empresas-editor .erp-dialog-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .empresas-editor .erp-dialog-actions .erp-button { min-width: 0; white-space: normal; }
+}

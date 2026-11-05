@@ -1,0 +1,51 @@
+{
+ "id": "INVENTARIO_CAPACIDADES_SUCCESSOR_V1",
+ "status": "ACTIVE",
+ "created": "2026-10-29",
+ "approval": "Owner 2026-10-29 (UAT readiness): UI must reflect effective permissions; no backend authorization change",
+ "predecessor": {
+  "id": "GRE_GUIAS_SUCCESSOR_V1",
+  "validator": ".kardex-ai/tools/authorization_gre_guias_successor_contract.py",
+  "pins": {
+   ".kardex-ai/tools/authorization_gre_guias_successor_contract.py": "054239c9bf05540533ca321faf672db8c03856299aa89bcdd1bf45e5697a3798",
+   ".kardex-ai/tools/authorization_gre_guias_successor_v1.json": "09841649cdaf6677743fc201b535e9e0efd7af510f67216fbf4639e3c31b1b51"
+  },
+  "route_extension_manifests": [
+   ".kardex-ai/tools/authorization_gre_backend_successor_v1.json",
+   ".kardex-ai/tools/authorization_gre_guias_successor_v1.json"
+  ]
+ },
+ "files": {
+  "backend/app/api/inventarios_fisicos.py": {
+   "current_sha256": "7dbc7fb4ff3716755111b0a03f02158cb5a354afcc367c7d7cd56adfeafc66c2",
+   "predecessor_sha256": "4b8642556dc48c55650b2d4d608a36c1eaf2a9cfb876461381a3a3e5b03ac3bf",
+   "reverse": [
+    {
+     "replace": [
+      "\r\nfrom app.core.dependencies import obtener_usuario_actual, requerir_permiso, requerir_roles\r\nfrom app.database.connection import get_db\r\n",
+      "\r\nfrom app.core.dependencies import requerir_permiso, requerir_roles\r\nfrom app.database.connection import get_db\r\n"
+     ]
+    },
+    {
+     "replace": [
+      "    )\r\n\r\n\r\nCAPACIDADES_INVENTARIO = (\r\n    \"inventarios_fisicos.ver\", \"inventarios_fisicos.crear\", \"inventarios_fisicos.iniciar\",\r\n    \"inventarios_fisicos.conteos.editar\", \"inventarios_fisicos.analizar\", \"inventarios_fisicos.volver_conteo\",\r\n    \"inventarios_fisicos.cancelar\", \"inventarios_fisicos.cerrar.simular\", \"inventarios_fisicos.cerrar\",\r\n    \"positivos.simular\", \"positivos.crear\", \"negativos.simular\", \"negativos.crear\",\r\n)\r\n\r\n\r\n@router.get(\r\n    \"/capacidades\",\r\n    response_model=dict[str, bool],\r\n)\r\ndef capacidades_inventario(\r\n    db: Session = Depends(get_db),\r\n    usuario: Usuario = Depends(obtener_usuario_actual),\r\n):\r\n    \"\"\"Effective capabilities of the signed-in user, so the UI only offers usable actions. Every action keeps its own guard.\"\"\"\r\n    from app.services.permission import contexto_permiso_catalogo, tiene_permiso\r\n    return {codigo: bool(tiene_permiso(db, usuario, codigo, **contexto_permiso_catalogo(db, usuario, codigo)))\r\n            for codigo in CAPACIDADES_INVENTARIO}\r\n\r\n",
+      "    )\r\n\r\n"
+     ]
+    }
+   ]
+  }
+ },
+ "reviewed_nodes": [
+  {
+   "file": "backend/app/api/inventarios_fisicos.py",
+   "name": "capacidades_inventario",
+   "semantic_sha256": "b0874f82be769321c25837fbff8b3f0c4ab2c08604226c96b11cd55f0f86a332"
+  }
+ ],
+ "authenticated_self_extension": {
+  "backend/app/api/inventarios_fisicos.py:capacidades_inventario": "b0874f82be769321c25837fbff8b3f0c4ab2c08604226c96b11cd55f0f86a332"
+ },
+ "registration": {
+  "status": "REGISTERED_AUTHORIZATION_GATE_V5"
+ }
+}

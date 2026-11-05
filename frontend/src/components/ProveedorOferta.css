@@ -1,0 +1,36 @@
+.supplier-offer-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; border: 0; padding: 0; margin: 0 0 16px; }
+.supplier-offer-options legend { font-weight: 600; margin-bottom: 10px; }
+.supplier-offer-options label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rh-border); border-radius: var(--radius-sm); cursor: pointer; }
+.supplier-offer-options label:has(input:checked) { border-color: var(--shell-accent,var(--primary)); background: var(--shell-active,var(--rh-blue-soft)); }
+.supplier-offer-options input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--shell-accent,var(--primary)); }
+.supplier-offer-options span { overflow-wrap: anywhere; }
+.erp-dialog[open]:has(.supplier-offer-options) { display: grid; grid-template-rows: auto minmax(0,1fr) auto; width: min(820px,calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+.erp-dialog:has(.supplier-offer-options) .erp-dialog-body { min-height: 0; max-height: calc(100dvh - 190px); overflow-y: auto; }
+.erp-dialog:has(.supplier-offer-options) .compras-alta-form > .erp-form-section:first-child fieldset { display: grid; grid-template-columns: minmax(0,1fr) minmax(160px,220px); gap: 16px; }
+.erp-dialog:has(.supplier-offer-options) .compras-alta-form > .erp-form-section:first-child legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.supplier-offer-options + .erp-field textarea { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px; font: inherit; border: 1px solid var(--rh-border-strong); border-radius: var(--radius-sm); resize: vertical; }
+.supplier-offer-notice { padding: 12px; border-left: 3px solid var(--rh-warning); color: var(--rh-text-soft); background: var(--rh-warning-soft); font-size: 14px; }
+.supplier-category-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+.supplier-category-filter label { display: grid; gap: 6px; font-size: 13px; }
+.supplier-category-filter select { min-height: 44px; max-width: 100%; }
+.supplier-category-filter p { color: var(--rh-text-muted); font-size: 13px; margin: 0; }
+.supplier-offer-summary { font-size: 14px; overflow-wrap: anywhere; }
+.supplier-offer-summary summary { cursor: pointer; color: var(--shell-accent,var(--primary)); min-height: 32px; padding-top: 6px; }
+.supplier-offer-summary p { margin: 8px 0; white-space: pre-wrap; }
+@media(max-width:540px) {
+  .erp-dialog:has(.supplier-offer-options) .compras-alta-form > .erp-form-section:first-child fieldset { grid-template-columns: minmax(0,1fr); }
+  .supplier-offer-options { grid-template-columns: minmax(0,1fr); }
+  .supplier-category-filter label { width: 100%; }
+  .supplier-offer-options + .erp-field textarea { font-size: 16px; }
+  .maestro-proveedores .erp-table,.maestro-proveedores .erp-table tbody { display: block; }
+  .maestro-proveedores .erp-table caption { display: block; text-align: left; }
+  .maestro-proveedores .erp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .maestro-proveedores .erp-table thead:focus-within { position: static; width: auto; height: auto; clip-path: none; }
+  .maestro-proveedores .erp-table tr { display: block; border-bottom: 1px solid var(--rh-border); padding: 8px 0; }
+  .maestro-proveedores .erp-table td { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 8px; border: 0; padding: 8px 0; }
+  .maestro-proveedores .erp-table td::before { color: var(--rh-text-muted); font-size: 12px; }
+  .maestro-proveedores .erp-table td:nth-child(1)::before { content: 'Proveedor'; }
+  .maestro-proveedores .erp-table td:nth-child(2)::before { content: 'Qué provee'; }
+  .maestro-proveedores .erp-table td:nth-child(3)::before { content: 'Estado'; }
+  .maestro-proveedores .erp-table .erp-badge { justify-self: start; }
+}

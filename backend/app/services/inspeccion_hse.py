@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import (
     date,
     timedelta,
@@ -72,10 +73,12 @@ def _obtener_activo(
     activo_id: int,
 ) -> ActivoHSE:
 
+    from app.services.activo_hse import _alcance_activos
     activo = db.scalar(
         select(ActivoHSE)
         .where(
-            ActivoHSE.id == activo_id
+            ActivoHSE.id == activo_id,
+            _alcance_activos(db),
         )
     )
 
@@ -172,29 +175,36 @@ def _obtener_asignacion_fecha(
     # elegimos la asignacion con fecha_desde
     # mas reciente.
 
-    return db.scalar(
-        select(ActivoHSEAsignacion)
+    assignment_id = db.scalar(
+        select(ActivoHSEAsignacion.__table__.c.id)
         .where(
-            ActivoHSEAsignacion.activo_hse_id
+            ActivoHSEAsignacion.__table__.c.activo_hse_id
             == activo_id,
 
-            ActivoHSEAsignacion.fecha_desde
+            ActivoHSEAsignacion.__table__.c.fecha_desde
             <= fecha_inspeccion,
 
             or_(
-                ActivoHSEAsignacion.fecha_hasta.is_(
+                ActivoHSEAsignacion.__table__.c.fecha_hasta.is_(
                     None
                 ),
-                ActivoHSEAsignacion.fecha_hasta
+                ActivoHSEAsignacion.__table__.c.fecha_hasta
                 >= fecha_inspeccion,
             ),
         )
         .order_by(
-            ActivoHSEAsignacion.fecha_desde.desc(),
-            ActivoHSEAsignacion.id.desc(),
+            ActivoHSEAsignacion.__table__.c.fecha_desde.desc(),
+            ActivoHSEAsignacion.__table__.c.id.desc(),
         )
         .limit(1)
     )
+
+    if assignment_id is None:
+        return None
+    assignment = db.get(ActivoHSEAsignacion, assignment_id)
+    if assignment is None:
+        raise HTTPException(status_code=404, detail="Asignacion HSE no encontrada.")
+    return assignment
 
 
 # =========================================================
@@ -509,6 +519,7 @@ def registrar_inspeccion_hse(
     usuario_rol: str,
 ) -> InspeccionHSERespuesta:
 
+    actor = contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='inspecciones.crear')
     rol = usuario_rol.strip().upper()
 
     if rol not in {
@@ -1127,6 +1138,7 @@ def obtener_inspeccion_hse(
     inspeccion_id: int,
 ) -> InspeccionHSERespuesta:
 
+    contexto_sesion_verificado(db, permiso_codigo='inspecciones.ver')
     inspeccion = db.get(
         InspeccionHSE,
         inspeccion_id,
@@ -1503,6 +1515,7 @@ def listar_inspecciones_activo_hse(
     activo_id: int,
 ) -> HistorialInspeccionesActivoHSE:
 
+    contexto_sesion_verificado(db, permiso_codigo='activos.inspecciones.ver')
     activo = _obtener_activo(
         db,
         activo_id,

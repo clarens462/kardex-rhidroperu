@@ -1,4 +1,5 @@
 from decimal import Decimal
+from types import SimpleNamespace
 
 from fastapi import (
     APIRouter,
@@ -7,6 +8,10 @@ from fastapi import (
     Query,
 )
 from sqlalchemy import (
+    BigInteger,
+    cast,
+    literal,
+    union_all,
     case,
     func,
     or_,
@@ -14,12 +19,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_roles, requerir_permiso
 from app.database.connection import get_db
 from app.models.almacen import Almacen
 from app.models.lote import Lote
 from app.models.producto import Producto
 from app.models.stock import StockAlmacen
+from app.models.usuario import Usuario
+from app.services.permission import almacenes_lectura_stock
 from app.schemas.stock import (
     AlmacenStockItem,
     StockItem,
@@ -49,9 +56,10 @@ def construir_stock_item(
     almacen: Almacen,
     costo_promedio_actual: Decimal = Decimal("0"),
     valor_stock: Decimal = Decimal("0"),
+    sin_registro: bool = False,
 ) -> StockItem:
     return StockItem(
-        stock_id=stock.id,
+        stock_id=None if sin_registro else stock.id,
         producto_id=producto.id,
         almacen_id=almacen.id,
         almacen_codigo=almacen.codigo,
@@ -97,20 +105,66 @@ def construir_stock_item(
     )
 
 
-def subconsulta_valorizacion_lotes():
+def _tenant_stock(db: Session) -> int:
+    principal = db.info.get('project_principal')
+    if principal is None:
+        raise HTTPException(status_code=403,detail='Se requiere contexto empresarial verificado.')
+    return principal[0]
+
+
+def _alcance_stock(db: Session, almacen: str | None = None) -> tuple[int, ...]:
+    _tenant_stock(db)
+    actor = db.get(Usuario, db.info['project_principal'][1])
+    ids = almacenes_lectura_stock(db, actor)
+    if not ids:
+        raise HTTPException(403, 'No tienes permiso de lectura para estos almacenes.')
+    if almacen and almacen.strip():
+        selected = db.scalar(select(Almacen.id).where(Almacen.id.in_(ids),
+            func.upper(Almacen.codigo) == almacen.strip().upper()))
+        if selected is None:
+            raise HTTPException(403, 'Almacén fuera de tu alcance de lectura.')
+        return (selected,)
+    return ids
+
+
+def _fuente_stock(db: Session, ids, incluir_sin_stock):
+    if not incluir_sin_stock:
+        return StockAlmacen.__table__
+    s, p, w = StockAlmacen.__table__, Producto.__table__, Almacen.__table__
+    missing = select(
+        (-(cast(p.c.id, BigInteger)*2147483648+w.c.id)).label('id'),
+        w.c.id.label('almacen_id'), p.c.id.label('producto_id'),
+        literal(0).label('cantidad'), literal(0).label('reservado'),
+        literal(0).label('stock_minimo'), literal(None).label('actualizado_en'),
+    ).select_from(p.join(w, w.c.tenant_id == p.c.tenant_id)).where(
+        p.c.tenant_id == _tenant_stock(db), w.c.id.in_(ids), p.c.activo.is_(True),
+        ~select(s.c.id).where(s.c.producto_id == p.c.id, s.c.almacen_id == w.c.id).exists())
+    source = union_all(select(s), missing).subquery()
+    return source
+
+
+def subconsulta_valorizacion_lotes(db: Session):
     # Valor contable del stock fisico actual.
     # Se calcula con lotes que conservan saldo.
+    tenant = _tenant_stock(db)
+    # Physical stock valuation belongs to the warehouse/company capability;
+    # project participation cannot remove physical lots from this calculation.
+    # Core columns deliberately avoid project-only ORM criteria, while explicit
+    # company predicates precede GROUP BY and all outer counts/pagination.
+    lots = Lote.__table__.c
+    warehouses = Almacen.__table__.c
+    products = Producto.__table__.c
     return (
         select(
-            Lote.almacen_id.label(
+            lots.almacen_id.label(
                 "almacen_id"
             ),
-            Lote.producto_id.label(
+            lots.producto_id.label(
                 "producto_id"
             ),
             func.coalesce(
                 func.sum(
-                    Lote.cantidad_disponible
+                    lots.cantidad_disponible
                 ),
                 0,
             ).label(
@@ -118,17 +172,19 @@ def subconsulta_valorizacion_lotes():
             ),
             func.coalesce(
                 func.sum(
-                    Lote.cantidad_disponible
-                    * Lote.costo_unitario
+                    lots.cantidad_disponible
+                    * lots.costo_unitario
                 ),
                 0,
             ).label(
                 "valor_stock"
             ),
         )
+        .where(lots.almacen_id.in_(select(warehouses.id).where(warehouses.tenant_id==tenant)),
+               lots.producto_id.in_(select(products.id).where(products.tenant_id==tenant)))
         .group_by(
-            Lote.almacen_id,
-            Lote.producto_id,
+            lots.almacen_id,
+            lots.producto_id,
         )
         .subquery()
     )
@@ -141,13 +197,10 @@ def subconsulta_valorizacion_lotes():
 def listar_almacenes_stock(
     db: Session = Depends(get_db),
 ):
+    ids = _alcance_stock(db)
     stmt = (
         select(Almacen)
-        .join(
-            StockAlmacen,
-            StockAlmacen.almacen_id
-            == Almacen.id,
-        )
+        .where(Almacen.id.in_(ids))
         .distinct()
         .order_by(
             Almacen.codigo
@@ -213,6 +266,7 @@ def listar_stock(
             "Muestra solo productos activos."
         ),
     ),
+    incluir_sin_stock: bool = Query(default=False),
     pagina: int = Query(
         default=1,
         ge=1,
@@ -228,10 +282,13 @@ def listar_stock(
     ),
     db: Session = Depends(get_db),
 ):
-    filtros = []
+    ids = _alcance_stock(db, almacen)
+    stock_desde = _fuente_stock(db, ids, incluir_sin_stock)
+    stock_lectura = stock_desde.c
+    filtros = [stock_lectura.almacen_id.in_(ids)]
 
     valorizacion_lotes = (
-        subconsulta_valorizacion_lotes()
+        subconsulta_valorizacion_lotes(db)
     )
 
     if solo_activos:
@@ -277,8 +334,8 @@ def listar_stock(
     if solo_disponibles:
         filtros.append(
             (
-                StockAlmacen.cantidad
-                - StockAlmacen.reservado
+                stock_lectura.cantidad
+                - stock_lectura.reservado
             )
             > 0
         )
@@ -286,9 +343,9 @@ def listar_stock(
     if solo_bajo_minimo:
         filtros.extend(
             [
-                StockAlmacen.stock_minimo > 0,
-                StockAlmacen.cantidad
-                <= StockAlmacen.stock_minimo,
+                stock_lectura.stock_minimo > 0,
+                stock_lectura.cantidad
+                <= stock_lectura.stock_minimo,
             ]
         )
 
@@ -297,17 +354,17 @@ def listar_stock(
             func.count()
         )
         .select_from(
-            StockAlmacen
+            stock_desde
         )
         .join(
             Producto,
             Producto.id
-            == StockAlmacen.producto_id,
+            == stock_lectura.producto_id,
         )
         .join(
             Almacen,
             Almacen.id
-            == StockAlmacen.almacen_id,
+            == stock_lectura.almacen_id,
         )
     )
 
@@ -323,15 +380,15 @@ def listar_stock(
     )
 
     disponible_expr = (
-        StockAlmacen.cantidad
-        - StockAlmacen.reservado
+        stock_lectura.cantidad
+        - stock_lectura.reservado
     )
 
     stmt_resumen = (
         select(
             func.coalesce(
                 func.sum(
-                    StockAlmacen.cantidad
+                    stock_lectura.cantidad
                 ),
                 0,
             ).label(
@@ -339,7 +396,7 @@ def listar_stock(
             ),
             func.coalesce(
                 func.sum(
-                    StockAlmacen.reservado
+                    stock_lectura.reservado
                 ),
                 0,
             ).label(
@@ -386,11 +443,11 @@ def listar_stock(
                     case(
                         (
                             (
-                                StockAlmacen.stock_minimo > 0
+                                stock_lectura.stock_minimo > 0
                             )
                             & (
-                                StockAlmacen.cantidad
-                                <= StockAlmacen.stock_minimo
+                                stock_lectura.cantidad
+                                <= stock_lectura.stock_minimo
                             ),
                             1,
                         ),
@@ -414,27 +471,27 @@ def listar_stock(
             ),
         )
         .select_from(
-            StockAlmacen
+            stock_desde
         )
         .join(
             Producto,
             Producto.id
-            == StockAlmacen.producto_id,
+            == stock_lectura.producto_id,
         )
         .join(
             Almacen,
             Almacen.id
-            == StockAlmacen.almacen_id,
+            == stock_lectura.almacen_id,
         )
         .outerjoin(
             valorizacion_lotes,
             (
                 valorizacion_lotes.c.almacen_id
-                == StockAlmacen.almacen_id
+                == stock_lectura.almacen_id
             )
             & (
                 valorizacion_lotes.c.producto_id
-                == StockAlmacen.producto_id
+                == stock_lectura.producto_id
             ),
         )
     )
@@ -455,7 +512,7 @@ def listar_stock(
 
     stmt = (
         select(
-            StockAlmacen,
+            stock_desde,
             Producto,
             Almacen,
             func.coalesce(
@@ -474,22 +531,22 @@ def listar_stock(
         .join(
             Producto,
             Producto.id
-            == StockAlmacen.producto_id,
+            == stock_lectura.producto_id,
         )
         .join(
             Almacen,
             Almacen.id
-            == StockAlmacen.almacen_id,
+            == stock_lectura.almacen_id,
         )
         .outerjoin(
             valorizacion_lotes,
             (
                 valorizacion_lotes.c.almacen_id
-                == StockAlmacen.almacen_id
+                == stock_lectura.almacen_id
             )
             & (
                 valorizacion_lotes.c.producto_id
-                == StockAlmacen.producto_id
+                == stock_lectura.producto_id
             ),
         )
     )
@@ -518,12 +575,13 @@ def listar_stock(
     items = []
 
     for (
-        stock,
+        *stock_values,
         producto,
         almacen_item,
         cantidad_lotes,
         valor_stock,
     ) in filas:
+        stock = SimpleNamespace(**dict(zip(StockAlmacen.__table__.columns.keys(), stock_values)))
         cantidad_lotes = (
             cantidad_lotes
             or Decimal("0")
@@ -550,6 +608,7 @@ def listar_stock(
                     costo_promedio_actual
                 ),
                 valor_stock=valor_stock,
+                sin_registro=incluir_sin_stock and stock.id < 0,
             )
         )
 
@@ -607,12 +666,10 @@ def actualizar_stock_minimo(
     datos: StockMinimoActualizar,
     db: Session = Depends(get_db),
     usuario=Depends(
-        requerir_roles(
-            "ADMIN",
-            "ALMACEN",
-        )
+        requerir_permiso("stock.minimo.editar")
     ),
 ):
+    _tenant_stock(db)
     if datos.stock_minimo < 0:
         raise HTTPException(
             status_code=400,
@@ -640,7 +697,7 @@ def actualizar_stock_minimo(
     db.refresh(stock)
 
     valorizacion_lotes = (
-        subconsulta_valorizacion_lotes()
+        subconsulta_valorizacion_lotes(db)
     )
 
     fila = db.execute(
@@ -736,13 +793,15 @@ def obtener_stock(
     ),
     db: Session = Depends(get_db),
 ):
+    ids = _alcance_stock(db, almacen)
     filtros = [
+        StockAlmacen.almacen_id.in_(ids),
         StockAlmacen.producto_id
         == producto_id
     ]
 
     valorizacion_lotes = (
-        subconsulta_valorizacion_lotes()
+        subconsulta_valorizacion_lotes(db)
     )
 
     if almacen:

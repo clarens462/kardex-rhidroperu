@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useState,
+  useRef,
 } from "react";
 
 import {
@@ -23,6 +24,10 @@ import type {
 } from "../types/stock";
 
 import "./StockPage.css";
+import { descargarCsv, leerTodasLasPaginas } from "../utils/exportarCsv";
+import { useAuth } from "../auth/AuthContext";
+import { mensajeApi } from "../api/client";
+import { ErpState } from "../components/erp/ErpFeedback";
 
 
 const LIMITE = 25;
@@ -68,6 +73,10 @@ function formatearMoneda(
 
 
 export function StockPage() {
+  const { usuario } = useAuth();
+  const puedeEditarMinimo = usuario?.rol === 'ADMIN' || usuario?.rol === 'ALMACEN';
+  const requestSequence = useRef(0);
+  const [errorMinimo, setErrorMinimo] = useState<string | null>(null);
   const [stock, setStock] =
     useState<StockListado | null>(null);
 
@@ -81,7 +90,7 @@ export function StockPage() {
     useState("");
 
   const [almacen, setAlmacen] =
-    useState("");
+    useState(() => new URLSearchParams(window.location.search).get('almacen') ?? '');
 
   const [
     soloDisponibles,
@@ -112,14 +121,38 @@ export function StockPage() {
     useState(false);
 
 
+  const [exportando, setExportando] = useState(false);
+  const [exportacion, setExportacion] = useState<{ ok: boolean; texto: string } | null>(null);
+
+  // Export every page for the active filters; values exactly as returned by the stock API.
+  async function exportarStock() {
+    if (exportando) return;
+    setExportando(true);
+    setExportacion(null);
+    try {
+      const items = await leerTodasLasPaginas((p, limite) => obtenerStock({ incluir_sin_stock: true, buscar: buscar || undefined, almacen: almacen || undefined, solo_disponibles: soloDisponibles, solo_bajo_minimo: soloBajoMinimo, pagina: p, limite }));
+      descargarCsv(`stock-${new Date().toISOString().slice(0, 10)}.csv`, [
+        ["Almacén", "Código", "Descripción", "Marca", "Unidad", "Cantidad", "Reservado", "Disponible", "Costo promedio", "Valor stock", "Stock mínimo", "Estado"],
+        ...items.map(i => [i.almacen_codigo, i.codigo, i.descripcion, i.marca, i.unidad, i.cantidad, i.reservado, i.disponible, i.costo_promedio_actual, i.valor_stock, i.stock_minimo, i.estado_stock]),
+      ]);
+      setExportacion({ ok: true, texto: `Exportación generada: ${items.length.toLocaleString("es-PE")} registros.` });
+    } catch (failure) {
+      setExportacion({ ok: false, texto: mensajeApi(failure, "No se pudo generar la exportación.") });
+    } finally {
+      setExportando(false);
+    }
+  }
+
   const cargarStock = useCallback(
     async () => {
+      const sequence = ++requestSequence.current;
       setCargando(true);
       setError(null);
 
       try {
         const resultado =
           await obtenerStock({
+            incluir_sin_stock: true,
             buscar:
               buscar || undefined,
             almacen:
@@ -132,14 +165,11 @@ export function StockPage() {
             limite: LIMITE,
           });
 
-        setStock(resultado);
-      } catch {
-        setError(
-          "No se pudo cargar el stock. " +
-            "Verifica la conexión con el servidor.",
-        );
+        if (sequence === requestSequence.current) setStock(resultado);
+      } catch (failure) {
+        if (sequence === requestSequence.current) setError(mensajeApi(failure, "No se pudo cargar el stock. Verifica la conexión y reintenta."));
       } finally {
-        setCargando(false);
+        if (sequence === requestSequence.current) setCargando(false);
       }
     },
     [
@@ -208,6 +238,8 @@ export function StockPage() {
     stockId: number,
     valor: string,
   ) => {
+    if (!puedeEditarMinimo) return;
+    setErrorMinimo(null);
     setEditandoMinimo(stockId);
 
     const numero = Number(valor);
@@ -221,6 +253,7 @@ export function StockPage() {
 
 
   const cancelarEdicionMinimo = () => {
+    setErrorMinimo(null);
     setEditandoMinimo(null);
     setMinimoInput("");
   };
@@ -229,22 +262,22 @@ export function StockPage() {
   const guardarStockMinimo = async (
     stockId: number,
   ) => {
+    if (guardandoMinimo || !puedeEditarMinimo) return;
     const valor = Number(
       minimoInput.replace(",", "."),
     );
 
     if (
+      minimoInput.trim() === "" ||
       !Number.isFinite(valor) ||
       valor < 0
     ) {
-      setError(
-        "El stock mínimo debe ser un número mayor o igual a cero.",
-      );
+      setErrorMinimo("Ingresa un stock mínimo mayor o igual a cero.");
       return;
     }
 
     setGuardandoMinimo(true);
-    setError(null);
+    setErrorMinimo(null);
 
     try {
       await actualizarStockMinimo(
@@ -256,10 +289,8 @@ export function StockPage() {
       setMinimoInput("");
 
       await cargarStock();
-    } catch {
-      setError(
-        "No se pudo actualizar el stock mínimo.",
-      );
+    } catch (failure) {
+      setErrorMinimo(mensajeApi(failure, "No se pudo guardar el mínimo. Conservamos tu valor para reintentar."));
     } finally {
       setGuardandoMinimo(false);
     }
@@ -292,6 +323,15 @@ export function StockPage() {
           </p>
         </div>
 
+        <div className="stock-header-actions">
+        <button
+          className="stock-refresh"
+          type="button"
+          onClick={() => void exportarStock()}
+          disabled={cargando || exportando || !stock?.total}
+        >
+          {exportando ? "Exportando…" : "Exportar CSV (Excel)"}
+        </button>
         <button
           className="stock-refresh"
           type="button"
@@ -310,7 +350,9 @@ export function StockPage() {
           />
           Actualizar
         </button>
+        </div>
       </div>
+      {exportacion && <p className="stock-export-status" role={exportacion.ok ? "status" : "alert"}>{exportacion.texto}</p>}
 
       <section className="stock-summary">
         <article className="stock-summary-card is-value">
@@ -444,6 +486,7 @@ export function StockPage() {
 
             <input
               type="search"
+              aria-label="Buscar productos"
               value={buscarInput}
               onChange={(event) =>
                 setBuscarInput(
@@ -521,9 +564,7 @@ export function StockPage() {
         </div>
 
         {error && (
-          <div className="stock-error">
-            {error}
-          </div>
+          <ErpState kind="error" title="No se pudo actualizar el stock" description={error} onRetry={() => void cargarStock()} />
         )}
 
         <div className="stock-valuation-note">
@@ -537,41 +578,42 @@ export function StockPage() {
           existencia física actual.
         </div>
 
-        <div className="stock-table-wrap">
+        <div className="stock-table-wrap" role="region" aria-label="Existencias por producto y almacén" tabIndex={0} aria-busy={cargando}>
           <table className="stock-table">
+            <caption className="stock-table-caption">Existencias físicas · {stock?.total ?? '—'} registros{cargando ? ' · Actualizando…' : ''}</caption>
             <thead>
               <tr>
-                <th>Almacén</th>
-                <th>Código</th>
-                <th>Descripción</th>
-                <th>Marca</th>
-                <th>Unidad</th>
+                <th scope="col">Almacén</th>
+                <th scope="col">Código</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Marca</th>
+                <th scope="col">Unidad</th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Cantidad
                 </th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Cantidad actual
                 </th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Stock mínimo
                 </th>
 
-                <th>
+                <th scope="col">
                   Estado
                 </th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Reposición
                 </th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Costo promedio
                 </th>
 
-                <th className="stock-number">
+                <th scope="col" className="stock-number">
                   Valor stock
                 </th>
               </tr>
@@ -589,7 +631,7 @@ export function StockPage() {
                 </tr>
               ) : stock?.items.length ? (
                 stock.items.map((item) => (
-                  <tr key={item.stock_id}>
+                  <tr key={`${item.almacen_id}-${item.producto_id}`}>
                     <td>
                       <span className="stock-warehouse">
                         {item.almacen_codigo}
@@ -632,13 +674,16 @@ export function StockPage() {
                     </td>
 
                     <td className="stock-number">
-                      {editandoMinimo ===
+                      {puedeEditarMinimo && item.stock_id !== null && editandoMinimo ===
                       item.stock_id ? (
                         <div className="stock-minimum-editor">
                           <input
                             type="number"
                             min="0"
                             step="0.01"
+                            aria-invalid={!!errorMinimo}
+                            aria-describedby={errorMinimo ? `minimo-error-${item.stock_id}` : undefined}
+                            disabled={guardandoMinimo}
                             value={minimoInput}
                             autoFocus
                             onFocus={(event) =>
@@ -659,7 +704,7 @@ export function StockPage() {
                             disabled={guardandoMinimo}
                             onClick={() =>
                               void guardarStockMinimo(
-                                item.stock_id,
+                                item.stock_id!,
                               )
                             }
                           >
@@ -676,14 +721,15 @@ export function StockPage() {
                           >
                             Cancelar
                           </button>
+                          {errorMinimo && <small className="erp-field-error" role="alert" id={`minimo-error-${item.stock_id}`}>{errorMinimo}</small>}
                         </div>
-                      ) : (
+                      ) : puedeEditarMinimo && item.stock_id !== null ? (
                         <button
                           type="button"
                           className="stock-minimum-button"
                           onClick={() =>
                             abrirEdicionMinimo(
-                              item.stock_id,
+                              item.stock_id!,
                               item.stock_minimo,
                             )
                           }
@@ -692,7 +738,7 @@ export function StockPage() {
                             item.stock_minimo,
                           )}
                         </button>
-                      )}
+                      ) : <span>{formatearCantidad(item.stock_minimo)}</span>}
                     </td>
 
                     <td>

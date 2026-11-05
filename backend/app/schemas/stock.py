@@ -10,7 +10,7 @@ class AlmacenStockItem(BaseModel):
 
 
 class StockItem(BaseModel):
-    stock_id: int
+    stock_id: int | None
     producto_id: int
 
     almacen_id: int

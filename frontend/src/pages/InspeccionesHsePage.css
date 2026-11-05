@@ -1,0 +1,4 @@
+.inspecciones-hse-page, .reposiciones-hse-page, .hse-inspection-selector, .hse-inspection-detail, .hse-replenishment-result { display: grid; gap: var(--space-xl); min-width: 0; }
+.inspecciones-hse-page .erp-card, .reposiciones-hse-page .erp-card { display: grid; gap: var(--space-xl); }
+.inspecciones-hse-page .erp-page-header > div:nth-child(2), .reposiciones-hse-page .erp-page-header > div:nth-child(2) { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.hse-pending-message { padding: var(--space-xl); background: var(--rh-warning-soft); color: var(--rh-warning); border-radius: var(--radius-sm); }

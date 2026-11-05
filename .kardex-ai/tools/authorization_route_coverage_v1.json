@@ -1,0 +1,240 @@
+{
+ "version": "ROUTE_COVERAGE_V1",
+ "service_primitives": [
+  "contexto_operativo_verificado",
+  "contexto_sesion_verificado",
+  "actor_personal",
+  "tiene_permiso",
+  "permitido",
+  "evaluar_permiso",
+  "_detalle_permiso_v2",
+  "_admin",
+  "autorizar"
+ ],
+ "service_guarded": {
+  "backend/app/api/almacenes.py:capacidades_almacenes": {
+   "sha256": "8fff2e6481d0503626836f514530aa74941408ce8838b3a74fc405e11657cb19",
+   "guard": "backend/app/api/almacenes.py:capacidades_almacenes->permitido"
+  },
+  "backend/app/api/almacenes.py:catalogo_ubigeo": {
+   "sha256": "41c0cea789913b3d3a3bd795bed056fd5f2143844fa1207892e2b87b88dd19af",
+   "guard": "backend/app/api/almacenes.py:catalogo_ubigeo->contexto_operativo_verificado"
+  },
+  "backend/app/api/almacenes.py:listar_almacenes": {
+   "sha256": "308ad66ea435786c22c9376fdca52af72fb9ccd871d643ed6f89bd4235803aea",
+   "guard": "backend/app/api/almacenes.py:listar_almacenes->autorizar"
+  },
+  "backend/app/api/almacenes.py:crear_almacen": {
+   "sha256": "3d1d885ec16632de3339f478965cb64022d305fab1be428e8bc47b4b4b5fc7d4",
+   "guard": "backend/app/api/almacenes.py:respuesta->permitido"
+  },
+  "backend/app/api/almacenes.py:editar_almacen": {
+   "sha256": "5281fe4ea870dd6e72a651b999144917664babd1b4e22af0dd0e3f4a2e8d1bfa",
+   "guard": "backend/app/api/almacenes.py:respuesta->permitido"
+  },
+  "backend/app/api/almacenes.py:estado_almacen": {
+   "sha256": "146c9a07fae42c4965835e476b5aaf5dd07b92941417793c5bc6bff4a03a761a",
+   "guard": "backend/app/api/almacenes.py:respuesta->permitido"
+  },
+  "backend/app/api/configuracion_integrada.py:capacidades": {
+   "sha256": "da9c580b0a8927fae53ff3ef17a02faf3c988ca7022f3ad223a132f0cd0fcc9f",
+   "guard": "backend/app/api/configuracion_integrada.py:capacidades->permitido"
+  },
+  "backend/app/api/configuracion_integrada.py:plantilla_productos": {
+   "sha256": "af15dd86ab9ac339055477426812e693cbc1c2abb7c9a5e912e2f0dd8e9e26d4",
+   "guard": "backend/app/services/configuracion_integrada.py:almacen_contexto->autorizar"
+  },
+  "backend/app/api/configuracion_integrada.py:manual": {
+   "sha256": "59486ae8a6ab319873b4ed94292df45c290e8690d69e6f3bf8f89a698c707bd0",
+   "guard": "backend/app/services/configuracion_integrada.py:almacen_contexto->autorizar"
+  },
+  "backend/app/api/configuracion_integrada.py:excel_productos": {
+   "sha256": "ec13c506bf0a89523f8ad7291a52980e3de0238a206914a6c636694b1489336e",
+   "guard": "backend/app/services/configuracion_integrada.py:almacen_contexto->autorizar"
+  },
+  "backend/app/api/configuracion_integrada.py:plantilla_trabajadores": {
+   "sha256": "4e7769b8947d100f7b98576c6b3955770059d9cdb5f0e1a8612c5a1beab1df7c",
+   "guard": "backend/app/services/configuracion_integrada.py:plantilla_trabajadores->actor_personal"
+  },
+  "backend/app/api/configuracion_integrada.py:trabajador_manual": {
+   "sha256": "41999d73a003dde36c60e3d3444317b73523330d4ea13e8704a41f15cac34577",
+   "guard": "backend/app/services/personal_matriz_epp.py:crear_trabajador->contexto_operativo_verificado"
+  },
+  "backend/app/api/configuracion_integrada.py:excel_trabajadores": {
+   "sha256": "507f03ae1965a207ed2be3b2e5cabadd8e9088fb40a6eaf7aa3a8f322412d37c",
+   "guard": "backend/app/api/configuracion_integrada.py:excel_trabajadores->actor_personal"
+  },
+  "backend/app/api/configuracion_integrada.py:consultar_trabajadores": {
+   "sha256": "93988eed67f65e6a4162c1076bcd99496abde83f87979361fc6396151398e2ec",
+   "guard": "backend/app/services/configuracion_integrada.py:obtener_importacion->actor_personal"
+  },
+  "backend/app/api/configuracion_integrada.py:confirmar_trabajadores": {
+   "sha256": "60607fb1eb71af9ecb91590fdaafd2935eb1b5047611e2d21a2f4c148993e7c3",
+   "guard": "backend/app/services/configuracion_integrada.py:obtener_importacion->actor_personal"
+  },
+  "backend/app/api/empresas_gestionadas.py:guardar_con_ruc": {
+   "sha256": "67a0b441477c61e4dfa3314c6f9b185220e99233cfccaab4de3f23d25310ad3c",
+   "guard": "backend/app/services/empresa_ruc.py:guardar_empresa_con_ruc->contexto_operativo_verificado"
+  },
+  "backend/app/api/gre.py:capacidades": {
+   "sha256": "3b999b16c83eb52c0a204440058c8592cacaead58eebd2fa51ef24beb75d3a3c",
+   "guard": "backend/app/services/gre.py:capacidades->contexto_operativo_verificado"
+  },
+  "backend/app/api/gre.py:catalogos": {
+   "sha256": "8149eaea386a04020c5f67e69b895295fb515913cd573ea81a6c75141fc439d6",
+   "guard": "backend/app/api/gre.py:catalogos->autorizar"
+  },
+  "backend/app/api/gre.py:transporte": {
+   "sha256": "d8c3825df267fd0bd840fba8f74fad236dd28dc406ca18be7743f331966a77b0",
+   "guard": "backend/app/services/gre.py:listar_transporte->autorizar"
+  },
+  "backend/app/api/gre.py:crear_conductor": {
+   "sha256": "e378f60b8ac3a6ad35cbdce34ac5e844bade442a8445e259f7ac958bc90d0d82",
+   "guard": "backend/app/services/gre.py:guardar_conductor->autorizar"
+  },
+  "backend/app/api/gre.py:editar_conductor": {
+   "sha256": "74c73e2e6ec8b251cef443aa66591f4c98847d6920e6329d44c252af432539fe",
+   "guard": "backend/app/services/gre.py:guardar_conductor->autorizar"
+  },
+  "backend/app/api/gre.py:crear_vehiculo": {
+   "sha256": "f7f97698ecae42f35aaf433d09e5897641b0605f6cf5a8bc108845267d4344d5",
+   "guard": "backend/app/services/gre.py:guardar_vehiculo->autorizar"
+  },
+  "backend/app/api/gre.py:editar_vehiculo": {
+   "sha256": "a8d7bb6fb492b2dd3c392f88e2d32e2e029d73e55734edb274b78716ab29282d",
+   "guard": "backend/app/services/gre.py:guardar_vehiculo->autorizar"
+  },
+  "backend/app/api/gre.py:listar_series": {
+   "sha256": "5c95bde48e4236efdb1fb9946ea85eea576739b26b9e6c6f1196f4d88bbeb23d",
+   "guard": "backend/app/services/gre.py:listar_series->autorizar"
+  },
+  "backend/app/api/gre.py:crear_serie": {
+   "sha256": "08e1f37d6cc45b32e9a659ffab869a977c914c401226317c961711dffe702471",
+   "guard": "backend/app/services/gre.py:guardar_serie->autorizar"
+  },
+  "backend/app/api/gre.py:preparar_guia": {
+   "sha256": "12a25ec6f2df7a2bdabed8e68e2f7a2718d5347a901fc22edd99103a33ee0305",
+   "guard": "backend/app/services/gre.py:preparar->autorizar"
+  },
+  "backend/app/api/gre.py:obtener_guia": {
+   "sha256": "4b015042f30968c3cadce6dfc88f937e6f3439c8c593c7314760b6635e2f20a7",
+   "guard": "backend/app/services/gre.py:obtener->autorizar"
+  },
+  "backend/app/api/gre.py:validar_guia": {
+   "sha256": "a7c22407526a85a48b048ed9d1947d65c9a886d4770cb02e42a87cfd09400b20",
+   "guard": "backend/app/services/gre.py:validar->autorizar"
+  },
+  "backend/app/api/gre.py:reservar": {
+   "sha256": "2df37a37ce5ffa21e2ab34e880e502eeaac10c7f1d441e5dcebcb57fdf4d70bf",
+   "guard": "backend/app/services/gre.py:reservar_correlativo->autorizar"
+  },
+  "backend/app/api/gre.py:emitir": {
+   "sha256": "ac672947d4aaedbe2bb0d1da13cbef5c65dd5f674a86be8a5231846a2a50b0d3",
+   "guard": "backend/app/services/gre.py:emitir->autorizar"
+  },
+  "backend/app/api/gre.py:confirmar": {
+   "sha256": "818f0892167675c2e3b2095e84fc181a9299dadaa93fc7b876821a6bada64d0e",
+   "guard": "backend/app/services/gre.py:confirmar_entrega->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:catalogos": {
+   "sha256": "4ac9be34fc1dbb4b639fce746533b3da1cc3966d198dc00199a9d68e02231774",
+   "guard": "backend/app/services/onboarding_productos.py:preparar_catalogos->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:unidades": {
+   "sha256": "b9bb26dc1576a177b4eec1da995d451e71ce94aa1fd61f1ea4b1dfa51d32d88d",
+   "guard": "backend/app/services/onboarding_productos.py:aprobar_unidad->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:descargar_plantilla": {
+   "sha256": "c786d374cde509103fb6746cca3850458bd139d165e9e3d7cd628faf8d200820",
+   "guard": "backend/app/services/onboarding_productos.py:preparar_catalogos->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:subir_lote": {
+   "sha256": "53c054c927fe648dae10367610f00d2ea070681ed537e3a3a399fb7cb6a4527f",
+   "guard": "backend/app/api/onboarding_productos.py:subir_lote->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:consultar_lote": {
+   "sha256": "5e8dfffcf2338ba7e824f3992878ea717d9538e338f3db0b4c33f6603e7b6381",
+   "guard": "backend/app/services/onboarding_productos.py:consultar->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:productos": {
+   "sha256": "c8dbc2fa3718808e32154ac104ce4082ba435a1ff36b0a9eae0d0c5cfb3ca09c",
+   "guard": "backend/app/services/onboarding_productos.py:confirmar_productos->autorizar"
+  },
+  "backend/app/api/onboarding_productos.py:apertura": {
+   "sha256": "34a3e6f9e3b5a7925235c5d0b76f49c8539af0d1a789605ff290454632708a93",
+   "guard": "backend/app/services/apertura_inventario.py:registrar_apertura_inventario->autorizar"
+  },
+  "backend/app/api/roles_definiciones.py:listar": {
+   "sha256": "27ca42efa500e6c2eb4d54a6334eccf0b08641532ed6a6ff91b5726aa6567c5a",
+   "guard": "backend/app/services/roles_definiciones.py:_autorizar->contexto_operativo_verificado"
+  },
+  "backend/app/api/roles_definiciones.py:detalle": {
+   "sha256": "48214ffd650c35c25717b80329b01e4bbf0f1111482282ae6c819e19af58766a",
+   "guard": "backend/app/services/roles_definiciones.py:_autorizar->contexto_operativo_verificado"
+  },
+  "backend/app/api/roles_definiciones.py:crear": {
+   "sha256": "6966e6f402e36ad0297046f817e70059ea60a8d7e337090e4f45785ac45cff10",
+   "guard": "backend/app/services/roles_definiciones.py:_autorizar->contexto_operativo_verificado"
+  },
+  "backend/app/api/roles_definiciones.py:editar": {
+   "sha256": "0355a18cbafdde9b7f2d7e08fdb34118c93e71977401b14ef7304bee86f4dd1c",
+   "guard": "backend/app/services/roles_definiciones.py:_autorizar->contexto_operativo_verificado"
+  },
+  "backend/app/api/roles_definiciones.py:copiar": {
+   "sha256": "0a4b6b8136f05bfcf9008d5b4446e3f7889cf1ae24700b0f5fb27e5f4fa9b857",
+   "guard": "backend/app/services/roles_definiciones.py:_autorizar->contexto_operativo_verificado"
+  },
+  "backend/app/api/roles_definiciones.py:catalogo_capacidades": {
+   "sha256": "0ffad78cb2a1264ac55e81adc00912c9dc5748a30702fcbe466c8c032d1aa38d",
+   "guard": "backend/app/services/roles_capacidades.py:catalogo->_admin"
+  },
+  "backend/app/api/roles_definiciones.py:capacidades_rol": {
+   "sha256": "3a09c98827b9518648bdfc4ccb492d05c559b1e494777ea5c4b50a758ec65f57",
+   "guard": "backend/app/services/roles_capacidades.py:consultar->_admin"
+  },
+  "backend/app/api/roles_definiciones.py:configurar_capacidades": {
+   "sha256": "b60e47f24ec9cbcf16fef0936b236957b34d71d0021783206d38008883e534ff",
+   "guard": "backend/app/services/roles_capacidades.py:actualizar->_admin"
+  },
+  "backend/app/api/tenant_profile.py:consultar_perfil": {
+   "sha256": "3e69522a6a00aef41170f1ec26a98b6355829afa4e8512c3008b911d7c1f670a",
+   "guard": "backend/app/api/tenant_profile.py:_puede_editar->evaluar_permiso"
+  },
+  "backend/app/api/tenant_profile.py:actualizar_nombre": {
+   "sha256": "787cad323cef871c7105a4f71f3388f0196dbf0d55db49721c88ed0605617aa0",
+   "guard": "backend/app/api/tenant_profile.py:_puede_editar->evaluar_permiso"
+  },
+  "backend/app/api/tenant_profile.py:subir_logo": {
+   "sha256": "36dc9a36c418acad97b151d37ed72a5592dfc65d801a547d198cf139ee9053b5",
+   "guard": "backend/app/api/tenant_profile.py:_puede_editar->evaluar_permiso"
+  },
+  "backend/app/api/tenant_profile.py:quitar_logo": {
+   "sha256": "914bf2cd8188b42ec421bde872542a973bddb4aaf412bf5360ee12afa2686158",
+   "guard": "backend/app/api/tenant_profile.py:_puede_editar->evaluar_permiso"
+  }
+ },
+ "authenticated_self": {
+  "backend/app/api/auth.py:obtener_mi_usuario": {
+   "sha256": "c5b0f5cbfdbcbb3d519e0e38310826280cc410fe0536aa9b13acadec896a4cfb",
+   "justification": "Returns only the authenticated principal (no other resource)."
+  },
+  "backend/app/api/tenant_profile.py:obtener_logo": {
+   "sha256": "d560eb19da60ebe2e1d936824eb895a2501080bba3666f79d1c4204b889a46ca",
+   "justification": "Serves only the caller's own tenant logo (tenant from the principal, hash/size verified)."
+  }
+ },
+ "public": {
+  "backend/app/api/auth.py:login": {
+   "sha256": "bc3ec8fa6d8b4c1b3fce5971c8f9d1614aba403d9a34052f6c112695bc2f8045",
+   "justification": "Credential exchange; must be reachable without a session."
+  },
+  "backend/app/main.py:inicio": {
+   "sha256": "ac681b33fa3b34128e51f4fc3528072aa895f277639e3edcca5e26f9693ed777",
+   "justification": "Static service banner; no data."
+  },
+  "backend/app/main.py:estado": {
+   "sha256": "a7686c4e2247f7ce79ecd6ab292c541af620e7d31fbc45b19facb2954a3d4577",
+   "justification": "Liveness probe; no data."
+  }
+ }
+}

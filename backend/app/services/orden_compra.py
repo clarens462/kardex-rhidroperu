@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import HTTPException
@@ -201,6 +202,12 @@ def _generar_codigo(
     anio: int,
     mes: int,
 ) -> tuple[str, int]:
+    actor = contexto_sesion_verificado(db)
+    from app.models.authorization import Tenant
+    import re
+    issuer = db.get(Tenant, actor.tenant_id)
+    if issuer is None or not re.fullmatch(r'[A-Z0-9_-]{1,25}',issuer.codigo):
+        raise HTTPException(status_code=503,detail='Codigo empresarial para OC no configurado.')
     llave = (
         (anio * 100 + mes)
         * 1000
@@ -218,11 +225,12 @@ def _generar_codigo(
         db.scalar(
             select(
                 func.max(
-                    OrdenCompra.correlativo
+                    OrdenCompra.__table__.c.correlativo
                 )
             ).where(
-                OrdenCompra.anio == anio,
-                OrdenCompra.mes == mes,
+                OrdenCompra.__table__.c.tenant_id == actor.tenant_id,
+                OrdenCompra.__table__.c.anio == anio,
+                OrdenCompra.__table__.c.mes == mes,
             )
         )
         or 0
@@ -232,7 +240,7 @@ def _generar_codigo(
 
     return (
         (
-            "RHIDROPERU OC-OP"
+            f"{issuer.codigo} OC-OP"
             f"{correlativo:02d}-"
             f"{mes:02d}-{anio}"
         ),
@@ -381,6 +389,7 @@ def crear_orden_compra_desde_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> OrdenCompraRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.orden_compra.crear')
     (
         cotizacion,
         requerimiento,
@@ -714,6 +723,7 @@ def obtener_orden_compra(
     usuario_id: int,
     usuario_rol: str,
 ) -> OrdenCompraRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.ver')
     orden = db.get(
         OrdenCompra,
         orden_compra_id,
@@ -763,6 +773,7 @@ def listar_ordenes_cotizacion(
     usuario_id: int,
     usuario_rol: str,
 ) -> OrdenCompraListadoRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.ordenes_compra.ver')
     _contexto(
         db,
         cotizacion_id=cotizacion_id,
@@ -933,6 +944,7 @@ def enviar_orden_compra_aprobacion(
     usuario_id: int,
     usuario_rol: str,
 ):
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.enviar_aprobacion')
     from datetime import datetime, timezone
     from app.schemas.orden_compra import (
         OrdenCompraAccionRespuesta,
@@ -999,6 +1011,7 @@ def aprobar_orden_compra(
     usuario_id: int,
     usuario_rol: str,
 ):
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.aprobar')
     from datetime import datetime, timezone
     from app.schemas.orden_compra import (
         OrdenCompraAccionRespuesta,
@@ -1066,6 +1079,7 @@ def enviar_orden_compra_proveedor(
     usuario_id: int,
     usuario_rol: str,
 ):
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.enviar_proveedor')
     from datetime import datetime, timezone
     from app.schemas.orden_compra import (
         OrdenCompraAccionRespuesta,
@@ -1133,6 +1147,7 @@ def crear_nueva_version_orden_compra(
     usuario_id: int,
     usuario_rol: str,
 ) -> OrdenCompraRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.nueva_version')
     rol = usuario_rol.strip().upper()
 
     if rol not in ROLES_GESTION:

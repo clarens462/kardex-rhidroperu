@@ -26,6 +26,7 @@ from app.api.control_documentario import (
 from app.api.documentos_compra import (
     router as documentos_compra_router,
 )
+from app.api.adjuntos_operativos import router as adjuntos_operativos_router
 from app.api.devoluciones import (
     router as devoluciones_router,
 )
@@ -98,13 +99,23 @@ from app.api.evidencias_maar import (
     router as evidencias_maar_router,
 )
 
+from app.api.empresas_gestionadas import router as empresas_gestionadas_router
+from app.api.almacenes import router as almacenes_router
+from app.api.configuracion_integrada import router as configuracion_integrada_router
 from app.database.connection import engine
 
 
+from app.api.tenant_profile import router as tenant_profile_router
+
 app = FastAPI(
-    title="Kardex RHIDROPERU",
+    title="Kardex ERP",
     version="0.1.0",
 )
+
+app.include_router(empresas_gestionadas_router)
+app.include_router(tenant_profile_router)
+app.include_router(almacenes_router)
+app.include_router(configuracion_integrada_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -125,6 +136,8 @@ app.add_middleware(
 app.include_router(
     stock_router
 )
+from app.api.onboarding_productos import router as onboarding_productos_router
+app.include_router(onboarding_productos_router)
 app.include_router(
     movimientos_router
 )
@@ -164,6 +177,7 @@ app.include_router(
 app.include_router(
     documentos_compra_router
 )
+app.include_router(adjuntos_operativos_router)
 app.include_router(
     control_documentario_router
 )
@@ -265,3 +279,11 @@ def estado():
             "estado": "error",
             "detalle": str(error),
         }
+
+# E2-C1 definitions: isolated working copy only.
+from app.api.roles_definiciones import router as roles_definiciones_router
+app.include_router(roles_definiciones_router)
+
+# GRE inside Entregas (phase 4): preparation and transport masters; no SUNAT emission.
+from app.api.gre import router as gre_router
+app.include_router(gre_router)

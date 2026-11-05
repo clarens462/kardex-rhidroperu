@@ -5,7 +5,7 @@ export interface AlmacenStock {
 }
 
 export interface StockItem {
-  stock_id: number;
+  stock_id: number | null;
   producto_id: number;
 
   almacen_id: number;
@@ -48,6 +48,7 @@ export interface StockListado {
 }
 
 export interface StockFiltros {
+  incluir_sin_stock?: boolean;
   buscar?: string;
   marca?: string;
   almacen?: string;

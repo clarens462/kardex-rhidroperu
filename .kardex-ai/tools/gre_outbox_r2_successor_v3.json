@@ -1,0 +1,13 @@
+{
+ "id": "GRE_OUTBOX_R2_SUCCESSOR_V3",
+ "status": "ACTIVE",
+ "created": "2026-10-29",
+ "approval": "Owner 2026-10-29 (piloto V2 GRE funcional)",
+ "pins": {
+  ".kardex-ai/tools/gre_outbox_r2_successor_v2_contract.py": "658f1df04c264b59035e1249f3893f72350a826d6b9a015f8256dad9430bea97",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v2.json": "697022e4d284586075365068c5fbaea77dc502fee6257d4d511b747ef62b2811",
+  ".kardex-ai/tools/gre_outbox_r2_successor_contract.py": "01570591d80074a007006601da2de5c98d91448db9a8980769b8737d01b9be87",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v1.json": "256ceb2a387defbed7376c0ee277a3bc9ecb9b87d8375d0d53f51f6b50b2d426",
+  ".kardex-ai/tools/authorization_gre_guias_successor_v1.json": "09841649cdaf6677743fc201b535e9e0efd7af510f67216fbf4639e3c31b1b51"
+ }
+}

@@ -1,0 +1,33 @@
+.erp-task-dialog { width: min(880px, calc(100vw - 64px)); max-width: none; max-height: calc(100dvh - 64px); padding: 0; border: 1px solid var(--rh-border); }
+.erp-task-dialog-wide { width: min(1040px, calc(100vw - 64px)); }
+.erp-task-dialog[open] { display: flex; flex-direction: column; }
+.erp-task-dialog::backdrop { background: rgb(20 24 48 / 48%); }
+.erp-task-dialog > .erp-dialog-header { flex-shrink: 0; align-items: start; gap: 16px; }
+.erp-task-dialog .erp-dialog-header p { margin: 8px 0 0; color: var(--rh-text-soft); font-size: var(--font-sm); overflow-wrap: anywhere; }
+.erp-task-body { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.erp-task-body > div > * { min-width: 0; }
+.erp-task-dialog .erp-page-header { margin-bottom: 0; }
+.erp-task-dialog .erp-page { gap: 16px; }
+.erp-task-dialog .wizard-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.erp-task-dialog .wizard-steps[data-manual=true] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.erp-task-dialog .wizard-template-grid[data-stage] { grid-template-columns: minmax(0, 1fr); }
+.erp-task-dialog .wizard-card, .erp-task-dialog .erp-form-section { box-shadow: none; }
+.task-leaving, .task-confirmation, .task-catalog { display: grid; gap: 16px; }
+.task-confirmation:focus { outline: none; }
+.task-catalog form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.task-catalog label { flex: 1; min-width: 160px; display: grid; gap: 6px; }
+.task-mode-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.wizard-file-zone[data-dragging=true] { border-color: var(--rh-navy); background: var(--rh-navy-soft); }
+.erp-task-body [hidden] { display: none !important; }
+.erp-task-dialog .almacenes-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0; border: 0; margin: 0; min-width: 0; }
+.erp-task-dialog .almacenes-form > label:first-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.erp-task-dialog .almacenes-form > .erp-field:has(input[minlength]), .erp-task-dialog .almacenes-form > button { grid-column: 1 / -1; }
+.erp-task-dialog .almacenes-form > button { justify-self: start; }
+.erp-task-dialog input[readonly] { background: var(--rh-surface-alt); color: var(--rh-text-soft); }
+@media (max-width: 640px) {
+  .erp-task-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .erp-task-dialog > .erp-dialog-header, .erp-task-dialog > .erp-dialog-body { padding: 16px; }
+  .erp-task-dialog .erp-dialog-header h2 { font-size: var(--font-xl); }
+  .erp-task-dialog input, .erp-task-dialog select { font-size: 16px; }
+  .erp-task-dialog .almacenes-form { grid-template-columns: minmax(0, 1fr); }
+}

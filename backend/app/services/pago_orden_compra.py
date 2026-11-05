@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -270,6 +271,7 @@ async def registrar_pago_orden_compra(
     PagoOrdenCompraRespuesta,
     Path,
 ]:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.pagos.crear')
     (
         orden,
         cotizacion,
@@ -920,6 +922,7 @@ def listar_pagos_orden_compra(
     usuario_id: int,
     usuario_rol: str,
 ) -> PagosOrdenCompraResumenRespuesta:
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='ordenes_compra.pagos.ver')
     (
         orden,
         _cotizacion,

@@ -1,5 +1,10 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from hashlib import sha256
+import os
+from app.services.documento_compra import ruta_empresarial_documento
 from pathlib import Path
+
+from app.core.storage import storage_root
 from uuid import uuid4
 
 from fastapi import (
@@ -46,8 +51,7 @@ MAX_ARCHIVO_BYTES = (
 
 
 STORAGE_MAAR = (
-    Path(__file__).resolve().parents[2]
-    / "storage"
+    storage_root()
     / "maar"
 )
 
@@ -111,6 +115,14 @@ def _obtener_maar(
         )
 
     return maar
+
+
+def _sufijo_evidencia_maar(maar: MAAR) -> Path:
+    codigo = maar.codigo
+    if (not codigo or codigo in {'.', '..'} or Path(codigo).name != codigo
+            or any(c in codigo for c in ('/', '\\', ':'))):
+        raise HTTPException(status_code=500, detail='La ruta almacenada de la evidencia no es valida.')
+    return Path(str(maar.fecha.year)) / f"{maar.fecha.month:02d}" / codigo
 
 
 def _detectar_archivo(
@@ -351,6 +363,7 @@ async def guardar_evidencia_maar(
     Path,
 ]:
 
+    actor = contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='maar.evidencias.crear')
     _validar_rol_hse(
         usuario_rol
     )
@@ -481,12 +494,10 @@ async def guardar_evidencia_maar(
     # CARPETA
     # =====================================================
 
-    carpeta = (
-        STORAGE_MAAR
-        / str(maar.fecha.year)
-        / f"{maar.fecha.month:02d}"
-        / maar.codigo
-    )
+    carpeta = STORAGE_MAAR / f"tenant_{actor.tenant_id}" / _sufijo_evidencia_maar(maar)
+    expected_folder = STORAGE_MAAR.resolve() / carpeta.relative_to(STORAGE_MAAR)
+    if carpeta.resolve() != expected_folder:
+        raise HTTPException(status_code=500, detail='La ruta de almacenamiento no es valida.')
 
     carpeta.mkdir(
         parents=True,
@@ -520,19 +531,21 @@ async def guardar_evidencia_maar(
     # ESCRITURA ATOMICA
     # =====================================================
 
+    temp_created = False
+    final_created = False
     try:
-
-        ruta_temporal.write_bytes(
-            contenido
-        )
-
-        ruta_temporal.replace(
-            ruta_absoluta
-        )
-
+        # Exclusive creation and non-replacing publication prevent collisions
+        # from overwriting a pre-existing evidence or becoming cleanup targets.
+        with ruta_temporal.open('xb') as stream:
+            temp_created = True
+            stream.write(contenido)
+        os.link(ruta_temporal, ruta_absoluta)
+        final_created = True
+        ruta_temporal.unlink()
     except Exception:
-
-        if ruta_temporal.exists():
+        if final_created and ruta_absoluta.exists():
+            ruta_absoluta.unlink(missing_ok=True)
+        if temp_created and ruta_temporal.exists():
             ruta_temporal.unlink(
                 missing_ok=True
             )
@@ -714,6 +727,7 @@ def listar_evidencias_maar(
     usuario_rol: str,
 ) -> MAAREvidenciasListadoRespuesta:
 
+    actor = contexto_sesion_verificado(db, usuario_rol, permiso_codigo='maar.evidencias.ver')
     _validar_rol_hse(
         usuario_rol
     )
@@ -836,6 +850,7 @@ def obtener_archivo_evidencia_maar(
     Path,
 ]:
 
+    actor = contexto_sesion_verificado(db, usuario_rol, permiso_codigo='maar.evidencias.archivo.ver')
     _validar_rol_hse(
         usuario_rol
     )
@@ -867,31 +882,10 @@ def obtener_archivo_evidencia_maar(
             ),
         )
 
-    storage_root = (
-        STORAGE_MAAR
-        .parent
-        .resolve()
+    ruta = ruta_empresarial_documento(
+        STORAGE_MAAR, evidencia.ruta_relativa, evidencia.nombre_guardado,
+        _sufijo_evidencia_maar(maar), actor.tenant_id,
     )
-
-    ruta = (
-        storage_root
-        / evidencia.ruta_relativa
-    ).resolve()
-
-    # Proteccion contra path traversal.
-    try:
-        ruta.relative_to(
-            storage_root
-        )
-
-    except ValueError:
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "La ruta almacenada de "
-                "la evidencia no es valida."
-            ),
-        )
 
     if not ruta.is_file():
         raise HTTPException(
@@ -902,6 +896,10 @@ def obtener_archivo_evidencia_maar(
                 "no fue encontrado."
             ),
         )
+
+    if (ruta.stat().st_size != evidencia.tamano_bytes
+            or sha256(ruta.read_bytes()).hexdigest() != evidencia.sha256.lower()):
+        raise HTTPException(status_code=500, detail='La evidencia almacenada no coincide con su registro.')
 
     if (
         evidencia.mime_type

@@ -25,6 +25,7 @@ from app.schemas.control_documentario import (
     RevisionDocumentalRespuesta,
 )
 from app.services.auditoria import registrar_auditoria
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 
 
 ALMACENES_HSE = {
@@ -197,7 +198,7 @@ def listar_control_documentario(
     fecha_desde: date | None = None,
     fecha_hasta: date | None = None,
 ) -> ControlDocumentarioRespuesta:
-
+    contexto_sesion_verificado(db, usuario_rol, permiso_codigo='movimientos.documentos.ver')
     # =====================================================
     # VALIDACIONES DE FILTROS
     # =====================================================
@@ -501,7 +502,7 @@ def revisar_documentacion_compra(
     usuario_id: int,
     usuario_rol: str,
 ) -> RevisionDocumentalRespuesta:
-
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='movimientos.revision.editar')
     rol = usuario_rol.strip().upper()
 
     if rol not in {

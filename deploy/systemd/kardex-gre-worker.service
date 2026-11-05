@@ -1,0 +1,25 @@
+# GRE worker: INSTALLED DISABLED. It only starts when the owner has approved real emission for this client and
+# created /etc/kardex/GRE_WORKER_APROBADO (plus the per-RUC habilitacion and a dedicated SCRAM worker login).
+[Unit]
+Description=Kardex GRE worker (SUNAT)
+After=network-online.target postgresql.service kardex-backend.service
+ConditionPathExists=/etc/kardex/GRE_WORKER_APROBADO
+
+[Service]
+User=kardex-gre
+Group=kardex-gre
+WorkingDirectory=/opt/kardex/app/backend
+EnvironmentFile=/etc/kardex/gre-worker.env
+ExecStart=/opt/kardex/venv/bin/python -m app.services.gre5e.worker
+Restart=on-failure
+RestartPreventExitStatus=78
+RestartSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/kardex-gre
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

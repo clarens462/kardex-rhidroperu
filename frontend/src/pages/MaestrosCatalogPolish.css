@@ -1,0 +1,57 @@
+/* Opt-in polish for these two masters; reuse the approved shell/product palette. */
+:is(.maestro-trabajadores,.maestro-proveedores) {
+  display: flex; flex-direction: column; gap: 16px;
+  color: var(--shell-ink,var(--rh-text));
+}
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header { margin: 0; align-items: center; gap: 16px; }
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header h1 { color: var(--shell-ink,var(--rh-text)); font-size: 28px; }
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header p { margin-bottom: 0; }
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-button-primary { background: var(--shell-accent,var(--primary)); border-color: var(--shell-accent,var(--primary)); color: white; }
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-button-primary:disabled { opacity: .55; }
+:is(.maestro-trabajadores,.maestro-proveedores) :is(button,input,select,textarea):focus-visible { outline: 3px solid var(--shell-accent,var(--primary)); outline-offset: 3px; }
+:is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header > div:last-child { min-width: 0; }
+.maestro-trabajadores .personal-hse-tabs { margin: 0; gap: 4px; border-bottom: 1px solid var(--rh-border); }
+.maestro-trabajadores .personal-hse-tabs .erp-button { border: 0; border-radius: 0; background: transparent; color: var(--rh-text-soft); padding: 10px 18px; border-bottom: 3px solid transparent; }
+.maestro-trabajadores .personal-hse-tabs [aria-current="page"] { color: var(--shell-accent,var(--primary)); border-bottom-color: var(--shell-accent,var(--primary)); }
+.maestro-trabajadores #importar-trabajadores[hidden] { display: none; }
+.maestro-trabajadores #importar-trabajadores { border-left: 3px solid var(--shell-accent,var(--primary)); }
+.maestro-trabajadores #importar-trabajadores h3 { margin: 0; font-size: 18px; }
+.maestro-trabajadores #importar-trabajadores > p { margin: 0; color: var(--rh-text-soft); }
+.maestro-trabajadores .personal-hse-form { margin: 0; }
+.maestro-trabajadores .personal-hse-card { padding: 16px 20px; border-radius: 8px; display: grid; grid-template-columns: minmax(240px,1fr) auto; gap: 16px; }
+.maestro-trabajadores .personal-hse-card > .workers-filters { grid-column: 2; grid-row: 1; margin: 0; justify-content: flex-end; gap: 12px; }
+.maestro-trabajadores .workers-filters .erp-field { margin: 0; min-width: 140px; }
+.maestro-trabajadores .workers-filters select { min-height: 44px; }
+.maestro-trabajadores .personal-hse-card > section { display: contents; }
+.maestro-trabajadores .personal-hse-card > section > .erp-filter-bar { grid-column: 1; grid-row: 1; align-self: end; flex-wrap: nowrap; margin: 0; justify-content: flex-start; }
+.maestro-trabajadores .personal-hse-card .erp-search { min-width: 0; max-width: none; }
+.maestro-trabajadores .personal-hse-card > :not(.workers-filters),
+.maestro-trabajadores .personal-hse-card > section > :not(.erp-filter-bar) { grid-column: 1/-1; }
+.maestro-trabajadores .personal-hse-card .erp-pagination { margin: 0; }
+.maestro-proveedores .suppliers-catalog { padding: 16px 20px; }
+.maestro-proveedores .suppliers-catalog > section > .erp-filter-bar { margin: 0 0 16px; }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty { padding: 32px 16px; text-align: center; grid-column: 1/-1; }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty .erp-state { flex-direction: column; align-items: center; gap: 16px; max-width: 440px; margin: 0 auto; padding: 0; background: transparent; border: 0; }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty .erp-state > svg { box-sizing: content-box; padding: 14px; border: 1px solid var(--shell-border,var(--rh-border)); background: var(--shell-active,var(--rh-blue-soft)); color: var(--shell-accent,var(--primary)); border-radius: 14px; }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty strong { display: block; font-size: 18px; color: var(--shell-ink,var(--rh-text)); }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty .erp-state p { margin: 8px 0 0; }
+:is(.maestro-trabajadores,.maestro-proveedores) .masters-empty-hint { margin: 16px 0 0; font-size: 13px; color: var(--rh-text-muted); }
+.masters-empty-hint p { margin: 0 0 10px; }
+:is(.maestro-trabajadores,.maestro-proveedores) section:has(> .masters-empty) > .erp-pagination { display: none; }
+@media(max-width:1100px) {
+  .maestro-trabajadores .personal-hse-card { grid-template-columns: minmax(0,1fr); }
+  .maestro-trabajadores .personal-hse-card > .workers-filters { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+  .maestro-trabajadores .personal-hse-card > section > .erp-filter-bar { grid-column: 1; grid-row: 1; }
+}
+@media(max-width:768px) {
+  :is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header { align-items: stretch; }
+  :is(.maestro-trabajadores,.maestro-proveedores) .erp-page-header > div:last-child { width: 100%; }
+  .maestro-trabajadores .personal-hse-actions,.maestro-proveedores .suppliers-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .maestro-trabajadores .personal-hse-actions .erp-button-primary { grid-column: 1/-1; }
+  .maestro-trabajadores .personal-hse-card,.maestro-proveedores .suppliers-catalog { padding: 16px; }
+  .maestro-trabajadores .personal-hse-card > .workers-filters { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .maestro-trabajadores .workers-filters .erp-field { min-width: 0; }
+  .maestro-trabajadores .erp-table td .personal-hse-meta { grid-column: 2; }
+  .maestro-trabajadores .personal-hse-card > section > .erp-filter-bar { flex-wrap: wrap; }
+  :is(.maestro-trabajadores,.maestro-proveedores) .masters-empty { padding: 24px 0; }
+}

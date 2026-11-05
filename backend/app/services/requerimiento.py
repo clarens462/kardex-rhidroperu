@@ -31,6 +31,7 @@ from app.schemas.requerimiento import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
+from app.services.proyecto_scope import contexto_sesion_verificado,contexto_operativo_verificado
 
 
 ROLES_REQUERIMIENTOS = {
@@ -151,6 +152,7 @@ def _generar_codigo(
     db: Session,
     fecha: date,
 ) -> str:
+    actor=contexto_sesion_verificado(db)
     anio = fecha.year
 
     db.execute(
@@ -163,14 +165,15 @@ def _generar_codigo(
     prefijo = f"REQ-{anio}-"
 
     ultimo = db.scalar(
-        select(Requerimiento.codigo)
+        select(Requerimiento.__table__.c.codigo)
         .where(
-            Requerimiento.codigo.like(
+            Requerimiento.__table__.c.tenant_id == actor.tenant_id,
+            Requerimiento.__table__.c.codigo.like(
                 f"{prefijo}%"
             )
         )
         .order_by(
-            Requerimiento.codigo.desc()
+            Requerimiento.__table__.c.codigo.desc()
         )
         .limit(1)
     )
@@ -241,6 +244,7 @@ def _crear_evento(
 def listar_catalogos_requerimiento(
     db: Session,
 ) -> RequerimientoCatalogosRespuesta:
+    contexto_sesion_verificado(db,permiso_codigo='catalogos.ver')
     filas = db.execute(
         select(
             AreaRequerimiento,
@@ -332,6 +336,7 @@ def listar_productos_catalogo_requerimiento(
     buscar: str | None,
     limite: int,
 ) -> list[RequerimientoProductoCatalogoItem]:
+    contexto_sesion_verificado(db,permiso_codigo='catalogos.productos.ver')
     area, almacen = _obtener_area_almacen(
         db,
         area_codigo=area_codigo,
@@ -397,6 +402,7 @@ def crear_requerimiento(
     usuario_id: int,
     usuario_rol: str,
 ) -> RequerimientoRespuesta:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.crear')
     _validar_rol(usuario_rol)
 
     area, almacen = _obtener_area_almacen(
@@ -567,7 +573,7 @@ def crear_requerimiento(
 
     db.flush()
 
-    return obtener_requerimiento(
+    return _obtener_requerimiento_verificado(
         db,
         requerimiento_id=requerimiento.id,
         usuario_id=usuario_id,
@@ -685,6 +691,7 @@ def listar_requerimientos(
     limite: int,
     offset: int,
 ) -> RequerimientosListadoRespuesta:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.ver')
     stmt = _consulta_resumen()
 
     stmt = _aplicar_visibilidad(
@@ -763,7 +770,7 @@ def listar_requerimientos(
     )
 
 
-def obtener_requerimiento(
+def _obtener_requerimiento_verificado(
     db: Session,
     *,
     requerimiento_id: int,
@@ -883,6 +890,7 @@ def enviar_requerimiento(
     usuario_id: int,
     usuario_rol: str,
 ) -> RequerimientoRespuesta:
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.enviar')
     stmt = (
         select(
             Requerimiento,
@@ -973,9 +981,14 @@ def enviar_requerimiento(
 
     db.flush()
 
-    return obtener_requerimiento(
+    return _obtener_requerimiento_verificado(
         db,
         requerimiento_id=requerimiento.id,
         usuario_id=usuario_id,
         usuario_rol=usuario_rol,
     )
+
+
+def obtener_requerimiento(db,*,requerimiento_id,usuario_id,usuario_rol):
+    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.ver')
+    return _obtener_requerimiento_verificado(db,requerimiento_id=requerimiento_id,usuario_id=usuario_id,usuario_rol=usuario_rol)

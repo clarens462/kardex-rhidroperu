@@ -11,10 +11,11 @@ from fastapi import (
     Query,
     UploadFile,
 )
-from fastapi.responses import FileResponse
+from app.core.file_response import VerifiedFileResponse
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import requerir_roles
+from app.core.dependencies import requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
 from app.schemas.movimiento_financiero import (
@@ -80,9 +81,7 @@ def listar_movimientos(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso('contabilidad.movimientos.ver')
     ),
 ):
     return listar_movimientos_financieros(
@@ -107,9 +106,7 @@ def registrar_movimiento(
     datos: MovimientoFinancieroCrear,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso("contabilidad.movimientos.crear")
     ),
 ):
     try:
@@ -145,9 +142,7 @@ def consultar_saldos(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso('contabilidad.movimientos.saldos.ver')
     ),
 ):
     return obtener_saldos_financieros(
@@ -166,8 +161,8 @@ def consultar_movimiento(
     movimiento_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
+        requerir_permiso(
+            "contabilidad.movimientos.ver",
         )
     ),
 ):
@@ -191,9 +186,7 @@ async def subir_evidencia(
     archivo: UploadFile = File(...),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso("contabilidad.movimientos.evidencia.crear")
     ),
 ):
     ruta_guardada: Path | None = None
@@ -244,8 +237,8 @@ def ver_evidencia(
     ),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
+        requerir_permiso(
+            "contabilidad.movimientos.evidencia.ver",
         )
     ),
 ):
@@ -255,8 +248,10 @@ def ver_evidencia(
         usuario_rol=usuario.rol,
     )
 
-    return FileResponse(
+    return VerifiedFileResponse(
         path=str(ruta),
+        expected_sha256=archivo.hash_sha256,
+        expected_size=archivo.tamano_bytes,
         media_type=archivo.mime_type,
         filename=archivo.nombre_original,
         content_disposition_type=(
@@ -293,9 +288,7 @@ async def pagar_cotizacion(
     archivo: UploadFile = File(...),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
-        )
+        requerir_permiso('cotizaciones.pago.crear')
     ),
 ):
     ruta_guardada: Path | None = None
@@ -378,8 +371,8 @@ def consultar_pago_cotizacion(
     cotizacion_id: int,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
-        requerir_roles(
-            *ROLES_FINANZAS
+        requerir_permiso(
+            "cotizaciones.pago.ver",
         )
     ),
 ):

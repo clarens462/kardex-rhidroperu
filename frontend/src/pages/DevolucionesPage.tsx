@@ -1,3 +1,4 @@
+import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
 import {
   esUnidadEntera,
   sanitizarCantidad,
@@ -6,6 +7,7 @@ import {
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -41,7 +43,6 @@ import {
   IconConfirmar,
   IconCantidad,
   IconCosto,
-  IconDevoluciones,
   IconEliminar,
   IconProducto,
   IconSimular,
@@ -50,7 +51,10 @@ import {
   IconStockEvolucion,
 } from "../ui/iconBank";
 
+import { CompraCombobox } from "../components/compras/CompraCombobox";
 import "./DevolucionesPage.css";
+import { ErpPageHeader, ErpState } from '../components/erp/ErpFeedback';
+import { useErpConfirmation } from '../components/erp/useErpConfirmation';
 
 
 interface LineaDevolucion {
@@ -146,6 +150,10 @@ function obtenerMensajeError(
 
 
 export default function DevolucionesPage() {
+  const { request: confirmarOperacion, dialog: dialogoOperacion } = useErpConfirmation();
+  const envioEnCurso = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [aviso, setAviso] = useState('');
   const [
     fecha,
     setFecha,
@@ -162,11 +170,6 @@ export default function DevolucionesPage() {
     busquedaProyecto,
     setBusquedaProyecto,
   ] = useState("");
-
-  const [
-    mostrarOpcionesProyecto,
-    setMostrarOpcionesProyecto,
-  ] = useState(false);
 
   const [
     numeroDocumento,
@@ -220,7 +223,7 @@ export default function DevolucionesPage() {
   const [
     cargandoProductos,
     setCargandoProductos,
-  ] = useState(false);
+  ] = useState(true);
 
   const [
     procesando,
@@ -237,8 +240,6 @@ export default function DevolucionesPage() {
 
   useEffect(() => {
     let activo = true;
-
-    setCargandoProyectos(true);
 
     void listarProyectos({
       soloActivos: true,
@@ -556,6 +557,7 @@ export default function DevolucionesPage() {
 
   const confirmarDevolucion =
     async () => {
+      if (envioEnCurso.current) return;
       const datos =
         construirPayload();
 
@@ -563,12 +565,14 @@ export default function DevolucionesPage() {
         return;
       }
 
-      const continuar =
-        window.confirm(
-          "Se registrará la devolución y aumentará el stock del almacén. ¿Deseas continuar?",
-        );
+      envioEnCurso.current = true;
+      const continuar = await confirmarOperacion({ title: 'Registrar devolución', confirmLabel: 'Registrar devolución',
+        body: <><p>Proyecto: {proyectos.find(item => item.id === datos.proyecto_id)?.nombre}. Documento: {datos.numero_documento}.</p>
+          <ul>{lineas.map(linea => <li key={linea.producto.id}>{linea.producto.descripcion}: {linea.cantidad} {linea.producto.unidad}</li>)}</ul>
+          <p>Valor simulado: {mostrarDinero(simulacion.costo_total)}. Confirma únicamente los productos recibidos físicamente. El servidor calculará el stock y costo final.</p></> });
 
       if (!continuar) {
+        envioEnCurso.current = false;
         return;
       }
 
@@ -581,13 +585,8 @@ export default function DevolucionesPage() {
           );
         // INVENTARIO_FISICO_PENDIENTE
         if (!("movimiento_id" in resultado)) {
-          window.alert(
-            resultado.mensaje
-            + "\n\nInventario: "
-            + resultado.inventario_codigo,
-          );
-
           nuevaDevolucion();
+          setAviso(`${resultado.mensaje} Inventario: ${resultado.inventario_codigo}.`);
           return;
         }
 
@@ -604,15 +603,16 @@ export default function DevolucionesPage() {
         );
       } finally {
         setProcesando(false);
+        envioEnCurso.current = false;
       }
     };
 
 
   const nuevaDevolucion = () => {
+    setAviso('');
     setFecha(fechaLocalHoy());
     setProyectoId("");
     setBusquedaProyecto("");
-    setMostrarOpcionesProyecto(false);
     setNumeroDocumento("");
     setObservacion("");
     setBusqueda("");
@@ -623,39 +623,19 @@ export default function DevolucionesPage() {
   };
 
 
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
   return (
-    <div className="devoluciones-page">
-      <header className="devoluciones-heading">
-        <div>
-          <span className="devoluciones-eyebrow">
-            ALMACÉN
-          </span>
-
-          <h1>Devoluciones</h1>
-
-          <p>
-            Registra los materiales,
-            herramientas o equipos que
-            realmente retornan desde un
-            proyecto.
-          </p>
-        </div>
-
-        <div className="devoluciones-heading-icon">
-          <IconDevoluciones
-            size={24}
-          />
-        </div>
-      </header>
+    <div className="devoluciones-page erp-page" aria-busy={procesando}>
+      {dialogoOperacion}
+      <ErpPageHeader module="Almacén" title="Devoluciones" description="Registra los materiales, herramientas o equipos que retornan físicamente desde un proyecto." actions={<EvidenciasOperaciones entidad="devoluciones" />} />
+      {aviso && <p role="status" className="devoluciones-alert success">{aviso}</p>}
 
       {error && (
-        <div className="devoluciones-alert error">
-          {error}
-        </div>
+        <div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa la devolución" description={error} /></div>
       )}
 
       {registrada && (
-        <div className="devoluciones-alert success">
+        <div className="devoluciones-alert success" role="status">
           <IconConfirmar size={20} />
           <div>
             <strong>
@@ -710,141 +690,19 @@ export default function DevolucionesPage() {
           </label>
 
           <div className="devoluciones-project-field">
-            <div className="devoluciones-label-row">
-              <span>Proyecto de origen *</span>
-            </div>
-
-            <div className="devoluciones-project-search">
-              <IconBuscar size={17} />
-
-              <input
-                type="text"
-                value={busquedaProyecto}
-                placeholder="Buscar proyecto por nombre"
-                autoComplete="off"
-                disabled={cargandoProyectos}
-                onFocus={(event) => {
-                  if (
-                    proyectoSeleccionado
-                    && !busquedaProyecto
-                  ) {
-                    setBusquedaProyecto(
-                      proyectoSeleccionado.nombre,
-                    );
-                  }
-
-                  setMostrarOpcionesProyecto(
-                    true,
-                  );
-
-                  event.currentTarget.select();
-                }}
-                onChange={(event) => {
-                  setBusquedaProyecto(
-                    event.target.value,
-                  );
-
-                  setProyectoId("");
-
-                  setMostrarOpcionesProyecto(
-                    true,
-                  );
-
-                  invalidarSimulacion();
-                }}
-                onBlur={() => {
-                  window.setTimeout(
-                    () =>
-                      setMostrarOpcionesProyecto(
-                        false,
-                      ),
-                    120,
-                  );
-                }}
-              />
-
-              {(
-                busquedaProyecto
-                || proyectoId
-              ) && (
-                <button
-                  type="button"
-                  className="devoluciones-project-clear"
-                  aria-label="Limpiar proyecto"
-                  onMouseDown={(event) =>
-                    event.preventDefault()
-                  }
-                  onClick={() => {
-                    setBusquedaProyecto("");
-                    setProyectoId("");
-
-                    setMostrarOpcionesProyecto(
-                      true,
-                    );
-
-                    invalidarSimulacion();
-                  }}
-                >
-                  <IconCerrar size={16} />
-                </button>
-              )}
-
-              {mostrarOpcionesProyecto && (
-                <div className="devoluciones-project-options">
-                  {proyectosFiltrados.length
-                    === 0 ? (
-                    <div className="devoluciones-project-empty">
-                      No se encontraron proyectos activos.
-                    </div>
-                  ) : (
-                    proyectosFiltrados.map(
-                      (proyecto) => (
-                        <button
-                          type="button"
-                          key={proyecto.id}
-                          className={
-                            String(
-                              proyecto.id,
-                            ) === proyectoId
-                              ? "selected"
-                              : ""
-                          }
-                          onMouseDown={(event) =>
-                            event.preventDefault()
-                          }
-                          onClick={() => {
-                            setProyectoId(
-                              String(
-                                proyecto.id,
-                              ),
-                            );
-
-                            setBusquedaProyecto(
-                              proyecto.nombre,
-                            );
-
-                            setMostrarOpcionesProyecto(
-                              false,
-                            );
-
-                            invalidarSimulacion();
-                          }}
-                        >
-                          <span>
-                            {proyecto.nombre}
-                          </span>
-
-                          <small>
-                            ID {proyecto.id}
-                          </small>
-                        </button>
-                      ),
-                    )
-                  )}
-                </div>
-              )}
-            </div>
-
+            <CompraCombobox
+              label="Proyecto de origen"
+              required
+              value={busquedaProyecto}
+              placeholder="Buscar proyecto por nombre"
+              loading={cargandoProyectos}
+              error={error === 'Selecciona el proyecto de origen.' ? error : undefined}
+              options={proyectosFiltrados.map(proyecto => ({ id: proyecto.id, label: proyecto.nombre }))}
+              onChange={value => { setBusquedaProyecto(value); setProyectoId(""); invalidarSimulacion(); }}
+              onSelect={id => { setProyectoId(String(id)); setBusquedaProyecto(proyectos.find(proyecto => proyecto.id === id)?.nombre ?? ""); invalidarSimulacion(); }}
+            >
+              {(busquedaProyecto || proyectoId) && <button type="button" className="compra-combobox-clear" aria-label="Limpiar proyecto" onMouseDown={event => event.preventDefault()} onClick={() => { setBusquedaProyecto(""); setProyectoId(""); invalidarSimulacion(); }}><IconCerrar size={16} aria-hidden="true" /></button>}
+            </CompraCombobox>
           </div>
 
           <label>
@@ -912,6 +770,7 @@ export default function DevolucionesPage() {
           <input
           className="devoluciones-search"
           type="search"
+          aria-label="Buscar productos para devolución"
           value={busqueda}
           placeholder="Buscar por código, descripción o marca"
           onChange={(event) =>
@@ -923,10 +782,8 @@ export default function DevolucionesPage() {
         </div>
 
         {cargandoProductos ? (
-          <div className="devoluciones-empty">
-            Cargando productos...
-          </div>
-        ) : (
+          <ErpState kind="loading" title="Cargando productos…" />
+        ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos" description="Prueba otra búsqueda en el catálogo de tu empresa." /> : (
           <div className="devoluciones-products">
             {productos.map(
               (producto) => {
@@ -1019,6 +876,7 @@ export default function DevolucionesPage() {
 
                     <input
                       type="text"
+                      aria-label={`Cantidad devuelta de ${linea.producto.descripcion} (${linea.producto.unidad})`}
                       inputMode={
                         esUnidadEntera(
                           linea.producto.unidad,

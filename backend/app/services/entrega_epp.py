@@ -1,3 +1,4 @@
+from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from datetime import date
 from decimal import (
     Decimal,
@@ -135,52 +136,47 @@ def _obtener_matriz_vigente(
 # =========================================================
 
 
-def _obtener_ultima_entrega_tipo(
-    db: Session,
-    trabajador_id: int,
-    tipo_epp_id: int,
-    fecha_entrega: date,
-):
-    return db.execute(
-        select(
-            EntregaEPPDetalle,
-            Movimiento,
-        )
-        .join(
-            EntregaEPP,
-            EntregaEPP.id
-            == EntregaEPPDetalle.entrega_epp_id,
-        )
-        .join(
-            Movimiento,
-            Movimiento.id
-            == EntregaEPP.movimiento_id,
-        )
-        .join(
-            ProductoEPP,
-            ProductoEPP.id
-            == EntregaEPPDetalle.producto_epp_id,
-        )
-        .where(
-            EntregaEPP.trabajador_id
-            == trabajador_id,
+def _filas_historial_vida_util(db: Session, trabajador_id: int, tipos, fecha: date):
+    """Company-owned worker lifecycle facts, independent of event projects.
 
-            ProductoEPP.tipo_epp_id
-            == tipo_epp_id,
+    Public callers have already verified their own operation capability and
+    worker. This minimal projection cannot expose movement/project IDs, names,
+    amounts or audit data; event history keeps its normal project boundary.
+    Historical applied lifetime snapshots, ordering and quantity remain intact.
+    """
+    from types import SimpleNamespace
+    actor = contexto_sesion_verificado(db)
+    e, d = EntregaEPP.__table__, EntregaEPPDetalle.__table__
+    m, md = Movimiento.__table__, MovimientoDetalle.__table__
+    pe, p = ProductoEPP.__table__, Producto.__table__
+    w, a, t = Trabajador.__table__, Almacen.__table__, TipoEPP.__table__
+    stmt = select(
+        d.c.vida_util_valor_aplicada, d.c.vida_util_unidad_aplicada,
+        d.c.motivo_entrega, m.c.fecha, md.c.cantidad,
+        pe.c.id.label('producto_epp_id'), pe.c.tipo_epp_id, pe.c.talla, p.c.descripcion,
+    ).select_from(e.join(d, e.c.id == d.c.entrega_epp_id)
+        .join(m, m.c.id == e.c.movimiento_id)
+        .join(md, md.c.id == d.c.movimiento_detalle_id)
+        .join(pe, pe.c.id == d.c.producto_epp_id)
+        .join(p, p.c.id == pe.c.producto_id)
+        .join(w, w.c.id == e.c.trabajador_id)
+        .join(a, a.c.id == m.c.almacen_id)
+        .join(t, t.c.id == pe.c.tipo_epp_id)
+    ).where(w.c.id == trabajador_id, w.c.tenant_id == actor.tenant_id,
+        a.c.tenant_id == actor.tenant_id, p.c.tenant_id == actor.tenant_id,
+        t.c.tenant_id == actor.tenant_id, pe.c.tipo_epp_id.in_(tipos),
+        m.c.estado == 'CONFIRMADO', m.c.fecha <= fecha,
+    ).order_by(m.c.fecha.desc(), m.c.id.desc(), d.c.id.desc())
+    return [(SimpleNamespace(vida_util_valor_aplicada=r.vida_util_valor_aplicada,
+            vida_util_unidad_aplicada=r.vida_util_unidad_aplicada, motivo_entrega=r.motivo_entrega),
+        SimpleNamespace(fecha=r.fecha), SimpleNamespace(cantidad=r.cantidad),
+        SimpleNamespace(id=r.producto_epp_id,tipo_epp_id=r.tipo_epp_id,talla=r.talla),
+        SimpleNamespace(descripcion=r.descripcion)) for r in db.execute(stmt)]
 
-            Movimiento.estado
-            == "CONFIRMADO",
 
-            Movimiento.fecha
-            <= fecha_entrega,
-        )
-        .order_by(
-            Movimiento.fecha.desc(),
-            Movimiento.id.desc(),
-            EntregaEPPDetalle.id.desc(),
-        )
-        .limit(1)
-    ).first()
+def _obtener_ultima_entrega_tipo(db: Session, trabajador_id: int, tipo_epp_id: int, fecha_entrega: date):
+    filas = _filas_historial_vida_util(db, trabajador_id, [tipo_epp_id], fecha_entrega)
+    return filas[0][:2] if filas else None
 
 
 # =========================================================
@@ -391,6 +387,7 @@ def registrar_entrega_epp(
     - El caller decide commit o rollback.
     - Solo ADMIN/HSE.
     """
+    contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='entregas.crear')
 
     # =====================================================
     # 0. VALIDAR FECHA DE ENTREGA

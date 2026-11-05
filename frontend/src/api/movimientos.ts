@@ -1,10 +1,15 @@
 import { api } from "./client";
 
 import type {
+  MovimientoCompleto,
   MovimientoFiltros,
   MovimientoListado,
   MovimientoProveedor,
 } from "../types/movimiento";
+
+export async function obtenerMovimiento(id:number,signal?:AbortSignal):Promise<MovimientoCompleto>{
+  return (await api.get<MovimientoCompleto>(`/api/movimientos/${id}`,{signal})).data;
+}
 
 
 export async function listarMovimientos(

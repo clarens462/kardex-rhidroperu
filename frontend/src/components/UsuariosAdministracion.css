@@ -1,0 +1,8 @@
+.usuarios-admin{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+.usuarios-admin .erp-page-header>div:nth-child(2),.usuarios-admin .erp-form-actions{display:flex;flex-wrap:wrap;gap:var(--space-md)}
+.usuarios-alta fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-xl);min-width:0}
+.usuarios-alta .erp-form-actions{margin-top:var(--space-xl)}
+.usuarios-admin td small{display:block;color:var(--rh-text-muted)}
+.usuarios-admin .erp-table{min-width:900px}
+.usuarios-admin>.erp-card{min-width:0}
+@media(max-width:800px){.usuarios-alta fieldset{grid-template-columns:minmax(0,1fr)}}

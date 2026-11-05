@@ -1,10 +1,13 @@
 from datetime import date
+import argparse
 from decimal import Decimal
 
 from sqlalchemy import select, func
 
 from app.database.connection import SessionLocal
 from app.models.producto import Producto
+from app.services.proyecto_scope import contexto_operativo_verificado
+from app.services.auditoria import registrar_auditoria
 from app.models.inspeccion_hse import (
     ChecklistHSE,
     ChecklistHSEItem,
@@ -38,10 +41,16 @@ ITEMS = [
 ]
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Seed checklist within an explicitly authorized company.')
+    parser.add_argument('--usuario-id', type=int, required=True)
+    args = parser.parse_args(argv)
     db = SessionLocal()
 
     try:
+        actor = contexto_operativo_verificado(db, args.usuario_id, permiso_codigo='checklists.crear')
+        if actor.rol not in {'ADMIN', 'HSE'}:
+            raise RuntimeError('Actor no autorizado para el seed HSE.')
         print("")
         print("=" * 72)
         print(" SEED HSE - CHECKLIST BOTIQUIN")
@@ -260,6 +269,9 @@ def main():
         # ------------------------------------------------------------
         # 7. Commit
         # ------------------------------------------------------------
+        registrar_auditoria(db=db, usuario_id=actor.id, accion='SEED_CHECKLIST_BOTIQUIN',
+                           entidad='CHECKLIST_HSE', entidad_id=checklist.id,
+                           detalle='Seed server-side HSE-F-00-34 version 4.')
         db.commit()
 
         print("")

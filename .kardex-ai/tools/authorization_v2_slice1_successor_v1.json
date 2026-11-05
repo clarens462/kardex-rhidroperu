@@ -1,0 +1,105 @@
+{
+ "id": "V2_SLICE1_SUCCESSOR_V1",
+ "version": 1,
+ "status": "CANDIDATE_NOT_REGISTERED",
+ "predecessor": {
+  "id": "E2_C2A_SUCCESSOR_V1",
+  "manifest_sha256": "fc3bd4348d8fb6b526b788b683cea14f68ef09fc0c13eaadd0771df0b7bfc5b4"
+ },
+ "approval_evidence": [
+  {
+   "path": ".kardex-ai/diagnostics/effective-role-access-v2/CHECKPOINT.json",
+   "sha256": "8f41d81850f13c1f20c613bf28abc9369f22598552740bdedd51cb663a4d7f17"
+  }
+ ],
+ "justification": "Owner-authorized first effective V2 slice (local/isolated): GET /api/epp/cargos decided by the E2-B PDP for explicitly gated memberships.",
+ "files": {
+  "backend/app/core/dependencies.py": {
+   "historical_sha256": "d9038fe2b05de15c591cf1a65bf5f3e2fd628397bc9486f0748b6b5955ca996a",
+   "predecessor_sha256": "d9038fe2b05de15c591cf1a65bf5f3e2fd628397bc9486f0748b6b5955ca996a",
+   "current_sha256": "f98065c381e1492792f07cbf644b87dee2da04b5e7c95a773543407af88ce8c8",
+   "reverse": [
+    {
+     "replace": [
+      "        from app.services.autorizacion_v2 import decidir\r\n        decision_v2 = decidir(db, usuario, codigo)\r\n        permitido = decision_v2 if decision_v2 is not None else tiene_permiso(\r\n",
+      "        permitido = tiene_permiso(\r\n"
+     ]
+    }
+   ],
+   "diff": "requerir_permiso: one dispatch; V1 call unchanged when decidir returns None"
+  },
+  "backend/app/services/proyecto_scope.py": {
+   "historical_sha256": "NOT_PINNED_BY_E2_C1 (MT-12 pin drift predates V2)",
+   "predecessor_sha256": "445e7072730d6c0fd3fa6d4afd15c3cda47dc501ecb39091e35bd73d82324477",
+   "current_sha256": "9402f52fe8d8570c54520bd41f26d2c878b49dbece47d330b78bc8eedf51a884",
+   "reverse": [
+    {
+     "replace": [
+      "        from app.services.autorizacion_v2 import decidir\r\n        decision_v2 = None if permiso_codigo=='__supplier_portal__' else decidir(db,actor,permiso_codigo)\r\n        allowed = actor_role=='PROVEEDOR' if permiso_codigo=='__supplier_portal__' else (\r\n            actor_role!='PROVEEDOR' and (decision_v2 if decision_v2 is not None else tiene_permiso(db,actor,permiso_codigo,\r\n                **contexto)))",
+      "        allowed = actor_role=='PROVEEDOR' if permiso_codigo=='__supplier_portal__' else (\r\n            actor_role!='PROVEEDOR' and tiene_permiso(db,actor,permiso_codigo,\r\n                **contexto))"
+     ]
+    }
+   ],
+   "diff": "contexto_operativo_verificado: same dispatch for service re-checks; supplier portal excluded"
+  },
+  "backend/app/services/autorizacion_v2.py": {
+   "historical_sha256": "ABSENT",
+   "predecessor_sha256": "ABSENT",
+   "current_sha256": "7e71d7a1daa3436c07d9e7e6b0efb661b654b2a86c12a6132e474378b5b36116",
+   "reverse": [],
+   "diff": "new module"
+  }
+ },
+ "registry": [
+  "cargos.ver"
+ ],
+ "gate_env": "KARDEX_AUTHZ_V2_MEMBERSHIPS",
+ "dispatch_sites": {
+  "backend/app/core/dependencies.py": 1,
+  "backend/app/services/proyecto_scope.py": 1
+ },
+ "route_consumers": {
+  "cargos.ver": [
+   "personal_matriz_epp.py"
+  ]
+ },
+ "behaviours": {
+  "A_v1_unchanged_when_disabled": "historical V1 matrices identical on current and predecessor trees; E2-C2A 29/29 with gate empty",
+  "B_dispatch_limited": "only cargos.ver and only listed tenant:user memberships; other codes for enabled members stay V1",
+  "C_global_registry_empty": "POLITICAS_ROLES_V2 literal empty; slice passes an explicit policy argument",
+  "D_no_v1_fallback": "legacy-role V1 ALLOW becomes 403 once the membership is gated without an assignment",
+  "E_controls": "tenant, scope, expiry, inactive role, explicit DENY, multi-role non-composition, E1 link, revocation",
+  "F_no_global": "slice grants RESTRICTED tenant only; PDP ignores non-RESTRICTED grants",
+  "G_d1a_independent": "gate module never reads KARDEX_DELEGATION_D1A; D1a default off unchanged",
+  "H_misconfiguration": "absent/empty/garbage/zero/negative/foreign-tenant entries enable nothing"
+ },
+ "activation": {
+  "qa": false,
+  "default": "empty gate: V1 for every user"
+ },
+ "evidence": [
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V2_SLICE.xml",
+   "sha256": "d44d66d3c4d1251ccf8514d8db2b2ab146ad2013cb171bf5a7fa8b111f22dc5c",
+   "tests": 7
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V2_CONTRACT.xml",
+   "sha256": "0602faa913f47802255b30f1e2f4168ccdb2eb99d15156d5c184e361e573030d",
+   "tests": 21
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V2_D1A_OFF.xml",
+   "sha256": "e4b095a948d3a6ca64fdf5e54bbb03da8fcd8fe0d02e27fc0c65171df9be450c",
+   "tests": 1
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V2_RESULT.json",
+   "sha256": "51e0463558a6b075d6198d19edbfba43272ebce476661dd026199e7eb7ceed3f"
+  },
+  {
+   "path": ".kardex-ai/diagnostics/authorization-successors-v1/V1_RESULT.json",
+   "sha256": "65204a7eceac486846caac7d886263575feabea651a1c6795fa28692f29fe7c9"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { invalidarLecturasSesion } from './lecturasSesion';
 
 const API_URL =
   import.meta.env.VITE_API_URL || "";
@@ -9,6 +10,18 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+export function mensajeApi(error: unknown, fallback = "No se pudo completar la operación. Intenta nuevamente."): string {
+  if (!axios.isAxiosError(error)) return fallback;
+  const detail: unknown = error.response?.data?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map(item => {
+    if (typeof item === 'object' && item !== null && 'msg' in item) return String(item.msg);
+    return 'Revisa los datos ingresados.';
+  }).join(' ');
+  if (error.response?.status === 403) return 'Tu cuenta no tiene acceso a esta operación. Solicita la revisión de tus permisos.';
+  return fallback;
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(
@@ -24,10 +37,16 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config.method && response.config.method !== 'get') invalidarLecturasSesion();
+    return response;
+  },
 
   (error) => {
-    if (error.response?.status === 401) {
+    const tokenActual = localStorage.getItem('kardex_access_token');
+    const tokenSolicitud = error.config?.headers?.Authorization;
+    if (error.response?.status === 401 && tokenActual && tokenSolicitud === `Bearer ${tokenActual}`) {
+      invalidarLecturasSesion();
       localStorage.removeItem(
         "kardex_access_token"
       );

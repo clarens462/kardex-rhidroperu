@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
+    BigInteger,
+    text,
     CheckConstraint,
     Date,
     DateTime,
@@ -21,6 +23,9 @@ from app.database.base import Base
 
 class AreaRequerimiento(Base):
     __tablename__ = "areas_requerimiento"
+    __table_args__ = (UniqueConstraint("tenant_id","codigo",name="uq_area_requerimiento_tenant_codigo"),)
+
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True, server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -29,7 +34,7 @@ class AreaRequerimiento(Base):
     codigo: Mapped[str] = mapped_column(
         String(30),
         nullable=False,
-        unique=True,
+        unique=False,
         index=True,
     )
 
@@ -162,6 +167,8 @@ class CatalogoRequerimientoProducto(Base):
 class Requerimiento(Base):
     __tablename__ = "requerimientos"
 
+    tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True, server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
+
     __table_args__ = (
         CheckConstraint(
             "estado_actual IN ("
@@ -179,6 +186,7 @@ class Requerimiento(Base):
             ")",
             name="ck_requerimiento_estado",
         ),
+        UniqueConstraint("tenant_id","codigo",name="uq_requerimiento_tenant_codigo"),
     )
 
     id: Mapped[int] = mapped_column(
@@ -188,7 +196,7 @@ class Requerimiento(Base):
     codigo: Mapped[str] = mapped_column(
         String(30),
         nullable=False,
-        unique=True,
+        unique=False,
         index=True,
     )
 
@@ -422,6 +430,11 @@ class Cotizacion(Base):
         CheckConstraint(
             "importe_total >= 0",
             name="ck_cotizacion_total",
+        ),
+        UniqueConstraint(
+            "proveedor_id",
+            "numero",
+            name="uq_cotizacion_proveedor_numero",
         ),
     )
 
@@ -676,3 +689,4 @@ class CotizacionArchivo(Base):
         nullable=False,
         server_default=func.now(),
     )
+

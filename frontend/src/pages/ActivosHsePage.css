@@ -1,0 +1,13 @@
+.activos-hse-page, .activos-hse-panel, .checklists-hse-panel, .activo-hse-detalle, .checklist-hse-detalle { display: grid; gap: var(--space-xl); min-width: 0; }
+.hse-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-xl); }
+.hse-tabs { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.hse-tabs .erp-button[aria-pressed=true] { color: var(--rh-surface); background: var(--rh-navy); border-color: var(--rh-navy); }
+.hse-editor fieldset { display: grid; gap: var(--space-xl); border: 1px solid var(--rh-border); border-radius: var(--radius-md); padding: var(--space-xl); min-width: 0; }
+.hse-editor legend { padding: 0 var(--space-md); font-weight: 700; color: var(--rh-navy); }
+.hse-muted { display: block; color: var(--rh-text-muted); margin-top: var(--space-sm); }
+.hse-status { padding: var(--space-xl); color: var(--rh-success); background: var(--rh-success-soft); border-radius: var(--radius-sm); }
+.activos-hse-page .erp-page-header > div:nth-child(2) { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.activos-hse-page .erp-card, .hse-producto-field { display: grid; gap: var(--space-xl); }
+.hse-ficha { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-xl); margin: 0; }
+.hse-ficha dt { color: var(--rh-text-muted); font-size: var(--font-sm); }.hse-ficha dd { margin: var(--space-md) 0 0; overflow-wrap: anywhere; }
+@media(max-width:768px) { .hse-grid, .hse-ficha { grid-template-columns: 1fr; } }
