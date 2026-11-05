@@ -1,0 +1,68 @@
+{
+ "id": "KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1",
+ "estado": "CANDIDATO",
+ "activo": false,
+ "gate_activo": false,
+ "gate_activo_vigente": "AUTHORIZATION_GATE_V6",
+ "aviso": "No aprueba estos archivos bajo el gate V6 ni bajo KARDEX_V10_INTEGRATION_SUCCESSOR_V1, que deben seguir fallando sobre esta rama. Activar requiere autorización independiente.",
+ "base": "0223e2eb08b0c74cdeac6d50af398234ec94fbf5",
+ "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
+ "archivos": {
+  "backend/app/api/gre_externa.py": {
+   "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
+   "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
+  },
+  "backend/app/core/dependencies.py": {
+   "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
+   "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
+  },
+  "backend/app/services/gre_externa.py": {
+   "sha256": "e21397c6a4f05d96f3d5a1d91bb434bc822b49d3854261ae92bcfe06e0f8e599",
+   "sha256_base": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33"
+  },
+  "backend/app/services/instancia_ensayo.py": {
+   "sha256": "ca42d542e61d4d5eb1b4142693c10748e2fb76a6b9e0f37928ca85603a42bb2f",
+   "sha256_base": null
+  },
+  "backend/app/services/proyecto_scope.py": {
+   "sha256": "25a0de88283a6344d566c75ce4533f9d83308dfdecc4f1b856674470161b0b61",
+   "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
+  },
+  "frontend/src/api/entregas.ts": {
+   "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",
+   "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
+  },
+  "frontend/src/components/AppShell.tsx": {
+   "sha256": "8330ffe25e32d14e37ef2b5447fd7cba3bcd9c4001601a85e133800c8a4e8e2d",
+   "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
+  },
+  "frontend/src/components/GreExternaSalida.tsx": {
+   "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
+   "sha256_base": null
+  },
+  "frontend/src/hooks/useModulosOrganizacion.ts": {
+   "sha256": "badcf68bed4715c49689b6dde61cdb63ae69ecd87ba146eed3a6667160665f7f",
+   "sha256_base": "c30a4cbd4b6336a3eed2308caa47f891533097cbf7dfab3cff5d2647dffe2be6"
+  },
+  "frontend/src/pages/DashboardPage.tsx": {
+   "sha256": "e0a526b6c7c534c924a372b3b83c17e287d2b512ae3fccfe1e7cc29048392737",
+   "sha256_base": "48d795f20869891166d5e528f5874ed13bc0da31bd1c82f33e59723651ae45f0"
+  },
+  "frontend/src/pages/EntregasPage.tsx": {
+   "sha256": "034cb287c287fb956458564bee22fb804627b09795334e052993e253f52f1c29",
+   "sha256_base": "d8fd009fa8f6db161f0ba714e82ff9bf392e31645933a78fe8dc075e97fa3316"
+  },
+  "frontend/src/pages/GreExternasPage.tsx": {
+   "sha256": "f4fa208649d96c04f1584b33c30a33b8d3b88b2b052a0f4af759950ba588f62e",
+   "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
+  },
+  "frontend/src/pages/StockPage.tsx": {
+   "sha256": "c772c382f4eaa506d4bd3d124c4dfd399d1eaab42290894867a3f099534f0874",
+   "sha256_base": "ae194d8889d855877aaca6be823a6164e101a3774bbe9e3c9b2d68566afd74bb"
+  },
+  "frontend/src/types/entrega.ts": {
+   "sha256": "7dd2f35a5830aed863f03aec653cecdf74da2b7f3f098adffa5ebd6ebe88fd5e",
+   "sha256_base": "0876b8e83ed3ad31a6e97519dfeec23e028c0a046dfe303778bc75f17c94420b"
+  }
+ }
+}

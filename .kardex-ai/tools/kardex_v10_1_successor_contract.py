@@ -1,0 +1,99 @@
+"""KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1: contrato sucesor CANDIDATO de la salida con GRE externa en ensayo y de la corrección de CONSULTA, sobre 0223e2e. NO es un gate activo.
+El contrato anterior (KARDEX_V10_INTEGRATION_SUCCESSOR_V1) y el gate V6 no se modifican: ambos deben fallar sobre esta rama, y este declara por qué. Los invariantes de V9 y V10 siguen vigentes.
+Uso: kardex_v10_1_successor_contract.py sellar | validar [--negative-controls]"""
+import hashlib, json, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]; TOOLS = ROOT / '.kardex-ai/tools'; SELLO = TOOLS / 'kardex_v10_1_successor_v1.json'; PREVIO = TOOLS / 'kardex_v10_successor_v1.json'; GATE = '.kardex-ai/CURRENT_AUTHORIZATION_GATE.json'
+ID = 'KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1'; BASE = '0223e2eb08b0c74cdeac6d50af398234ec94fbf5'; ZONAS = ('backend/app', 'backend/scripts', 'backend/migrations', 'frontend/src', 'deploy')
+sys.path.insert(0, str(TOOLS))
+sha = lambda b: hashlib.sha256(b).hexdigest()
+GE, GI, SE, DE, PS, SY, UI, UL, AS = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx'
+
+
+def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
+
+
+def comprobar(s, leer, cambiados, previo):
+    def exige(c, codigo):
+        if not c: raise AssertionError(codigo)
+    tx = lambda p: leer(p).decode('utf-8').replace('\r\n', '\n')
+    exige(s['id'] == ID and s['estado'] == 'CANDIDATO' and s['activo'] is False and s['gate_activo'] is False and s['base'] == BASE, 'NO_ES_CANDIDATO')
+    for p, d in s['archivos'].items():
+        exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_ALTERADO: ' + p)
+    sobra = sorted(set(cambiados) - set(s['archivos'])); exige(not sobra, f'CAMBIO_NO_DECLARADO: {sobra[:3]}')
+    # El resto de lo sellado por el contrato anterior sigue byte a byte.
+    for p, d in previo['reemplaza'].items():
+        if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
+    exige(sha(leer(PREVIO.relative_to(ROOT).as_posix())) == s['sello_previo'], 'CONTRATO_PREVIO_ALTERADO')
+    g = json.loads(leer(GATE)); exige(g.get('version') == 'AUTHORIZATION_GATE_V6' and 'V10' not in json.dumps(g), 'GATE_ACTIVO_CAMBIADO')
+    ge, gi, se = tx(GE), tx(GI), tx(SE)
+    exige('DESPACHO_REAL_AUTORIZADO = False' in ge and 'equivale_a_cdr=False' in ge, 'DESPACHO_O_CDR_ABIERTO')
+    exige("return modo_salida() == 'GRE_EXTERNA_ENSAYO' and instancia_sintetica(db)" in ge and 'if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):' in ge and 'ensayo = ensayo_habilitado(db)' in ge and 'externa = comprobar_para_salida(db, usuario, datos.gre_externa_id, datos)' in se, 'ENSAYO_SIN_GUARDIAN')
+    exige("recibo.get('datos') != 'SINTETICOS'" in gi and 'system_identifier' in gi and 'current_database()' in gi and "list(organizaciones) == [recibo.get('organizacion')]" in gi and "KARDEX_ENSAYO_RECIBO" in gi, 'GUARDIAN_DEBILITADO')
+    exige('request' not in gi.lower(), 'GUARDIAN_LEE_EL_NAVEGADOR')
+    exige("fila.registrado_por_id == actor.id" in ge, 'AUTOVERIFICACION_ABIERTA')
+    exige("fila.movimiento_id is not None or db.scalar(select(EntregaOperacion.id)" in ge, 'GRE_REUTILIZABLE')
+    ui = tx(UI); exige('no equivale a una CDR' in ui and 'despacho real' in ui and 'Salida de ensayo' in ui, 'UI_PRESENTA_COMO_CDR')
+    exige('No equivale a una CDR' in tx(UL) and 'g.salida_ensayo_disponible' in tx(UL), 'LISTA_SIN_ROTULO_O_SIN_GUARDIAN')
+    exige('gre_externa_id: greExterna.id' in tx('frontend/src/pages/EntregasPage.tsx') and 'guia_interna' not in tx('frontend/src/pages/EntregasPage.tsx'), 'UI_SIN_RUTA_UNICA')
+    exige("rol IN ('ADMIN','ALMACEN','HSE')" in tx(SY), 'CONSULTA_RECIBE_STOCK'); exige("path === '/almacen/stock' && lecturaStock === false ? false" in tx(AS), 'MENU_SIGUE_EL_ROL')
+    exige("detail=motivo_bloqueo_endpoint(db, usuario, endpoint)" in tx(DE) and "'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'" in tx(PS), 'MENSAJE_DE_AISLAMIENTO_PERDIDO')
+
+
+def actual():
+    return lambda p: (ROOT / p).read_bytes(), [x for z in (git('diff', '--name-only', BASE, 'HEAD', '--', *ZONAS), git('ls-files', '--others', '--exclude-standard', '--', *ZONAS), git('diff', '--name-only', '--', *ZONAS)) for x in z.decode('utf-8').splitlines()]
+
+
+def controles(s, previo):
+    leer, camb = actual(); res = {}
+    def caso(nombre, st=None, lee=None, ca=None):
+        try:
+            comprobar(st or s, lee or leer, camb if ca is None else ca, previo); res[nombre] = False
+        except AssertionError:
+            res[nombre] = True
+    def libre(*rutas): return {**s, 'archivos': {k: v for k, v in s['archivos'].items() if k not in rutas}}
+    def mod(ruta, viejo, nuevo):
+        def f(p):
+            b = leer(p)
+            if p != ruta: return b
+            assert viejo in b, 'MUTACION_SIN_ANCLA: ' + viejo.decode(); return b.replace(viejo, nuevo, 1)
+        return f
+    # En cada mutación el archivo sale de la lista de hashes: se comprueba que el invariante específico la detecta por sí solo.
+    casos = dict(despacho_real_abierto=(GE, b'DESPACHO_REAL_AUTORIZADO = False', b'DESPACHO_REAL_AUTORIZADO = True'), se_presenta_como_cdr=(GE, b'equivale_a_cdr=False', b'equivale_a_cdr=True'), ensayo_solo_con_variables=(GE, b" and instancia_sintetica(db)", b''), comprobacion_sin_guardian=(GE, b'if not DESPACHO_REAL_AUTORIZADO and not ensayo_habilitado(db):', b'if False:'), lista_sin_guardian_servidor=(GE, b'ensayo = ensayo_habilitado(db)', b'ensayo = True'),
+                 guardian_sin_datos_sinteticos=(GI, b"recibo.get('datos') != 'SINTETICOS'", b"recibo.get('datos') == 'x'"), guardian_sin_organizacion=(GI, b"list(organizaciones) == [recibo.get('organizacion')]", b'True'), guardian_lee_navegador=(GI, b'import json', b'import json, request'),
+                 autoverificacion=(GE, b'fila.registrado_por_id == actor.id', b'False'), gre_reutilizable=(GE, b'fila.movimiento_id is not None or db.scalar(select(EntregaOperacion.id)', b'False and db.scalar(select(EntregaOperacion.id)'), ui_oculta_cdr=(UI, b'no equivale a una CDR', b'equivale a una CDR'), ui_sin_ensayo=(UI, b'Salida de ensayo', b'Salida'), lista_sin_guardian=(UL, b'g.salida_ensayo_disponible', b'true'),
+                 consulta_recibe_stock=(SY, b"rol IN ('ADMIN','ALMACEN','HSE')", b"rol IN ('ADMIN','ALMACEN','HSE','CONSULTA')"), menu_sigue_el_rol=(AS, b"path === '/almacen/stock' && lecturaStock === false ? false", b"false ? false"), mensaje_historico_perdido=(PS, b"'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'", b"'Otro'"))
+    for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
+    uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
+    otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
+    caso('se_declara_activo', st={**s, 'activo': True}); caso('se_declara_gate', st={**s, 'gate_activo': True}); caso('deja_de_ser_candidato', st={**s, 'estado': 'ACTIVO'})
+    def gate(p):
+        if p != GATE: return leer(p)
+        g = json.loads(leer(p)); g['version'] = 'KARDEX_V10_GATE'; return json.dumps(g).encode()
+    caso('gate_activo_reemplazado', lee=gate)
+    return res
+
+
+def main():
+    accion = sys.argv[1]; previo = json.loads(PREVIO.read_text(encoding='utf-8'))
+    if accion == 'sellar':
+        leer, camb = actual(); archivos = {}
+        for p in sorted(set(camb)):
+            try: b0 = sha(git('show', f'{BASE}:{p}'))
+            except subprocess.CalledProcessError: b0 = None
+            archivos[p] = dict(sha256=sha(leer(p)), sha256_base=b0)
+        SELLO.write_text(json.dumps(dict(id=ID, estado='CANDIDATO', activo=False, gate_activo=False, gate_activo_vigente='AUTHORIZATION_GATE_V6', aviso='No aprueba estos archivos bajo el gate V6 ni bajo KARDEX_V10_INTEGRATION_SUCCESSOR_V1, que deben seguir fallando sobre esta rama. Activar requiere autorización independiente.', base=BASE, sello_previo=sha(PREVIO.read_bytes()), archivos=archivos), indent=1, ensure_ascii=False), encoding='utf-8')
+        print('SELLADO', len(archivos)); return 0
+    s = json.loads(SELLO.read_text(encoding='utf-8')); leer, camb = actual(); comprobar(s, leer, camb, previo)
+    import kardex_v10_successor_contract as previo_mod
+    _, c10 = previo_mod.cargar(); c10.todo(c10.L, previo['rutas_invariantes'])
+    sal = dict(contrato=ID, estado=s['estado'], archivos=len(s['archivos']), V10_invariantes='PASS', activo=False, gate_activo=False)
+    if '--negative-controls' in sys.argv:
+        r = controles(s, previo); sal['propios'] = f'{sum(r.values())}/{len(r)}'; sal['no_detectadas'] = [k for k, v in r.items() if not v]
+        assert not sal['no_detectadas'], sal['no_detectadas']
+    print(json.dumps(sal, ensure_ascii=False)); return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
