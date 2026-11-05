@@ -1,0 +1,183 @@
+{
+ "backend/app/api/almacenes.py": [
+  "authorization_route_coverage_v1.json"
+ ],
+ "backend/app/api/compras.py": [
+  "authorization_migration_driver.py",
+  "authorization_post_v121_m03.json",
+  "mt12_source_successor_v1.json"
+ ],
+ "backend/app/api/entregas.py": [],
+ "backend/app/api/gre.py": [
+  "authorization_gre_backend_successor_contract.py",
+  "authorization_gre_backend_successor_v1.json",
+  "authorization_gre_guias_successor_contract.py",
+  "authorization_gre_guias_successor_v1.json",
+  "authorization_route_coverage_v1.json",
+  "gre_official_persistence_successor_v1.json",
+  "gre_official_persistence_successor_v1_contract.py",
+  "gre_outbox_r2_successor_contract.py"
+ ],
+ "backend/app/api/movimientos.py": [],
+ "backend/app/api/ordenes_compra.py": [],
+ "backend/app/api/tenant_profile.py": [
+  "authorization_route_coverage_v1.json"
+ ],
+ "backend/app/core/dependencies.py": [
+  "authorization_attachments_successor_v1.json",
+  "authorization_e2_c1_contract.py",
+  "authorization_e2_c1_v1.json",
+  "authorization_post_v121_m03.json",
+  "authorization_successors_contract.py",
+  "authorization_v2_slice1_successor_v1.json",
+  "gre_outbox_r2_successor_v1.json",
+  "gre_outbox_r2_successor_v2.json",
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/main.py": [
+  "authorization_attachments_successor_v1.json",
+  "authorization_route_coverage.py",
+  "authorization_route_coverage_v1.json",
+  "mt12_source_successor_v1.json"
+ ],
+ "backend/app/models/__init__.py": [
+  "authorization_attachments_successor_v1.json",
+  "mt12_source_successor_v1.json"
+ ],
+ "backend/app/models/almacen.py": [
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/models/empresa_gestionada.py": [
+  "mt12_clean_v1.json",
+  "mt12_clean_v2.json"
+ ],
+ "backend/app/models/requerimiento.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/schemas/almacen.py": [],
+ "backend/app/schemas/compra.py": [
+  "mt12_source_successor_v1.json"
+ ],
+ "backend/app/schemas/empresa_gestionada.py": [
+  "mt12_clean_v1.json",
+  "mt12_clean_v2.json"
+ ],
+ "backend/app/schemas/empresa_ruc.py": [
+  "mt12_clean_v1.json",
+  "mt12_clean_v2.json"
+ ],
+ "backend/app/schemas/entrega.py": [],
+ "backend/app/services/adjunto_operativo.py": [
+  "authorization_attachments_successor_v1.json"
+ ],
+ "backend/app/services/ajuste.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/almacen.py": [],
+ "backend/app/services/cierre_inventario.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/cola_inventario.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/compra.py": [
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/control_documentario.py": [],
+ "backend/app/services/cotizacion.py": [
+  "authorization_attachments_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/devolucion.py": [
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/documento_compra.py": [
+  "authorization_attachments_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/dotacion_epp.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/empresa_ruc.py": [
+  "authorization_route_coverage_v1.json",
+  "mt12_clean_v1.json",
+  "mt12_clean_v2.json"
+ ],
+ "backend/app/services/entrega.py": [
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/entrega_epp.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/gre.py": [
+  "authorization_gre_backend_successor_v1.json",
+  "authorization_gre_guias_successor_contract.py",
+  "authorization_gre_guias_successor_v1.json",
+  "authorization_route_coverage_v1.json",
+  "mt12_clean_v1.json",
+  "mt12_clean_v2.json"
+ ],
+ "backend/app/services/gre5e/material.py": [
+  "authorization_gre_backend_successor_v1.json",
+  "authorization_gre_guias_successor_contract.py",
+  "authorization_gre_guias_successor_v1.json"
+ ],
+ "backend/app/services/gre5e/outbox_pg.py": [
+  "gre_official_persistence_successor_v1.json",
+  "gre_official_persistence_successor_v1_contract.py",
+  "gre_outbox_r2_successor_contract.py",
+  "gre_outbox_r2_successor_v1.json",
+  "gre_outbox_r2_successor_v2.json"
+ ],
+ "backend/app/services/gre5e/preparacion.py": [
+  "authorization_gre_backend_successor_contract.py",
+  "authorization_gre_backend_successor_v1.json",
+  "gre_official_persistence_successor_v1.json"
+ ],
+ "backend/app/services/gre5e/service.py": [
+  "gre_official_persistence_successor_v1.json"
+ ],
+ "backend/app/services/gre_xml.py": [],
+ "backend/app/services/inventario_fisico.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/maestros_epp.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/orden_compra.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/orden_compra_pdf.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/proyecto_scope.py": [
+  "authorization_attachments_successor_v1.json",
+  "authorization_gre_backend_successor_contract.py",
+  "authorization_gre_backend_successor_v1.json",
+  "authorization_gre_guias_successor_contract.py",
+  "authorization_inventario_capacidades_successor_contract.py",
+  "authorization_post_v121_m03.json",
+  "authorization_v2_slice1_successor_v1.json",
+  "gre_official_persistence_successor_v1.json",
+  "gre_official_persistence_successor_v1_contract.py",
+  "gre_outbox_r2_successor_contract.py",
+  "gre_outbox_r2_successor_v1.json",
+  "gre_outbox_r2_successor_v2.json",
+  "gre_outbox_r2_successor_v2_contract.py",
+  "mt12_source_successor_v1.json",
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/reposicion_hse.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/requerimiento.py": [
+  "multi_tenant_isolation_driver.py"
+ ],
+ "backend/app/services/usuario.py": [],
+ "backend/scripts/install_clean.py": []
+}

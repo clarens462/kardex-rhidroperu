@@ -1,0 +1,802 @@
+{
+ "id": "KARDEX_V10_INTEGRATION_SUCCESSOR_V1",
+ "estado": "CANDIDATO",
+ "activo": false,
+ "gate_activo": false,
+ "gate_activo_vigente": "AUTHORIZATION_GATE_V6",
+ "aviso": "No aprueba estos archivos bajo el gate V6, que debe seguir fallando sobre esta rama. Activar requiere autorización independiente.",
+ "linea_base": "d92e9ed",
+ "integracion": "4498f52",
+ "sello_v10_referencia": "2e9ca9c26b1ab7d726ae2aea8229b40b59e829ada849abe327c542a631c9b66f",
+ "contratos_heredados": {
+  "contrato_v10.json": "2e9ca9c26b1ab7d726ae2aea8229b40b59e829ada849abe327c542a631c9b66f",
+  "contrato_v10.py": "add51ec2fc936aea0778a2afa21971568540e4f01b20ebbfaa81d99c5e7e671f",
+  "contrato_v9.json": "cc996231dfcf1764316d6ad9a40dc06c32faf83afd75b3f1b3de1308c0a213af",
+  "contrato_v9.py": "837d932d8623b6fe9adcf3093c115ca799b6da3b80022e872c57e506f3d5125a",
+  "MANIFIESTO_INTEGRACION_V10.json": "09dcf6cb2a5d94ff0379f76fbc6f8b07273fcda0c2236c665e9b21a7b9a59e1d",
+  "rutas_v8.json": "40425c7b34265b5e9210bf7a193307277e1548b539b36ad289bcbdab1c47c01a",
+  "sellos_por_archivo.json": "973a376f29bb305b226eb8593b65425ee45c01e5bf5add998e2b71628e92b130",
+  "verificar_integracion_v10.py": "6bea12e6aec889799da9be4e20ac8a5d5ac73af80cf7e18baf0deb9eb29dc0ca"
+ },
+ "rutas_invariantes": [
+  "app/api/almacenes.py",
+  "app/api/compras.py",
+  "app/api/gre_externa.py",
+  "app/api/ordenes_compra.py",
+  "app/main.py",
+  "app/models/__init__.py",
+  "app/models/almacen.py",
+  "app/models/empresa_gestionada.py",
+  "app/models/entrega_operacion.py",
+  "app/models/gre_externa.py",
+  "app/models/requerimiento.py",
+  "app/schemas/almacen.py",
+  "app/schemas/compra.py",
+  "app/schemas/empresa_gestionada.py",
+  "app/schemas/empresa_ruc.py",
+  "app/schemas/entrega.py",
+  "app/services/ajuste.py",
+  "app/services/almacen.py",
+  "app/services/almacen_operativo.py",
+  "app/services/areas_requerimiento.py",
+  "app/services/cierre_inventario.py",
+  "app/services/cola_inventario.py",
+  "app/services/compra.py",
+  "app/services/control_documentario.py",
+  "app/services/cotizacion.py",
+  "app/services/devolucion.py",
+  "app/services/documento_compra.py",
+  "app/services/dotacion_epp.py",
+  "app/services/empresa_ruc.py",
+  "app/services/entrega.py",
+  "app/services/entrega_epp.py",
+  "app/services/gre.py",
+  "app/services/gre5e/cdr_adaptador.py",
+  "app/services/gre5e/material.py",
+  "app/services/gre5e/outbox_pg.py",
+  "app/services/gre5e/preparacion.py",
+  "app/services/gre5e/secretos_proveedor.py",
+  "app/services/gre5e/service.py",
+  "app/services/gre_externa.py",
+  "app/services/gre_xml.py",
+  "app/services/hora_peru.py",
+  "app/services/inventario_fisico.py",
+  "app/services/maestros_epp.py",
+  "app/services/modulos_organizacion.py",
+  "app/services/orden_compra.py",
+  "app/services/orden_compra_pdf.py",
+  "app/services/proyecto_scope.py",
+  "app/services/reposicion_hse.py",
+  "app/services/requerimiento.py",
+  "app/services/salida_entrega.py",
+  "app/services/usuario.py",
+  "migrations/versions/a3b4c5d6e7f8_cliente_configurable.py",
+  "migrations/versions/b4c5d6e7f8a9_gre_externa.py",
+  "scripts/instalar_cliente.py",
+  "scripts/install_clean.py",
+  "scripts/secretos_emisor.py"
+ ],
+ "fuera_del_reemplazo": [],
+ "reemplaza": {
+  "backend/app/api/almacenes.py": {
+   "sha256": "67ee18f12fa63eacb759e5ef8d727d0cdf1317eb26731f4a000d48dc0ee98861",
+   "sha256_linea_base": "3db21c3fa5df94beea685a2f82cb6cb121e0018f4cee739d6d1ea6d049918221",
+   "contratos_que_lo_mencionan": [
+    "authorization_route_coverage_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/api/compras.py": {
+   "sha256": "3e3ee8d0d2f112ad6797b1afeb6cbb3d998e9df9c2c46ff858c897ce7836407e",
+   "sha256_linea_base": "48a4cdfde8c7f270ffeaecc261aa39eb5787edd11683bdfa29a4646ed3c9d28c",
+   "contratos_que_lo_mencionan": [
+    "authorization_migration_driver.py",
+    "authorization_post_v121_m03.json",
+    "mt12_source_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/api/entregas.py": {
+   "sha256": "114ca1ddfbfd860169052e8a5fd241607c86c1d0e7aa89d0848604d79cbfa48e",
+   "sha256_linea_base": "8358b57d5d08eaa46b6a7353da63bb92d735094b4880ba1a1c88d903622cc687",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/api/gre.py": {
+   "sha256": "67042f9d02825908cc1f1709ea59d9f8970aeea79e1c951ddae1cd406e5740c9",
+   "sha256_linea_base": "a94e18db8cbd1d1d13c71933a7d28f1bdda02fb77a4cab04dd27c084c050729e",
+   "contratos_que_lo_mencionan": [
+    "authorization_gre_backend_successor_contract.py",
+    "authorization_gre_backend_successor_v1.json",
+    "authorization_gre_guias_successor_contract.py",
+    "authorization_gre_guias_successor_v1.json",
+    "authorization_route_coverage_v1.json",
+    "gre_official_persistence_successor_v1.json",
+    "gre_official_persistence_successor_v1_contract.py",
+    "gre_outbox_r2_successor_contract.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/api/gre_externa.py": {
+   "sha256": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/api/movimientos.py": {
+   "sha256": "0a90633027cf733acee2bb283763c24bea1588570f9c7a5dd2ab13283d852e78",
+   "sha256_linea_base": "0bc63c05d070fec2bf53842992d4c6f052cf052421d21cc73abe8c44789c412e",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/api/ordenes_compra.py": {
+   "sha256": "9fc95a343038442782a81ceb7d41aff350160a142822daa18c461873f3dd2a35",
+   "sha256_linea_base": "aa738336d35a48991c3e3e0270ce4ba8dd0b7a4b49082b4afa02ad5e3b9aa343",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/api/tenant_profile.py": {
+   "sha256": "1d8970ae816f5337a1fe30e924a9c4ae1a9785db42a007a1c400ca57dcc63b7b",
+   "sha256_linea_base": "7fb881069c32664e9b822805a5583243b177281725cc30bf618036bff7a599fa",
+   "contratos_que_lo_mencionan": [
+    "authorization_route_coverage_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/core/dependencies.py": {
+   "sha256": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f",
+   "sha256_linea_base": "f98065c381e1492792f07cbf644b87dee2da04b5e7c95a773543407af88ce8c8",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "authorization_e2_c1_contract.py",
+    "authorization_e2_c1_v1.json",
+    "authorization_post_v121_m03.json",
+    "authorization_successors_contract.py",
+    "authorization_v2_slice1_successor_v1.json",
+    "gre_outbox_r2_successor_v1.json",
+    "gre_outbox_r2_successor_v2.json",
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/main.py": {
+   "sha256": "148647dd38ccc01ed76508c750cd121945baf44587a93540b4c3ebfc56d7982d",
+   "sha256_linea_base": "f68a28e274cc76cc4c87488c96155dc85813af87a696a3d935e87598265d4623",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "authorization_route_coverage.py",
+    "authorization_route_coverage_v1.json",
+    "mt12_source_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/models/__init__.py": {
+   "sha256": "280c2f0516bddc9ac002c56209c98782c0ae7ae3e6fe031dd02a181fd1159044",
+   "sha256_linea_base": "61362063903fe2197b478675ec6b862a272015f16bf0c18a97f65204d9edb8af",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "mt12_source_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/models/almacen.py": {
+   "sha256": "42315e8e25fd46259e9a589c4fa47ed6d77d85c5eeb2069550f0f263f80a20fa",
+   "sha256_linea_base": "979579d1d9057a3acf289161962e41b55a45bc477ea7274f21cb8c20bdad5667",
+   "contratos_que_lo_mencionan": [
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/models/empresa_gestionada.py": {
+   "sha256": "36c20310f40bffa11ad03f4f5a87cfdd48ab38f60dd847a5f406ba1a86eefcc8",
+   "sha256_linea_base": "910d403e309e548f4d7ffc2200a335627a742db037ddfe5e48d05f4b9ef4ef91",
+   "contratos_que_lo_mencionan": [
+    "mt12_clean_v1.json",
+    "mt12_clean_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/models/entrega_operacion.py": {
+   "sha256": "193ab71bc6b2d2e505314f99781953fbe64d98290a1d800a3fcdc05aaf121fba",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/models/gre_externa.py": {
+   "sha256": "a90caf4847caaf616a09963ec686663a26f9c3d20ab73d35f91ea78c645cb012",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/models/requerimiento.py": {
+   "sha256": "81ec116719f65e273de147d116b31888c5f1ff25ccb3ad8394359766b75056a8",
+   "sha256_linea_base": "6d8dab283634655b55a52a7172e55fd8e413a1543441200b1d69f483f4be7eb1",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/schemas/almacen.py": {
+   "sha256": "86190a66f78a037f2bbe21be5f22f53a034a088e5f1b3e1ce3c9db6fe21c2030",
+   "sha256_linea_base": "fa81b742f09f7751747d9b235942dfc9c49d8a8be329e2984dc2c895681e0c1f",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/schemas/compra.py": {
+   "sha256": "475bd899dbde2fe685cf60c515991020d45da95ff449927a3d026fb085c7de4d",
+   "sha256_linea_base": "b488ffdd0a7ed425ffbd3e6418bd0a9de106ef894f7b3ed1ef5b70215f844cfd",
+   "contratos_que_lo_mencionan": [
+    "mt12_source_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/schemas/empresa_gestionada.py": {
+   "sha256": "6f237a0b8a6d58168615d8a9e0ae7f8031eebbff4447a665fe33b455608d7210",
+   "sha256_linea_base": "8bbcdeb29b1f994d4b2740ef9c9250ef6ee5867b5c144e697940216db87787f3",
+   "contratos_que_lo_mencionan": [
+    "mt12_clean_v1.json",
+    "mt12_clean_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/schemas/empresa_ruc.py": {
+   "sha256": "7f36e356061f2861de8047ffaf291594239830cbc52acab09ab3c35d04a825dc",
+   "sha256_linea_base": "684d8582e9fd138e48bf440b7d0cf03e9df05d12fe87357de20fcc6c4a725587",
+   "contratos_que_lo_mencionan": [
+    "mt12_clean_v1.json",
+    "mt12_clean_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/schemas/entrega.py": {
+   "sha256": "d8d77954c552a933208d68619cbdd421951a6b5a811284a79e2275cebbc57612",
+   "sha256_linea_base": "3d789284b738baf4685a4eedd38e6240ba50c7a4d6ecad614a9937f7345e701c",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/adjunto_operativo.py": {
+   "sha256": "538b1fba9459a8f56c3d2975f8a1ab9025ace7d5e50e4e7a4586f4b1a27bfb3d",
+   "sha256_linea_base": "5673a11037a1833fea0d3e057998e21671f07f69bf7daec6af93e610c68c0f22",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/ajuste.py": {
+   "sha256": "d5ca28613a7ffa34a16410bf3a4a624d296a09ea6a087648aedc9984068eaab6",
+   "sha256_linea_base": "ef58fdb8ed7d611822677a8943904cd12411b7759175f2f44a1200767ba76b81",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/almacen.py": {
+   "sha256": "5ba8b686bba3e25c9fad9bb48dd50253fe2e61be22ee4eacaadff0dc9a4b230c",
+   "sha256_linea_base": "3c6d20c1afc5f750cc346b39cb20202c719b1109574824806fd0225f22276506",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/almacen_operativo.py": {
+   "sha256": "411a9fb0e6395de707b66d234d53c5ea206ad59e1c97f2897fbf64e7b95b82d6",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/areas_requerimiento.py": {
+   "sha256": "8b1b924cd2f7271d38ac72469092696574cffce067a500a2c124a5a026e0752c",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/cierre_inventario.py": {
+   "sha256": "bf779a14fe88b655d875e38940b24d9d9564653789afad31ea91a9e711ebc6d1",
+   "sha256_linea_base": "33f0043fbcc7871d8a86d658e9d221c7b4f41bff7bccde33aa0f42d9a6cf13fe",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/cola_inventario.py": {
+   "sha256": "3c7c7b784b1dde63299eaa2aa1ad0ed2480ecf0d89c379a5f5f43fdf0948b33f",
+   "sha256_linea_base": "7ad84584d6a47ae4e866c171693c047d9d06867e785da7d86d10f73e7c1c647a",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/compra.py": {
+   "sha256": "8c5e5b18d9f815609608cda65d9e5e73ee6a9a204d6e8bacedbfbe6284d95673",
+   "sha256_linea_base": "cee0567a5008695454986486529360c32f93a0e9cd6bfc7202e97a4b2008a24d",
+   "contratos_que_lo_mencionan": [
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/control_documentario.py": {
+   "sha256": "03acb23e9fd70f248f358e195331dd329f8018cdafefc5c60ede050f9523b334",
+   "sha256_linea_base": "b2bbf687c446283f5e97c79abe60147506d88debf65655390d15ed5fe83579ea",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/cotizacion.py": {
+   "sha256": "75b9a8b3904cba2097ccf015e58a1afbdb8938e12aafa7117b80db24e790e5a1",
+   "sha256_linea_base": "72cefaf0901538b072cd6ad1d3b1125ceeb25af24aa78155fc5d26f7f7e7be1d",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/devolucion.py": {
+   "sha256": "d7e3debff877af7696c95497c82905495d8d7c322dd3832269cac0504dd5c158",
+   "sha256_linea_base": "b5cfeb15daf23b4b4e6d6c422498d2f137c74f0427de975028839ddf86ff299a",
+   "contratos_que_lo_mencionan": [
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/documento_compra.py": {
+   "sha256": "2956eb7b1001089361a8b6a9d3fcd2bc816d63a0eb932c79bbdf46ca92d0cc68",
+   "sha256_linea_base": "5f4a196f447ec41920d07bddad803666eb80ac31fdcf22f35e548a6c7cb362af",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/dotacion_epp.py": {
+   "sha256": "da4ce744ba9bf4e19893b96211ffc0323831695c9e18b29892137062ea6d4523",
+   "sha256_linea_base": "24ab46589106e80a7e902f85080989640bcb9c39ee4bf6ddae9b15561663df0c",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/empresa_ruc.py": {
+   "sha256": "e7de0817192231d13bb0c974ecc0dca658ca30ea22cabcbc04381ff39833ec73",
+   "sha256_linea_base": "be9854d6d80be1a4bc72645ab75a936b2ae464faf2dd8e854a9b2198d4221510",
+   "contratos_que_lo_mencionan": [
+    "authorization_route_coverage_v1.json",
+    "mt12_clean_v1.json",
+    "mt12_clean_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/entrega.py": {
+   "sha256": "353ef9bdd956ae94b7cd15b0a565df121ce5bc4ee5db07aa556b3aea87d6d08e",
+   "sha256_linea_base": "8ce78df5f9b684eb5ee926bd8ae1d3f897745f868dc49ec925a5c6a55292504d",
+   "contratos_que_lo_mencionan": [
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/entrega_epp.py": {
+   "sha256": "b9ea8a84288edc0f99f9720639cccee223f4f33454f023aa82e6f57f9c6281d3",
+   "sha256_linea_base": "5c70550a5923ad11ba594184259e6066a87300ba859d1effaa6714001583d162",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre.py": {
+   "sha256": "52af215bddfc400b2ec8044a755075e9675780aef7700180742983b82f567cda",
+   "sha256_linea_base": "9b3e6c74de7384768c13ad5bbec089fdd49853b6a110c9254a8ab014ea285b60",
+   "contratos_que_lo_mencionan": [
+    "authorization_gre_backend_successor_v1.json",
+    "authorization_gre_guias_successor_contract.py",
+    "authorization_gre_guias_successor_v1.json",
+    "authorization_route_coverage_v1.json",
+    "mt12_clean_v1.json",
+    "mt12_clean_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/cdr_adaptador.py": {
+   "sha256": "bfbc358b038f470b717f3ddf6ed2afe277f0b46caddfa2e2ee6b122c8713efd6",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/material.py": {
+   "sha256": "868c6999b566c6ac00c00852267a4f198a1c089cb004156f4ecf104bd639cb30",
+   "sha256_linea_base": "26c8c08eabf43b3978f4f9aafa76529073e2c5b757abb72e1499c8bd3becddf5",
+   "contratos_que_lo_mencionan": [
+    "authorization_gre_backend_successor_v1.json",
+    "authorization_gre_guias_successor_contract.py",
+    "authorization_gre_guias_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/outbox_pg.py": {
+   "sha256": "3f65a4a46aef56d962836d6dd074099430e4e57ab224ed50ae5ff1750cc72315",
+   "sha256_linea_base": "33a79402790caa031f1332f62943143c01eb4f818e225679e48e59f0cc84c91a",
+   "contratos_que_lo_mencionan": [
+    "gre_official_persistence_successor_v1.json",
+    "gre_official_persistence_successor_v1_contract.py",
+    "gre_outbox_r2_successor_contract.py",
+    "gre_outbox_r2_successor_v1.json",
+    "gre_outbox_r2_successor_v2.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/preparacion.py": {
+   "sha256": "eaa9b98e9118ea09c4f6c27b98d6b44ee0399c2018fbb6e757b1a1b13555b7b2",
+   "sha256_linea_base": "c855013c7e993c89c58c754f616f62ae7b985246744a7c5f527503b22ddd3fe4",
+   "contratos_que_lo_mencionan": [
+    "authorization_gre_backend_successor_contract.py",
+    "authorization_gre_backend_successor_v1.json",
+    "gre_official_persistence_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/secretos_proveedor.py": {
+   "sha256": "4a7180c1616b02659a0e3ded631f4628110a9ab888f822efce82a44ec4699043",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre5e/service.py": {
+   "sha256": "8f2c3a3b5cd8f45d79229198d34029b3463a4ab1253aad4eb0e2871bbf226a06",
+   "sha256_linea_base": "2e0d3a260fd505905b59d5d1445c137aeb1607865e5f6cbee3454d075ae535eb",
+   "contratos_que_lo_mencionan": [
+    "gre_official_persistence_successor_v1.json"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre_externa.py": {
+   "sha256": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/gre_xml.py": {
+   "sha256": "544d64fdc0fa97f60ec700f47448a1976fec62e646c2d3158b5a2ed32f557552",
+   "sha256_linea_base": "fb2e923393c28f9320e79eeb419aa52054f1ef8f32f8f2a6de630b24f0a70cfc",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/hora_peru.py": {
+   "sha256": "43be92f1e209f1370c7f66d4faf46f27d85b66ffdf671fa5f0313551cd7450ac",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/inventario_fisico.py": {
+   "sha256": "9aaf90e7f110e598953d6cce67e0772fa105cabed6cc2e6a5df0ecba43a94aa2",
+   "sha256_linea_base": "b600ee0c2c0f0ed5bb17e3bdcfe0ac8ccca5d1a92861be99419f3d782170b54d",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/maestros_epp.py": {
+   "sha256": "7a2196943f7cefaf7c049e3f9073bcd14e6fe3c3df20fa6602cabd1df939f9ac",
+   "sha256_linea_base": "16bd5f4448f14070590219d059eba7bdffd51f2dbb1297978eb59d538049e502",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/modulos_organizacion.py": {
+   "sha256": "d428f33cf9d2128f34ab47bbc0876ef539b0b547bb82ba2ab8e8beb335c7c513",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/orden_compra.py": {
+   "sha256": "9325351c4bf055ae2033c567bdcb74a4eab62f5db7e9e23d0d4a7908971f119c",
+   "sha256_linea_base": "53d3cb02aa897c69ba5e25c110f2b9e9889b461b7e45cbb0b14ccac16c185323",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/orden_compra_pdf.py": {
+   "sha256": "9aa3e524fbc78b00edbe97d79da86611a74a2bfe3866686dd024d37d1b9bb6f7",
+   "sha256_linea_base": "ca027153b0e47944f68ca2286fdfe0261d6ac82bf9f0b1383cf8cea5caaf79c3",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/proyecto_scope.py": {
+   "sha256": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65",
+   "sha256_linea_base": "c1eeb269359bd747451be76dcde27f56e581f1689d204812971b7468b4a3ee39",
+   "contratos_que_lo_mencionan": [
+    "authorization_attachments_successor_v1.json",
+    "authorization_gre_backend_successor_contract.py",
+    "authorization_gre_backend_successor_v1.json",
+    "authorization_gre_guias_successor_contract.py",
+    "authorization_inventario_capacidades_successor_contract.py",
+    "authorization_post_v121_m03.json",
+    "authorization_v2_slice1_successor_v1.json",
+    "gre_official_persistence_successor_v1.json",
+    "gre_official_persistence_successor_v1_contract.py",
+    "gre_outbox_r2_successor_contract.py",
+    "gre_outbox_r2_successor_v1.json",
+    "gre_outbox_r2_successor_v2.json",
+    "gre_outbox_r2_successor_v2_contract.py",
+    "mt12_source_successor_v1.json",
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/reposicion_hse.py": {
+   "sha256": "9ab19b3c5888743028811987be283055f9a3c62be957bd582dd2e0159d11600c",
+   "sha256_linea_base": "686ec43af2a3b6ab7a13a4a64f627f1d39c2f17f51ebd581e30e54034009c615",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/requerimiento.py": {
+   "sha256": "ae14fc5e5420cd80affc2a65c7e85a7aaba14a708ea01603a1f0876c5368f986",
+   "sha256_linea_base": "6bf8627b0601041cee98353e3241dc238abae5d99bd68cbde53c81ce5844e554",
+   "contratos_que_lo_mencionan": [
+    "multi_tenant_isolation_driver.py"
+   ],
+   "tipo": "backend"
+  },
+  "backend/app/services/salida_entrega.py": {
+   "sha256": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/app/services/usuario.py": {
+   "sha256": "41849f334ae7549cf2c07563ae6533c0d1a5d6ad5c75b438a13e3a8a89ed571a",
+   "sha256_linea_base": "59dbf2afa25836000518dc540c82c57bd1c9b54a8addfc5177b6b228458ac0a2",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/migrations/versions/a3b4c5d6e7f8_cliente_configurable.py": {
+   "sha256": "c5ce23c4f16fb32ea6c7bac25e310e6c0a8342e9c8b1f08966f1eb54a78322c7",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "migracion"
+  },
+  "backend/migrations/versions/b4c5d6e7f8a9_gre_externa.py": {
+   "sha256": "007d4d63d83b011abe00756a794f73e0b1ccdf21bf04081447acc576812ceb77",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "migracion"
+  },
+  "backend/migrations/versions/e1f2a3b4c5d6_gre_delivery_successor_v7.py": {
+   "sha256": "b0a250c50a8f65061354b4c96f1ca9e389544fc40f565405f7a9332579440bef",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "migracion"
+  },
+  "backend/migrations/versions/f2a3b4c5d6e7_modulos_por_organizacion.py": {
+   "sha256": "29ec84ff2fcb015ad143726ac1c2de52fdb5830b9cb169c97b739989e808b676",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "migracion"
+  },
+  "backend/scripts/instalar_cliente.py": {
+   "sha256": "87363611e431a5346c934c2a55589e5da05f516d33a1310802e1f635c3d8bf8e",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/scripts/install_clean.py": {
+   "sha256": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a",
+   "sha256_linea_base": "29082cf5b2bbdbc01e4cfa6d100c27afd35642f487fe178ebd3d496ef30b2c11",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/scripts/modulos_organizacion.py": {
+   "sha256": "78fc4e321c4585b1201c620b92952bbea142e1fa42ae3fd5fa332a114008472c",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "backend/scripts/secretos_emisor.py": {
+   "sha256": "a8a302b417e60be44d09443987eaeea8d4c34cac338bb8a12fafa50a9aaeafda",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "backend"
+  },
+  "frontend/src/App.tsx": {
+   "sha256": "e1886ece05e08fc0bed10b61f100daac29325014f22ec353f71252b842fcac79",
+   "sha256_linea_base": "e0a45524c923debfb919283bbe85dda0b9b195cffe9c9cb922022e74b3b2ec21",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/almacenes.ts": {
+   "sha256": "5c0c5217c842e31c77f4ba8f908965eb6744574fd8cb92c2d77079651384bd55",
+   "sha256_linea_base": "55b3c77847b83e803c94fb9da4667b5bfb5f661ba9bdf01f463d6a92a78504c1",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/areasRequerimiento.ts": {
+   "sha256": "6d302953cd4681bb72cbae60c57295d887cf12522e3fb42fc2364ac225ae9254",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/empresasGestionadas.ts": {
+   "sha256": "aa8e898db5895783506f0d86a90b4a574f3ad31cd47e9e433a60919405348b0a",
+   "sha256_linea_base": "007174c045a5024a866fe9aee7f08fb4873dba19a98c7f98f956eb623ccd88e8",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/entregas.ts": {
+   "sha256": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74",
+   "sha256_linea_base": "a43337192348314fd1480008e0e34c4a1df28f64adcfac65d15549672419e508",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/gre.ts": {
+   "sha256": "e0902f4686f2f938d8ab4eea06093784fad0baac82789a2d0e2ad8b1619f0357",
+   "sha256_linea_base": "7e9063306d95efc116eec49c048c56cd4876a861ef3819c3b6f8b17559eb8e92",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/api/ordenesCompra.ts": {
+   "sha256": "504d87cb502bc1dab53c28d1bbe2a1f712103f6fabf41f0b5e325f0764b8ae8d",
+   "sha256_linea_base": "bf304b45521b0460ab0e8587b270d603d6468b93785985bbfd35b713125d13ca",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/AjusteInventarioBanner.tsx": {
+   "sha256": "430987fd5f45f8815ac812e3b7887a239266330013c3bda1e61c51346d8c1c96",
+   "sha256_linea_base": "c97aba782649ed936e2c3f81669837dfcc4c657a869b212acee1d905ade5b072",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/AppShell.tsx": {
+   "sha256": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14",
+   "sha256_linea_base": "74feda300a6194b25c5e3ef927c9a78b47bc7e2b877a0eeaf87d60dcf409932f",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/EppDotacion.tsx": {
+   "sha256": "6d7a80fcd65a51ce979917242ce3d9d8ab6f77530f8ab951bfa3de8c6763bf94",
+   "sha256_linea_base": "e25b080009b09265b19cc16dc43da4e8a2b8442b8a9897e6dcfe4ef9b0f40718",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/GreEntregaSection.tsx": {
+   "sha256": "bce344c42f343385527fcd2bcfcf38685703e33b78493ce46076b92d08409de6",
+   "sha256_linea_base": "56108b41f8688e6cc5d301fe568de80685eb7cd368db25b9a9e668edd035f811",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/GreEnvioPanel.tsx": {
+   "sha256": "a19cb1b080275ad97268294647c5550a1e5f956cea25557fdfda836745d92bca",
+   "sha256_linea_base": "19bf34dbc3c9fe1bfac67442022676c921d0cdac5ae94cacb5f86e7d712919a0",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/compras/OrdenesCompra.tsx": {
+   "sha256": "2aef99f199261e47ce3f131a536bcf35551827c1cb2f8c4d5e2291e3edab0d7d",
+   "sha256_linea_base": "c58c69c92b3000dabfe14332697df7194240367ea9a6595aece21dfb7372a5fc",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/components/v2/KxShell.tsx": {
+   "sha256": "a0349aa6e149687ad859724bae65047c1d75af922596ffac5cf458d7c4d9c4d3",
+   "sha256_linea_base": "daba6584d6ae4eb662501c99cd1e9b8f172a67b0a254aaaf6de1b00e0f958ef7",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/hooks/useModulosOrganizacion.ts": {
+   "sha256": "c30a4cbd4b6336a3eed2308caa47f891533097cbf7dfab3cff5d2647dffe2be6",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/EntregasPage.css": {
+   "sha256": "3243d7d4f1e6b12747e33e60e9d7d5725e32b48a7cbc2bb61fc6cd10ef45be3a",
+   "sha256_linea_base": "8ebca75ed28dcd127f5851d75a4ca1f57768e8e50f8f510dc7a49774578eff0d",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/EntregasPage.tsx": {
+   "sha256": "d8fd009fa8f6db161f0ba714e82ff9bf392e31645933a78fe8dc075e97fa3316",
+   "sha256_linea_base": "3bcfbce6f10b7af88593e3aadd139e2dfc865bf06e956992f9412b39ec0bd1f3",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/GreExternasPage.tsx": {
+   "sha256": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/GuiasRemisionPage.tsx": {
+   "sha256": "bdeb9eb52f54997b4a7540a8ee0d81eafb2c594f62618d07d58c0a9c1931ff7b",
+   "sha256_linea_base": "599be3959073a91249312e704462dccd6556fc4cd7b74a192a047d0950d441c1",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/InventarioFisicoPage.tsx": {
+   "sha256": "f700f41b87ee7ea3e90b3f61b021c809daa403269901cf4f5da134789d660fc4",
+   "sha256_linea_base": "02a73cc40e1c1c6cd7c5af3292ab9eef300aadb934b4b43391ed75677da52826",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/MaestrosAlmacenesPage.tsx": {
+   "sha256": "53b3c5633dc7f9e9d71bb97f89104d4b78c016c5c1ec86726eb8e5b3aaae1499",
+   "sha256_linea_base": "9eee80560f4dd27e8de034eceec393d8d7e241aab5edd3cf61a2f71f731d96ec",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
+   "sha256": "078d73cca8d4d66c58ac2c2f707f727cc89968166c1c829e47b5f61522463094",
+   "sha256_linea_base": null,
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/MaestrosEmpresasPage.tsx": {
+   "sha256": "99bdd9709fa7d199edf29104f43f79af9c7c48c71c582b4173f1b60aa409d3dd",
+   "sha256_linea_base": "abbb460d0455afcfa60442a03d2a120cec45edb1128ec8594ad2a9b18f74829d",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/pages/MovimientosPage.tsx": {
+   "sha256": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1",
+   "sha256_linea_base": "7377399a2b62b9b19dd72b7268de2f40f41f9c34972f8769e6b44020ad3717ed",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  },
+  "frontend/src/types/entrega.ts": {
+   "sha256": "0876b8e83ed3ad31a6e97519dfeec23e028c0a046dfe303778bc75f17c94420b",
+   "sha256_linea_base": "105c239dc083eccd2d9c7dc5b8d914eaf53abf11205353c603e1e56a92a1aa72",
+   "contratos_que_lo_mencionan": [],
+   "tipo": "frontend"
+  }
+ },
+ "contratos_historicos": {
+  ".kardex-ai/tools/authorization_attachments_successor_contract.py": "dd551d129f903879155270f1f85016944ca01256bece201f279f488effa34372",
+  ".kardex-ai/tools/authorization_attachments_successor_v1.json": "305d74298e9f02a1a28e4ad1c4906cced60d9f32b90337fc31e075766fe9e553",
+  ".kardex-ai/tools/authorization_data_profiles_v1.json": "d0148f572fc030acb4d6148bf31ff954ed02cb4ac7edff517173087acdbf0d52",
+  ".kardex-ai/tools/authorization_e2_c1_contract.py": "53d714b16ea32f57f62daa46707db1d60eb7ae425df628f35f463803088c0da7",
+  ".kardex-ai/tools/authorization_e2_c1_v1.json": "f63a859e5fe846005a7ae1794044706e45b39c77fcc5bcba1f953f9cc671665a",
+  ".kardex-ai/tools/authorization_e2_c2a_successor_v1.json": "fc3bd4348d8fb6b526b788b683cea14f68ef09fc0c13eaadd0771df0b7bfc5b4",
+  ".kardex-ai/tools/authorization_gate_v2.py": "96e44e3b5dded73d86e8ca259a719d0c669068230ea795c278e1df7470406e0d",
+  ".kardex-ai/tools/authorization_gate_v3.py": "bcaf9cd969f22e84391aa853e3434accdcd101863d10a551c6a7a0542d2e8e33",
+  ".kardex-ai/tools/authorization_gate_v4.py": "41768c0d2726100b94d0205c3271cdd9244871aa1252f19676f650be92020b5c",
+  ".kardex-ai/tools/authorization_gate_v5.py": "354266c42c51fc0a14a6e781ef82035096e9b3b75dd968d4d6eb1b2ec5192728",
+  ".kardex-ai/tools/authorization_gate_v5_record_20261029.json": "ec9fe05aac6de0bd32cd172f63e993e13e7b6a9980c27d093c3832c45b26fa07",
+  ".kardex-ai/tools/authorization_gate_v6.py": "53cb24e288d359ce49da27357e41ae644b0cd330a48025644073b312a0f72ecf",
+  ".kardex-ai/tools/authorization_gate_v6_active.py": "dac1510b28b9d19718bc14ffe9983c866b2140b284cfcecc89b4f0d0bb199556",
+  ".kardex-ai/tools/authorization_gre_backend_successor_contract.py": "943e2a0a402328555e042f690f06ec0f6e87e731e52e0a670f003f5547e2d39f",
+  ".kardex-ai/tools/authorization_gre_backend_successor_v1.json": "c32d259925c8c7a4cdcd1a2dd8b85bba9e7f83fb7c767a2590964c3623939704",
+  ".kardex-ai/tools/authorization_gre_guias_successor_contract.py": "054239c9bf05540533ca321faf672db8c03856299aa89bcdd1bf45e5697a3798",
+  ".kardex-ai/tools/authorization_gre_guias_successor_v1.json": "09841649cdaf6677743fc201b535e9e0efd7af510f67216fbf4639e3c31b1b51",
+  ".kardex-ai/tools/authorization_inventario_capacidades_successor_contract.py": "0140e5e0aadce032a06ea5fd8318bf8530aeb257eefbe8eb4312384204f1c6b6",
+  ".kardex-ai/tools/authorization_inventario_capacidades_successor_v1.json": "60b24171f820b11c9ce6709db54502f639442761ab2dbfc883126f25b0b5c7e2",
+  ".kardex-ai/tools/authorization_migration_driver.py": "f0030d34abb5b700f35ef1c72ddf0a9536485919f81a48a4e7f10fe6d2d87fdf",
+  ".kardex-ai/tools/authorization_post_v121_m03.json": "f0b6d7fa93f72ca68f7c252f836cb27a1de760c7432429494fb942cc39adad66",
+  ".kardex-ai/tools/authorization_profile_driver.py": "e54eafe4650821ce54e718b69f8758f4f7f8b3c65a1f81483f16d7b21419d82e",
+  ".kardex-ai/tools/authorization_route_coverage.py": "4b4e30e5a7d98781f47e6f73aa6e3fe252d582d551be5e7d2732ed0e994fb816",
+  ".kardex-ai/tools/authorization_route_coverage_v1.json": "2ffea2f7087c048f5611eeaff3786ea5459415a8fbf834100b717aa1a0ad754a",
+  ".kardex-ai/tools/authorization_static_contract.py": "28979dde1c25ec110586e4da8ec1226dd7aa4be2eeb1cb25a851fd9c00baf98b",
+  ".kardex-ai/tools/authorization_successors_contract.py": "99cd46b36a16cef603d444bc0470e470785ca9a86d33f2ba8cceea39d25b3269",
+  ".kardex-ai/tools/authorization_v2_slice1_successor_v1.json": "87180b931320f695e300ea0fd0e9848629419795320e9638f536b19b4bdff5d5",
+  ".kardex-ai/tools/diagnostics_cleanup.py": "9d4647b5c0ca23002b10a1348e4b95696a2784eecc49f87529d0aba5c96bd429",
+  ".kardex-ai/tools/graphify_refresh.py": "7700b0a3e08d61824f22a03aba4ddda8f8d4293376d75c99cda82f9db77aa7e1",
+  ".kardex-ai/tools/gre_official_persistence_successor_v1.json": "54cd617ca4a44798f1c7c7b84b8f279114cd1b02681c60a82e20a33f73100215",
+  ".kardex-ai/tools/gre_official_persistence_successor_v1_contract.py": "1352c2c926866287e8bedd2ecc400abb410dc5240d8bb626c74fd1f80bffc5de",
+  ".kardex-ai/tools/gre_outbox_r2_successor_contract.py": "01570591d80074a007006601da2de5c98d91448db9a8980769b8737d01b9be87",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v1.json": "256ceb2a387defbed7376c0ee277a3bc9ecb9b87d8375d0d53f51f6b50b2d426",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v2.json": "697022e4d284586075365068c5fbaea77dc502fee6257d4d511b747ef62b2811",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v2_contract.py": "658f1df04c264b59035e1249f3893f72350a826d6b9a015f8256dad9430bea97",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v3.json": "1df1b6728d9331f408a745591c0459e916d7057d1dc0aeab500482bbeccf4055",
+  ".kardex-ai/tools/gre_outbox_r2_successor_v3_contract.py": "74b66b619f508b20effc59887af26e67eec0a9cbc34ade2d7004e4c3884a5605",
+  ".kardex-ai/tools/mt12_clean_v1.json": "23af612c9e8185b0331e3eeb694c6aa0e38f33eee496f55e9e104b805f8c86c0",
+  ".kardex-ai/tools/mt12_clean_v1.py": "987aca52114f0f8a1bdd7ea7daa963a0b5f43deead3ddd871eacaa1f2ddbcc81",
+  ".kardex-ai/tools/mt12_clean_v2.json": "e2228ae56067aa9fe4d7f49389a01e541d2e3292a7e4e507a914a3928537aea0",
+  ".kardex-ai/tools/mt12_source_successor_v1.json": "69371d179524343a996e4c810397f93b97055c0bcb44040b5c07b174c894dd6a",
+  ".kardex-ai/tools/mt12_successor_validator.py": "4731020afca7991fd2d7ef0efd6e6b7e07c113e67cd88848945be5635bda0a06",
+  ".kardex-ai/tools/multi_tenant_isolation_driver.py": "68ea136b0c1badf31812809dbd1e6087c9f0c59098bed7b28d175a4cd6f46398",
+  ".kardex-ai/CURRENT_AUTHORIZATION_GATE.json": "5fa607c2fd78d61bb095a9059d22a0013f73ec3f7bce3ec7da1e5375c143fee9"
+ }
+}

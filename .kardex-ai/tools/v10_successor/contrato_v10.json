@@ -1,0 +1,23 @@
+{
+ "activo": false,
+ "base": "V9",
+ "cabeza": "b4c5d6e7f8a9",
+ "archivos": {
+  "app/api/almacenes.py": "67ee18f12fa63eacb759e5ef8d727d0cdf1317eb26731f4a000d48dc0ee98861",
+  "app/api/gre_externa.py": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d",
+  "app/api/ordenes_compra.py": "9fc95a343038442782a81ceb7d41aff350160a142822daa18c461873f3dd2a35",
+  "app/main.py": "148647dd38ccc01ed76508c750cd121945baf44587a93540b4c3ebfc56d7982d",
+  "app/models/__init__.py": "280c2f0516bddc9ac002c56209c98782c0ae7ae3e6fe031dd02a181fd1159044",
+  "app/models/entrega_operacion.py": "193ab71bc6b2d2e505314f99781953fbe64d98290a1d800a3fcdc05aaf121fba",
+  "app/models/gre_externa.py": "a90caf4847caaf616a09963ec686663a26f9c3d20ab73d35f91ea78c645cb012",
+  "app/schemas/entrega.py": "d8d77954c552a933208d68619cbdd421951a6b5a811284a79e2275cebbc57612",
+  "app/services/areas_requerimiento.py": "8b1b924cd2f7271d38ac72469092696574cffce067a500a2c124a5a026e0752c",
+  "app/services/gre_externa.py": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33",
+  "app/services/orden_compra.py": "9325351c4bf055ae2033c567bdcb74a4eab62f5db7e9e23d0d4a7908971f119c",
+  "app/services/proyecto_scope.py": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65",
+  "app/services/salida_entrega.py": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae",
+  "migrations/versions/b4c5d6e7f8a9_gre_externa.py": "007d4d63d83b011abe00756a794f73e0b1ccdf21bf04081447acc576812ceb77",
+  "scripts/install_clean.py": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
+ },
+ "frontend_src": "f92edd34011a9ace7c7c35c3f72c59995271c010161e3059fd7ce3cb9fc31bca"
+}
