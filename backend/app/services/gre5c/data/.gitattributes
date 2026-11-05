@@ -1,0 +1,2 @@
+# Preserve exact reviewed catalogue bytes across Git platforms and autocrlf.
+*.json -text

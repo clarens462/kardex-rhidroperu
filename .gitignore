@@ -83,3 +83,7 @@ graphify-out/.graphify_python
 *.p12
 *.pfx
 *.jks
+
+# Catalogos estaticos que el codigo necesita: la regla data/ es para datos de ejecucion.
+!backend/app/data/
+!backend/app/services/gre5c/data/

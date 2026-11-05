@@ -1,0 +1,39 @@
+{
+ "aliases_directos": {
+  "GRM": "GRM",
+  "KG": "KGM",
+  "KGM": "KGM",
+  "LTR": "LTR",
+  "MTR": "MTR",
+  "NIU": "NIU",
+  "PAR": "PR",
+  "PR": "PR",
+  "TNE": "TNE",
+  "UND": "NIU"
+ },
+ "fuentes": [
+  "SFS_v2.5 cat_03.xml, miembro 2026-09-25",
+  "SUNAT guía XML UBL2.1 mayo2017 p57: NIU bienes; ZZ servicios",
+  "Kardex cantidades.py: UND/PAR discretas"
+ ],
+ "revision_producto": {
+  "BOL": [
+   "BG"
+  ],
+  "BOLSA": [
+   "BG"
+  ],
+  "CAJA": [
+   "BX"
+  ],
+  "ROLLO": [
+   "RO"
+  ],
+  "VAR": []
+ },
+ "semantics": "Misma cantidad; cero factores/conversiones; aprobación por producto para presentaciones",
+ "servicios_prohibidos": [
+  "ZZ"
+ ],
+ "version": "KARDEX_SUNAT03_MAP_V1"
+}

@@ -1,0 +1,12 @@
+{
+ "excluded_ambiguous_codes": {
+  "N20": [
+   "kip per square inch",
+   "Use kip per square inch (common code N20).\""
+  ]
+ },
+ "excluded_header": [
+  "Source header Code/Name"
+ ],
+ "policy": "Reject excluded codes locally; official source remains byte-identical"
+}

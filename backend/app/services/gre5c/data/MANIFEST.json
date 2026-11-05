@@ -1,0 +1,24 @@
+{
+ "estado": "OFFICIAL_SNAPSHOTS_PARTIAL_TAX_VALIDATION",
+ "files": {
+  "catalogo_03.json": "a87c51ba1cf0cd6edaceebff95b3669136145f70ef1918330e3b6f04bf7589a9",
+  "catalogo_03_anomalias.json": "052f85692e9dc3429612b28bc530752e593242c40fe2c339147df50a4dd877dc",
+  "catalogo_13.json": "178b09cb9c8acfb7e89c3fe29bef79965504b6cf0adfca0cd45c38a8b09b8c9f",
+  "equivalencias.json": "71718f1e88e63392cf92c815261dfb7dbb08e400a8bbc467013911ead63360e5",
+  "reglas_remitente.json": "46a0e5516d6903fad420d7d76ce1460f4ff8992f390268a29caa53f8c95a36c6",
+  "ubigeos_inei.json": "2d0cd5ce2b0db3465859391c836739ce80dd6ee1f47d6998cd1fe48cb8db4afc"
+ },
+ "inei_source_sha256": "b9741bbcd360ecaf682dd8e297f36adadde688165be37229ecfd271bef469663",
+ "inei_version": "Directorio municipal 14/10/2026; 1893 distritos",
+ "rules_source_sha256": "f328721b1c530669598ed907a1e4b47004468375dd872959580bbd8c466fa066",
+ "scope": "Cat03 membership verified in official SFS snapshot; current SUNAT acceptance and complete UNECE edition not certified",
+ "source_hashes": {
+  "sources/sfs25/ValidaExprRegGreRemitente-2.0.1.xsl": "1f8ccb036a1ac5082eb844cb294cb652ad6eb9b675c463b44706ba93ced49445",
+  "sources/sfs25/cat_03.xml": "c8d99b26bde105f62b11a7fff41c2abb3bb3ef77fd5bca0cbe0fb474bd80502c",
+  "sources/sfs25/cat_13.xml": "330aa23b7b63eefc0f6a61120b5a412365ae3f3a9495f5edb0e815da99f3a6af",
+  "sources/sfs25/validate_utils.xsl": "d3d4a1cac97a97101dba05bf7a88232894c776164ea6507238f1b171c71ce1d9",
+  "sources/sfs25/validate_utils_dynamic.xsl": "12021e22bfc216b091df332585e4e6f9598724ea517b632ef3d0ff8376497e7c"
+ },
+ "sunat_version": "SFS_v-2.5; miembros 25/09/2026",
+ "version": "GRE5C_CATALOGUES_V1"
+}
