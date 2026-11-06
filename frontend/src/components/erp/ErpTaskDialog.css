@@ -1,10 +1,11 @@
 .erp-task-dialog { width: min(880px, calc(100vw - 64px)); max-width: none; max-height: calc(100dvh - 64px); padding: 0; border: 1px solid var(--rh-border); }
-.erp-task-dialog-wide { width: min(1040px, calc(100vw - 64px)); }
+.erp-task-dialog-wide, .kx .erp-dialog.erp-task-dialog-wide { width: min(1040px, calc(100vw - 64px)); max-width: none; }
 .erp-task-dialog[open] { display: flex; flex-direction: column; }
 .erp-task-dialog::backdrop { background: rgb(20 24 48 / 48%); }
 .erp-task-dialog > .erp-dialog-header { flex-shrink: 0; align-items: start; gap: 16px; }
 .erp-task-dialog .erp-dialog-header p { margin: 8px 0 0; color: var(--rh-text-soft); font-size: var(--font-sm); overflow-wrap: anywhere; }
 .erp-task-body { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.erp-task-body > div { min-width: 0; }
 .erp-task-body > div > * { min-width: 0; }
 .erp-task-dialog .erp-page-header { margin-bottom: 0; }
 .erp-task-dialog .erp-page { gap: 16px; }
@@ -25,7 +26,7 @@
 .erp-task-dialog .almacenes-form > button { justify-self: start; }
 .erp-task-dialog input[readonly] { background: var(--rh-surface-alt); color: var(--rh-text-soft); }
 @media (max-width: 640px) {
-  .erp-task-dialog { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .erp-task-dialog, .kx .erp-dialog.erp-task-dialog-wide { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .erp-task-dialog > .erp-dialog-header, .erp-task-dialog > .erp-dialog-body { padding: 16px; }
   .erp-task-dialog .erp-dialog-header h2 { font-size: var(--font-xl); }
   .erp-task-dialog input, .erp-task-dialog select { font-size: 16px; }

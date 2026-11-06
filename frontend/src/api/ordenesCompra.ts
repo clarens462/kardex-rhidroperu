@@ -82,7 +82,9 @@ export async function obtenerOrdenCompra(
   return response.data;
 }
 
-export interface PagoRegistrado { id: number; fecha: string; medio_pago: string; numero_operacion: string | null; monto: string | number; estado: string; compra_movimiento_id: number | null; detalles_pagados: { cotizacion_detalle_id: number; producto_id: number; cantidad: string | number }[] }
+export interface DetalleRecepcionPago { id: number; cotizacion_detalle_id: number; producto_id: number; cantidad: string | number; cantidad_recibida: string | number; cantidad_reservada: string | number; cantidad_pendiente: string | number }
+export interface RecepcionRegistrada { id: string; fecha: string; estado: string; movimiento_id: number | null; pendiente_id: number | null; numero_documento: string | null; observacion: string | null; detalles: { pago_detalle_id: number; cotizacion_detalle_id: number; producto_id: number; cantidad: string | number }[] }
+export interface PagoRegistrado { id: number; fecha: string; medio_pago: string; numero_operacion: string | null; monto: string | number; estado: string; compra_movimiento_id: number | null; detalles_pagados: DetalleRecepcionPago[]; recepciones: RecepcionRegistrada[]; recepcion_completa: boolean; recepcion_habilitada: boolean }
 export interface PagosOrdenResumen { recepcion_permitida: boolean; moneda: string; total_oc: string | number; importe_pagado: string | number; saldo_pendiente: string | number; estado_pago: 'SIN_PAGO' | 'PAGO_PARCIAL' | 'PAGADA'; pagos: PagoRegistrado[] }
 export async function obtenerPagosOrden(id: number) { return (await api.get<PagosOrdenResumen>(`/api/ordenes-compra/${id}/pagos`)).data; }
 export async function registrarPagoOrden(id: number, datos: { fecha: string; medio_pago: string; numero_operacion: string; observacion: string | null; detalles: { cotizacion_detalle_id: number; cantidad: number }[]; archivo: File }) {
