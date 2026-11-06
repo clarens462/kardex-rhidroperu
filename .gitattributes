@@ -74,3 +74,12 @@
 /frontend/src/styles/kardex-v2.css -text
 /frontend/src/types/entrega.ts -text
 /frontend/src/types/ordenCompra.ts -text
+/backend/app/models/devolucion_epp.py -text
+/backend/app/schemas/devolucion_epp.py -text
+/backend/app/services/devolucion_epp.py -text
+/backend/app/api/epp.py -text
+/backend/app/services/entrega.py -text
+/backend/migrations/versions/e8f9a0b1c2d3_devoluciones_epp_inspeccion.py -text
+/frontend/src/api/devolucionesEpp.ts -text
+/frontend/src/components/EppDevoluciones.tsx text eol=crlf
+/frontend/src/pages/EppPage.tsx text eol=crlf
