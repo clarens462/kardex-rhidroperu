@@ -16,6 +16,10 @@
    "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
+  "backend/app/api/usuarios.py": {
+   "sha256": "6cd0269f00ee86e462e5343b082d6a7edd756639a9e42dc004eef61cce68bba9",
+   "sha256_base": "74396ebdcede3b1609cf55b5464bbc1c336140d1256abb359a3519a190ccb647"
+  },
   "backend/app/core/dependencies.py": {
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
@@ -56,6 +60,10 @@
    "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
+  "frontend/src/api/usuarios.ts": {
+   "sha256": "cc684b47c39555c86dc31c1166847f17d2be456c9df0113de0179d350be8c93c",
+   "sha256_base": "7fe1174f6537a9fe97631d8957567332f1689f3ef4be933af8a9e3467d47c090"
+  },
   "frontend/src/components/AppShell.tsx": {
    "sha256": "a4373ad70379adf7d2a73b45bb5ef6425782bd683b4177a13cb921afb38219ae",
    "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
@@ -63,6 +71,10 @@
   "frontend/src/components/GreExternaSalida.tsx": {
    "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
    "sha256_base": null
+  },
+  "frontend/src/components/UsuariosAdministracion.tsx": {
+   "sha256": "d2a5b12fdffcd39df65a87fb07ab870b1e42b35678da06175cd762e37233b8db",
+   "sha256_base": "2f74718a21c64bc526c140e12fd03340058280f0a0840623134af408e727996b"
   },
   "frontend/src/components/erp/ErpDataTable.tsx": {
    "sha256": "0a6a0a0019d324bd6efe72f520e6f171616eb79d1576aafb9dbc57b326404266",

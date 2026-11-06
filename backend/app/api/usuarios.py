@@ -3,6 +3,8 @@ from fastapi import (
     Depends,
     HTTPException,
 )
+from pydantic import BaseModel
+from app.models.authorization import AreaOrganizacional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -40,6 +42,24 @@ def _tenant_actual(
     return int(
         usuario_actual.tenant_id
     )
+
+
+class AreaUsuarioRespuesta(BaseModel):
+    id: int
+    codigo: str
+    nombre: str
+
+
+@router.get('/areas-organizacionales', response_model=list[AreaUsuarioRespuesta])
+def listar_areas_usuario(
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(requerir_permiso('usuarios.crear')),
+):
+    # Same authority as account creation; request parameters never choose the tenant.
+    tenant_id = _tenant_actual(usuario_actual)
+    return db.execute(select(AreaOrganizacional.id, AreaOrganizacional.codigo, AreaOrganizacional.nombre)
+        .where(AreaOrganizacional.tenant_id == tenant_id, AreaOrganizacional.activo.is_(True))
+        .order_by(AreaOrganizacional.nombre, AreaOrganizacional.id)).mappings().all()
 
 
 # =========================================================

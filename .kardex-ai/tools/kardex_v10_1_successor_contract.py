@@ -9,6 +9,7 @@ ID = 'KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1'; BASE = '0223e2eb08b0c74cdeac6d50af398
 sys.path.insert(0, str(TOOLS))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 GE, GI, SE, DE, PS, SY, UI, UL, AS, CI = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx', 'backend/app/services/cierre_inventario.py'
+UC = 'backend/app/api/usuarios.py'
 AE, IT, AN = 'backend/app/api/entregas.py', 'backend/app/services/integridad.py', 'backend/app/services/anulacion_movimiento.py'
 
 
@@ -23,6 +24,11 @@ def comprobar(s, leer, cambiados, previo):
     for p, d in s['archivos'].items():
         exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_ALTERADO: ' + p)
     sobra = sorted(set(cambiados) - set(s['archivos'])); exige(not sobra, f'CAMBIO_NO_DECLARADO: {sobra[:3]}')
+    # Catalogue read authority equals account creation; scope always comes from the actor.
+    uc = tx(UC)
+    exige("usuario_actual: Usuario = Depends(requerir_permiso('usuarios.crear'))" in uc, 'CATALOGO_AREAS_SIN_PERMISO')
+    exige('AreaOrganizacional.tenant_id == tenant_id' in uc, 'CATALOGO_AREAS_CRUZADO')
+    exige('AreaOrganizacional.activo.is_(True)' in uc, 'CATALOGO_AREAS_INACTIVAS')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -85,6 +91,9 @@ def controles(s, previo):
                  validador_ignora_todo_consumo=(IT, b'Movimiento.estado == "ANULADO"', b'Movimiento.estado != ""'), validador_cuenta_anulados=(IT, b'not in detalles_anulados', b'not in set()'), validador_sin_saldo=(IT, b'tipo="SALDO_LOTE_FIFO"', b'tipo="OTRO"'),
                  generica_sin_reversion_oficial=(AN, b'anular_entrega(db=db, movimiento_id=movimiento.id', b'print(db, movimiento.id'), generica_sin_almacen=(AN, b'StockAlmacen.almacen_id == movimiento.almacen_id', b'True'), generica_sin_bloqueo=(AN, b'.with_for_update()', b''), generica_borra_consumos=(AN, b'movimiento.estado = "ANULADO"', b'db.delete(movimiento); movimiento.estado = "ANULADO"'),
                  consulta_recibe_stock=(SY, b"rol IN ('ADMIN','ALMACEN','HSE')", b"rol IN ('ADMIN','ALMACEN','HSE','CONSULTA')"), menu_sigue_el_rol=(AS, b"path === '/almacen/stock' && lecturaStock === false ? false", b"false ? false"), mensaje_historico_perdido=(PS, b"'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'", b"'Otro'"))
+    casos.update(catalogo_areas_sin_permiso=(UC,b"requerir_permiso('usuarios.crear'))",b"requerir_permiso('usuarios.ver'))"),
+                 catalogo_areas_cruzado=(UC,b'AreaOrganizacional.tenant_id == tenant_id',b'True'),
+                 catalogo_areas_inactivo=(UC,b'AreaOrganizacional.activo.is_(True)',b'True'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
