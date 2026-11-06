@@ -1,0 +1,26 @@
+{
+ "status": "PREPARED_FOR_ADDITIVE_MIGRATION",
+ "head": "c6d7e8f9a0b1",
+ "branch_head": "e2df19b",
+ "cluster_receipt": "D:\\KardexV2Dev\\tmp\\v9-cli-a\\RECIBO_LIMPIO.json",
+ "fixture": "D:\\KardexCierreFuncionalV10\\prepare_legacy_c6.py",
+ "port": 55481,
+ "api": 8041,
+ "order_id": 1,
+ "product_id": 1,
+ "payment_received_id": 1,
+ "payment_pending_id": 2,
+ "receipt_id": 1,
+ "stock": "6",
+ "tables_sha256": {
+  "ordenes_compra": "fe2c33509ccc566da632c8d1f90293d6e7930056a719981a7d4a78b7d49a8569",
+  "movimientos_financieros": "1b569ed30edbc5d77bc60d963ed86e337cd93c2e3d38fd17d6dc8407657ddf55",
+  "movimiento_financiero_detalles": "6e5d7447c4688a0071020a46be190efa8dd39032bc7380ae1e48ce34347adec7",
+  "movimientos": "482d989016835dfda6ea210e38d20aacdd8aa03121bd3df376a5351e0a2134dc",
+  "movimiento_detalles": "b9c5004a4bc4a686596dabcd3bd39fa06b0a71cb0a050e7049bb9a3f129a5ef4",
+  "lotes": "81866a390f9b4a1342eac9287c0bc5ddec253f21e577fc1d39d4d9f05ce3429a",
+  "stock_almacen": "30db5d5b23747b76af050aa626d0df1743c6cd50540dc83572cfa2fc28eb4ccd",
+  "consumos_fifo": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "documentos_compra": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ }
+}

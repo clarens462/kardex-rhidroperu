@@ -1,0 +1,52 @@
+INSTALADO a True
+INSTALADO b True
+operar_a {'PASS': 77, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 44}
+operar_b {'PASS': 78, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 38}
+gre_a {'PASS': 28, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 30}
+gre_b {'PASS': 28, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 28}
+hse_a {'PASS': 12, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 13}
+hse_b {'PASS': 17, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 14}
+cola_a {'PASS': 5, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 0}
+cola_b {'PASS': 5, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 0}
+worker_cdr_a {'PASS': 18, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 16}
+zona_b {'PASS': 11, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 20}
+cruce {'PASS': 10, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 15}
+backup_a {'PASS': 6, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 46}
+backup_b {'PASS': 6, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 41}
+areas {'PASS': 29, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 17}
+externa {'PASS': 56, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 48}
+otros {'PASS': 8, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 18}
+reposicion_hse_a {'PASS': 8, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'exit': 0, 'segundos': 10}
+TOTALES {'PASS': 402, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0}
+PASS inactive_purchaser_rejected_for_new_order
+PASS new_version_inherits_immutable_snapshot
+PASS version_payload_cannot_replace_purchaser
+PASS original_order_snapshot_preserved
+PASS version_pdf_available_from_snapshot_when_master_inactive
+PASS version_never_discounts_stock
+PASS six_role_equivalence_ADMIN
+PASS six_role_equivalence_ALMACEN
+PASS six_role_equivalence_HSE
+PASS unauthorized_primary_receipt_HSE
+PASS six_role_equivalence_CONTABILIDAD
+PASS unauthorized_primary_receipt_CONTABILIDAD
+PASS six_role_equivalence_CONSULTA
+PASS unauthorized_primary_receipt_CONSULTA
+PASS six_role_equivalence_PROVEEDOR
+PASS unauthorized_primary_receipt_PROVEEDOR
+PASS negative_roles_do_not_change_stock
+PASS queue_fixture_no_stock_cantidad
+Traceback (most recent call last):
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\final_clean_suite_v10.py", line 30, in <module>
+    extra['physical_ui_and_roles_a']=partial(ns['a9'],OUT,'a')
+                                   ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\final_partial_ui_focus_v10.py", line 8, in run
+    return run(a9,out,'a') + run(a9,out,'b')
+           ~~~^^^^^^^^^^^^
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\final_partial_ui_focus_v10.py", line 40, in run
+    view=data(h.get(f"/api/inventarios-fisicos/{inv['id']}"));data(h.put(f"/api/inventarios-fisicos/{inv['id']}/conteos",dict(detalles=[dict(detalle_id=d['id'],conteo_fisico=d['stock_sistema']) for d in view['detalles']])));data(h.post(f"/api/inventarios-fisicos/{inv['id']}/analizar",{}));data(h.post(f"/api/inventarios-fisicos/{inv['id']}/cerrar",dict(fecha=a9.HOY)))
+                                                                                                                                                                                                                                                                                                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\final_partial_ui_focus_v10.py", line 10, in data
+    def data(r):assert r.status_code in (200,201),(r.status_code,r.text[:500]);return r.json()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (409, '{"detail":"Las cantidades o costos recibidos no coinciden con la recepci�n f�sica autorizada."}')

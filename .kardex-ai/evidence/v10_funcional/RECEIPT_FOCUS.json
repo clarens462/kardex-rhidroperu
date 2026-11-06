@@ -1,0 +1,80 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "partial_payment_exact_amount",
+   "passed": true
+  },
+  {
+   "name": "admin_receipt_capability",
+   "passed": true
+  },
+  {
+   "name": "paid_quantities_not_order_quantities",
+   "passed": true
+  },
+  {
+   "name": "contabilidad_no_receipt_capability",
+   "passed": true
+  },
+  {
+   "name": "contabilidad_receipt_forbidden",
+   "passed": true
+  },
+  {
+   "name": "consulta_no_receipt_capability",
+   "passed": true
+  },
+  {
+   "name": "consulta_receipt_forbidden",
+   "passed": true
+  },
+  {
+   "name": "denied_operations_do_not_change_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_payment_balance_zero_exact",
+   "passed": true
+  },
+  {
+   "name": "ui_receipt_shows_paid_six_units",
+   "passed": true
+  },
+  {
+   "name": "ui_receipt_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_receipt_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_receipt_stock_six",
+   "passed": true
+  },
+  {
+   "name": "receipt_retry_no_double_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_second_receipt_four_units",
+   "passed": true
+  },
+  {
+   "name": "ui_second_receipt_stock_ten",
+   "passed": true
+  },
+  {
+   "name": "both_payments_linked_to_distinct_receipts",
+   "passed": true
+  },
+  {
+   "name": "no_frontend_exceptions_receipt",
+   "passed": true
+  }
+ ],
+ "pass_count": 18,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

@@ -1,0 +1,274 @@
+{
+ "a": [
+  {
+   "name": "six_role_equivalence_ADMIN",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_ALMACEN",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_HSE",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_HSE",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "negative_roles_do_not_change_stock",
+   "passed": true
+  },
+  {
+   "name": "queue_fixture_no_stock_cantidad",
+   "passed": true
+  },
+  {
+   "name": "tampered_queue_rollback_cantidad",
+   "passed": true
+  },
+  {
+   "name": "queue_fixture_no_stock_costo_unitario",
+   "passed": true
+  },
+  {
+   "name": "tampered_queue_rollback_costo_unitario",
+   "passed": true
+  },
+  {
+   "name": "ui_accepted_quantity_not_assumed",
+   "passed": true
+  },
+  {
+   "name": "ui_excess_blocked",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_contained",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_escape_preserves_dirty_data_and_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_receives_four_not_six",
+   "passed": true
+  },
+  {
+   "name": "ui_remaining_two_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_final_stock_six_once",
+   "passed": true
+  },
+  {
+   "name": "ui_two_receipts_one_payment",
+   "passed": true
+  },
+  {
+   "name": "ui_financial_amount_unchanged",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_frontend_errors",
+   "passed": true
+  },
+  {
+   "name": "product_excel_dialog_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "product_excel_dialog_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "product_excel_preview_never_changes_stock",
+   "passed": true
+  },
+  {
+   "name": "final_receipt_lots_match_stock",
+   "passed": true
+  },
+  {
+   "name": "final_requirement_purchase_registered",
+   "passed": true
+  }
+ ],
+ "b": [
+  {
+   "name": "six_role_equivalence_ADMIN",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_ALMACEN",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_HSE",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_HSE",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "six_role_equivalence_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "unauthorized_primary_receipt_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "negative_roles_do_not_change_stock",
+   "passed": true
+  },
+  {
+   "name": "non_contracted_inventory_remains_forbidden",
+   "passed": true
+  },
+  {
+   "name": "ui_accepted_quantity_not_assumed",
+   "passed": true
+  },
+  {
+   "name": "ui_excess_blocked",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_contained",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_escape_preserves_dirty_data_and_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_receives_four_not_six",
+   "passed": true
+  },
+  {
+   "name": "ui_remaining_two_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_final_stock_six_once",
+   "passed": true
+  },
+  {
+   "name": "ui_two_receipts_one_payment",
+   "passed": true
+  },
+  {
+   "name": "ui_financial_amount_unchanged",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_frontend_errors",
+   "passed": true
+  },
+  {
+   "name": "product_excel_dialog_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "product_excel_dialog_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "product_excel_preview_never_changes_stock",
+   "passed": true
+  },
+  {
+   "name": "final_receipt_lots_match_stock",
+   "passed": true
+  },
+  {
+   "name": "final_requirement_purchase_registered",
+   "passed": true
+  }
+ ]
+}

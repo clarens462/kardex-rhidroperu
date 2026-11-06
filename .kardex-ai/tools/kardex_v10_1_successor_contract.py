@@ -5,7 +5,7 @@ import hashlib, json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; TOOLS = ROOT / '.kardex-ai/tools'; SELLO = TOOLS / 'kardex_v10_1_successor_v1.json'; PREVIO = TOOLS / 'kardex_v10_successor_v1.json'; GATE = '.kardex-ai/CURRENT_AUTHORIZATION_GATE.json'
-ID = 'KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1'; BASE = '0223e2eb08b0c74cdeac6d50af398234ec94fbf5'; ZONAS = ('backend/app', 'backend/scripts', 'backend/migrations', 'frontend/src', 'deploy')
+ID = 'KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1'; BASE = '0223e2eb08b0c74cdeac6d50af398234ec94fbf5'; ZONAS = ('backend/app', 'backend/scripts', 'backend/migrations', 'frontend/src', 'deploy', '.gitattributes')
 sys.path.insert(0, str(TOOLS))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 GE, GI, SE, DE, PS, SY, UI, UL, AS, CI = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx', 'backend/app/services/cierre_inventario.py'
@@ -47,6 +47,16 @@ def comprobar(s, leer, cambiados, previo):
     ordenes = tx('frontend/src/components/compras/OrdenesCompra.tsx')
     exige('while (offset < total)' in ordenes and 'obtenerRequerimientos({ limite: 100, offset })' in ordenes, 'ORDENES_TRUNCADAS_100')
     exige('items.slice(i, i + 10)' in ordenes, 'ORDENES_CONCURRENCIA_SIN_LIMITE')
+    parcial = tx('backend/app/services/recepcion_pago.py')
+    exige('RecepcionPago.pago_id == pago.id, RecepcionPago.tenant_id == actor.tenant_id' in parcial, 'RECEPCION_PARCIAL_CRUZADA')
+    exige('if cantidad > disponibles[origen.id]:' in parcial, 'RECEPCION_PARCIAL_EXCEDE_PAGO')
+    exige('anterior.pago_id != pago.id or anterior.solicitud_hash != huella' in parcial, 'RECEPCION_REINTENTO_CON_OTROS_DATOS')
+    exige('reservadas[origen.id] += d.cantidad' in parcial, 'RECEPCION_COLA_NO_RESERVA_SALDO')
+    exige('recibo.pendiente_id != pendiente.id' in parcial, 'RECEPCION_COLA_AJENA')
+    exige(parcial.count('validar_resultado(db,') == 3 and '(d.cantidad, d.costo_unitario) != esperados[d.producto_id]' in parcial, 'RECEPCION_COLA_NO_VERIFICA_CANTIDAD_COSTO')
+    esquema = tx('backend/migrations/versions/d7e8f9a0b1c2_recepciones_parciales_pago.py')
+    exige('reservada+NEW.cantidad>pagada' in esquema, 'RECEPCION_DB_SIN_TOPE')
+    exige('t<>NEW.tenant_id' in esquema and "TG_OP<>'INSERT'" in esquema, 'RECEPCION_DB_CRUZADA_O_MUTABLE')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -82,7 +92,7 @@ def comprobar(s, leer, cambiados, previo):
 
 
 def actual():
-    return lambda p: (ROOT / p).read_bytes(), [x for z in (git('diff', '--name-only', BASE, 'HEAD', '--', *ZONAS), git('ls-files', '--others', '--exclude-standard', '--', *ZONAS), git('diff', '--name-only', '--', *ZONAS)) for x in z.decode('utf-8').splitlines()]
+    return lambda p: (ROOT / p).read_bytes(), [x for z in (git('diff', '--name-only', BASE, 'HEAD', '--', *ZONAS), git('ls-files', '--others', '--exclude-standard', '--', *ZONAS), git('diff', '--name-only', '--', *ZONAS), git('diff', '--cached', '--name-only', '--', *ZONAS)) for x in z.decode('utf-8').splitlines()]
 
 
 def controles(s, previo):
@@ -128,6 +138,17 @@ def controles(s, previo):
                  recepcion_ui_sin_permiso=('frontend/src/components/compras/PagosOrden.tsx',b'resumen.recepcion_permitida &&',b'true &&'))
     casos.update(ordenes_truncadas_100=('frontend/src/components/compras/OrdenesCompra.tsx',b'while (offset < total)',b'while (false)'),
                  ordenes_consultas_sin_limite=('frontend/src/components/compras/OrdenesCompra.tsx',b'items.slice(i, i + 10)',b'items'))
+    parcial='backend/app/services/recepcion_pago.py'; esquema='backend/migrations/versions/d7e8f9a0b1c2_recepciones_parciales_pago.py'
+    casos.update(recepcion_parcial_cruzada=(parcial,b'RecepcionPago.pago_id == pago.id, RecepcionPago.tenant_id == actor.tenant_id',b'RecepcionPago.pago_id == pago.id'),
+                 recepcion_parcial_sin_tope=(parcial,b'if cantidad > disponibles[origen.id]:',b'if False:'),
+                 recepcion_clave_con_otros_datos=(parcial,b'anterior.pago_id != pago.id or anterior.solicitud_hash != huella',b'False'),
+                 recepcion_cola_sin_reserva=(parcial,b'reservadas[origen.id] += d.cantidad',b'reservadas[origen.id] += 0'),
+                 recepcion_cola_ajena=(parcial,b'recibo.pendiente_id != pendiente.id',b'False'),
+                 recepcion_cola_cantidad_coste_alterados=(parcial,b'(d.cantidad, d.costo_unitario) != esperados[d.producto_id]',b'False'),
+                 recepcion_cola_sin_validar_resultado=(parcial,b'validar_resultado(db, movimiento_id, {',b'dict(db, movimiento_id, {'),
+                 recepcion_db_sin_tope=(esquema,b'reservada+NEW.cantidad>pagada',b'false'),
+                 recepcion_db_cruzada=(esquema,b't<>NEW.tenant_id',b'false'),
+                 recepcion_db_mutable=(esquema,b"TG_OP<>'INSERT'",b'false'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

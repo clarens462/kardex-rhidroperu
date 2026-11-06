@@ -1,0 +1,245 @@
+{
+ "etiqueta": "cierre-funcional-final",
+ "minutos": 13.6,
+ "verificaciones": {
+  "a_previo": "NO_EXISTE",
+  "b_previo": "NO_EXISTE",
+  "a_base_vacia_antes": true,
+  "a_instalacion": true,
+  "a_verificacion": {
+   "cabeza": "d7e8f9a0b1c2",
+   "tablas": 90,
+   "restricciones": 1326,
+   "indices": 459,
+   "triggers": 86,
+   "esquema_md5": "de5fd1874f4806c2080293165a5232b4:d813c40ff5b0c71d899fb29c2e8fb57cf639a8d541dedab326894548bdcc5c59",
+   "permisos": 139,
+   "modulos": "adjuntos,gre,hse,inventario_fisico,modulos_separados,operacion_historica,portal_proveedores,warehouse",
+   "roles": "ADMIN,ALMACEN,CONSULTA,CONTABILIDAD,HSE,PROVEEDOR",
+   "organizaciones": "CLIENTE_A_LIMPIO",
+   "empresas": "20610001000",
+   "almacenes": "CEN-A,EPP-A",
+   "usuarios": "admin.a",
+   "auditoria_inicial": 8,
+   "filas_de_negocio": {
+    "productos": 0,
+    "proveedores": 0,
+    "movimientos": 0,
+    "movimiento_detalles": 0,
+    "lotes": 0,
+    "consumos_fifo": 0,
+    "requerimientos": 0,
+    "cotizaciones": 0,
+    "ordenes_compra": 0,
+    "documentos_compra": 0,
+    "guias_remision": 0,
+    "gre_externas": 0,
+    "entrega_operaciones": 0,
+    "trabajadores": 0,
+    "adjuntos_operativos": 0,
+    "gre_outbox_5e": 0,
+    "inventarios_fisicos": 0,
+    "movimientos_financieros": 0,
+    "recepciones_pago": 0,
+    "recepcion_pago_detalles": 0
+   },
+   "stock_positivo": 0,
+   "rastros_ajenos": {},
+   "recepcion_functions_sha256": "d813c40ff5b0c71d899fb29c2e8fb57cf639a8d541dedab326894548bdcc5c59"
+  },
+  "b_base_vacia_antes": true,
+  "b_instalacion": true,
+  "b_verificacion": {
+   "cabeza": "d7e8f9a0b1c2",
+   "tablas": 90,
+   "restricciones": 1326,
+   "indices": 459,
+   "triggers": 86,
+   "esquema_md5": "de5fd1874f4806c2080293165a5232b4:d813c40ff5b0c71d899fb29c2e8fb57cf639a8d541dedab326894548bdcc5c59",
+   "permisos": 139,
+   "modulos": "adjuntos,gre,hse,inventario_fisico,modulos_separados,operacion_historica,portal_proveedores,warehouse",
+   "roles": "ADMIN,ALMACEN,CONSULTA,CONTABILIDAD,HSE,PROVEEDOR",
+   "organizaciones": "CLIENTE_B_LIMPIO",
+   "empresas": "20610001018",
+   "almacenes": "CD-AQP,SEG-01",
+   "usuarios": "admin.b",
+   "auditoria_inicial": 4,
+   "filas_de_negocio": {
+    "productos": 0,
+    "proveedores": 0,
+    "movimientos": 0,
+    "movimiento_detalles": 0,
+    "lotes": 0,
+    "consumos_fifo": 0,
+    "requerimientos": 0,
+    "cotizaciones": 0,
+    "ordenes_compra": 0,
+    "documentos_compra": 0,
+    "guias_remision": 0,
+    "gre_externas": 0,
+    "entrega_operaciones": 0,
+    "trabajadores": 0,
+    "adjuntos_operativos": 0,
+    "gre_outbox_5e": 0,
+    "inventarios_fisicos": 0,
+    "movimientos_financieros": 0,
+    "recepciones_pago": 0,
+    "recepcion_pago_detalles": 0
+   },
+   "stock_positivo": 0,
+   "rastros_ajenos": {},
+   "recepcion_functions_sha256": "d813c40ff5b0c71d899fb29c2e8fb57cf639a8d541dedab326894548bdcc5c59"
+  },
+  "a_sin_datos_de_b": {
+   "empresa_ajena": 0
+  },
+  "b_sin_datos_de_a": {
+   "empresa_ajena": 0
+  }
+ },
+ "suites": {
+  "operar_a": {
+   "PASS": 77,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 44
+  },
+  "operar_b": {
+   "PASS": 78,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 38
+  },
+  "gre_a": {
+   "PASS": 28,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 30
+  },
+  "gre_b": {
+   "PASS": 28,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 28
+  },
+  "hse_a": {
+   "PASS": 12,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 13
+  },
+  "hse_b": {
+   "PASS": 17,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 14
+  },
+  "cola_a": {
+   "PASS": 5,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 0
+  },
+  "cola_b": {
+   "PASS": 5,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 0
+  },
+  "worker_cdr_a": {
+   "PASS": 18,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 16
+  },
+  "zona_b": {
+   "PASS": 11,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 20
+  },
+  "cruce": {
+   "PASS": 10,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 15
+  },
+  "backup_a": {
+   "PASS": 6,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 46
+  },
+  "backup_b": {
+   "PASS": 6,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 41
+  },
+  "areas": {
+   "PASS": 29,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 17
+  },
+  "externa": {
+   "PASS": 56,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 48
+  },
+  "otros": {
+   "PASS": 8,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 18
+  },
+  "reposicion_hse_a": {
+   "PASS": 8,
+   "FAIL": 0,
+   "ERROR": 0,
+   "SKIP": 0,
+   "exit": 0,
+   "segundos": 10
+  }
+ },
+ "totales": {
+  "PASS": 402,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0
+ },
+ "head": "e2df19b9d7d3b370c5b80fde7f34d9cd6b15bd8c"
+}

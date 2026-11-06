@@ -1,0 +1,40 @@
+{
+ "status": "FUNCTIONAL_SCOPE_DELIVERED_WITH_EXPLICIT_EPP_POLICY_BLOCKER",
+ "branch": "work/v10-consolidacion",
+ "product_head": "abc0d631a33a85f2f16f11741d06275b905447ae",
+ "commits": [
+  "bb3b2e9",
+  "353ba80",
+  "c72152b",
+  "e2df19b",
+  "568c0d0",
+  "abc0d63"
+ ],
+ "tests": {
+  "PASS": 481,
+  "FAIL": 0,
+  "ERROR": 0,
+  "SKIP": 0,
+  "suites": {
+   "integral": 402,
+   "fiscal_versions": 6,
+   "physical_receipt_a": 35,
+   "physical_receipt_b": 32,
+   "positive_partial_queue": 6
+  },
+  "previous_focal_and_diagnostic_attempts_excluded": true
+ },
+ "successor": "CANDIDATE_INACTIVE_70_70",
+ "FUNCTIONAL_CLOSURE": "PARTIAL",
+ "UNRESOLVED_P0": 0,
+ "UNRESOLVED_P1": 1,
+ "EPP_DELIVERY": "PASS",
+ "EPP_RETURN_TRACEABILITY": "NOT_IMPLEMENTED",
+ "EPP_REUSE_POLICY": "PENDING_APPROVAL",
+ "EPP_STOCK_REINTEGRATION": "DISABLED",
+ "owned_clusters": "STOPPED_AND_REMOVED",
+ "V10_ACTIVE": false,
+ "SUNAT_CONTACTED": false,
+ "REAL_DISPATCH": false,
+ "next": "Aprobar pol\u00edtica de devoluciones EPP y autorizar su implementaci\u00f3n; gates tributario/persistente separados"
+}

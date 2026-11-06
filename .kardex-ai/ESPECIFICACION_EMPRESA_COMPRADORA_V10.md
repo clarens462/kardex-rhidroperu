@@ -23,7 +23,7 @@ El modelo actual conserva snapshots del proveedor/proyecto y datos_pdf, pero no 
 
 ## Límite histórico que necesita decisión expresa
 
-No se puede reconstruir la identidad fiscal original de una orden antigua sin snapshot. No se tocarán ni rellenarán sus filas. La propuesta original conserva su generación dinámica de PDF actual; eso NO garantiza que el PDF histórico permanezca idéntico tras editar el maestro. Se propone conservar las órdenes y archivos existentes, pero impedir generar automáticamente nuevos PDF con una identidad inferida cuando falta snapshot, explicando el motivo. Esta diferencia con el fallback del documento original requiere aprobación expresa; no se ha aplicado.
+No se puede reconstruir la identidad fiscal original de una orden antigua sin snapshot. No se tocarán ni rellenarán sus filas. La propuesta original conserva su generación dinámica de PDF actual; eso NO garantiza que el PDF histórico permanezca idéntico tras editar el maestro. La política histórica aprobada conserva las órdenes y archivos existentes, pero impide generar automáticamente nuevos PDF con una identidad inferida cuando falta snapshot, explicando el motivo. El propietario aprobó expresamente esta diferencia con el fallback del documento original; se implementó y probó en el candidato, sin aplicarla a instalaciones persistentes.
 
 ## Aceptación funcional requerida
 

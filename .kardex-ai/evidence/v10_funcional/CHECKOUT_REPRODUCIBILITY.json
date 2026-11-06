@@ -1,0 +1,10 @@
+{
+ "status": "PASS",
+ "files": 75,
+ "autocrlf_policies": [
+  "true",
+  "false"
+ ],
+ "different": [],
+ "source_bytes_changed": false
+}

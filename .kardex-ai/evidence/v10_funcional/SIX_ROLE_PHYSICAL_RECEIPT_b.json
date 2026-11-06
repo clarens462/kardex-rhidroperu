@@ -1,0 +1,32 @@
+[
+ {
+  "role": "ADMIN",
+  "legacy": 400,
+  "partial": 422
+ },
+ {
+  "role": "ALMACEN",
+  "legacy": 400,
+  "partial": 422
+ },
+ {
+  "role": "HSE",
+  "legacy": 403,
+  "partial": 403
+ },
+ {
+  "role": "CONTABILIDAD",
+  "legacy": 403,
+  "partial": 403
+ },
+ {
+  "role": "CONSULTA",
+  "legacy": 403,
+  "partial": 403
+ },
+ {
+  "role": "PROVEEDOR",
+  "legacy": 403,
+  "partial": 403
+ }
+]

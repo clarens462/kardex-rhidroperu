@@ -1,0 +1,26 @@
+"""Additional real supplier/version fiscal assertions on the final installed client A."""
+import secrets,uuid
+
+def run(a9,out):
+    checks=[];c=a9.Cliente('a')
+    def data(r):assert r.status_code in (200,201),(r.status_code,r.text[:400]);return r.json()
+    def check(name,value):checks.append(dict(name=name,passed=bool(value)));print('PASS' if value else 'FAIL',name,flush=True);assert value,name
+    try:
+        c.arrancar();h=a9.entrar(c.api,c.cfg['administrador']['usuario'],c.leer('admin.txt'));company=data(h.get('/api/empresas-gestionadas'))[0];project=data(h.get('/api/proyectos'))[0];warehouse=next(x['codigo'] for x in c.cfg['almacenes'] if x['rol_operativo']=='PRINCIPAL');area=c.cfg['areas_requerimiento'][0]['codigo']
+        area='CIERRE_FISCAL';configured=data(h.post('/api/almacenes/areas-requerimiento',dict(codigo=area,nombre='Área sintética fiscal de cierre')));wid=int(c.q(f"SELECT id FROM almacenes WHERE codigo='{warehouse}'"));data(h.put(f"/api/almacenes/areas-requerimiento/{configured['id']}/almacenes/{wid}",dict(activo=True,catalogo_abierto=True)))
+        product=data(h.post('/api/compras/catalogos/productos',dict(codigo='FISCAL-VERSION-FINAL',descripcion='Material sintético de versión fiscal',unidad='UND')));base_prov='2099600000';ruc_prov=next(base_prov+str(i) for i in range(10) if c.q(f"SELECT kardex_ruc_valido('{base_prov}{i}')")=='t');provider=data(h.post('/api/compras/catalogos/proveedores',dict(razon_social='Proveedor de versión fiscal sintético',ruc=ruc_prov)))
+        base='2099700000';ruc=next(base+str(i) for i in range(10) if c.q(f"SELECT kardex_ruc_valido('{base}{i}')")=='t');linked=data(h.post('/api/empresas-gestionadas/guardar-con-ruc',dict(nombre='Compradora de versión sintética',codigo='FISCAL-VERSION',tipo='VINCULADA',ruc=ruc,razon_social='Compradora original de versión SAC',domicilio_fiscal='Domicilio original de versión',direccion_documentos='Documentos originales de versión')))
+        req=data(h.post('/api/requerimientos',dict(area_codigo=area,almacen_codigo=warehouse,fecha=a9.HOY,proyecto_id=project['id'],detalles=[dict(producto_id=product['id'],cantidad=2)])));data(h.post(f"/api/requerimientos/{req['id']}/enviar",{}));quote=data(h.post(f"/api/requerimientos/{req['id']}/cotizaciones",dict(proveedor_id=provider['id'],numero='FISCAL-VERSION-FINAL',fecha=a9.HOY,detalles=[dict(requerimiento_detalle_id=req['detalles'][0]['id'],cantidad=2,precio_unitario=3)])));data(h.multipart(f"/api/cotizaciones/{quote['id']}/archivo",{}));data(h.post(f"/api/requerimientos/{req['id']}/cotizaciones/enviar-revision",{}));data(h.post(f"/api/cotizaciones/{quote['id']}/aprobar-pago",{}));qd=quote['detalles'][0]['id']
+        body=dict(fecha_emision=a9.HOY,igv_porcentaje=18,datos_pdf={},detalles=[dict(cotizacion_detalle_id=qd,cantidad=2)]);order=data(h.post(f"/api/cotizaciones/{quote['id']}/orden-compra",{**body,'empresa_compradora_id':linked['id']}));photo=order['empresa_compradora']
+        for action in ('enviar-aprobacion','aprobar','enviar-proveedor'):data(h.post(f"/api/ordenes-compra/{order['id']}/{action}",{}))
+        pw=secrets.token_urlsafe(24);org=int(c.q('SELECT min(id) FROM areas_organizacionales'));supplier=data(h.post('/api/usuarios',dict(username='prov.fiscal.version',nombre='Proveedor sintético versiones',password=pw,rol='PROVEEDOR',area_organizacional_id=org,proveedor_id=provider['id'])));data(h.put(f"/api/proyectos/{project['id']}/usuarios/{supplier['id']}",dict(activo=True)));hp=a9.entrar(c.api,'prov.fiscal.version',pw)
+        data(hp.post(f"/api/proveedor/ordenes-compra/{order['id']}/responder",dict(accion='OBSERVAR',comentario='Aclaración de condiciones sintética')))
+        data(h.post('/api/empresas-gestionadas/guardar-con-ruc',dict(empresa_id=linked['id'],esperado_actualizado_en=linked['actualizado_en'],nombre=linked['nombre'],codigo=linked['codigo'],tipo='VINCULADA',ruc=ruc,razon_social='Maestro actualizado, distinto del documento',domicilio_fiscal='Nuevo domicilio maestro',direccion_documentos='Nueva dirección documental')))
+        c.q(f"UPDATE empresas_gestionadas SET activo=false WHERE id={linked['id']}")
+        r=h.post(f"/api/cotizaciones/{quote['id']}/orden-compra",{**body,'empresa_compradora_id':linked['id']});check('inactive_purchaser_rejected_for_new_order',r.status_code==422)
+        version=data(h.post(f"/api/ordenes-compra/{order['id']}/nueva-version",{**body,'comentario_version':'Nueva versión conserva identidad original','empresa_compradora_id':company['id']}));check('new_version_inherits_immutable_snapshot',version['version']==2 and version['empresa_compradora']==photo);check('version_payload_cannot_replace_purchaser',version['empresa_compradora']['id']==linked['id'] and version['empresa_compradora']['id']!=company['id'])
+        check('original_order_snapshot_preserved',data(h.get(f"/api/ordenes-compra/{order['id']}"))['empresa_compradora']==photo)
+        pdf=h.get(f"/api/ordenes-compra/{version['id']}/pdf");check('version_pdf_available_from_snapshot_when_master_inactive',pdf.status_code==200 and pdf.body.startswith(b'%PDF'))
+        check('version_never_discounts_stock',c.q(f"SELECT coalesce(sum(cantidad),0) FROM stock_almacen WHERE producto_id={product['id']}") in ('0','0.0000'))
+        return checks
+    finally:c.parar()

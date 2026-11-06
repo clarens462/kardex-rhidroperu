@@ -1,0 +1,98 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "server_pages_50_50_35",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "correct_total_135",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no_duplicates_or_missing_products",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "page3_stable_product101",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "legacy_array_contract",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "query_validation_page0",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "max_page_size_100",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "search_product_outside_first_page",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "empty_page",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "server_unit_filter",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "requirement_page3_same_products",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "restricted_total_and_items_empty",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_master_page3_product101",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_catalog_no_overflow_1440",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_catalog_no_overflow_375",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_req_product101_selected",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_req_product101_persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_catalog_no_frontend_exceptions",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "pass_count": 18,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

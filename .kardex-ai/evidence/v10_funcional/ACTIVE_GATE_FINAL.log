@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "id": "GRE_OFFICIAL_PERSISTENCE_SUCCESSOR_V1",
+  "scope": "DEVELOPMENT_AND_DISPOSABLE_POSTGRES_ONLY",
+  "predecessor_v5": "PASS_UNCHANGED_CHAIN",
+  "predecessor_outbox_v3": "PASS_UNCHANGED_CHAIN",
+  "static": {
+    "http_routes": 222,
+    "permission_routes": 152,
+    "new_routes": 1,
+    "context_writers": "UNCHANGED"
+  },
+  "full_gate": "PENDING (authorized operator, certified DB)",
+  "pilot_migration": "NOT_APPLIED",
+  "sunat_real": "NOT_CONTACTED",
+  "negative_controls": {
+    "route_actor_replaced": true,
+    "provenance_mutable": true,
+    "trust_verifier_removed": true,
+    "tenant_boundary_removed": true,
+    "productive_cli_enabled": true
+  },
+  "gate": "AUTHORIZATION_GATE_V6"
+}

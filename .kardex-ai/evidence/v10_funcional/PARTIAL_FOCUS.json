@@ -1,0 +1,100 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "owned_cluster_identity",
+   "passed": true
+  },
+  {
+   "name": "additive_head_d7",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_ordenes_compra",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_movimientos_financieros",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_movimiento_financiero_detalles",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_movimientos",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_movimiento_detalles",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_lotes",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_stock_almacen",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_consumos_fifo",
+   "passed": true
+  },
+  {
+   "name": "legacy_unchanged_documentos_compra",
+   "passed": true
+  },
+  {
+   "name": "historical_receipt_visible",
+   "passed": true
+  },
+  {
+   "name": "pending_units_four",
+   "passed": true
+  },
+  {
+   "name": "missing_key_rejected",
+   "passed": true
+  },
+  {
+   "name": "wrong_detail_rejected",
+   "passed": true
+  },
+  {
+   "name": "excess_rejected",
+   "passed": true
+  },
+  {
+   "name": "partial_reason_required",
+   "passed": true
+  },
+  {
+   "name": "partial_stock_only_two",
+   "passed": true
+  },
+  {
+   "name": "retry_same_result_no_stock",
+   "passed": true
+  },
+  {
+   "name": "key_payload_conflict",
+   "passed": true
+  },
+  {
+   "name": "legacy_full_api_cannot_duplicate_partial",
+   "passed": true
+  },
+  {
+   "name": "received_two_pending_two",
+   "passed": true
+  },
+  {
+   "name": "financial_balance_unchanged",
+   "passed": true
+  }
+ ],
+ "pass_count": 23,
+ "fail_count": 0,
+ "cluster": "RETAINED_BY_RECEIPT_FOR_FOCUSED_TESTS"
+}

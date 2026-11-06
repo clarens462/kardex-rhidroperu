@@ -1,0 +1,32 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "final_queue_no_early_stock",
+   "passed": true
+  },
+  {
+   "name": "final_queue_exact_result_applied_once",
+   "passed": true
+  },
+  {
+   "name": "final_queue_retry_no_double_stock",
+   "passed": true
+  },
+  {
+   "name": "final_queue_annul_restores_exact_stock",
+   "passed": true
+  },
+  {
+   "name": "final_queue_annul_cannot_repeat",
+   "passed": true
+  },
+  {
+   "name": "final_queue_annulled_retry_never_reapplies",
+   "passed": true
+  }
+ ],
+ "pass_count": 6,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

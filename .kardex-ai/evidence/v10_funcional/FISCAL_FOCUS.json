@@ -1,0 +1,113 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "migration_head",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "linked_fiscal_fields_saved",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "explicit_choices_principal_and_linked",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "missing_buyer_rejected",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "unknown_buyer_rejected",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "buyer_not_inferred_from_project",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "complete_snapshot",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "pdf_selected_purchaser",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "pdf_unchanged_after_master_edit",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "snapshot_unchanged_after_master_edit",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "database_snapshot_is_immutable",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "legacy_pdf_safe_409_no_inferred_identity",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "legacy_row_never_backfilled",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "no_real_dispatch_authorized",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_buyer_not_preselected",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_required_buyer_blocks_submit",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_fiscal_no_overflow_1440",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_fiscal_no_overflow_375",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_order_created_with_legal_purchaser",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_order_snapshot_persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "ui_no_frontend_exceptions",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "pass_count": 21,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

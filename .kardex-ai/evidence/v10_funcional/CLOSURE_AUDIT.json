@@ -1,0 +1,57 @@
+{
+ "status": "PASS",
+ "updated_at": "2026-11-06T09:19:28.267081",
+ "product_head": "abc0d631a33a85f2f16f11741d06275b905447ae",
+ "commits": [
+  "bb3b2e9",
+  "353ba80",
+  "c72152b",
+  "e2df19b",
+  "568c0d0",
+  "abc0d63"
+ ],
+ "owned_ports_stopped": {
+  "8041": true,
+  "8042": true,
+  "5291": true,
+  "55481": true,
+  "55482": true
+ },
+ "owned_cluster_directories_removed": true,
+ "protection": {
+  "main_branch": "master",
+  "main_head": "057678f0bcf1a301b066da646324bbace78eb2a0",
+  "main_tracked_changes": 174,
+  "main_untracked_entries": 434,
+  "unrelated_work_hashes": "PASS",
+  "development_5210_http": 200,
+  "development_5210_updated": false,
+  "DEMO_5195": "UNCHANGED",
+  "SUNAT_REAL": "NOT_CONTACTED",
+  "REAL_DISPATCH": "DISABLED",
+  "V10_ACTIVE": false
+ },
+ "checkout": {
+  "status": "PASS",
+  "files": 75,
+  "autocrlf_policies": [
+   "true",
+   "false"
+  ],
+  "different": [],
+  "source_bytes_changed": false
+ },
+ "free_bytes": 190775898112,
+ "diagnostics": {
+  "bytes": 12620022,
+  "files": 242,
+  "free_bytes": 190699163648,
+  "skipped_links": [],
+  "budget_bytes": 900000000
+ },
+ "FUNCTIONAL_CLOSURE": "PARTIAL",
+ "UNRESOLVED_P0": 0,
+ "UNRESOLVED_P1": 1,
+ "blocker": "P1-EPP-001: devoluci\u00f3n EPP sin implementar; pol\u00edtica pendiente",
+ "COMMERCIAL_READY": false
+}

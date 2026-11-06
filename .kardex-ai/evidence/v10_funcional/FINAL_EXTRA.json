@@ -1,0 +1,28 @@
+{
+ "fiscal_versions": [
+  {
+   "name": "inactive_purchaser_rejected_for_new_order",
+   "passed": true
+  },
+  {
+   "name": "new_version_inherits_immutable_snapshot",
+   "passed": true
+  },
+  {
+   "name": "version_payload_cannot_replace_purchaser",
+   "passed": true
+  },
+  {
+   "name": "original_order_snapshot_preserved",
+   "passed": true
+  },
+  {
+   "name": "version_pdf_available_from_snapshot_when_master_inactive",
+   "passed": true
+  },
+  {
+   "name": "version_never_discounts_stock",
+   "passed": true
+  }
+ ]
+}

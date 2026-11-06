@@ -1,0 +1,13 @@
+{
+ "main_branch": "master",
+ "main_head": "057678f0bcf1a301b066da646324bbace78eb2a0",
+ "main_tracked_changes": 174,
+ "main_untracked_entries": 434,
+ "unrelated_work_hashes": "PASS",
+ "development_5210_http": 200,
+ "development_5210_updated": false,
+ "DEMO_5195": "UNCHANGED",
+ "SUNAT_REAL": "NOT_CONTACTED",
+ "REAL_DISPATCH": "DISABLED",
+ "V10_ACTIVE": false
+}

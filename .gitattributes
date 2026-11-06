@@ -1,0 +1,76 @@
+# Preserve sealed candidate bytes; unrelated paths keep their existing Git policy.
+/.gitattributes text eol=lf
+/backend/app/api/compras.py -text
+/backend/app/api/entregas.py -text
+/backend/app/api/gre_externa.py -text
+/backend/app/api/ordenes_compra.py -text
+/backend/app/api/requerimientos.py -text
+/backend/app/api/usuarios.py -text
+/backend/app/core/dependencies.py -text
+/backend/app/models/orden_compra.py -text
+/backend/app/models/recepcion_pago.py text eol=crlf
+/backend/app/schemas/compra.py -text
+/backend/app/schemas/movimiento_financiero.py text eol=crlf
+/backend/app/schemas/orden_compra.py text eol=crlf
+/backend/app/schemas/portal_proveedor.py text eol=crlf
+/backend/app/services/anulacion_movimiento.py -text
+/backend/app/services/cierre_inventario.py -text
+/backend/app/services/compra_requerimiento.py -text
+/backend/app/services/empresa_compradora.py text eol=crlf
+/backend/app/services/gre_externa.py -text
+/backend/app/services/instancia_ensayo.py -text
+/backend/app/services/integridad.py -text
+/backend/app/services/orden_compra.py -text
+/backend/app/services/orden_compra_pdf.py -text
+/backend/app/services/pago_orden_compra.py -text
+/backend/app/services/portal_proveedor.py -text
+/backend/app/services/proyecto_scope.py -text
+/backend/app/services/recepcion_pago.py text eol=crlf
+/backend/app/services/requerimiento.py -text
+/backend/app/services/salida_entrega.py -text
+/backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py text eol=crlf
+/backend/migrations/versions/d7e8f9a0b1c2_recepciones_parciales_pago.py text eol=crlf
+/backend/scripts/install_clean.py -text
+/backend/scripts/recibo_ensayo.py -text
+/frontend/src/api/client.ts -text
+/frontend/src/api/compras.ts -text
+/frontend/src/api/entregas.ts -text
+/frontend/src/api/ordenesCompra.ts -text
+/frontend/src/api/portalProveedor.ts text eol=crlf
+/frontend/src/api/requerimientos.ts -text
+/frontend/src/api/usuarios.ts -text
+/frontend/src/components/AppShell.tsx -text
+/frontend/src/components/GreExternaSalida.tsx -text
+/frontend/src/components/ProductoInventarioField.tsx text eol=crlf
+/frontend/src/components/UsuariosAdministracion.tsx -text
+/frontend/src/components/compras/CompraCombobox.tsx text eol=crlf
+/frontend/src/components/compras/NuevoRequerimiento.tsx text eol=crlf
+/frontend/src/components/compras/OrdenesCompra.tsx text eol=crlf
+/frontend/src/components/compras/PagosOrden.tsx text eol=crlf
+/frontend/src/components/compras/RecepcionPago.tsx text eol=crlf
+/frontend/src/components/erp/ErpDataTable.tsx -text
+/frontend/src/components/erp/ErpSidePanel.tsx -text
+/frontend/src/components/erp/ErpTaskDialog.css text eol=crlf
+/frontend/src/components/onboarding/Etapa2Productos.tsx text eol=crlf
+/frontend/src/components/v2/KxShell.tsx -text
+/frontend/src/hooks/useModulosOrganizacion.ts -text
+/frontend/src/pages/AjustesPage.tsx -text
+/frontend/src/pages/ComprasPage.tsx -text
+/frontend/src/pages/DashboardPage.tsx -text
+/frontend/src/pages/DevolucionesPage.tsx text eol=crlf
+/frontend/src/pages/EntregasPage.tsx -text
+/frontend/src/pages/GreExternasPage.tsx -text
+/frontend/src/pages/MaestrosAreasRequerimientoPage.tsx text eol=crlf
+/frontend/src/pages/MaestrosEmpresasPage.tsx -text
+/frontend/src/pages/MaestrosProductosPage.css -text
+/frontend/src/pages/MaestrosProductosPage.tsx text eol=crlf
+/frontend/src/pages/MovimientosPage.css -text
+/frontend/src/pages/MovimientosPage.tsx -text
+/frontend/src/pages/PortalProveedor.tsx -text
+/frontend/src/pages/RolPermisos.tsx -text
+/frontend/src/pages/StockPage.css -text
+/frontend/src/pages/StockPage.tsx -text
+/frontend/src/styles/kardex-v2-erp.css -text
+/frontend/src/styles/kardex-v2.css -text
+/frontend/src/types/entrega.ts -text
+/frontend/src/types/ordenCompra.ts -text

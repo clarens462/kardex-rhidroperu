@@ -1,0 +1,14 @@
+{
+ "PASS": 481,
+ "FAIL": 0,
+ "ERROR": 0,
+ "SKIP": 0,
+ "suites": {
+  "integral": 402,
+  "fiscal_versions": 6,
+  "physical_receipt_a": 35,
+  "physical_receipt_b": 32,
+  "positive_partial_queue": 6
+ },
+ "previous_focal_and_diagnostic_attempts_excluded": true
+}

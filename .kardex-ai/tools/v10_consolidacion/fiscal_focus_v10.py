@@ -1,7 +1,7 @@
 """Real PostgreSQL/API fiscal tests, using the existing clean installer and client. Disposable only."""
 import importlib.util,json,sys,os,subprocess,uuid
 from pathlib import Path
-OUT=Path('D:/KardexCierreFuncionalV10');BASE=Path('D:/KardexIntegracionV10');script=BASE/'.kardex-ai/tools/v10_consolidacion/instalacion_limpia_v10.py';sys.argv=[str(script),'fiscal-foco4'];spec=importlib.util.spec_from_file_location('fiscal_clean',script);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ENV0['KARDEX_CABEZA']='c6d7e8f9a0b1';os.environ.update(m.ENV0)
+OUT=Path('D:/KardexCierreFuncionalV10');BASE=Path('D:/KardexIntegracionV10');script=BASE/'.kardex-ai/tools/v10_consolidacion/instalacion_limpia_v10.py';sys.argv=[str(script),'fiscal-foco4'];spec=importlib.util.spec_from_file_location('fiscal_clean',script);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ENV0['KARDEX_CABEZA']='d7e8f9a0b1c2';os.environ.update(m.ENV0)
 ns={'__name__':'fiscal_fixture_adapter'};exec(compile((m.H/'ab_v10.py').read_text(encoding='utf-8').split('accion = sys.argv[1]')[0],str(m.H/'ab_v10.py'),'exec'),ns);a9=ns['a9'];checks=[];c=None;completed=False
 
 def check(name,value,detail=''):
@@ -10,7 +10,7 @@ def data(r):assert r.status_code in (200,201),(r.status_code,r.text[:300]);retur
 try:
  assert not m.raiz('a').exists() and not m.abierto(55481)
  assert m.instalar('a'),'CLEAN_INSTALL_FAILED'
- check('migration_head',m.q('a','SELECT version_num FROM alembic_version')=='c6d7e8f9a0b1')
+ check('migration_head',m.q('a','SELECT version_num FROM alembic_version')=='d7e8f9a0b1c2')
  c=a9.Cliente('a');c.arrancar();h=a9.entrar(c.api,c.cfg['administrador']['usuario'],c.leer('admin.txt'));o=c.cfg['organizacion'];principal=next(x['codigo'] for x in c.cfg['almacenes'] if x['rol_operativo']=='PRINCIPAL');area=c.cfg['areas_requerimiento'][0]['codigo'];today=a9.HOY
  company=data(h.get('/api/empresas-gestionadas'))[0];project=data(h.get('/api/proyectos'))[0];product=data(h.post('/api/compras/catalogos/productos',dict(codigo='FISCAL-001',descripcion='Material fiscal sintético',unidad='UND')));provider=data(h.post('/api/compras/catalogos/proveedores',dict(razon_social='Proveedor fiscal ficticio',ruc='20100000006')))
  base='2099900000';ruc=next(base+str(i) for i in range(10) if c.q(f"SELECT kardex_ruc_valido('{base}{i}')")=='t')

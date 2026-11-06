@@ -1,0 +1,68 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "ui_accepted_quantity_not_assumed",
+   "passed": true
+  },
+  {
+   "name": "ui_excess_blocked",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_contained",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_escape_preserves_dirty_data_and_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_modal_body_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_receives_four_not_six",
+   "passed": true
+  },
+  {
+   "name": "ui_remaining_two_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_final_stock_six_once",
+   "passed": true
+  },
+  {
+   "name": "ui_two_receipts_one_payment",
+   "passed": true
+  },
+  {
+   "name": "ui_financial_amount_unchanged",
+   "passed": true
+  },
+  {
+   "name": "ui_partial_no_frontend_errors",
+   "passed": true
+  }
+ ],
+ "pass_count": 15,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

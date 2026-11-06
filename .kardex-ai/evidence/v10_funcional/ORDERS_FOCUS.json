@@ -1,0 +1,32 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "reproduced_original_order_outside_first_100",
+   "passed": true
+  },
+  {
+   "name": "ui_order_from_requirement_105_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_queries_requirement_second_page",
+   "passed": true
+  },
+  {
+   "name": "ui_orders_volume_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_orders_volume_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_orders_volume_no_exceptions",
+   "passed": true
+  }
+ ],
+ "pass_count": 6,
+ "fail_count": 0,
+ "cleanup": "ELIMINADO"
+}

@@ -1,0 +1,72 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "precondition_pending_two_stock_eight",
+   "passed": true
+  },
+  {
+   "name": "concurrent_receipts_only_one_accepted",
+   "passed": true
+  },
+  {
+   "name": "annul_reopens_only_two_units",
+   "passed": true
+  },
+  {
+   "name": "repeated_annul_no_double_reversal",
+   "passed": true
+  },
+  {
+   "name": "retry_annulled_receipt_never_reapplies",
+   "passed": true
+  },
+  {
+   "name": "receipt_and_annul_preserve_stock",
+   "passed": true
+  },
+  {
+   "name": "immutable_receipt_header",
+   "passed": true
+  },
+  {
+   "name": "immutable_receipt_detail",
+   "passed": true
+  },
+  {
+   "name": "database_quantity_cap",
+   "passed": true
+  },
+  {
+   "name": "queue_no_early_stock",
+   "passed": true
+  },
+  {
+   "name": "queue_reserves_remaining_units",
+   "passed": true
+  },
+  {
+   "name": "queued_retry_same_operation",
+   "passed": true
+  },
+  {
+   "name": "queue_applies_once_stock_ten",
+   "passed": true
+  },
+  {
+   "name": "queue_ledger_links_actual_movement",
+   "passed": true
+  },
+  {
+   "name": "queue_preserves_original_actor_with_other_processor",
+   "passed": true
+  },
+  {
+   "name": "post_close_retry_no_double_stock",
+   "passed": true
+  }
+ ],
+ "pass_count": 16,
+ "fail_count": 0,
+ "cluster": "RETAINED_BY_RECEIPT_FOR_FOCUSED_TESTS"
+}

@@ -1,0 +1,6 @@
+PASS final_queue_no_early_stock
+PASS final_queue_exact_result_applied_once
+PASS final_queue_retry_no_double_stock
+PASS final_queue_annul_restores_exact_stock
+PASS final_queue_annul_cannot_repeat
+PASS final_queue_annulled_retry_never_reapplies
