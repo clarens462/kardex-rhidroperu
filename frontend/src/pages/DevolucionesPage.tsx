@@ -1,3 +1,4 @@
+import { ErpPagination } from '../components/erp/ErpDataTable';
 import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
 import {
   esUnidadEntera,
@@ -12,7 +13,7 @@ import {
 } from "react";
 
 import {
-  buscarProductosCompra,
+  consultarProductosCompra,
 } from "../api/compras";
 
 import {
@@ -150,6 +151,7 @@ function obtenerMensajeError(
 
 
 export default function DevolucionesPage() {
+  const [paginaProductos, setPaginaProductos] = useState(1), [totalProductos, setTotalProductos] = useState(0);
   const { request: confirmarOperacion, dialog: dialogoOperacion } = useErpConfirmation();
   const envioEnCurso = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -277,12 +279,12 @@ export default function DevolucionesPage() {
       () => {
         setCargandoProductos(true);
 
-        void buscarProductosCompra(
-          busqueda.trim(),
+        void consultarProductosCompra(
+          busqueda.trim(), paginaProductos,
         )
           .then((resultado) => {
             if (activo) {
-              setProductos(resultado);
+              setProductos(resultado.items); setTotalProductos(resultado.total);
             }
           })
           .catch(() => {
@@ -307,7 +309,7 @@ export default function DevolucionesPage() {
       activo = false;
       window.clearTimeout(timer);
     };
-  }, [busqueda]);
+  }, [busqueda, paginaProductos]);
 
 
   const proyectoSeleccionado =
@@ -773,14 +775,11 @@ export default function DevolucionesPage() {
           aria-label="Buscar productos para devolución"
           value={busqueda}
           placeholder="Buscar por código, descripción o marca"
-          onChange={(event) =>
-            setBusqueda(
-              event.target.value,
-            )
-          }
+          onChange={event => { setPaginaProductos(1); setCargandoProductos(true); setBusqueda(event.target.value); }}
         />
         </div>
 
+        <ErpPagination page={paginaProductos} pages={Math.ceil(totalProductos / 50)} total={totalProductos} disabled={cargandoProductos} onChange={p => { setPaginaProductos(p); setCargandoProductos(true); }} />
         {cargandoProductos ? (
           <ErpState kind="loading" title="Cargando productos…" />
         ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos" description="Prueba otra búsqueda en el catálogo de tu empresa." /> : (

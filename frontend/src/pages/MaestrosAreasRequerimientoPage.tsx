@@ -3,7 +3,9 @@ import { asociarAlmacenArea, crearArea, editarArea, fijarProductosArea, listarAr
 import type { AreaRequerimiento, AreaAlmacen } from '../api/areasRequerimiento';
 import { listarAlmacenes } from '../api/almacenes';
 import type { Almacen } from '../api/almacenes';
-import { api, mensajeApi } from '../api/client';
+import { mensajeApi } from '../api/client';
+import { consultarProductosCompra } from '../api/compras';
+import { ErpPagination } from '../components/erp/ErpDataTable';
 import { ErpField, ErpFormActions, ErpFormSection } from '../components/erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
 import { useErpConfirmation } from '../components/erp/useErpConfirmation';
@@ -17,14 +19,15 @@ export function MaestrosAreasRequerimientoPage() {
   const [error, setError] = useState(''), [aviso, setAviso] = useState('');
   const [nueva, setNueva] = useState<{ codigo: string; nombre: string } | null>(null), [asociando, setAsociando] = useState<{ area: number; almacen: string }>();
   const [lista, setLista] = useState<{ area: AreaRequerimiento; asoc: AreaAlmacen; ids: Set<number>; buscar: string } | null>(null);
+  const [page, setPage] = useState(1), [total, setTotal] = useState(0), [buscandoProductos, setBuscandoProductos] = useState(false);
   const lock = useRef(false), { request, dialog } = useErpConfirmation();
   useEffect(() => {
     let active = true;
     void puedeGestionarAreas().then(async ok => {
       if (active) setPermitido(ok);
       if (!ok) return;
-      const [a, b, c] = await Promise.all([listarAreas(), listarAlmacenes(), api.get<ProductoFila[]>('/api/compras/catalogos/productos', { params: { limite: 100 } })]);
-      if (active) { setAreas(a); setAlmacenes(b.filter(x => x.activo)); setProductos(c.data); }
+      const [a, b] = await Promise.all([listarAreas(), listarAlmacenes()]);
+      if (active) { setAreas(a); setAlmacenes(b.filter(x => x.activo)); }
     }).catch(e => { if (active) setError(mensajeApi(e)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [version]);
@@ -32,9 +35,10 @@ export function MaestrosAreasRequerimientoPage() {
   useEffect(() => {
     if (buscarLista === undefined) return;
     let active = true;
-    const espera = setTimeout(() => void api.get<ProductoFila[]>('/api/compras/catalogos/productos', { params: { limite: 100, ...(buscarLista ? { buscar: buscarLista } : {}) } }).then(r => { if (active) setProductos(r.data); }).catch(e => { if (active) setError(mensajeApi(e)); }), 300);
+    setBuscandoProductos(true); setProductos([]);
+    const espera = setTimeout(() => void consultarProductosCompra(buscarLista, page).then(r => { if (active) { setProductos(r.items); setTotal(r.total); } }).catch(e => { if (active) setError(mensajeApi(e)); }).finally(() => { if (active) setBuscandoProductos(false); }), 300);
     return () => { active = false; clearTimeout(espera); };
-  }, [buscarLista]);
+  }, [buscarLista, page]);
   async function ejecutar(accion: () => Promise<unknown>, mensaje: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(''); setAviso('');
@@ -48,7 +52,7 @@ export function MaestrosAreasRequerimientoPage() {
     if (asoc.activo && !await request({ title: 'Desactivar asociación', confirmLabel: 'Desactivar', destructive: true, body: <><p>{area.nombre} · {asoc.codigo}</p><p>No se podrán crear requerimientos nuevos para este almacén desde esta área. Los requerimientos existentes se conservan.</p></> })) return;
     await ejecutar(() => asociarAlmacenArea(area.id, asoc.almacen_id, !asoc.activo, asoc.catalogo_abierto), asoc.activo ? 'Asociación desactivada.' : 'Asociación activada.');
   }
-  const visibles = lista ? productos.filter(p => `${p.codigo} ${p.descripcion}`.toLocaleLowerCase('es').includes(lista.buscar.trim().toLocaleLowerCase('es'))) : [];
+  const visibles = lista ? productos : [];
   return <div className="erp-page almacenes-page">
     <ErpPageHeader level={1} title="Áreas de requerimiento" module="Maestros" description="Define qué áreas piden a qué almacén y qué productos pueden pedir." actions={permitido && <button className="erp-button erp-button-primary" disabled={busy || loading} onClick={() => setNueva({ codigo: '', nombre: '' })}>Nueva área</button>} />
     {dialog}
@@ -61,9 +65,9 @@ export function MaestrosAreasRequerimientoPage() {
       <ErpFormActions><button type="submit" className="erp-button erp-button-primary">Guardar área</button><button type="button" className="erp-button" onClick={() => setNueva(null)}>Cancelar</button></ErpFormActions>
     </fieldset></ErpFormSection></form>}
     {lista && <form onSubmit={e => { e.preventDefault(); void ejecutar(() => fijarProductosArea(lista.area.id, lista.asoc.almacen_id, [...lista.ids]), 'Lista de productos guardada.').then(ok => { if (ok) setLista(null); }); }}><ErpFormSection title={`Productos permitidos: ${lista.area.nombre} · ${lista.asoc.codigo}`}><fieldset disabled={busy} className="almacenes-form">
-      <ErpField label="Buscar producto"><input type="search" maxLength={100} value={lista.buscar} onChange={e => setLista({ ...lista, buscar: e.target.value })} /></ErpField>
+      <ErpField label="Buscar producto"><input type="search" maxLength={100} value={lista.buscar} onChange={e => { setPage(1); setLista({ ...lista, buscar: e.target.value }); }} /></ErpField>
       <div role="group" aria-label="Productos permitidos">{visibles.map(p => <label key={p.id}><input type="checkbox" checked={lista.ids.has(p.id)} onChange={e => { const ids = new Set(lista.ids); if (e.target.checked) ids.add(p.id); else ids.delete(p.id); setLista({ ...lista, ids }); }} /> {p.codigo} · {p.descripcion}</label>)}{!visibles.length && <p>Sin productos.</p>}</div>
-      {visibles.length === 100 && <p>Se muestran 100 productos. Escribe para encontrar otros.</p>}
+      <ErpPagination page={page} pages={Math.ceil(total / 50)} total={total} disabled={busy || buscandoProductos} onChange={setPage} />
       <p role="status">{lista.ids.size} seleccionados</p>
       <ErpFormActions><button type="submit" className="erp-button erp-button-primary">Guardar lista</button><button type="button" className="erp-button" onClick={() => setLista(null)}>Cancelar</button></ErpFormActions>
     </fieldset></ErpFormSection></form>}

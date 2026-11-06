@@ -1,3 +1,4 @@
+import { ErpPagination } from '../components/erp/ErpDataTable';
 import { EvidenciasOperaciones } from '../components/AdjuntosOperativos';
 import {
   Requerimientos,
@@ -47,7 +48,7 @@ import {
 } from "../components/ComprasAltaRapida";
 
 import {
-  buscarProductosCompra,
+  consultarProductosCompra,
   obtenerAlmacenesCompra,
   obtenerProveedoresCompra,
   obtenerUnidadesCompra,
@@ -205,6 +206,7 @@ export function ComprasPage() {
   const [compraPendiente,setCompraPendiente]=useState<OperacionPendienteInventarioRespuesta|null>(null);
 
   const [sectionParams, setSectionParams] = useSearchParams();
+  const [paginaProductos, setPaginaProductos] = useState(1), [totalProductos, setTotalProductos] = useState(0);
   const validSections = ['registro', 'historial', 'requerimientos', 'cotizaciones', 'ordenes'];
   const seccion = validSections.includes(sectionParams.get('seccion') ?? '') ? sectionParams.get('seccion')! : 'registro';
   const setSeccion = (value: string) => { const next = new URLSearchParams(sectionParams); next.set('seccion', value); setSectionParams(next); };
@@ -418,9 +420,9 @@ export function ComprasPage() {
     const seq=++catalogosRequest.current;
     setCargandoCatalogos(true);
     try{
-      const [listaProveedores,listaAlmacenes,listaProductos,listaUnidades]=await Promise.all([obtenerProveedoresCompra(),obtenerAlmacenesCompra(),buscarProductosCompra(),obtenerUnidadesCompra()]);
+      const [listaProveedores,listaAlmacenes,listaUnidades]=await Promise.all([obtenerProveedoresCompra(),obtenerAlmacenesCompra(),obtenerUnidadesCompra()]);
       if(seq!==catalogosRequest.current||signal?.aborted)return;
-      setProveedores(listaProveedores);setAlmacenes(listaAlmacenes);setProductos(listaProductos);setUnidades(listaUnidades);
+      setProveedores(listaProveedores);setAlmacenes(listaAlmacenes);setUnidades(listaUnidades);
       setAlmacenCodigo(actual=>actual||listaAlmacenes[0]?.codigo||'');setError(null);
     }catch(e){if(seq===catalogosRequest.current&&!signal?.aborted)setError(obtenerMensajeError(e));}
     finally{if(seq===catalogosRequest.current&&!signal?.aborted)setCargandoCatalogos(false);}
@@ -463,14 +465,12 @@ export function ComprasPage() {
 
           try {
             const resultado =
-              await buscarProductosCompra(
-                busquedaProducto.trim(),
+              await consultarProductosCompra(
+                busquedaProducto.trim(), paginaProductos,
               );
 
             if (!cancelado) {
-              setProductos(
-                resultado,
-              );
+              setProductos(resultado.items); setTotalProductos(resultado.total);
             }
           } catch (e) {
             if (!cancelado) {
@@ -496,7 +496,7 @@ export function ComprasPage() {
         temporizador,
       );
     };
-  }, [busquedaProducto]);
+  }, [busquedaProducto, paginaProductos]);
 
 
   const actualizarBorrador =
@@ -801,9 +801,7 @@ export function ComprasPage() {
     setCompraRegistrada(null);
     setError(null);
 
-    void buscarProductosCompra()
-      .then(setProductos)
-      .catch(() => undefined);
+    setPaginaProductos(1);
   };
 
 
@@ -981,7 +979,8 @@ export function ComprasPage() {
               <div className="compras-section-title"><IconProductoAgregar size={20}/><div><h2>3. Ítems de compra</h2><p>Busca productos y edita cantidades y costos unitarios en la tabla.</p></div></div>
               <div className="compras-product-picker">
                 <CompraCombobox label="Buscar productos" value={busquedaProducto} placeholder="Código, descripción o marca" requireQuery
-                  onChange={value => { setBusquedaProducto(value); setBuscandoProductos(true); }} loading={buscandoProductos}
+                  pagination={<ErpPagination page={paginaProductos} pages={Math.ceil(totalProductos / 50)} total={totalProductos} disabled={buscandoProductos} onChange={p => { setPaginaProductos(p); setBuscandoProductos(true); }} />}
+                  onChange={value => { setPaginaProductos(1); setBusquedaProducto(value); setBuscandoProductos(true); }} loading={buscandoProductos}
                   options={productos.map(p => ({ id: p.id, label: `${p.codigo} · ${p.descripcion}`, detail: `${p.marca || 'Sin marca'} · ${p.unidad}`, disabled: lineas.some(l => l.producto.id === p.id) }))}
                   onSelect={id => { const p = productos.find(p => p.id === id); if (p) { agregarProducto(p); setBusquedaProducto(''); } }} />
                 {puedeCrearMaestros && <button type="button" className="erp-button" onClick={() => setMostrarNuevoProducto(true)}><IconAgregar size={16}/>Nuevo producto</button>}
@@ -1280,7 +1279,7 @@ export function ComprasPage() {
                 ),
               );
 
-              setBusquedaProducto(
+              setPaginaProductos(1); setBusquedaProducto(
                 producto.codigo,
               );
 

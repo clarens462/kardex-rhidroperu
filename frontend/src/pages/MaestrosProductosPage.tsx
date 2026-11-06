@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { buscarProductosCompra } from '../api/compras';
+import { consultarProductosCompra, obtenerUnidadesCompra } from '../api/compras';
 import { catalogosIniciales } from '../api/onboardingProductos';
 import type { CatalogosIniciales } from '../api/onboardingProductos';
 import { mensajeApi } from '../api/client';
@@ -8,7 +8,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useCapacidadesConfiguracion } from '../hooks/useCapacidadesConfiguracion';
 import type { CompraProducto } from '../types/compra';
 import type { EstadoAsistenteModal } from './ConfiguracionProductosPage';
-import { ErpDataTable } from '../components/erp/ErpDataTable';
+import { ErpDataTable, ErpPagination } from '../components/erp/ErpDataTable';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
 import { ErpSidePanel } from '../components/erp/ErpSidePanel';
 import { ErpTaskDialog } from '../components/erp/ErpTaskDialog';
@@ -23,6 +23,7 @@ export function MaestrosProductosPage() {
 function CatalogoProductos() {
   const [params, setParams] = useSearchParams(), caps = useCapacidadesConfiguracion();
   const [rows, setRows] = useState<CompraProducto[]>([]), [query, setQuery] = useState(''), [search, setSearch] = useState('');
+  const [page, setPage] = useState(1), [total, setTotal] = useState(0), [units, setUnits] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = rows.find(row => row.id === selectedId);
   const [unit, setUnit] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(true), [revision, setRevision] = useState(0);
@@ -35,10 +36,11 @@ function CatalogoProductos() {
   const warehouse = catalogos?.almacenes.find(w => w.id === Number(params.get('almacen')));
   const canCreate = caps?.['catalogos.productos.crear'] === true && caps?.['onboarding.ver'] === true, canImport = caps?.['onboarding.ver'] === true;
   useEffect(() => {
-    let active = true; setBusy(true); setError(''); setRows([]); setUnit('');
-    void buscarProductosCompra(search).then(result => { if (active) setRows(result); }).catch(e => { if (active) setError(mensajeApi(e)); }).finally(() => { if (active) setBusy(false); });
+    let active = true; setBusy(true); setError(''); setRows([]);
+    void consultarProductosCompra(search, page, unit).then(result => { if (active) { setRows(result.items); setTotal(result.total); } }).catch(e => { if (active) setError(mensajeApi(e)); }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [search, revision]);
+  }, [search, revision, page, unit]);
+  useEffect(() => { let active = true; void obtenerUnidadesCompra().then(result => { if (active) setUnits(result); }).catch(() => { if (active) setUnits([]); }); return () => { active = false; }; }, [revision]);
   useEffect(() => {
     if (!mode) return; let active = true; setModalError('');
     void catalogosIniciales().then(result => { if (active) setCatalogos(result); }).catch(e => { if (active) setModalError(mensajeApi(e)); });
@@ -57,25 +59,26 @@ function CatalogoProductos() {
     const value = new URLSearchParams(params); for (const key of ['modal', 'paso', 'modo', 'lote']) value.delete(key);
     setParams(value, { replace: true }); if (status.estado === 'PRODUCTOS' || status.estado === 'COMPLETADO') setRevision(r => r + 1);
   }
-  const units = [...new Set(rows.map(row => row.unidad))].sort(), visible = unit ? rows.filter(row => row.unidad === unit) : rows;
+  const visible = rows;
   return <div className="erp-page maestro-productos">
     <ErpPageHeader title="Productos" module="MAESTROS" description="Catálogo único de tu empresa. Las existencias se consultan por almacén." actions={<div className="products-actions">
       <button className="erp-button" disabled={!canImport} onClick={() => { const value = new URLSearchParams(params); value.set('unidades', '1'); setParams(value, { replace: true }); }}>Gestionar unidades</button>
       <button className="erp-button" disabled={!canImport} onClick={() => open('excel')}>Importar Excel</button><button className="erp-button erp-button-primary" disabled={!canCreate} onClick={() => open('manual')}>+ Nuevo producto</button>
     </div>} />
     <div className={selected ? "products-workspace has-detail" : "products-workspace"}><section className="products-catalog" aria-label="Catálogo de productos">
-      <form className="products-filters" onSubmit={e => { e.preventDefault(); if (search === query.trim()) setRevision(r => r + 1); else setSearch(query.trim()); }}>
+      <form className="products-filters" onSubmit={e => { e.preventDefault(); setPage(1); if (search === query.trim()) setRevision(r => r + 1); else setSearch(query.trim()); }}>
         <label>Buscar por código, descripción o marca<input className="erp-input" type="search" maxLength={100} value={query} onChange={e => setQuery(e.target.value)} /></label>
-        <label>Unidad de medida<select className="erp-input" value={unit} onChange={e => setUnit(e.target.value)} disabled={busy || !units.length}><option value="">Todas las unidades</option>{units.map(value => <option key={value}>{value}</option>)}</select></label>
-        <button className="erp-button" disabled={busy}>Buscar</button><button className="erp-button" type="button" disabled={!query && !search && !unit} onClick={() => { setQuery(''); setSearch(''); setUnit(''); }}>Limpiar</button>
+        <label>Unidad de medida<select className="erp-input" value={unit} onChange={e => { setUnit(e.target.value); setPage(1); }} disabled={busy || !units.length}><option value="">Todas las unidades</option>{units.map(value => <option key={value}>{value}</option>)}</select></label>
+        <button className="erp-button" disabled={busy}>Buscar</button><button className="erp-button" type="button" disabled={!query && !search && !unit} onClick={() => { setPage(1); setQuery(''); setSearch(''); setUnit(''); }}>Limpiar</button>
       </form>
-      <div className="products-note"><ErpStatusBadge tone="success">Productos activos</ErpStatusBadge><span>Hasta 50 coincidencias por búsqueda. La paginación corresponde a los resultados recibidos.</span></div>
-      {error ? <ErpState kind="error" title="No se pudo consultar el catálogo" description={error} onRetry={() => setRevision(r => r + 1)} /> : busy ? <ErpState kind="loading" title="Cargando catálogo autorizado…" /> : <ErpDataTable key={`${search}:${unit}:${revision}`} rows={visible} rowKey={p => p.id} caption="Catálogo de productos de tu empresa" columns={[
+      <div className="products-note"><ErpStatusBadge tone="success">Productos activos</ErpStatusBadge><span>Búsqueda y paginación en el catálogo de tu empresa.</span></div>
+      {error ? <ErpState kind="error" title="No se pudo consultar el catálogo" description={error} onRetry={() => setRevision(r => r + 1)} /> : busy ? <ErpState kind="loading" title="Cargando catálogo autorizado…" /> : <ErpDataTable paginado={false} key={`${search}:${unit}:${revision}`} rows={visible} rowKey={p => p.id} caption="Catálogo de productos de tu empresa" columns={[
         { key: 'codigo', label: 'Código', value: p => p.codigo, render: p => p.codigo },
         { key: 'descripcion', label: 'Descripción', render: p => p.descripcion }, { key: 'marca', label: 'Marca', render: p => p.marca ?? '—' }, { key: 'unidad', label: 'Unidad', render: p => p.unidad },
         { key: 'estado', label: 'Estado', render: () => <ErpStatusBadge tone="success">Activo</ErpStatusBadge> },
         { key: 'detalle', label: 'Detalle', render: p => <button type="button" className="erp-button" aria-label={`Ver detalle de ${p.codigo}`} onClick={() => setSelectedId(p.id)}>Ver detalle</button> },
       ]} />}
+      {!error && <ErpPagination page={page} pages={Math.ceil(total / 50)} total={total} disabled={busy} onChange={setPage} />}
     </section>
     {selected && <ErpSidePanel title={selected.codigo} onClose={() => setSelectedId(null)}>
       <dl><dt>Descripción</dt><dd>{selected.descripcion}</dd><dt>Marca</dt><dd>{selected.marca ?? '—'}</dd><dt>Unidad de medida</dt><dd>{selected.unidad}</dd><dt>Estado</dt><dd><ErpStatusBadge tone="success">Activo</ErpStatusBadge></dd></dl>

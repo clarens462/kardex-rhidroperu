@@ -32,6 +32,13 @@ class CompraProductoCatalogoItem(BaseModel):
     unidad: str
 
 
+class CatalogoProductosPagina(BaseModel):
+    items: list[CompraProductoCatalogoItem]
+    total: int
+    pagina: int
+    limite: int
+
+
 class CompraProductoCrear(BaseModel):
     model_config = ConfigDict(extra='forbid')
 

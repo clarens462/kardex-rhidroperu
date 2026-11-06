@@ -5,10 +5,10 @@ import './CompraCombobox.css';
 
 interface Option { id: number; label: string; detail?: string; disabled?: boolean }
 /** Local purchase catalogue control; selection stays on the transaction form. */
-export function CompraCombobox({ label, value, onChange, options, onSelect, loading = false, error, placeholder, requireQuery = false, required = false, children }: {
+export function CompraCombobox({ label, value, onChange, options, onSelect, loading = false, error, placeholder, requireQuery = false, required = false, children, pagination }: {
   label: string; value: string; onChange: (value: string) => void; options: Option[];
   onSelect: (id: number) => void; loading?: boolean; error?: string; placeholder?: string;
-  requireQuery?: boolean; required?: boolean; children?: ReactNode;
+  requireQuery?: boolean; required?: boolean; children?: ReactNode; pagination?: ReactNode;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -55,6 +55,7 @@ export function CompraCombobox({ label, value, onChange, options, onSelect, load
           <strong>{option.label}</strong>{option.detail && <span>{option.detail}</span>}{option.disabled && <small>Ya agregado</small>}
         </li>)}
       </ul>
+      {pagination}
     </div>}
     {error && <small id={`${id}-error`} className="erp-field-error">{error}</small>}
   </div>;

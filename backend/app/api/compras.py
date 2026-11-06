@@ -37,6 +37,7 @@ from app.schemas.compra import (
     CompraCrear,
     CompraDesdePagoCrear,
     CompraProductoCatalogoItem,
+    CatalogoProductosPagina,
     CompraProductoCrear,
     CompraProveedorCatalogoItem,
     CompraProveedorCrear,
@@ -473,11 +474,12 @@ def listar_unidades_compra(
 
 @router.get(
     "/catalogos/productos",
-    response_model=list[
-        CompraProductoCatalogoItem
-    ],
+    response_model=list[CompraProductoCatalogoItem] | CatalogoProductosPagina,
 )
 def listar_productos_compra(
+    pagina: int = Query(default=1, ge=1),
+    paginado: bool = Query(default=False),
+    unidad: str | None = Query(default=None, max_length=20),
     buscar: str | None = Query(
         default=None,
         max_length=100,
@@ -495,7 +497,8 @@ def listar_productos_compra(
     stmt = (
         select(Producto)
         .where(
-            Producto.activo.is_(True)
+            Producto.activo.is_(True),
+            Producto.tenant_id == usuario.tenant_id,
         )
     )
 
@@ -519,11 +522,15 @@ def listar_productos_compra(
                 )
             )
 
+    if unidad:
+        stmt = stmt.where(Producto.unidad == unidad.strip())
+    total = int(db.scalar(select(func.count()).select_from(stmt.subquery())) or 0) if paginado else 0
     stmt = (
         stmt
         .order_by(
-            Producto.codigo
+            Producto.codigo, Producto.id
         )
+        .offset((pagina - 1) * limite)
         .limit(limite)
     )
 
@@ -532,7 +539,7 @@ def listar_productos_compra(
         .all()
     )
 
-    return [
+    items = [
         CompraProductoCatalogoItem(
             id=item.id,
             codigo=item.codigo,
@@ -542,6 +549,7 @@ def listar_productos_compra(
         )
         for item in productos
     ]
+    return CatalogoProductosPagina(items=items, total=total, pagina=pagina, limite=limite) if paginado else items
 
 
 @router.post(

@@ -16,6 +16,7 @@ from app.models.requerimiento import (
     RequerimientoEvento,
 )
 from app.models.usuario import Usuario
+from app.schemas.compra import CatalogoProductosPagina
 from app.schemas.requerimiento import (
     RequerimientoAlmacenCatalogoItem,
     RequerimientoAreaCatalogoItem,
@@ -348,8 +349,10 @@ def listar_productos_catalogo_requerimiento(
     almacen_codigo: str,
     buscar: str | None,
     limite: int,
-) -> list[RequerimientoProductoCatalogoItem]:
-    contexto_sesion_verificado(db,permiso_codigo='catalogos.productos.ver')
+    pagina: int = 1,
+    paginado: bool = False,
+) -> list[RequerimientoProductoCatalogoItem] | CatalogoProductosPagina:
+    actor = contexto_sesion_verificado(db,permiso_codigo='catalogos.productos.ver')
     area, almacen = _obtener_area_almacen(
         db,
         area_codigo=area_codigo,
@@ -392,13 +395,16 @@ def listar_productos_catalogo_requerimiento(
             )
         )
 
+    stmt = stmt.where(Producto.tenant_id == actor.tenant_id)
+    total = int(db.scalar(select(func.count()).select_from(stmt.subquery())) or 0) if paginado else 0
     productos = db.scalars(
         stmt
-        .order_by(Producto.codigo)
+        .order_by(Producto.codigo, Producto.id)
+        .offset((pagina - 1) * limite)
         .limit(limite)
     ).all()
 
-    return [
+    items = [
         RequerimientoProductoCatalogoItem(
             id=item.id,
             codigo=item.codigo,
@@ -408,6 +414,7 @@ def listar_productos_catalogo_requerimiento(
         )
         for item in productos
     ]
+    return CatalogoProductosPagina(items=[item.model_dump() for item in items], total=total, pagina=pagina, limite=limite) if paginado else items
 
 
 def crear_requerimiento(

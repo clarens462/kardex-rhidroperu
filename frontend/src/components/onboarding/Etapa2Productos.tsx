@@ -1,15 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import { buscarProductosCompra } from '../../api/compras';
-import { compartirLectura } from '../../api/lecturasSesion';
+import { consultarProductosCompra } from '../../api/compras';
 import { mensajeApi } from '../../api/client';
 import type { CompraProducto } from '../../types/compra';
 import type { CatalogosIniciales } from '../../api/onboardingProductos';
 import type { EstadoAsistenteModal } from '../../pages/ConfiguracionProductosPage';
 import { ErpTaskDialog } from '../erp/ErpTaskDialog';
 import { ErpState, ErpStatusBadge } from '../erp/ErpFeedback';
-import { ErpDataTable } from '../erp/ErpDataTable';
+import { ErpDataTable, ErpPagination } from '../erp/ErpDataTable';
 import { guardarContextoModal } from './modalContext';
 
 const Asistente = lazy(() => import('../../pages/ConfiguracionProductosPage').then(module => ({ default: module.AsistenteProductos })));
@@ -18,19 +17,21 @@ type Warehouse = CatalogosIniciales['almacenes'][number];
 
 function CatalogoConsulta() {
   const [query, setQuery] = useState(''), [rows, setRows] = useState<CompraProducto[]>(), [error, setError] = useState(''), [busy, setBusy] = useState(false);
-  async function search() {
+  const [page, setPage] = useState(1), [total, setTotal] = useState(0), [searched, setSearched] = useState('');
+  async function search(next = 1, term = query.trim()) {
     if (busy) return; setBusy(true); setError('');
-    try { setRows(await compartirLectura(`/api/compras/catalogos/productos?buscar=${encodeURIComponent(query.trim())}&limite=50`, () => buscarProductosCompra(query.trim()))); }
+    try { const result = await consultarProductosCompra(term, next); setRows(result.items); setTotal(result.total); setPage(next); setSearched(term); }
     catch (e) { setError(mensajeApi(e)); } finally { setBusy(false); }
   }
-  return <div className="task-catalog"><p>Consulta el catálogo operativo de productos activos de tu empresa. Hasta 50 coincidencias por búsqueda; afina el texto para encontrar otros productos.</p>
+  return <div className="task-catalog"><p>Consulta y recorre las páginas del catálogo operativo de productos activos de tu empresa.</p>
     <form onSubmit={event => { event.preventDefault(); void search(); }}><label>Buscar por código, descripción o marca<input className="erp-input" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /></label><button className="erp-button erp-button-primary" disabled={busy}>{busy ? 'Buscando…' : 'Buscar'}</button></form>
     {error && <ErpState kind="error" title="No se pudo consultar el catálogo" description={error} />}
-    {busy ? <ErpState kind="loading" title="Consultando productos…" /> : rows ? <ErpDataTable rows={rows} rowKey={p => p.id} caption="Catálogo autorizado · productos activos" columns={[
+    {busy ? <ErpState kind="loading" title="Consultando productos…" /> : rows ? <ErpDataTable paginado={false} rows={rows} rowKey={p => p.id} caption="Catálogo autorizado · productos activos" columns={[
       { key: 'codigo', label: 'Código', render: p => p.codigo }, { key: 'descripcion', label: 'Descripción', render: p => p.descripcion },
       { key: 'marca', label: 'Marca', render: p => p.marca ?? '—' }, { key: 'unidad', label: 'Unidad', render: p => p.unidad },
       { key: 'estado', label: 'Estado', render: () => <ErpStatusBadge tone="success">Activo</ErpStatusBadge> },
     ]} /> : <ErpState kind="empty" title="Busca un producto" description="No se descarga el catálogo hasta que solicites la búsqueda." />}
+    {rows && <ErpPagination page={page} pages={Math.ceil(total / 50)} total={total} disabled={busy} onChange={p => void search(p, searched)} />}
   </div>;
 }
 

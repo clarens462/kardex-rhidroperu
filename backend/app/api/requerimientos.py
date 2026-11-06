@@ -7,6 +7,7 @@ from fastapi import (
     Query,
 )
 from sqlalchemy.orm import Session
+from app.schemas.compra import CatalogoProductosPagina
 
 from app.core.dependencies import requerir_roles
 from app.core.dependencies import requerir_permiso
@@ -60,11 +61,11 @@ def consultar_catalogos(
 
 @router.get(
     "/catalogos/productos",
-    response_model=list[
-        RequerimientoProductoCatalogoItem
-    ],
+    response_model=list[RequerimientoProductoCatalogoItem] | CatalogoProductosPagina,
 )
 def consultar_productos_catalogo(
+    pagina: int = Query(default=1, ge=1),
+    paginado: bool = Query(default=False),
     area_codigo: str = Query(
         min_length=1,
         max_length=30,
@@ -93,6 +94,8 @@ def consultar_productos_catalogo(
         almacen_codigo=almacen_codigo,
         buscar=buscar,
         limite=limite,
+        pagina=pagina,
+        paginado=paginado,
     )
 
 

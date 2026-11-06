@@ -37,6 +37,10 @@ def comprobar(s, leer, cambiados, previo):
     exige('IS DISTINCT FROM ROW(OLD.empresa_compradora_id' in migracion and "BEFORE UPDATE ON ordenes_compra" in migracion, 'SNAPSHOT_MUTABLE')
     exige("['empresa_compradora_id','tenant_id'],['id','tenant_id']" in migracion, 'COMPRADORA_FK_CRUZADA')
     exige('perfil_pdf(orden)' in tx('backend/app/services/orden_compra_pdf.py'), 'PDF_CON_IDENTIDAD_ACTUAL')
+    catalogo = tx('backend/app/api/compras.py')
+    exige('Producto.tenant_id == usuario.tenant_id' in catalogo and '.offset((pagina - 1) * limite)' in catalogo, 'CATALOGO_COMPRAS_SIN_TENANT_O_PAGINA')
+    req = tx('backend/app/services/requerimiento.py')
+    exige('Producto.tenant_id == actor.tenant_id' in req and '.offset((pagina - 1) * limite)' in req, 'CATALOGO_REQ_SIN_TENANT_O_PAGINA')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -109,6 +113,10 @@ def controles(s, previo):
                  pdf_historico_inferido=(fiscal,b'if snapshot is None:raise HTTPException(409',b'if False:raise HTTPException(409'),
                  snapshot_mutable=(migracion,b'BEFORE UPDATE ON ordenes_compra',b'AFTER INSERT ON ordenes_compra'),
                  compradora_fk_cruzada=(migracion,b"['empresa_compradora_id','tenant_id'],['id','tenant_id']",b"['empresa_compradora_id'],['id']"))
+    casos.update(catalogo_productos_cruzado=('backend/app/api/compras.py',b'Producto.tenant_id == usuario.tenant_id',b'True'),
+                 catalogo_productos_sin_pagina=('backend/app/api/compras.py',b'.offset((pagina - 1) * limite)',b'.offset(0)'),
+                 catalogo_requerimiento_cruzado=('backend/app/services/requerimiento.py',b'Producto.tenant_id == actor.tenant_id',b'True'),
+                 catalogo_requerimiento_sin_pagina=('backend/app/services/requerimiento.py',b'.offset((pagina - 1) * limite)',b'.offset(0)'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

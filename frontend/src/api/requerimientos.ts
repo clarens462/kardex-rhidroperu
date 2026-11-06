@@ -64,6 +64,10 @@ export async function buscarProductosRequerimiento(
 }
 
 
+export async function consultarProductosRequerimiento(area_codigo: string, almacen_codigo: string, buscar: string, pagina = 1) {
+  return (await api.get<import('./compras').CatalogoProductosPagina>('/api/requerimientos/catalogos/productos', { params: { area_codigo, almacen_codigo, buscar, pagina, limite: 50, paginado: true } })).data;
+}
+
 export async function crearRequerimiento(
   datos:any
 ){

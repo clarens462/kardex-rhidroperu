@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { buscarProductosRequerimiento, crearRequerimiento, obtenerCatalogosRequerimiento } from '../../api/requerimientos';
+import { consultarProductosRequerimiento, crearRequerimiento, obtenerCatalogosRequerimiento } from '../../api/requerimientos';
+import { ErpPagination } from '../erp/ErpDataTable';
 import { listarProyectos } from '../../api/proyectos';
 import { mensajeApi } from '../../api/client';
 import type { Proyecto } from '../../types/proyecto';
@@ -25,6 +26,7 @@ export function NuevoRequerimiento({ onGuardado, onVolver }: Props) {
   const [fecha, setFecha] = useState(fechaLocal), initialDate = useRef(fecha);
   const [observacion, setObservacion] = useState(''), [buscar, setBuscar] = useState('');
   const [productos, setProductos] = useState<Producto[]>([]), [detalles, setDetalles] = useState<Detalle[]>([]);
+  const [paginaProductos, setPaginaProductos] = useState(1), [totalProductos, setTotalProductos] = useState(0);
   const [cargando, setCargando] = useState(true), [buscando, setBuscando] = useState(false), [procesando, setProcesando] = useState(false), [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState(''), [errorCatalogos, setErrorCatalogos] = useState(''), [errorProductos, setErrorProductos] = useState('');
   const [version, setVersion] = useState(0), [versionProductos, setVersionProductos] = useState(0), [revision, setRevision] = useState<Revision | null>(null);
@@ -40,11 +42,12 @@ export function NuevoRequerimiento({ onGuardado, onVolver }: Props) {
     if (!area || !almacen || !buscar.trim()) return;
     let vigente = true;
     const timer = window.setTimeout(() => {
-      buscarProductosRequerimiento(area, almacen, buscar.trim()).then((lista: Producto[]) => { if (vigente) setProductos(lista ?? []); })
+      setBuscando(true);
+      consultarProductosRequerimiento(area, almacen, buscar.trim(), paginaProductos).then(lista => { if (vigente) { setProductos(lista.items); setTotalProductos(lista.total); } })
         .catch(e => { if (vigente) { setProductos([]); setErrorProductos(mensajeApi(e, 'No se pudieron buscar los productos.')); } }).finally(() => { if (vigente) setBuscando(false); });
     }, 250);
     return () => { vigente = false; window.clearTimeout(timer); };
-  }, [area, almacen, buscar, versionProductos]);
+  }, [area, almacen, buscar, versionProductos, paginaProductos]);
   useEffect(() => { if (error && !revision) errorRef.current?.focus(); }, [error, revision]);
   const almacenes = catalogos.find(item => item.codigo === area)?.almacenes ?? [];
   const nombreArea = catalogos.find(item => item.codigo === area)?.nombre ?? area;
@@ -97,7 +100,8 @@ export function NuevoRequerimiento({ onGuardado, onVolver }: Props) {
         </div></ErpFormSection>
         <ErpFormSection title="02 — Seleccionar productos" description="Busca por código, descripción o marca. Selecciona con clic o con flechas y Enter.">
           <fieldset className="req-product-selector" disabled={!area || !almacen}><legend className="sr-only">Catálogo de productos</legend><CompraCombobox label="Buscar productos" requireQuery placeholder="Código, descripción o marca" value={buscar} loading={buscando} error={errorProductos || undefined}
-            onChange={value => { const query = value.slice(0, 100); setBuscar(query); setProductos([]); setErrorProductos(''); setBuscando(!!query.trim()); }}
+            pagination={<ErpPagination page={paginaProductos} pages={Math.ceil(totalProductos / 50)} total={totalProductos} disabled={buscando} onChange={p => { setPaginaProductos(p); setBuscando(true); }} />}
+            onChange={value => { const query = value.slice(0, 100); setPaginaProductos(1); setBuscar(query); setProductos([]); setErrorProductos(''); setBuscando(!!query.trim()); }}
             options={productos.map(item => ({ id: item.id, label: `${item.codigo} · ${item.descripcion}`, detail: `${item.marca || 'Sin marca'} · ${item.unidad}`, disabled: detalles.some(d => d.id === item.id) }))}
             onSelect={id => { if (lock.current) return; const item = productos.find(item => item.id === id); if (item) setDetalles(actual => actual.some(d => d.id === id) ? actual : [...actual, { ...item, cantidad: '1' }]); setBuscar(''); setProductos([]); setBuscando(false); setError(''); }} /></fieldset>
           {!area || !almacen ? <p className="req-help">Selecciona área y almacén para buscar sus productos habilitados.</p> : errorProductos && <ErpState kind="error" title="No se pudo buscar" description={errorProductos} onRetry={() => { setErrorProductos(''); setBuscando(true); setVersionProductos(value => value + 1); }} />}

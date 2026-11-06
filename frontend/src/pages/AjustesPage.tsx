@@ -1,3 +1,4 @@
+import { ErpPagination } from '../components/erp/ErpDataTable';
 import {
   esUnidadEntera,
   sanitizarCantidad,
@@ -11,7 +12,7 @@ import {
 } from "react";
 
 import {
-  buscarProductosCompra,
+  consultarProductosCompra,
 } from "../api/compras";
 
 import {
@@ -188,6 +189,7 @@ function normalizarStock(
 
 
 export default function AjustesPage() {
+  const [paginaProductos, setPaginaProductos] = useState(1), [totalProductos, setTotalProductos] = useState(0);
   const { request: confirmarOperacion, dialog: dialogoOperacion } = useErpConfirmation();
   const envioEnCurso = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
@@ -282,13 +284,10 @@ export default function AjustesPage() {
 
         const promesa =
           tipo === "positivo"
-            ? buscarProductosCompra(
-                busqueda.trim(),
+            ? consultarProductosCompra(
+                busqueda.trim(), paginaProductos,
               ).then(
-                (items) =>
-                  items.map(
-                    normalizarProductoCompra,
-                  ),
+                (resultado) => { if (activo) setTotalProductos(resultado.total); return resultado.items.map(normalizarProductoCompra); },
               )
             : buscarStockEntrega(
                 busqueda.trim(),
@@ -327,6 +326,7 @@ export default function AjustesPage() {
       window.clearTimeout(timer);
     };
   }, [
+    paginaProductos,
     busqueda,
     tipo,
     versionProductos,
@@ -859,13 +859,14 @@ export default function AjustesPage() {
             aria-label="Buscar productos para ajuste"
             placeholder="Buscar por codigo, descripcion o marca"
             onChange={(event) => {
-              setBusqueda(
+              setPaginaProductos(1); setCargandoProductos(true); setBusqueda(
                 event.target.value,
               );
             }}
           />
         </div>
 
+        {tipo === "positivo" && <ErpPagination page={paginaProductos} pages={Math.ceil(totalProductos / 50)} total={totalProductos} disabled={cargandoProductos} onChange={p => { setPaginaProductos(p); setCargandoProductos(true); }} />}
         {cargandoProductos ? (
           <ErpState kind="loading" title="Cargando productos…" />
         ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos disponibles" description="Prueba otra búsqueda. Los ajustes negativos requieren stock disponible." /> : (

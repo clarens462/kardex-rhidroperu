@@ -68,6 +68,11 @@ export async function buscarProductosCompra(
   return response.data;
 }
 
+export interface CatalogoProductosPagina { items: CompraProducto[]; total: number; pagina: number; limite: number }
+export async function consultarProductosCompra(buscar = '', pagina = 1, unidad = ''): Promise<CatalogoProductosPagina> {
+  return (await api.get<CatalogoProductosPagina>('/api/compras/catalogos/productos', { params: { buscar: buscar || undefined, pagina, limite: 50, paginado: true, unidad: unidad || undefined } })).data;
+}
+
 
 export async function simularCompra(
   datos: CompraCrear,
