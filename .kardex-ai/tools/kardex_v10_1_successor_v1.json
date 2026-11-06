@@ -57,7 +57,7 @@
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/components/AppShell.tsx": {
-   "sha256": "f331fad0dcbd242c61b57b4f7d54a88f9df07f52b101f9dfc2c30ed88f66b055",
+   "sha256": "a4373ad70379adf7d2a73b45bb5ef6425782bd683b4177a13cb921afb38219ae",
    "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
   },
   "frontend/src/components/GreExternaSalida.tsx": {
@@ -92,6 +92,10 @@
    "sha256": "f4fa208649d96c04f1584b33c30a33b8d3b88b2b052a0f4af759950ba588f62e",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
+  "frontend/src/pages/MaestrosEmpresasPage.tsx": {
+   "sha256": "302dc989704ae1bb66c97a3813ac2ab24e28cc08aa8ccd0726b392df386a7210",
+   "sha256_base": "99bdd9709fa7d199edf29104f43f79af9c7c48c71c582b4173f1b60aa409d3dd"
+  },
   "frontend/src/pages/MaestrosProductosPage.css": {
    "sha256": "e4f0c7df81d5d79623b3306c99da21cd230bf444a600ceeb738e1eb7fab6bab5",
    "sha256_base": "e8dd7101385973d86616f10b57400a3e4bc8921ab2d28015efe8ed7aaf57cfe0"
@@ -107,6 +111,10 @@
   "frontend/src/pages/MovimientosPage.tsx": {
    "sha256": "35bcbaaa5386915594405f5233b1b0ace085d29b8f13f34bf5da8339c6c605f6",
    "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
+  },
+  "frontend/src/pages/RolPermisos.tsx": {
+   "sha256": "3148bf01ab371f46d3d9910e5e43a68a994db7a4c153c31660f206ddc481e7d8",
+   "sha256_base": "7792f0919f2a95f81e1b028aae3c171a75e4f98b9cc8dfb78fdb4ef1f2830f50"
   },
   "frontend/src/pages/StockPage.css": {
    "sha256": "ed72353dc6afd6b072186d16fa23de7e20242343996995d26ef077c20dd538d2",

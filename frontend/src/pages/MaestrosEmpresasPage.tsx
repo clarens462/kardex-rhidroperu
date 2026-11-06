@@ -162,7 +162,7 @@ export function MaestrosEmpresasPage() {
         {form && <>
           <fieldset disabled={busy} className="empresas-fields"><legend>Datos de la empresa</legend>
             <div className="empresas-fields-grid">
-              <ErpField label="Nombre de empresa" required error={errores.nombre} className="empresas-field-wide"><input name="nombre" required minLength={2} maxLength={200} value={form.nombre} onChange={e => actualizar('nombre', e.target.value)} onBlur={() => setErrores(prev => ({ ...prev, nombre: errorCampo('nombre', form) }))} /></ErpField>
+              <ErpField label="Nombre de empresa" required error={errores.nombre} className="empresas-field-wide"><input name="nombre" required minLength={2} maxLength={200} value={form.nombre} onChange={e => actualizar('nombre', e.target.value)} onBlur={() => setErrores(prev => ({ ...prev, nombre: form.nombre ? errorCampo('nombre', form) : undefined }))} /></ErpField>
               <ErpField label="Código" error={errores.codigo} hint="Opcional"><input name="codigo" maxLength={50} value={form.codigo || ''} onChange={e => actualizar('codigo', e.target.value)} /></ErpField>
               <ErpField label="Condición" required error={errores.tipo}><select name="tipo" value={form.tipo} onChange={e => actualizar('tipo', e.target.value)}><option value="PRINCIPAL">Principal</option><option value="VINCULADA">Vinculada</option></select></ErpField>
             </div>

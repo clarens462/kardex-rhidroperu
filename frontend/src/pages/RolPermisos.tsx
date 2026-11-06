@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { api, mensajeApi } from '../api/client';
 import type { RolDefinicion } from '../api/roles';
@@ -16,16 +17,17 @@ const known = new Set<string>(responsibilities.flatMap(r => r.operaciones.map(o 
 // marks delegable can be toggled; multi-capability groups stay blocked until a joint-grant contract is approved.
 export function RolPermisos({ rol, onDirty, onBusy, onReadonly, onClose }: { rol: RolDefinicion; onDirty: (value: boolean) => void; onBusy: (value: boolean) => void; onReadonly: (value: boolean) => void; onClose: () => void }) {
   const [data, setData] = useState<Configuracion | null>(null), [selected, setSelected] = useState<string[]>([]);
-  const [tab, setTab] = useState<'general' | 'responsabilidades'>('responsabilidades');
+  const [tab, setTab] = useState<'general' | 'responsabilidades'>('general');
   const [area, setArea] = useState<string>(responsibilityAreas[0]), [proceso, setProceso] = useState('');
   const [query, setQuery] = useState(''), [motivo, setMotivo] = useState(''), [error, setError] = useState('');
+  const [denegado, setDenegado] = useState(false);
   const [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [retry, setRetry] = useState(0);
   const sending = useRef(false), alert = useRef<HTMLParagraphElement>(null), content = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;
     void api.get<Configuracion>(`/api/v2/roles/${rol.id}/capacidades`).then(r => {
       if (active) { setData(r.data); setSelected(r.data.asignadas); setError(''); onReadonly(r.data.solo_lectura); }
-    }).catch(e => { if (active) setError(mensajeApi(e)); });
+    }).catch(e => { if (active) { setDenegado(isAxiosError(e) && e.response?.status === 403); setError(mensajeApi(e)); } });
     return () => { active = false; };
   }, [rol.id, retry, onReadonly]);
   const added = data ? selected.filter(c => !data.asignadas.includes(c)) : [], removed = data ? data.asignadas.filter(c => !selected.includes(c)) : [];
@@ -58,8 +60,11 @@ export function RolPermisos({ rol, onDirty, onBusy, onReadonly, onClose }: { rol
   }
   function tabKeys(event: React.KeyboardEvent<HTMLDivElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault(); const next = tab === 'general' ? 'responsabilidades' : 'general';
-    setTab(next); event.currentTarget.querySelector<HTMLButtonElement>(`#role-tab-${next}`)?.focus();
+    event.preventDefault();
+    const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
+    const index = tabs.findIndex(button => button.getAttribute('aria-selected') === 'true');
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    tabs[next]?.click(); tabs[next]?.focus();
   }
   function pickArea(name: string) { setArea(name); setProceso(''); content.current?.scrollTo({ top: 0 }); }
   const needle = query.trim().toLocaleLowerCase('es');
@@ -90,14 +95,15 @@ export function RolPermisos({ rol, onDirty, onBusy, onReadonly, onClose }: { rol
     </li>;
   };
   const header = <div className="role-detail-meta"><code>{rol.codigo}</code><span className="role-badge">{origen[rol.origen]}</span><ErpStatusBadge tone={rol.activo ? 'success' : 'neutral'}>{rol.activo ? 'Activo' : 'Inactivo'}</ErpStatusBadge>
-    <span className="role-badge role-mode-badge">{!data ? 'Verificando acceso' : readonly ? <><LockKeyhole size={12} aria-hidden="true" />&nbsp;Solo lectura</> : <><ShieldCheck size={12} aria-hidden="true" />&nbsp;Editable</>}</span></div>;
+    <span className="role-badge role-mode-badge">{!data ? denegado ? 'Definición del rol' : error ? 'Acceso sin verificar' : 'Verificando acceso' : readonly ? <><LockKeyhole size={12} aria-hidden="true" />&nbsp;Solo lectura</> : <><ShieldCheck size={12} aria-hidden="true" />&nbsp;Editable</>}</span></div>;
   return <form className="role-detail-shell" onSubmit={event => void save(event)}>
     {header}
     <div className="role-detail-tabs" role="tablist" aria-label="Secciones del rol" onKeyDown={tabKeys}>
       <button type="button" role="tab" id="role-tab-general" aria-controls="role-panel" aria-selected={tab === 'general'} tabIndex={tab === 'general' ? 0 : -1} onClick={() => setTab('general')}>General</button>
-      <button type="button" role="tab" id="role-tab-responsabilidades" aria-controls="role-panel" aria-selected={tab === 'responsabilidades'} tabIndex={tab === 'responsabilidades' ? 0 : -1} onClick={() => setTab('responsabilidades')}>Responsabilidades</button>
+      <button type="button" role="tab" id="role-tab-responsabilidades" disabled={denegado || (!data && !error)} aria-controls="role-panel" aria-selected={tab === 'responsabilidades'} tabIndex={tab === 'responsabilidades' ? 0 : -1} onClick={() => setTab('responsabilidades')}>Responsabilidades</button>
     </div>
     <div ref={content} id="role-panel" className="roles-permissions-content" role="tabpanel" aria-labelledby={`role-tab-${tab}`} tabIndex={0}>
+      {denegado && <p role="status">Puedes consultar la definición de este rol. Para ver sus responsabilidades, solicita autorización al responsable de accesos de tu empresa.</p>}
       {tab === 'general' ? <dl className="roles-detail">
         <div><dt>Nombre del rol</dt><dd>{rol.nombre}</dd></div><div><dt>Código</dt><dd><code>{rol.codigo}</code></dd></div>
         <div><dt>Origen</dt><dd>{origen[rol.origen]}</dd></div><div><dt>Estado</dt><dd><ErpStatusBadge tone={rol.activo ? 'success' : 'neutral'}>{rol.activo ? 'Activo' : 'Inactivo'}</ErpStatusBadge></dd></div>

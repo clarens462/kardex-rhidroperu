@@ -94,11 +94,13 @@ const grupos: NavGroup[] = [
       "ADMIN",
       "ALMACEN",
       "CONSULTA",
+      "CONTABILIDAD",
     ],
     items: [
       {
         label: "Stock",
         path: "/almacen/stock",
+        roles: ['ADMIN', 'ALMACEN', 'CONSULTA'],
         icon: IconStock,
       },
       {
@@ -164,11 +166,13 @@ const grupos: NavGroup[] = [
       {
         label: "Movimientos",
         path: "/almacen/movimientos",
+        roles: ['ADMIN', 'ALMACEN', 'CONSULTA'],
         icon: IconMovimientos,
       },
       {
         label: "Reportes",
         path: "/almacen/reportes",
+        roles: ['ADMIN', 'ALMACEN', 'CONSULTA'],
         icon: IconDashboard,
       },
     ],
@@ -235,7 +239,7 @@ const grupos: NavGroup[] = [
     label: "Administración",
     items: [
       { label: 'Roles y permisos', path: '/administracion/roles', icon: IconAdministracion },
-      { label: 'Perfil empresarial', path: '/administracion/perfil', icon: IconAdministracion, roles: ['ADMIN','ALMACEN','HSE','CONTABILIDAD','CONSULTA'] },
+      { label: 'Perfil empresarial', path: '/administracion/perfil', icon: IconAdministracion, roles: ['ADMIN','ALMACEN'] },
       {
         label: "Documentos",
         path: "/documentos",
