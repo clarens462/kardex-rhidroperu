@@ -1,7 +1,8 @@
 from datetime import date
 from decimal import Decimal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.proveedor_oferta import OfertaProveedorDatos
 
 
@@ -119,10 +120,25 @@ class CompraCrear(BaseModel):
 
 
 
+class RecepcionPagoCantidad(BaseModel):
+    pago_detalle_id: int = Field(gt=0)
+    cantidad: Decimal = Field(gt=0, max_digits=18, decimal_places=4)
+
+
 class CompraDesdePagoCrear(BaseModel):
     fecha: date
 
     documento_pendiente: bool = False
+    detalles: list[RecepcionPagoCantidad] | None = Field(default=None, min_length=1)
+    clave_idempotencia: UUID | None = None
+
+    @model_validator(mode='after')
+    def validar_recepcion_parcial(self):
+        if (self.detalles is None) != (self.clave_idempotencia is None):
+            raise ValueError('Las cantidades aceptadas y la clave de recepción deben enviarse juntas.')
+        if self.detalles and len({item.pago_detalle_id for item in self.detalles}) != len(self.detalles):
+            raise ValueError('Un detalle de pago no puede repetirse en la recepción.')
+        return self
 
     tipo_documento: str | None = Field(
         default=None,

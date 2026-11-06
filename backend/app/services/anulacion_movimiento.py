@@ -68,6 +68,10 @@ def anular_movimiento(
 
 
     tipo = movimiento.tipo.upper()
+    pago_recepcion = None
+    if tipo == 'COMPRA':
+        from app.services.recepcion_pago import bloquear_para_anulacion
+        pago_recepcion = bloquear_para_anulacion(db, movimiento.id)
 
 
     # ============================
@@ -88,6 +92,7 @@ def anular_movimiento(
                 .filter(
                     Lote.movimiento_detalle_origen_id == d.id
                 )
+                .with_for_update()
                 .first()
             )
 
@@ -119,6 +124,7 @@ def anular_movimiento(
                 StockAlmacen.producto_id == d.producto_id,
                 StockAlmacen.almacen_id == movimiento.almacen_id,
             )
+            .with_for_update()
             .first()
         )
 
@@ -171,6 +177,10 @@ def anular_movimiento(
 
     movimiento.estado = "ANULADO"
     movimiento.motivo = motivo
+    if pago_recepcion is not None:
+        from app.services.recepcion_pago import actualizar_estado_orden
+        db.flush()
+        actualizar_estado_orden(db, pago_recepcion)
 
 
     registrar_auditoria(

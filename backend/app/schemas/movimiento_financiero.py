@@ -198,13 +198,38 @@ class PagoOrdenCompraRespuesta(BaseModel):
 
 
 class RecepcionPagoDetalle(BaseModel):
+    id: int
     cotizacion_detalle_id: int
     producto_id: int
     cantidad: Decimal
+    cantidad_recibida: Decimal
+    cantidad_reservada: Decimal
+    cantidad_pendiente: Decimal
+
+
+class RecepcionPagoHistorialDetalle(BaseModel):
+    pago_detalle_id: int
+    producto_id: int
+    cotizacion_detalle_id: int
+    cantidad: Decimal
+
+
+class RecepcionPagoHistorial(BaseModel):
+    id: str
+    fecha: date
+    estado: str
+    movimiento_id: int | None
+    pendiente_id: int | None
+    observacion: str | None
+    numero_documento: str | None = None
+    detalles: list[RecepcionPagoHistorialDetalle]
 
 
 class PagoOrdenCompraResumenItem(MovimientoFinancieroRespuesta):
     detalles_pagados: list[RecepcionPagoDetalle]
+    recepciones: list[RecepcionPagoHistorial]
+    recepcion_completa: bool
+    recepcion_habilitada: bool
 
 
 class PagosOrdenCompraResumenRespuesta(BaseModel):

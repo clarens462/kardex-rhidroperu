@@ -216,6 +216,7 @@ def _cargar_contexto_pagado(
 def _cargar_contexto_pago_oc(
     db: Session,
     movimiento_financiero_id: int,
+    *, permitir_recepciones_parciales: bool = False,
 ) -> tuple[
     OrdenCompra,
     Cotizacion,
@@ -264,7 +265,7 @@ def _cargar_contexto_pago_oc(
             ),
         )
 
-    if movimiento.compra_movimiento_id is not None:
+    if movimiento.compra_movimiento_id is not None and not permitir_recepciones_parciales:
         raise HTTPException(
             status_code=409,
             detail=(
@@ -1083,6 +1084,10 @@ def finalizar_compra_requerimiento_desde_cola(
 ) -> None:
     contexto_operativo_verificado(db, usuario_id, permiso_codigo='compras.crear')
     payload = pendiente.payload or {}
+    if '_recepcion_parcial_pago' in payload:
+        from app.services.recepcion_pago import finalizar_cola
+        finalizar_cola(db, pendiente=pendiente, movimiento_id=movimiento_id, usuario_id=usuario_id)
+        return
 
     metadata = payload.get(
         META_INTEGRACION
@@ -1366,6 +1371,14 @@ def registrar_compra_desde_pago(
     | OperacionPendienteInventarioRespuesta
 ):
     contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='compras.crear')
+    db.info['recepcion_pago_repetida'] = False
+    if datos.detalles is not None:
+        from app.services.recepcion_pago import registrar
+        return registrar(db, pago_id=movimiento_financiero_id, datos=datos, usuario_id=usuario_id, usuario_rol=usuario_rol)
+    from app.models.recepcion_pago import RecepcionPago
+    actor = contexto_sesion_verificado(db)
+    if db.scalar(select(RecepcionPago.id).where(RecepcionPago.pago_id == movimiento_financiero_id, RecepcionPago.tenant_id == actor.tenant_id).limit(1)) is not None:
+        raise HTTPException(409, 'Este pago usa recepciones físicas parciales. Indica las cantidades aceptadas y una clave de recepción.')
     (
         orden,
         cotizacion,

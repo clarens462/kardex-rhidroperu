@@ -479,7 +479,7 @@ def listar_unidades_compra(
 def listar_productos_compra(
     pagina: int = Query(default=1, ge=1),
     paginado: bool = Query(default=False),
-    unidad: str | None = Query(default=None, max_length=20),
+    unidad: str | None = Query(default=None, max_length=30),
     buscar: str | None = Query(
         default=None,
         max_length=100,
@@ -643,6 +643,7 @@ def crear_compra_desde_cotizacion_pagada(
 def crear_compra_desde_pago_oc(
     movimiento_financiero_id: int,
     datos: CompraDesdePagoCrear,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(
         requerir_permiso('compras.crear')
@@ -660,7 +661,8 @@ def crear_compra_desde_pago_oc(
         )
 
         db.commit()
-
+        if db.info.get('recepcion_pago_repetida'):
+            response.status_code = 200
         return respuesta
 
     except HTTPException:
