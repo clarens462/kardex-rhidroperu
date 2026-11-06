@@ -121,7 +121,7 @@
    "sha256_base": "a343927274eb94defaf69858e5e5d0a321dbda1ba0308bab2fd84ab9df2c79c3"
   },
   "frontend/src/pages/MovimientosPage.tsx": {
-   "sha256": "5c2ae0ecf2be3f6062122a1744679def07c407e232ecfe2472aa476701c8a1b0",
+   "sha256": "e822b15187e8d21a2358092defe8c2fa309cf353eb4db24b3fed2a19f2fa64bb",
    "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
   },
   "frontend/src/pages/RolPermisos.tsx": {
