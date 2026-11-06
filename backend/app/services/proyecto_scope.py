@@ -301,6 +301,12 @@ MT10_S05_ENDPOINTS = {('app.api.maar', 'consultar_maars'): 'maar.ver', ('app.api
 MT02_WAREHOUSE_ENDPOINTS.update(MT10_S05_ENDPOINTS)
 
 MT10_S06_ENDPOINTS = {('app.api.epp', 'crear_entrega_epp'): 'entregas.crear', ('app.api.epp', 'obtener_historial_epp'): 'trabajadores.historial.ver', ('app.api.epp', 'obtener_dotacion_epp'): 'trabajadores.dotacion.ver'}
+MT10_S06_ENDPOINTS.update({('app.api.epp', 'consultar_devoluciones_epp'): 'trabajadores.historial.ver',
+    ('app.api.epp', 'registrar_devolucion_epp'): 'entregas.crear',
+    ('app.api.epp', 'inspeccionar_devolucion_epp'): 'inspecciones.crear',
+    ('app.api.epp', 'configurar_reutilizacion_epp'): 'productos.editar',
+    ('app.api.epp', 'anular_devolucion_epp'): 'movimientos.anular',
+    ('app.api.epp', 'reincorporar_devolucion_epp'): 'reposiciones.crear'})
 MT02_WAREHOUSE_ENDPOINTS.update(MT10_S06_ENDPOINTS)
 
 

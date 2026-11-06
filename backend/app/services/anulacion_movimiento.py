@@ -68,6 +68,11 @@ def anular_movimiento(
 
 
     tipo = movimiento.tipo.upper()
+    if tipo == 'DEVOLUCION':
+        from app.services.devolucion_epp import anular_reincorporacion
+        if anular_reincorporacion(db,movimiento,usuario_id,motivo):
+            db.commit()
+            return movimiento
     pago_recepcion = None
     if tipo == 'COMPRA':
         from app.services.recepcion_pago import bloquear_para_anulacion

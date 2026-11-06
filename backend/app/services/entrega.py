@@ -644,6 +644,8 @@ def anular_entrega(
         )
 
     from app.services.salida_entrega import exigir_anulacion_permitida
+    from app.services.devolucion_epp import bloquear_anulacion_entrega
+    bloquear_anulacion_entrega(db, movimiento.id)
     exigir_anulacion_permitida(db, movimiento.id, usuario_id)
 
     # =====================================================
