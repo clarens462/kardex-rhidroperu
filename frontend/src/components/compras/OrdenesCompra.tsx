@@ -24,6 +24,12 @@ function dinero(valor: string | number, moneda: string) {
 function fechaLocal() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 const etiquetas: Record<OrdenCompraAccion, string> = { 'enviar-aprobacion': 'Enviar a aprobación', aprobar: 'Aprobar orden', 'enviar-proveedor': 'Enviar al proveedor', 'registrar-aceptacion': 'Registrar aceptación del proveedor' };
 
+async function cargarPorGrupos<T, R>(items: T[], consultar: (item: T) => Promise<R>): Promise<R[]> {
+  const resultados: R[] = [];
+  for (let i = 0; i < items.length; i += 10) resultados.push(...await Promise.all(items.slice(i, i + 10).map(consultar)));
+  return resultados;
+}
+
 export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   const { usuario } = useAuth();
   const [requerimientos, setRequerimientos] = useState(0);
@@ -54,19 +60,29 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   const peticion = useRef(0);
   const detalleRef = useRef<HTMLElement>(null);
 
-  // shortcut: agrega por requerimiento → cotización con las rutas existentes (hasta 100 requerimientos); con más volumen conviene una ruta de listado de órdenes bajo contrato sucesor del gate.
+  // shortcut: agrega las rutas autorizadas por lotes; para miles de requerimientos conviene un listado servidor bajo contrato sucesor.
   const cargarOrdenes = useCallback(async () => {
     const numero = ++peticion.current;
     setCargando(true); setError('');
     try {
-      const reqs = await obtenerRequerimientos({ limite: 100, offset: 0 });
-      const cotizaciones = (await Promise.all(reqs.items.map(item => obtenerCotizacionesRequerimiento(item.id)))).flatMap(r => r.items);
-      const listas = await Promise.all(cotizaciones.map(item => obtenerOrdenesCompraCotizacion(item.id)));
-      const areas = reqs.total ? null : await obtenerCatalogosRequerimiento().then(c => c.areas.length).catch(() => null);
+      let total = 0, offset = 0;
+      const cotizaciones: Cotizacion[] = [], ordenesCargadas: OrdenCompra[] = [];
+      do {
+        const reqs = await obtenerRequerimientos({ limite: 100, offset });
+        if (numero !== peticion.current) return;
+        total = reqs.total;
+        if (!reqs.items.length && offset < total) throw new Error('La lista de requerimientos cambió. Actualiza las órdenes.');
+        const pagina = (await cargarPorGrupos(reqs.items, item => obtenerCotizacionesRequerimiento(item.id))).flatMap(r => r.items);
+        if (numero !== peticion.current) return;
+        cotizaciones.push(...pagina);
+        ordenesCargadas.push(...(await cargarPorGrupos(pagina, item => obtenerOrdenesCompraCotizacion(item.id))).flatMap(r => r.items));
+        offset += reqs.items.length;
+      } while (offset < total);
+      const areas = total ? null : await obtenerCatalogosRequerimiento().then(c => c.areas.length).catch(() => null);
       if (numero === peticion.current) setSinAreas(areas === 0);
       if (numero !== peticion.current) return;
-      setRequerimientos(reqs.total); setAprobadas(cotizaciones.filter(item => item.estado === 'APROBADA_PAGO'));
-      setOrdenes(listas.flatMap(r => r.items).sort((a, b) => b.fecha_emision.localeCompare(a.fecha_emision) || b.id - a.id));
+      setRequerimientos(total); setAprobadas([...new Map(cotizaciones.filter(item => item.estado === 'APROBADA_PAGO').map(item => [item.id, item])).values()]);
+      setOrdenes([...new Map(ordenesCargadas.map(item => [item.id, item])).values()].sort((a, b) => b.fecha_emision.localeCompare(a.fecha_emision) || b.id - a.id));
     } catch (e) { if (numero === peticion.current) { setOrdenes([]); setError(mensajeApi(e)); } }
     finally { if (numero === peticion.current) setCargando(false); }
   }, []);

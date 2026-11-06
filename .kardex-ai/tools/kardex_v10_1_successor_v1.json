@@ -173,7 +173,7 @@
    "sha256_base": "4d0e8b1aa10115152a81efb4b1ec62b1c955076b9e2d2da11cb18ba3f919a811"
   },
   "frontend/src/components/compras/OrdenesCompra.tsx": {
-   "sha256": "ca2593179b7eab19e4ac3b98a4f4b3e473b4039894fa13aa54b91aa2861ad6f6",
+   "sha256": "cb36888509449b98bc4445f8c81593b2e695227abdfbb02aed0619457d6c2a4b",
    "sha256_base": "2aef99f199261e47ce3f131a536bcf35551827c1cb2f8c4d5e2291e3edab0d7d"
   },
   "frontend/src/components/compras/PagosOrden.tsx": {

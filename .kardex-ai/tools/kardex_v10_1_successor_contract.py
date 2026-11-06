@@ -44,6 +44,9 @@ def comprobar(s, leer, cambiados, previo):
     pagos = tx('backend/app/services/pago_orden_compra.py')
     exige("permiso_codigo='compras.crear'" in pagos and '_almacen.codigo in codigos_habilitados(db, usuario_rol)' in pagos, 'RECEPCION_OFRECIDA_SIN_PERMISO')
     exige('resumen.recepcion_permitida &&' in tx('frontend/src/components/compras/PagosOrden.tsx'), 'UI_RECEPCION_SIN_PERMISO')
+    ordenes = tx('frontend/src/components/compras/OrdenesCompra.tsx')
+    exige('while (offset < total)' in ordenes and 'obtenerRequerimientos({ limite: 100, offset })' in ordenes, 'ORDENES_TRUNCADAS_100')
+    exige('items.slice(i, i + 10)' in ordenes, 'ORDENES_CONCURRENCIA_SIN_LIMITE')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -123,6 +126,8 @@ def controles(s, previo):
     casos.update(recepcion_sin_permiso=('backend/app/services/pago_orden_compra.py',b"permiso_codigo='compras.crear'",b"permiso_codigo='ordenes_compra.pagos.ver'"),
                  recepcion_almacen_ajeno=('backend/app/services/pago_orden_compra.py',b'_almacen.codigo in codigos_habilitados(db, usuario_rol)',b'True'),
                  recepcion_ui_sin_permiso=('frontend/src/components/compras/PagosOrden.tsx',b'resumen.recepcion_permitida &&',b'true &&'))
+    casos.update(ordenes_truncadas_100=('frontend/src/components/compras/OrdenesCompra.tsx',b'while (offset < total)',b'while (false)'),
+                 ordenes_consultas_sin_limite=('frontend/src/components/compras/OrdenesCompra.tsx',b'items.slice(i, i + 10)',b'items'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

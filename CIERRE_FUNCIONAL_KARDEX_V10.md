@@ -13,7 +13,7 @@ NO ES CERTIFICADO DE LANZAMIENTO. Base recuperada bcacb39, work/v10-consolidacio
 | HSE | Módulo opcional | Procesos contratados completos y denegación cuando no contratado | Referencias previas preservadas | NOT_RUN | Investigación UI pendientes | Reusar contratos vigentes | Configuraciones A/B limpias | Ensayo actual pendiente |
 | Seguridad/reportes | Roles, tenant y consultas | No cruce, documentos y saldos correctos | Evidencia previa; pruebas afectadas se harán primero | NOT_RUN | No atribuir PASS al código final aún | Mantener gates/contratos | Contrato candidato no activo | Batería final pendiente |
 
-Defectos P0/P1 se corrigen por funcionalidad comprobada; P2/P3 se registran sin ola estética. La limitación de Órdenes a los primeros100 requerimientos está identificada en fuente y pendiente de reproducción/clasificación definitiva.
+Defectos P0/P1 se corrigen por funcionalidad comprobada; P2/P3 se registran sin ola estética. P1-OC-001 corregido: seis comprobaciones con105 requerimientos; orden vinculada al más antiguo visible y consulta de segunda página observada. Evidencia: D:/KardexCierreFuncionalV10/ORDERS_FOCUS_R2.log.
 
 FUNCTIONAL_CLOSURE=PARTIAL
 V10_ACTIVE=NO
@@ -29,3 +29,5 @@ EPP_RETURN_TRACEABILITY=NOT_IMPLEMENTED
 EPP_REUSE_POLICY=PENDING_APPROVAL
 EPP_STOCK_REINTEGRATION=DISABLED
 La devolución general no se aplica automáticamente a dotaciones EPP. El propietario pidió documentar, sin implementar reintegros ni alterar consumos históricos.
+
+P1-REC-002: recepción física parcial independiente del pago pendiente. F11 la exige; propuesta aprobada por el propietario en .kardex-ai/ESPECIFICACION_RECEPCION_PARCIAL_V10.md. El ensayo6+4 anterior corresponde a pagos distintos y no prueba4+2 contra un mismo pago6. RECEIPTS=PARTIAL hasta implementarla y probarla.
