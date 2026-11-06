@@ -41,6 +41,9 @@ def comprobar(s, leer, cambiados, previo):
     exige('Producto.tenant_id == usuario.tenant_id' in catalogo and '.offset((pagina - 1) * limite)' in catalogo, 'CATALOGO_COMPRAS_SIN_TENANT_O_PAGINA')
     req = tx('backend/app/services/requerimiento.py')
     exige('Producto.tenant_id == actor.tenant_id' in req and '.offset((pagina - 1) * limite)' in req, 'CATALOGO_REQ_SIN_TENANT_O_PAGINA')
+    pagos = tx('backend/app/services/pago_orden_compra.py')
+    exige("permiso_codigo='compras.crear'" in pagos and '_almacen.codigo in codigos_habilitados(db, usuario_rol)' in pagos, 'RECEPCION_OFRECIDA_SIN_PERMISO')
+    exige('resumen.recepcion_permitida &&' in tx('frontend/src/components/compras/PagosOrden.tsx'), 'UI_RECEPCION_SIN_PERMISO')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -117,6 +120,9 @@ def controles(s, previo):
                  catalogo_productos_sin_pagina=('backend/app/api/compras.py',b'.offset((pagina - 1) * limite)',b'.offset(0)'),
                  catalogo_requerimiento_cruzado=('backend/app/services/requerimiento.py',b'Producto.tenant_id == actor.tenant_id',b'True'),
                  catalogo_requerimiento_sin_pagina=('backend/app/services/requerimiento.py',b'.offset((pagina - 1) * limite)',b'.offset(0)'))
+    casos.update(recepcion_sin_permiso=('backend/app/services/pago_orden_compra.py',b"permiso_codigo='compras.crear'",b"permiso_codigo='ordenes_compra.pagos.ver'"),
+                 recepcion_almacen_ajeno=('backend/app/services/pago_orden_compra.py',b'_almacen.codigo in codigos_habilitados(db, usuario_rol)',b'True'),
+                 recepcion_ui_sin_permiso=('frontend/src/components/compras/PagosOrden.tsx',b'resumen.recepcion_permitida &&',b'true &&'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

@@ -44,6 +44,10 @@
    "sha256": "03118ded94fea5c6d00e7ab9a6ad04222a33fe8d3ba5e39179332ca1d1d09279",
    "sha256_base": "475bd899dbde2fe685cf60c515991020d45da95ff449927a3d026fb085c7de4d"
   },
+  "backend/app/schemas/movimiento_financiero.py": {
+   "sha256": "c3790fe1f6387e62c3210cb94a9869940954f9c9a9a936116aeacf4de6f94e62",
+   "sha256_base": "9f997132c49637567d99c07436da442ff8b1e1b63bd4cec13cf51850a783279a"
+  },
   "backend/app/schemas/orden_compra.py": {
    "sha256": "1da4dbf399e637dc81b6e0968eae6faf14767bc565b1aa420a8158578a0176c7",
    "sha256_base": "ede8727163a33a42bdaac3b196a935dee90e590713935118f50dffb4c8f91737"
@@ -84,6 +88,10 @@
    "sha256": "bc756d09b3e9db797663a607c808a1b412f80fdaaaac2e7bc2d4f526465461d0",
    "sha256_base": "9aa3e524fbc78b00edbe97d79da86611a74a2bfe3866686dd024d37d1b9bb6f7"
   },
+  "backend/app/services/pago_orden_compra.py": {
+   "sha256": "11abc069cb0715b28474cf8a10d4e8068d1004a9352146aa6c43ea1e398cd2e5",
+   "sha256_base": "61095fbfc9fd79a67e7b7b95ad7751c614c3430f6b71d062fb2e7161975c105d"
+  },
   "backend/app/services/portal_proveedor.py": {
    "sha256": "d487f2f26421f68951ed1e218f43f83048aeb5c97275688289fd2eab700897ab",
    "sha256_base": "5ab9a067cbe8f03cb31b9daf349f310ffdf9f18e2fdb483b5d6e5f92f4c2cbc0"
@@ -117,7 +125,7 @@
    "sha256_base": "8532d33b12e39d0761538bbb1930d1170513bec87e08a317bcc7ae12594c435f"
   },
   "frontend/src/api/compras.ts": {
-   "sha256": "f18eca03ea0be302871a1882bc9fef2e7a8184f25f0ae9182a9fee9e35538a60",
+   "sha256": "eb8f969dbda537079f84174b7ffbbab75ecdb571c8f44f3066e761a1237e2a0d",
    "sha256_base": "5320322e0cd67f80f44b0c7ab82be4dc78c0766c3af22ac4e7eea13fa5ba0e46"
   },
   "frontend/src/api/entregas.ts": {
@@ -125,7 +133,7 @@
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/api/ordenesCompra.ts": {
-   "sha256": "f4de6bab9ed4d07debac2aee3e049abc8130ab57dcb4bcc78d62dcd86aa1c983",
+   "sha256": "2f144f88d5bf8f25fbdd44741900b775744939bca165e0e130aeb34ed4e744d2",
    "sha256_base": "504d87cb502bc1dab53c28d1bbe2a1f712103f6fabf41f0b5e325f0764b8ae8d"
   },
   "frontend/src/api/portalProveedor.ts": {
@@ -167,6 +175,14 @@
   "frontend/src/components/compras/OrdenesCompra.tsx": {
    "sha256": "ca2593179b7eab19e4ac3b98a4f4b3e473b4039894fa13aa54b91aa2861ad6f6",
    "sha256_base": "2aef99f199261e47ce3f131a536bcf35551827c1cb2f8c4d5e2291e3edab0d7d"
+  },
+  "frontend/src/components/compras/PagosOrden.tsx": {
+   "sha256": "a6d05910f7de3b60ed9707266dfe2718603fe435edb18c7c84c117fecdc0e845",
+   "sha256_base": "bfedb7deb18fb9d5d4104bddc6c7b4fab00eec273f478a5cb85a5ccb0590059a"
+  },
+  "frontend/src/components/compras/RecepcionPago.tsx": {
+   "sha256": "989c3f795030653202ffb699deb3a23575988430fb37abe345f7dd810933f779",
+   "sha256_base": null
   },
   "frontend/src/components/erp/ErpDataTable.tsx": {
    "sha256": "0a6a0a0019d324bd6efe72f520e6f171616eb79d1576aafb9dbc57b326404266",

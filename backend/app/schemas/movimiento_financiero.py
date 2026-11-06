@@ -197,7 +197,18 @@ class PagoOrdenCompraRespuesta(BaseModel):
     ]
 
 
+class RecepcionPagoDetalle(BaseModel):
+    cotizacion_detalle_id: int
+    producto_id: int
+    cantidad: Decimal
+
+
+class PagoOrdenCompraResumenItem(MovimientoFinancieroRespuesta):
+    detalles_pagados: list[RecepcionPagoDetalle]
+
+
 class PagosOrdenCompraResumenRespuesta(BaseModel):
+    recepcion_permitida: bool = False
     orden_compra_id: int
     orden_compra_codigo: str
     orden_compra_version: int
@@ -215,4 +226,4 @@ class PagosOrdenCompraResumenRespuesta(BaseModel):
     ]
 
     cantidad_pagos: int
-    pagos: list[MovimientoFinancieroRespuesta]
+    pagos: list[PagoOrdenCompraResumenItem]

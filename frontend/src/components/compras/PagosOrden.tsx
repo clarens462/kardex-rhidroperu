@@ -7,6 +7,7 @@ import { formatearCantidad } from '../../utils/cantidades';
 import { ErpDataTable } from '../erp/ErpDataTable';
 import { ErpField, ErpFormSection } from '../erp/ErpForm';
 import { ErpState, ErpStatusBadge } from '../erp/ErpFeedback';
+import { RecepcionPago } from './RecepcionPago';
 
 const MEDIOS = ['TRANSFERENCIA', 'DEPOSITO', 'CHEQUE', 'EFECTIVO'];
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -18,6 +19,7 @@ export function PagosOrden({ orden }: { orden: OrdenCompra }) {
   const [fecha, setFecha] = useState(hoy), [medio, setMedio] = useState(MEDIOS[0]), [operacion, setOperacion] = useState(''), [archivo, setArchivo] = useState<File | null>(null), [formulario, setFormulario] = useState(0);
   const [cantidades, setCantidades] = useState<Record<number, string>>({});
   const lock = useRef(false);
+  const [recibiendo, setRecibiendo] = useState<number | null>(null);
   async function cargar() {
     const datos = await obtenerPagosOrden(orden.id);
     setResumen(datos);
@@ -49,9 +51,11 @@ export function PagosOrden({ orden }: { orden: OrdenCompra }) {
       {resumen.pagos.length > 0 && <ErpDataTable rows={resumen.pagos} rowKey={item => item.id} caption="Pagos registrados" columns={[
         { key: 'fecha', label: 'Fecha', render: item => item.fecha }, { key: 'medio', label: 'Medio', render: item => item.medio_pago },
         { key: 'operacion', label: 'N.° de operación', render: item => item.numero_operacion ?? '—' }, { key: 'monto', label: 'Importe', render: item => importe(item.monto, resumen.moneda) },
+        { key: 'recepcion', label: 'Recepción', render: item => item.compra_movimiento_id ? `Movimiento ${item.compra_movimiento_id}` : resumen.recepcion_permitida && item.estado !== 'ANULADO' ? <button type="button" className="erp-button" disabled={busy} onClick={() => setRecibiendo(item.id)}>Recibir compra</button> : 'Sin recepción registrada' },
       ]} />}
       {error && <ErpState kind="error" title="Revisa el pago" description={error} />}
       {mensaje && <p role="status" className="ordenes-feedback">{mensaje}</p>}
+      {recibiendo !== null && <RecepcionPago pagoId={recibiendo} almacen={orden.almacen_destino_codigo} detalles={(resumen.pagos.find(p => p.id === recibiendo)?.detalles_pagados ?? []).map(item => { const linea = orden.detalles.find(d => d.cotizacion_detalle_id === item.cotizacion_detalle_id); return { id: item.cotizacion_detalle_id, descripcion: linea?.descripcion ?? 'Producto no disponible en esta orden', unidad: linea?.unidad ?? '', cantidad: item.cantidad }; })} onClose={() => setRecibiendo(null)} onReceived={texto => { setRecibiendo(null); setMensaje(texto); setBusy(true); void obtenerPagosOrden(orden.id).then(setResumen).catch(e => { setError(mensajeApi(e)); setResumen(null); }).finally(() => setBusy(false)); }} />}
       {!pagable ? orden.estado !== 'ACEPTADA_PROVEEDOR' && <p>Los pagos se registran cuando el proveedor acepta la orden.</p> :
         <form key={formulario} onSubmit={e => { e.preventDefault(); void registrar(); }}>
           <fieldset disabled={busy}><legend className="sr-only">Registrar pago</legend>

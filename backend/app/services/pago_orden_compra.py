@@ -21,9 +21,11 @@ from app.schemas.movimiento_financiero import (
     PagoOrdenCompraDetalleRespuesta,
     PagoOrdenCompraRespuesta,
     PagosOrdenCompraResumenRespuesta,
+    PagoOrdenCompraResumenItem,
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
+from app.services.almacen_operativo import codigos_habilitados
 from app.services.movimiento_financiero import (
     _cot_contexto,
     _crear_evento,
@@ -939,6 +941,13 @@ def listar_pagos_orden_compra(
         exigir_pagable=False,
     )
 
+    try:
+        contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='compras.crear')
+        recepcion_permitida = _almacen.codigo in codigos_habilitados(db, usuario_rol)
+    except HTTPException as error:
+        if error.status_code != 403:
+            raise
+        recepcion_permitida = False
     movimientos = db.scalars(
         select(
             MovimientoFinanciero
@@ -960,6 +969,9 @@ def listar_pagos_orden_compra(
         )
     ).all()
 
+    detalles_recepcion = {}
+    for detalle in db.scalars(select(MovimientoFinancieroDetalle).where(MovimientoFinancieroDetalle.movimiento_financiero_id.in_([item.id for item in movimientos]))).all():
+        detalles_recepcion.setdefault(detalle.movimiento_financiero_id, []).append(dict(cotizacion_detalle_id=detalle.cotizacion_detalle_id, producto_id=detalle.producto_id, cantidad=detalle.cantidad))
     pagado = _importe_pagado_oc(
         db,
         orden.id,
@@ -1000,11 +1012,12 @@ def listar_pagos_orden_compra(
                     pagado,
                 )
             ),
+            recepcion_permitida=recepcion_permitida,
             cantidad_pagos=(
                 len(movimientos)
             ),
             pagos=[
-                obtener_movimiento_financiero(
+                PagoOrdenCompraResumenItem(**obtener_movimiento_financiero(
                     db,
                     movimiento_id=(
                         item.id
@@ -1012,7 +1025,7 @@ def listar_pagos_orden_compra(
                     usuario_rol=(
                         usuario_rol
                     ),
-                )
+                ).model_dump(), detalles_pagados=detalles_recepcion.get(item.id, []))
                 for item in movimientos
             ],
         )

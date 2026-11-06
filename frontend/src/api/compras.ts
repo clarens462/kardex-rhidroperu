@@ -149,3 +149,7 @@ export async function obtenerHistorialCompras(
 export async function obtenerDetalleHistorialCompra(id: number, signal?: AbortSignal): Promise<CompraHistorialDetalle> {
   return (await api.get<CompraHistorialDetalle>(`/api/compras/historial/${id}`, { signal })).data;
 }
+
+export async function recibirCompraDesdePago(id: number, datos: { fecha: string; documento_pendiente: boolean; tipo_documento: string | null; numero_documento: string | null; motivo_factura_pendiente: string | null }) {
+  return (await api.post<import('../types/compra').CompraRegistroRespuesta>(`/api/compras/desde-pago/${id}`, datos)).data;
+}
