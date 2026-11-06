@@ -65,7 +65,7 @@
    "sha256_base": null
   },
   "frontend/src/components/erp/ErpDataTable.tsx": {
-   "sha256": "83664400f35e9f6014c77d66e76529f749e59ee17f436f75434920b04b97eaae",
+   "sha256": "0a6a0a0019d324bd6efe72f520e6f171616eb79d1576aafb9dbc57b326404266",
    "sha256_base": "0a9f3a6e217b4a2b8bed389fe7d53451a32c1a78258775e6c15d30e865d92326"
   },
   "frontend/src/components/erp/ErpSidePanel.tsx": {
@@ -109,7 +109,7 @@
    "sha256_base": "a343927274eb94defaf69858e5e5d0a321dbda1ba0308bab2fd84ab9df2c79c3"
   },
   "frontend/src/pages/MovimientosPage.tsx": {
-   "sha256": "35bcbaaa5386915594405f5233b1b0ace085d29b8f13f34bf5da8339c6c605f6",
+   "sha256": "5c2ae0ecf2be3f6062122a1744679def07c407e232ecfe2472aa476701c8a1b0",
    "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
   },
   "frontend/src/pages/RolPermisos.tsx": {
@@ -121,11 +121,11 @@
    "sha256_base": "f866efd66ca382a79b7fe87606a895ca8c051d60005294115326a2c003ec5bb2"
   },
   "frontend/src/pages/StockPage.tsx": {
-   "sha256": "ac5b21dfc825c1b6a5d498ab0c3d82260c5973c89e1a4e2871195c275620a3ea",
+   "sha256": "039645e3f3334f573686aa48fbd8321a3eac80a573949bcb22355dcce86e11ac",
    "sha256_base": "ae194d8889d855877aaca6be823a6164e101a3774bbe9e3c9b2d68566afd74bb"
   },
   "frontend/src/styles/kardex-v2-erp.css": {
-   "sha256": "05c26697c6a9676fdff0ff68085e5decfc87dac3bcb6f8bf1ae9b376d41b4823",
+   "sha256": "40bdb4e1ee3138b1483162ab54ef0cdcfe061fc76e7c4550da5c793d00350b82",
    "sha256_base": null
   },
   "frontend/src/styles/kardex-v2.css": {

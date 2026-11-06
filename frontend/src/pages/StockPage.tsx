@@ -1,8 +1,6 @@
 import {
   IconActualizar,
-  IconAnterior,
   IconBuscar,
-  IconSiguiente,
 } from "../ui/iconBank";
 import {
   useCallback,
@@ -22,7 +20,7 @@ import type {
 } from "../types/stock";
 
 import "./StockPage.css";
-import { ErpDataTable } from "../components/erp/ErpDataTable";
+import { ErpDataTable, ErpPagination } from "../components/erp/ErpDataTable";
 import { descargarCsv, leerTodasLasPaginas } from "../utils/exportarCsv";
 import { useAuth } from "../auth/AuthContext";
 import { mensajeApi } from "../api/client";
@@ -73,6 +71,7 @@ function formatearMoneda(
 
 export function StockPage() {
   const { usuario } = useAuth();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const puedeEditarMinimo = usuario?.rol === 'ADMIN' || usuario?.rol === 'ALMACEN';
   const requestSequence = useRef(0);
   const [errorMinimo, setErrorMinimo] = useState<string | null>(null);
@@ -306,6 +305,9 @@ export function StockPage() {
   };
 
 
+  const pagination = stock && <ErpPagination page={stock.pagina} pages={stock.total_paginas} total={stock.total} disabled={cargando} onChange={value => {
+    setPagina(value); if (window.matchMedia('(max-width:768px)').matches) document.getElementById('stock-resultados')?.scrollIntoView({ block: 'start' });
+  }} />;
   return (
     <div className="stockv2-page erp-page">
       <div className="stockv2-heading">
@@ -361,7 +363,8 @@ export function StockPage() {
       </dl>
 
       <section className="stockv2-panel">
-        <div className="stockv2-filters">
+        <button type="button" className="erp-button erp-mobile-filter-toggle" aria-expanded={filtersOpen} aria-controls="stock-filtros" onClick={() => setFiltersOpen(!filtersOpen)}>Filtros y búsqueda · {[buscar, almacen, soloDisponibles, soloBajoMinimo].filter(Boolean).length} activos</button>
+        <div id="stock-filtros" className="stockv2-filters erp-responsive-filters" data-open={filtersOpen}>
           <div className="stockv2-search">
             <IconBuscar size={18} />
 
@@ -459,7 +462,12 @@ export function StockPage() {
           existencia física actual.
         </div>
 
-        {cargando ? <ErpState kind="loading" title="Cargando stock…" /> : <ErpDataTable rows={stock?.items ?? []} rowKey={item => `${item.almacen_id}:${item.producto_id}`} caption="Existencias por producto y almacén" paginado={false} columns={[
+        <div id="stock-resultados" className="erp-mobile-only">{pagination}</div>
+        {cargando ? <ErpState kind="loading" title="Cargando stock…" /> : <ErpDataTable rows={stock?.items ?? []} rowKey={item => `${item.almacen_id}:${item.producto_id}`} caption="Existencias por producto y almacén" paginado={false} mobileActionKey="c7" mobileSummary={item => <>
+          <strong>{item.codigo} · {item.descripcion}</strong>
+          <span>{item.almacen_codigo} · {formatearCantidad(item.cantidad)} {item.unidad}</span>
+          <ErpStatusBadge tone={item.estado_stock === 'AGOTADO' ? 'danger' : item.estado_stock === 'BAJO_MINIMO' ? 'warning' : 'success'}>{item.estado_stock === 'AGOTADO' ? 'Agotado' : item.estado_stock === 'BAJO_MINIMO' ? 'Bajo mínimo' : 'OK'}{Number(item.faltante_minimo) > 0 && ` · Reponer ${formatearCantidad(item.faltante_minimo)} ${item.unidad}`}</ErpStatusBadge>
+        </>} columns={[
           { key: 'c0', label: 'Almacén', render: item => <><span className="stockv2-warehouse">
                         {item.almacen_codigo}
                       </span></> },
@@ -580,60 +588,7 @@ export function StockPage() {
                         item.valor_stock,
                       )}</> }        ]} />}
 
-        <div className="stockv2-pagination">
-          <span>
-            {stock
-              ? (
-                  `Página ${stock.pagina} de ${
-                    stock.total_paginas || 1
-                  } · ${stock.total} registros`
-                )
-              : "—"}
-          </span>
-
-          <div>
-            <button
-              className="erp-button"
-              type="button"
-              disabled={
-                cargando ||
-                pagina <= 1
-              }
-              onClick={() =>
-                setPagina(
-                  (actual) =>
-                    Math.max(
-                      1,
-                      actual - 1,
-                    ),
-                )
-              }
-            >
-              <IconAnterior size={17} />
-              Anterior
-            </button>
-
-            <button
-              className="erp-button"
-              type="button"
-              disabled={
-                cargando ||
-                !stock ||
-                pagina >=
-                  stock.total_paginas
-              }
-              onClick={() =>
-                setPagina(
-                  (actual) =>
-                    actual + 1,
-                )
-              }
-            >
-              Siguiente
-              <IconSiguiente size={17} />
-            </button>
-          </div>
-        </div>
+        {pagination}
       </section>
     </div>
   );

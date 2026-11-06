@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { IconAnterior, IconBuscar, IconSiguiente } from '../../ui/iconBank';
 import { ErpState } from './ErpFeedback';
@@ -18,14 +18,26 @@ export function ErpPagination({ page, pages, total, disabled = false, onChange }
 }
 
 /** For complete catalogue responses only. Server-paginated screens retain server pagination. */
-export function ErpDataTable<T>({ rows, columns, rowKey, caption, searchText, searchLabel = 'Buscar registros', emptyState, filterControls, searchFieldLabel, paginado = true }: {
+export function ErpDataTable<T>({ rows, columns, rowKey, caption, searchText, searchLabel = 'Buscar registros', emptyState, filterControls, searchFieldLabel, paginado = true, mobileSummary, mobileActionKey }: {
   rows: T[]; columns: ErpColumn<T>[]; rowKey: (row: T) => string | number; caption: string;
   searchText?: (row: T) => string; searchLabel?: string; emptyState?: ReactNode;
   /** Optional catalogue controls; existing consumers retain their original toolbar. */
   filterControls?: ReactNode; searchFieldLabel?: string;
   /** false: lista corta editada en pantalla, sin paginar. */
   paginado?: boolean;
+  /** Compact mobile disclosure; desktop and all other tables keep their current layout. */
+  mobileSummary?: (row: T) => ReactNode; mobileActionKey?: string;
 }) {
+  const hasMobileSummary = !!mobileSummary;
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width:768px)').matches);
+  useEffect(() => {
+    if (!hasMobileSummary) return;
+    const query = window.matchMedia('(max-width:768px)');
+    const changed = () => setMobile(query.matches);
+    query.addEventListener('change', changed);
+    return () => query.removeEventListener('change', changed);
+  }, [hasMobileSummary]);
+  const compact = hasMobileSummary && mobile;
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{ key: string; desc: boolean } | null>(null);
@@ -50,7 +62,7 @@ export function ErpDataTable<T>({ rows, columns, rowKey, caption, searchText, se
       <button type="button" className="erp-button" disabled={!search} onClick={() => { setSearch(''); setPage(1); }}>Limpiar búsqueda</button>
     </div>}
     {filtered.length === 0 ? (search || !emptyState ? <ErpState kind="empty" title="Sin registros" description={search ? 'Prueba otra búsqueda o limpia el filtro.' : 'No hay registros disponibles para tu acceso.'} /> : emptyState) :
-      <div className="erp-table-scroll" role="region" aria-label={caption} tabIndex={0}>
+      <>{!compact && <div className="erp-table-scroll" role="region" aria-label={caption} tabIndex={0}>
         <table className="erp-table"><caption>{caption}</caption><thead><tr>{columns.map(column => <th key={column.key} scope="col" className={column.className}
           aria-sort={sort?.key === column.key ? sort.desc ? 'descending' : 'ascending' : column.value ? 'none' : undefined}>
           {column.value ? <button type="button" onClick={() => { setSort({ key: column.key, desc: sort?.key === column.key ? !sort.desc : false }); setPage(1); }}>
@@ -59,6 +71,13 @@ export function ErpDataTable<T>({ rows, columns, rowKey, caption, searchText, se
           {columns.map(column => <td key={column.key} className={column.className} data-label={typeof column.label === 'string' ? column.label : undefined}>{column.render(row)}</td>)}
         </tr>)}</tbody></table>
       </div>}
+      {compact && mobileSummary && <div className="erp-mobile-list" aria-label={caption}>
+        {(paginado ? filtered.slice((current - 1) * 25, current * 25) : filtered).map(row => <article className="erp-mobile-row" key={rowKey(row)}>
+          <div className="erp-mobile-summary">{mobileSummary(row)}</div>
+          {columns.filter(column => column.key === mobileActionKey).map(column => <div className="erp-mobile-actions" key={column.key}><span>{column.label}</span><div>{column.render(row)}</div></div>)}
+          <details><summary>Ver todos los datos</summary><dl>{columns.filter(column => column.key !== mobileActionKey).map(column => <div key={column.key}><dt>{column.label}</dt><dd>{column.render(row)}</dd></div>)}</dl></details>
+        </article>)}
+      </div>}</>}
     {paginado && <ErpPagination page={current} pages={pages} total={filtered.length} onChange={setPage} />}
   </section>;
 }

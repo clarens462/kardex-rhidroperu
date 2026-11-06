@@ -22,6 +22,7 @@ const documento=(item:MovimientoResumen)=>[item.tipo_documento,item.numero_docum
 
 export function MovimientosPage(){
   const [params,setParams]=useSearchParams();
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const query=params.toString();
   const page=Number(params.get('pagina')||1);
   const pagina=Number.isSafeInteger(page)&&page>0?page:1;
@@ -42,6 +43,12 @@ export function MovimientosPage(){
   const vigente=listado.key===key;
   const cargando=!vigente;
   const datos=vigente ? listado.data : null;
+  const ultimaPagina=useRef(pagina);
+  useEffect(()=>{
+    if(!datos||ultimaPagina.current===datos.pagina)return;
+    ultimaPagina.current=datos.pagina;
+    if(window.matchMedia('(max-width:768px)').matches)document.getElementById('movimientos-resultados')?.scrollIntoView({block:'start'});
+  },[datos]);
   useEffect(()=>{
     const controller=new AbortController();let activo=true;
     const q=new URLSearchParams(query);
@@ -88,8 +95,9 @@ export function MovimientosPage(){
     finally{lock.current=false;setGuardando(false);}
   }
   return <section className="movimientos-page erp-page">
-    <ErpPageHeader title="Movimientos" description="Trazabilidad de ingresos, salidas y ajustes. Una fila por detalle del movimiento." actions={<><button type="button" className="erp-button" disabled={cargando||guardando} onClick={()=>setVersion(v=>v+1)}>Actualizar movimientos</button><button type="button" className="erp-button" disabled={cargando||guardando||exportando||!datos?.total} onClick={()=>void exportar()}>{exportando?'Exportando…':'Exportar CSV (Excel)'}</button></>}/>
-    <form key={query} className="erp-filter-bar movimientos-filtros" onSubmit={filtrar}>
+    <ErpPageHeader title="Movimientos" description="Trazabilidad de ingresos, salidas y ajustes. Una fila por detalle del movimiento." actions={<><button type="button" className="erp-button" disabled={cargando||guardando} onClick={()=>setVersion(v=>v+1)} aria-label="Actualizar movimientos">Actualizar</button><button type="button" className="erp-button" disabled={cargando||guardando||exportando||!datos?.total} onClick={()=>void exportar()}>{exportando?'Exportando…':'Exportar CSV (Excel)'}</button></>}/>
+    <button type="button" className="erp-button erp-mobile-filter-toggle" aria-expanded={filtersOpen} aria-controls="movimientos-filtros" onClick={()=>setFiltersOpen(!filtersOpen)}>Filtros y búsqueda · {['buscar','tipo','proyecto_id','proveedor_id','fecha_desde','fecha_hasta'].filter(name=>params.has(name)).length} activos</button>
+    <form key={query} id="movimientos-filtros" data-open={filtersOpen} className="erp-filter-bar movimientos-filtros erp-responsive-filters" onSubmit={filtrar}>
       <ErpField label="Buscar movimientos"><input name="buscar" type="search" maxLength={100} placeholder="Documento, producto, motivo o usuario" defaultValue={params.get('buscar')||''}/></ErpField>
       <ErpField label="Tipo de movimiento"><select name="tipo" defaultValue={params.get('tipo')||''}><option value="">Todos los tipos</option>{tipos.map(t=><option key={t} value={t}>{etiqueta(t)}</option>)}</select></ErpField>
       <ErpField label="Proyecto del movimiento"><select name="proyecto_id" defaultValue={params.get('proyecto_id')||''} disabled={!catalogos.loaded||!!catalogos.error}><option value="">Todos los proyectos</option>{params.has('proyecto_id')&&!catalogos.proyectos.some(p=>String(p.id)===params.get('proyecto_id'))&&<option value={params.get('proyecto_id')!}>Proyecto filtrado #{params.get('proyecto_id')}</option>}{catalogos.proyectos.map(p=><option value={p.id} key={p.id}>{p.nombre}{p.estado==='ACTIVO'?'':' (inactivo)'}</option>)}</select></ErpField>
@@ -103,7 +111,12 @@ export function MovimientosPage(){
     {error&&!pendiente&&<ErpState kind="error" title="Revisa la operación" description={error}/>}{aviso&&<p role="status" className="movimientos-aviso">{aviso}</p>}
     {cargando?<ErpState kind="loading" title="Cargando movimientos…"/>:listado.error?<ErpState kind="error" title="No se pudo cargar el historial" description={listado.error} onRetry={()=>setVersion(v=>v+1)}/>:datos&&<>
       <div className="erp-surface"><ErpPageHeader level={2} title="Historial de movimientos" description={`${datos.total.toLocaleString('es-PE')} detalles encontrados. Cantidades y costos según el registro del servidor.`}/>
-        <ErpDataTable rows={datos.items} rowKey={item => item.detalle_id} caption="Movimientos y detalles de productos" paginado={false} emptyState={<ErpState kind="empty" title="Sin movimientos" description="No hay resultados para los filtros y accesos de tu sesión." />} columns={[
+        <div id="movimientos-resultados" className="erp-mobile-only"><ErpPagination page={datos.pagina} pages={Math.max(1,Math.ceil(datos.total/datos.limite))} total={datos.total} disabled={cargando||guardando} onChange={irPagina}/></div>
+        <ErpDataTable rows={datos.items} rowKey={item => item.detalle_id} caption="Movimientos y detalles de productos" paginado={false} mobileActionKey="c11" mobileSummary={item=><>
+          <strong>{item.codigo} · {item.descripcion}</strong><span>{item.fecha} · #{item.id} · {etiqueta(item.tipo)}</span>
+          <span>{item.almacen_codigo} · {numero(item.cantidad)} {item.unidad} · Costo total S/ {costo(item.costo_total)}</span>
+          <span>{documento(item)}</span><ErpStatusBadge tone={item.estado==='CONFIRMADO'?'success':'neutral'}>{etiqueta(item.estado)}</ErpStatusBadge>
+        </>} emptyState={<ErpState kind="empty" title="Sin movimientos" description="No hay resultados para los filtros y accesos de tu sesión." />} columns={[
           { key: 'c0', label: 'Fecha / movimiento', render: item => <>{item.fecha}<small>#{item.id} · {item.origen}</small></> },
           { key: 'c1', label: 'Tipo / estado', render: item => <><span className="movimientos-tipo">{etiqueta(item.tipo)}</span><ErpStatusBadge tone={item.estado==='CONFIRMADO'?'success':'neutral'}>{etiqueta(item.estado)}</ErpStatusBadge></> },
           { key: 'c2', label: 'Almacén', render: item => <><strong>{item.almacen_codigo}</strong><small>{item.almacen_nombre}</small></> },
@@ -115,7 +128,7 @@ export function MovimientosPage(){
           { key: 'c8', label: 'Cantidad', className: 'n', render: item => <>{numero(item.cantidad)}</> },
           { key: 'c9', label: 'Costo unitario', className: 'n', render: item => <>{costo(item.costo_unitario)}<small>{item.metodo_valorizacion||'—'}</small></> },
           { key: 'c10', label: 'Costo total', className: 'n', render: item => <>{costo(item.costo_total)}</> },
-          { key: 'c11', label: 'Acciones', render: item => <><button type="button" className="erp-button" onClick={()=>{const values=new URLSearchParams(params);values.set('detalle',String(item.id));setParams(values);}}>Ver movimiento #{item.id}</button>{item.estado==='CONFIRMADO'&&<button type="button" className="erp-button erp-button-danger" disabled={guardando} onClick={()=>{setPendiente(item);setMotivo('');setError('');}}>Anular movimiento #{item.id}</button>}</> }        ]} />
+          { key: 'c11', label: 'Acciones', render: item => <><button type="button" className="erp-button" aria-label={`Ver movimiento #${item.id}`} onClick={()=>{const values=new URLSearchParams(params);values.set('detalle',String(item.id));setParams(values);}}><span className="erp-desktop-only">Ver movimiento #{item.id}</span><span className="erp-mobile-only">Ver detalle</span></button>{item.estado==='CONFIRMADO'&&<button type="button" className="erp-button erp-button-danger" aria-label={`Anular movimiento #${item.id}`} disabled={guardando} onClick={()=>{setPendiente(item);setMotivo('');setError('');}}><span className="erp-desktop-only">Anular movimiento #{item.id}</span><span className="erp-mobile-only">Anular</span></button>}</> }        ]} />
         <ErpPagination page={datos.pagina} pages={Math.max(1,Math.ceil(datos.total/datos.limite))} total={datos.total} disabled={cargando||guardando} onChange={irPagina}/>
       </div>
     </>}
