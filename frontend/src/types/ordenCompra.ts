@@ -16,7 +16,10 @@ export interface OrdenCompraDetalle {
 }
 
 
+export interface EmpresaCompradoraSnapshot { id: number; razon_social: string; ruc: string; domicilio_fiscal: string; direccion_documentos: string }
+
 export interface OrdenCompra {
+  empresa_compradora?: EmpresaCompradoraSnapshot | null;
   id: number;
 
   codigo: string;
@@ -83,6 +86,7 @@ export interface OrdenCompraDetalleCrear {
 
 
 export interface OrdenCompraCrear {
+  empresa_compradora_id: number;
 
   fecha_emision: string;
 

@@ -169,11 +169,11 @@ export function MaestrosEmpresasPage() {
           </fieldset>
           <fieldset disabled={busy} className="empresas-fields"><legend>Identificación tributaria</legend>
             <ErpField label="RUC" error={errores.ruc} hint="Opcional. Ingresa los 11 dígitos; puedes dejarlo vacío si aún no está registrado."><input name="ruc" inputMode="numeric" maxLength={11} value={form.ruc || ''} onChange={e => actualizar('ruc', e.target.value)} onBlur={() => setErrores(prev => ({ ...prev, ruc: errorCampo('ruc', form) }))} /></ErpField>
-            {form.tipo === 'PRINCIPAL' && <>
+            <>
               <ErpField label="Razón social para documentos" hint="Aparece en órdenes de compra. Si la dejas vacía, se usa el nombre."><input name="razon_social" maxLength={250} value={form.razon_social || ''} onChange={e => setForm({ ...form, razon_social: e.target.value || null })} /></ErpField>
               <ErpField label="Domicilio fiscal" hint="Necesario para generar órdenes de compra."><input name="domicilio_fiscal" maxLength={300} value={form.domicilio_fiscal || ''} onChange={e => setForm({ ...form, domicilio_fiscal: e.target.value || null })} /></ErpField>
               <ErpField label="Dirección para documentos" hint="Dónde recibes facturas y documentos."><input name="direccion_documentos" maxLength={300} value={form.direccion_documentos || ''} onChange={e => setForm({ ...form, direccion_documentos: e.target.value || null })} /></ErpField>
-            </>}
+            </>
           </fieldset>
         </>}
       </form>

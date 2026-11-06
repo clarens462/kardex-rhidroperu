@@ -10,6 +10,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Integer,
     Numeric,
     String,
@@ -29,6 +30,7 @@ class OrdenCompra(Base):
     tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True, server_default=text("NULLIF(current_setting('kardex.tenant_id',true),'')::bigint"))
 
     __table_args__ = (
+        ForeignKeyConstraint(['empresa_compradora_id', 'tenant_id'], ['empresas_gestionadas.id', 'empresas_gestionadas.tenant_id'], name='fk_oc_compradora_tenant', ondelete='RESTRICT'),
         UniqueConstraint(
             "tenant_id",
             "codigo",
@@ -78,6 +80,12 @@ class OrdenCompra(Base):
             name="ck_orden_compra_estado",
         ),
     )
+
+    empresa_compradora_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    comprador_razon_social_snapshot: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    comprador_ruc_snapshot: Mapped[str | None] = mapped_column(String(11), nullable=True)
+    comprador_domicilio_snapshot: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    comprador_direccion_documentos_snapshot: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

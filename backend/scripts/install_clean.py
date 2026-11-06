@@ -185,7 +185,7 @@ CATALOGUE_BY_HEAD = {'d9a4fb62c837': 131, 'e0b5ac73d948': 131, 'f1c6bd84ea59': 1
                      'ad84c3e1b26f': 135, 'c3f1a7d9e2b4': 139,
                      'd4a8e2f6b019': 139, 'a1d5e7f90b32': 139,
                      # GRE merge head and the GRE official persistence successor add no permission.
-                     'c8f4e2a6d1b3': 139, 'd0e5f1a2026': 139, 'e1f2a3b4c5d6': 139, 'f2a3b4c5d6e7': 139, 'a3b4c5d6e7f8': 139, 'b4c5d6e7f8a9': 139}
+                     'c8f4e2a6d1b3': 139, 'd0e5f1a2026': 139, 'e1f2a3b4c5d6': 139, 'f2a3b4c5d6e7': 139, 'a3b4c5d6e7f8': 139, 'b4c5d6e7f8a9': 139, 'c6d7e8f9a0b1': 139}
 # Role per Alembic stage (the rehearsed pilot procedure): GRE ownership revisions need the GRE roles pre-step and a
 # superuser; everything else is owned by kardex_app. The connection must be a superuser session.
 STAGES = (('kardex_app', 'f6b2a0c1d2e3'), ('superuser', 'b9c4d2e5f6a7'), ('kardex_app', 'c8f4e2a6d1b3'),

@@ -3,9 +3,9 @@ import { useAuth } from '../../auth/AuthContext';
 import { mensajeApi } from '../../api/client';
 import { obtenerCatalogosRequerimiento, obtenerRequerimientos } from '../../api/requerimientos';
 import { obtenerCotizacion, obtenerCotizacionesRequerimiento } from '../../api/cotizaciones';
-import { aceptacionInternaDisponible, crearOrdenCompra, crearVersionOrden, descargarPdfOrden, ejecutarAccionOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
+import { aceptacionInternaDisponible, obtenerCompradorasCotizacion, crearOrdenCompra, crearVersionOrden, descargarPdfOrden, ejecutarAccionOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
 import { esUnidadEntera, formatearCantidad } from '../../utils/cantidades';
-import type { OrdenCompraAccion } from '../../api/ordenesCompra';
+import type { EmpresaCompradoraOpcion, OrdenCompraAccion } from '../../api/ordenesCompra';
 import type { Cotizacion, CotizacionCompleta } from '../../types/cotizacion';
 import type { OrdenCompra } from '../../types/ordenCompra';
 import { ErpDataTable } from '../erp/ErpDataTable';
@@ -40,6 +40,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   const [cantidades, setCantidades] = useState<Record<number, string>>({});
   const [precios, setPrecios] = useState<Record<number, string>>({});
   const [comentarioVersion, setComentarioVersion] = useState('');
+  const [compradoras, setCompradoras] = useState<EmpresaCompradoraOpcion[]>([]), [compradora, setCompradora] = useState('');
   const [fecha, setFecha] = useState(fechaLocal);
   const [igv, setIgv] = useState('18');
   const [comentario, setComentario] = useState('');
@@ -79,7 +80,8 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   }
   async function revisar(id: number) {
     await ejecutar(async () => {
-      const cotizacion = await obtenerCotizacion(id);
+      const [cotizacion, empresas] = await Promise.all([obtenerCotizacion(id), obtenerCompradorasCotizacion(id)]);
+      setCompradoras(empresas); setCompradora('');
       if (cotizacion.estado !== 'APROBADA_PAGO') { setError('La cotización debe estar aprobada para pago antes de generar una orden.'); return; }
       setRevision(cotizacion); setFecha(fechaLocal()); setIgv('18'); setEligiendo(false);
       setVersionBase(null);
@@ -104,6 +106,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   }
   async function crear() {
     if (!revision) return;
+    if (!versionBase && !compradoras.some(e => e.id === Number(compradora) && e.completa)) { setError('Selecciona la empresa que realiza la compra con sus datos fiscales completos.'); return; }
     await ejecutar(async () => {
       const datos = {
         fecha_emision: fecha, igv_porcentaje: Number(igv), datos_pdf: versionBase?.datos_pdf ?? {},
@@ -111,7 +114,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
         plazo_entrega: versionBase?.plazo_entrega, garantia: versionBase?.garantia, lugar_entrega: versionBase?.lugar_entrega,
         detalles: revision.detalles.map(item => ({ cotizacion_detalle_id: item.id, cantidad: Number(cantidades[item.id]), descripcion: versionBase?.detalles.find(linea => linea.cotizacion_detalle_id === item.id)?.descripcion ?? item.descripcion, ...(versionBase ? { precio_unitario: Number(precios[item.id]) } : {}) })),
       };
-      const nueva = versionBase ? await crearVersionOrden(versionBase.id, { ...datos, comentario_version: comentarioVersion }) : await crearOrdenCompra(revision.id, datos);
+      const nueva = versionBase ? await crearVersionOrden(versionBase.id, { ...datos, comentario_version: comentarioVersion }) : await crearOrdenCompra(revision.id, { ...datos, empresa_compradora_id: Number(compradora) });
       setConfirmarCreacion(false); setRevision(null); setDetalle(nueva);
       await cargarOrdenes(); setMensaje('Orden creada. Revisa el detalle antes de enviarla a aprobación.');
     });
@@ -157,6 +160,8 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
     </div>}
     {revision && <ErpFormSection title={versionBase ? `Nueva versión de ${versionBase.codigo}` : 'Revisión de nueva orden'} description={`${revision.proveedor} · ${revision.moneda}. El backend valida las cantidades y calcula los importes finales.`}>
       <form onSubmit={e => { e.preventDefault(); setConfirmarCreacion(true); }}>
+        {versionBase ? <p>Empresa compradora: {versionBase.empresa_compradora?.razon_social ?? 'Orden histórica sin instantánea fiscal; su identidad no se completará artificialmente.'}</p> : <ErpField label="Empresa compradora" required hint="Elige la entidad jurídica que realiza la compra. No se deduce del proyecto; sus datos quedarán fijados en la orden."><select required aria-label="Empresa compradora" value={compradora} onChange={e => setCompradora(e.target.value)} disabled={ocupado}><option value="">Selecciona la empresa que compra</option>{compradoras.map(e => <option key={e.id} value={e.id} disabled={!e.completa}>{e.nombre} · {e.ruc ?? 'Sin RUC'}{!e.completa ? ' · Completar datos fiscales' : ''}</option>)}</select></ErpField>}
+        {!versionBase && !compradoras.some(e => e.completa) && <p role="status">Completa los datos fiscales de una empresa activa en Maestros → Empresas antes de generar una orden.</p>}
         <div className="ordenes-selector"><ErpField label="Fecha de emisión" required><input type="date" value={fecha} onChange={e => setFecha(e.target.value)} disabled={ocupado} /></ErpField>
           <ErpField label="IGV (%)" required><input type="number" min="0" max="100" step="0.0001" value={igv} onChange={e => setIgv(e.target.value)} disabled={ocupado} /></ErpField></div>
         <ErpDataTable rows={revision.detalles} rowKey={item => item.id} caption="Productos de la cotización aprobada" columns={[
@@ -189,6 +194,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
     {detalle && <section ref={detalleRef} tabIndex={-1} className="ordenes-detalle" aria-label={`Detalle ${detalle.codigo}`}>
       <ErpFormSection title={`${detalle.codigo} · Versión ${detalle.version}`} description={`${detalle.proveedor} · RUC ${detalle.proveedor_ruc ?? 'No registrado'} · ${detalle.estado.replaceAll('_', ' ')}`}>
         <dl className="ordenes-resumen">
+          <div><dt>Empresa compradora</dt><dd>{detalle.empresa_compradora ? `${detalle.empresa_compradora.razon_social} · RUC ${detalle.empresa_compradora.ruc}` : 'Orden histórica sin instantánea fiscal'}</dd></div>
           <div><dt>Requerimiento</dt><dd>{detalle.requerimiento_codigo}</dd></div><div><dt>Proyecto</dt><dd>{detalle.proyecto ?? 'Sin proyecto'}</dd></div>
           <div><dt>Almacén destino</dt><dd>{detalle.almacen_destino_codigo}</dd></div><div><dt>Fecha</dt><dd>{detalle.fecha_emision}</dd></div>
           <div><dt>Subtotal</dt><dd>{dinero(detalle.subtotal, detalle.moneda)}</dd></div><div><dt>IGV ({detalle.igv_porcentaje}%)</dt><dd>{dinero(detalle.igv_monto, detalle.moneda)}</dd></div><div><dt>Total</dt><dd>{dinero(detalle.total, detalle.moneda)}</dd></div>

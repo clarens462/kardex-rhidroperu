@@ -1,3 +1,4 @@
+from app.services.empresa_compradora import perfil_pdf
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -1350,7 +1351,7 @@ def generar_pdf_orden_compra(
     )
 
     contenido = construir_pdf_orden_compra(
-        orden, empresa=perfil_empresa_documental(db)
+        orden, empresa=perfil_pdf(orden)
     )
 
     nombre = _normalizar_nombre_archivo(

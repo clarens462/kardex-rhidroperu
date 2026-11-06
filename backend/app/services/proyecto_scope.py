@@ -239,6 +239,7 @@ MT07_PURCHASING_ENDPOINTS = {
     ('app.api.ordenes_compra', 'consultar_orden_compra'):'ordenes_compra.ver',
     ('app.api.ordenes_compra', 'crear_nueva_version_oc'):'ordenes_compra.nueva_version',
     ('app.api.ordenes_compra', 'crear_orden_compra'):'cotizaciones.orden_compra.crear',
+    ('app.api.ordenes_compra', 'empresas_compradoras'):'cotizaciones.orden_compra.crear',
     ('app.api.ordenes_compra', 'descargar_pdf_orden_compra'):'ordenes_compra.pdf.ver',
     ('app.api.ordenes_compra', 'enviar_oc_aprobacion'):'ordenes_compra.enviar_aprobacion',
     ('app.api.ordenes_compra', 'enviar_oc_proveedor'):'ordenes_compra.enviar_proveedor',

@@ -1,3 +1,5 @@
+from app.services.orden_compra import listar_empresas_compradoras
+from app.schemas.orden_compra import EmpresaCompradoraOpcion
 from io import BytesIO
 
 from fastapi import (
@@ -328,3 +330,8 @@ def crear_nueva_version_oc(
     except Exception:
         db.rollback()
         raise
+
+
+@router.get('/api/cotizaciones/{cotizacion_id}/empresas-compradoras', response_model=list[EmpresaCompradoraOpcion])
+def empresas_compradoras(cotizacion_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('cotizaciones.orden_compra.crear'))):
+    return listar_empresas_compradoras(db,cotizacion_id=cotizacion_id,usuario_id=usuario.id,usuario_rol=usuario.rol)

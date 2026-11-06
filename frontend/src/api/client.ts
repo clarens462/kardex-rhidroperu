@@ -11,6 +11,17 @@ export const api = axios.create({
   },
 });
 
+/** Same JSON-error handling as private attachments, for binary document responses. */
+export async function obtenerArchivoApi(ruta: string, params?: Record<string, unknown>): Promise<Blob> {
+  try { return (await api.get<Blob>(ruta, { params, responseType: 'blob' })).data; }
+  catch (error) {
+    if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
+      try { error.response.data = JSON.parse(await error.response.data.text()); } catch { /* Preserve the HTTP failure. */ }
+    }
+    throw error;
+  }
+}
+
 export function mensajeApi(error: unknown, fallback = "No se pudo completar la operación. Intenta nuevamente."): string {
   if (!axios.isAxiosError(error)) return fallback;
   const detail: unknown = error.response?.data?.detail;

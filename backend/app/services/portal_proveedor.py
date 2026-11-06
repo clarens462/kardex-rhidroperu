@@ -1,3 +1,4 @@
+from app.services.empresa_compradora import perfil_pdf, snapshot_respuesta
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
@@ -296,6 +297,7 @@ def obtener_orden_proveedor(
     )
 
     return OrdenCompraProveedorRespuesta(
+        empresa_compradora=snapshot_respuesta(orden),
         id=orden.id,
         codigo=orden.codigo,
         version=orden.version,
@@ -553,7 +555,7 @@ def generar_pdf_orden_proveedor(
     )
 
     contenido = construir_pdf_orden_compra(
-        respuesta_interna, empresa=perfil_empresa_documental(db)
+        respuesta_interna, empresa=perfil_pdf(respuesta_interna)
     )
 
     base = "".join(

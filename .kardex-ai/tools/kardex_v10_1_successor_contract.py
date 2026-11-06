@@ -29,6 +29,14 @@ def comprobar(s, leer, cambiados, previo):
     exige("usuario_actual: Usuario = Depends(requerir_permiso('usuarios.crear'))" in uc, 'CATALOGO_AREAS_SIN_PERMISO')
     exige('AreaOrganizacional.tenant_id == tenant_id' in uc, 'CATALOGO_AREAS_CRUZADO')
     exige('AreaOrganizacional.activo.is_(True)' in uc, 'CATALOGO_AREAS_INACTIVAS')
+    fiscal = tx('backend/app/services/empresa_compradora.py')
+    exige('EmpresaGestionada.tenant_id==actor.tenant_id' in fiscal and 'EmpresaGestionada.activo.is_(True)' in fiscal, 'COMPRADORA_AJENA_O_INACTIVA')
+    exige("if snapshot is None:raise HTTPException(409" in fiscal, 'PDF_HISTORICO_INFIERE_IDENTIDAD')
+    exige('empresa_compradora_id: int = Field(' in tx('backend/app/schemas/orden_compra.py'), 'COMPRADORA_OPCIONAL')
+    migracion = tx('backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py')
+    exige('IS DISTINCT FROM ROW(OLD.empresa_compradora_id' in migracion and "BEFORE UPDATE ON ordenes_compra" in migracion, 'SNAPSHOT_MUTABLE')
+    exige("['empresa_compradora_id','tenant_id'],['id','tenant_id']" in migracion, 'COMPRADORA_FK_CRUZADA')
+    exige('perfil_pdf(orden)' in tx('backend/app/services/orden_compra_pdf.py'), 'PDF_CON_IDENTIDAD_ACTUAL')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -94,6 +102,13 @@ def controles(s, previo):
     casos.update(catalogo_areas_sin_permiso=(UC,b"requerir_permiso('usuarios.crear'))",b"requerir_permiso('usuarios.ver'))"),
                  catalogo_areas_cruzado=(UC,b'AreaOrganizacional.tenant_id == tenant_id',b'True'),
                  catalogo_areas_inactivo=(UC,b'AreaOrganizacional.activo.is_(True)',b'True'))
+    fiscal = 'backend/app/services/empresa_compradora.py'
+    migracion = 'backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py'
+    casos.update(compradora_cruzada=(fiscal,b'EmpresaGestionada.tenant_id==actor.tenant_id',b'True'),
+                 compradora_inactiva=(fiscal,b'EmpresaGestionada.activo.is_(True)',b'True'),
+                 pdf_historico_inferido=(fiscal,b'if snapshot is None:raise HTTPException(409',b'if False:raise HTTPException(409'),
+                 snapshot_mutable=(migracion,b'BEFORE UPDATE ON ordenes_compra',b'AFTER INSERT ON ordenes_compra'),
+                 compradora_fk_cruzada=(migracion,b"['empresa_compradora_id','tenant_id'],['id','tenant_id']",b"['empresa_compradora_id'],['id']"))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

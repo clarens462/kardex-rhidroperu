@@ -10,6 +10,7 @@ from pydantic import (
 )
 
 from app.schemas.orden_compra import (
+    EmpresaCompradoraSnapshot,
     OrdenCompraDatosPdf,
     OrdenCompraDetalleRespuesta,
 )
@@ -125,6 +126,7 @@ class OrdenCompraProveedorListadoRespuesta(BaseModel):
 
 
 class OrdenCompraProveedorRespuesta(BaseModel):
+    empresa_compradora: EmpresaCompradoraSnapshot | None = None
     id: int
     codigo: str
     version: int

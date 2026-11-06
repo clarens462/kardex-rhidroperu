@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { api, obtenerArchivoApi } from "./client";
 
 export type OrdenCompraAccion = 'enviar-aprobacion' | 'aprobar' | 'enviar-proveedor' | 'registrar-aceptacion';
 
@@ -7,7 +7,7 @@ export async function aceptacionInternaDisponible() {
   return data.disponible;
 }
 
-export async function crearVersionOrden(id: number, datos: OrdenCompraCrear & { comentario_version: string; detalles: (OrdenCompraCrear['detalles'][number] & { precio_unitario?: number })[] }) {
+export async function crearVersionOrden(id: number, datos: Omit<OrdenCompraCrear, 'empresa_compradora_id'> & { comentario_version: string; detalles: (OrdenCompraCrear['detalles'][number] & { precio_unitario?: number })[] }) {
   const { data } = await api.post<OrdenCompra>(`/api/ordenes-compra/${id}/nueva-version`, datos);
   return data;
 }
@@ -18,7 +18,7 @@ export async function ejecutarAccionOrden(id: number, accion: OrdenCompraAccion,
 }
 
 export async function descargarPdfOrden(id: number): Promise<void> {
-  const { data } = await api.get<Blob>(`/api/ordenes-compra/${id}/pdf`, { params: { descargar: true }, responseType: 'blob' });
+  const data = await obtenerArchivoApi(`/api/ordenes-compra/${id}/pdf`, { descargar: true });
   const url = URL.createObjectURL(data);
   const link = document.createElement('a');
   link.href = url; link.download = `orden-compra-${id}.pdf`; link.click();
@@ -92,3 +92,6 @@ export async function registrarPagoOrden(id: number, datos: { fecha: string; med
   form.append('detalles_json', JSON.stringify(datos.detalles)); form.append('archivo', datos.archivo);
   return (await api.post(`/api/ordenes-compra/${id}/pagos`, form, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
 }
+
+export interface EmpresaCompradoraOpcion { id: number; nombre: string; ruc: string | null; completa: boolean }
+export async function obtenerCompradorasCotizacion(id: number) { return (await api.get<EmpresaCompradoraOpcion[]>(`/api/cotizaciones/${id}/empresas-compradoras`)).data; }

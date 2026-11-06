@@ -108,6 +108,7 @@ class OrdenCompraDetalleCrear(BaseModel):
 
 
 class OrdenCompraCrear(BaseModel):
+    empresa_compradora_id: int = Field(gt=0)
     fecha_emision: date
     igv_porcentaje: Decimal = Field(
         default=Decimal("18.0000"),
@@ -160,7 +161,23 @@ class OrdenCompraDetalleRespuesta(BaseModel):
     subtotal: Decimal
 
 
+class EmpresaCompradoraSnapshot(BaseModel):
+    id: int
+    razon_social: str
+    ruc: str
+    domicilio_fiscal: str
+    direccion_documentos: str
+
+
+class EmpresaCompradoraOpcion(BaseModel):
+    id: int
+    nombre: str
+    ruc: str | None
+    completa: bool
+
+
 class OrdenCompraRespuesta(BaseModel):
+    empresa_compradora: EmpresaCompradoraSnapshot | None = None
     id: int
     codigo: str
     version: int

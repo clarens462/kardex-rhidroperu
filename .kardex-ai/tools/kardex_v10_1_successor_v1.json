@@ -16,6 +16,10 @@
    "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
+  "backend/app/api/ordenes_compra.py": {
+   "sha256": "45133760db55a6bdba4ec949ded00a8f042f8e6c6f3b86e2474912ee24ed9e86",
+   "sha256_base": "9fc95a343038442782a81ceb7d41aff350160a142822daa18c461873f3dd2a35"
+  },
   "backend/app/api/usuarios.py": {
    "sha256": "6cd0269f00ee86e462e5343b082d6a7edd756639a9e42dc004eef61cce68bba9",
    "sha256_base": "74396ebdcede3b1609cf55b5464bbc1c336140d1256abb359a3519a190ccb647"
@@ -24,6 +28,18 @@
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
   },
+  "backend/app/models/orden_compra.py": {
+   "sha256": "9f0028812fc24e3ee6024d9267abc4512f7156b8f8541b1dbff6520bc09e685d",
+   "sha256_base": "1be631f30358cbc2c80069f95177139a536dbd0cad30a9fc7ad066c1fa3f4f2d"
+  },
+  "backend/app/schemas/orden_compra.py": {
+   "sha256": "1da4dbf399e637dc81b6e0968eae6faf14767bc565b1aa420a8158578a0176c7",
+   "sha256_base": "ede8727163a33a42bdaac3b196a935dee90e590713935118f50dffb4c8f91737"
+  },
+  "backend/app/schemas/portal_proveedor.py": {
+   "sha256": "19727ec15f20e449e94f84476dde7079475c24abef867c4ef274dc09a033822b",
+   "sha256_base": "d2a98d14b811cf25ab9145189a0fc6013fab534a2c921b0b48396c60c9db5277"
+  },
   "backend/app/services/anulacion_movimiento.py": {
    "sha256": "f72f31456082dfb4a0261ff6754eb38b53b5c2d930845d8d8cba7a05e5a2d4d3",
    "sha256_base": "68f5daecd80460f562d222897d40d53014c36d39cfb8e107a16525ff394e41e2"
@@ -31,6 +47,10 @@
   "backend/app/services/cierre_inventario.py": {
    "sha256": "aab4de19e8cb2585cb0671edc64f4c17712141c960fcd0bd4d6887af84fcf5a0",
    "sha256_base": "bf779a14fe88b655d875e38940b24d9d9564653789afad31ea91a9e711ebc6d1"
+  },
+  "backend/app/services/empresa_compradora.py": {
+   "sha256": "37b6803f1a0056648dc827e208f59d33b2087ef8d9b33e88506b737c91b69c6d",
+   "sha256_base": null
   },
   "backend/app/services/gre_externa.py": {
    "sha256": "704d202b7029a4857f8c0dd6a051edbd372c91f22426bcc76e7c2e8170f232fb",
@@ -44,21 +64,53 @@
    "sha256": "b15303ac1bd9ffa1b2bc3e404875b173c7c48be8a22ed10f6ea43dd77df3bfb9",
    "sha256_base": "c8469c4992adae952d89e4b58abf0b68418b901bdea052834192015148e559c0"
   },
+  "backend/app/services/orden_compra.py": {
+   "sha256": "4a5ed16530b16a8e28c46494c7c9525cb3d426f8c05a8b0b7f80683fe256050c",
+   "sha256_base": "9325351c4bf055ae2033c567bdcb74a4eab62f5db7e9e23d0d4a7908971f119c"
+  },
+  "backend/app/services/orden_compra_pdf.py": {
+   "sha256": "bc756d09b3e9db797663a607c808a1b412f80fdaaaac2e7bc2d4f526465461d0",
+   "sha256_base": "9aa3e524fbc78b00edbe97d79da86611a74a2bfe3866686dd024d37d1b9bb6f7"
+  },
+  "backend/app/services/portal_proveedor.py": {
+   "sha256": "d487f2f26421f68951ed1e218f43f83048aeb5c97275688289fd2eab700897ab",
+   "sha256_base": "5ab9a067cbe8f03cb31b9daf349f310ffdf9f18e2fdb483b5d6e5f92f4c2cbc0"
+  },
   "backend/app/services/proyecto_scope.py": {
-   "sha256": "25a0de88283a6344d566c75ce4533f9d83308dfdecc4f1b856674470161b0b61",
+   "sha256": "d16336b0bdc3ba5b09b0fbde68175b14e6e1757c4ed3bec0fe007dd0bbce390d",
    "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
   },
   "backend/app/services/salida_entrega.py": {
    "sha256": "6c6a2405aae0a8f010a3e2380f0a02a2e9c8e603bfa1d179da7bc83ee0d2efb3",
    "sha256_base": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae"
   },
+  "backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py": {
+   "sha256": "a56b2f6348a0644741b268dada288bb96f38781d645e1c8f55e369ea4da98e7a",
+   "sha256_base": null
+  },
+  "backend/scripts/install_clean.py": {
+   "sha256": "68d2d3972079dfb71304c2006425b981d3755aee73499d19015a49c94db31dc0",
+   "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
+  },
   "backend/scripts/recibo_ensayo.py": {
    "sha256": "c05f7dce29c0c0e10a32bee7b038b447b974bff9679ddc2400cde6e7fcc60f47",
    "sha256_base": null
   },
+  "frontend/src/api/client.ts": {
+   "sha256": "1f23eb825de9b6ba7618fe8d2e87db43109479e75b29b77adf55adc5520dcaf8",
+   "sha256_base": "8532d33b12e39d0761538bbb1930d1170513bec87e08a317bcc7ae12594c435f"
+  },
   "frontend/src/api/entregas.ts": {
    "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
+  },
+  "frontend/src/api/ordenesCompra.ts": {
+   "sha256": "f4de6bab9ed4d07debac2aee3e049abc8130ab57dcb4bcc78d62dcd86aa1c983",
+   "sha256_base": "504d87cb502bc1dab53c28d1bbe2a1f712103f6fabf41f0b5e325f0764b8ae8d"
+  },
+  "frontend/src/api/portalProveedor.ts": {
+   "sha256": "463664daa191014526fa21717d9a73aeaf75c7cb65632b32862a5d336ee29053",
+   "sha256_base": "f4019aaea52ea36714afe53907f65a61fdf5936de6d951043434cef4a59d00e3"
   },
   "frontend/src/api/usuarios.ts": {
    "sha256": "cc684b47c39555c86dc31c1166847f17d2be456c9df0113de0179d350be8c93c",
@@ -75,6 +127,10 @@
   "frontend/src/components/UsuariosAdministracion.tsx": {
    "sha256": "d2a5b12fdffcd39df65a87fb07ab870b1e42b35678da06175cd762e37233b8db",
    "sha256_base": "2f74718a21c64bc526c140e12fd03340058280f0a0840623134af408e727996b"
+  },
+  "frontend/src/components/compras/OrdenesCompra.tsx": {
+   "sha256": "ca2593179b7eab19e4ac3b98a4f4b3e473b4039894fa13aa54b91aa2861ad6f6",
+   "sha256_base": "2aef99f199261e47ce3f131a536bcf35551827c1cb2f8c4d5e2291e3edab0d7d"
   },
   "frontend/src/components/erp/ErpDataTable.tsx": {
    "sha256": "0a6a0a0019d324bd6efe72f520e6f171616eb79d1576aafb9dbc57b326404266",
@@ -105,7 +161,7 @@
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosEmpresasPage.tsx": {
-   "sha256": "302dc989704ae1bb66c97a3813ac2ab24e28cc08aa8ccd0726b392df386a7210",
+   "sha256": "0f3d8079e0fc67b8bcc982679b7eea21e406b09ba355a1228ab92e80de497745",
    "sha256_base": "99bdd9709fa7d199edf29104f43f79af9c7c48c71c582b4173f1b60aa409d3dd"
   },
   "frontend/src/pages/MaestrosProductosPage.css": {
@@ -123,6 +179,10 @@
   "frontend/src/pages/MovimientosPage.tsx": {
    "sha256": "e822b15187e8d21a2358092defe8c2fa309cf353eb4db24b3fed2a19f2fa64bb",
    "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
+  },
+  "frontend/src/pages/PortalProveedor.tsx": {
+   "sha256": "97f937cde100273b027db0f040e3ce5d46b2f2f2d9360f570d4dd6c6e9e361d5",
+   "sha256_base": "868f28b30ce4fcf830f638c0f9f6824599fa30f5fb356caf2c3930260bc717e0"
   },
   "frontend/src/pages/RolPermisos.tsx": {
    "sha256": "3148bf01ab371f46d3d9910e5e43a68a994db7a4c153c31660f206ddc481e7d8",
@@ -147,6 +207,10 @@
   "frontend/src/types/entrega.ts": {
    "sha256": "7dd2f35a5830aed863f03aec653cecdf74da2b7f3f098adffa5ebd6ebe88fd5e",
    "sha256_base": "0876b8e83ed3ad31a6e97519dfeec23e028c0a046dfe303778bc75f17c94420b"
+  },
+  "frontend/src/types/ordenCompra.ts": {
+   "sha256": "71c18c6e2c41dd7017dd783b53be9576182d3c335b375bcb116339d111dacdba",
+   "sha256_base": "a3a88e4a040f49694bfd72c0e29b3704bf6370ab0822ea95456c9c88a27a1622"
   }
  }
 }

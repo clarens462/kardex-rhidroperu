@@ -1,0 +1,25 @@
+# Cierre funcional Kardex V10 — en curso
+
+NO ES CERTIFICADO DE LANZAMIENTO. Base recuperada bcacb39, work/v10-consolidacion. HYBRID V2 congelado por decisión provisional del propietario. Fiscal aprobado en esta sesión; ver .kardex-ai/ESPECIFICACION_EMPRESA_COMPRADORA_V10.md. Instancia persistente de desarrollo 5210 no migrada.
+
+| Módulo | Proceso | Resultado esperado | Resultado comprobado | Estado | Defecto | Corrección | Evidencia | Bloqueo comercial |
+|---|---|---|---|---|---|---|---|---|
+| Empresa | Instalación/configuración independiente | Base vacía, empresa/admin/módulos/almacenes/áreas propios | Nueva ejecución de instalación y flujo API77/77 sobre bcacb39 | PARTIAL | Ninguno en ese corte; falta certificar código final | Reutilizar instalador/configuraciones limpias | D:/KardexCierreFuncionalV10/FOCO1_OPERAR.log | Batería final pendiente |
+| Compras | Requerimiento→cotización→orden→pago→recepción | Proceso completo por pantalla y API | API77/77; recepción desde pago sin entrada en frontend | PARTIAL | P1-REC-001 | Pendiente de implementar UI sobre API existente | Fuente PagosOrden y /api/compras/desde-pago | Recepción ordinaria requiere API manual |
+| Compras | Compradora fiscal | Selección explícita, snapshot inmutable, legado sin inferencias | Especificación aprobada; 21 verificaciones API/PG/frontend PASS, compilación frontend PASS; faltan versiones y cruce final | PARTIAL | P0-FISCAL-001: PDF consulta perfil actual | Migración aditiva, snapshot y selección; sin backfill | D:/KardexCierreFuncionalV10/FISCAL_FOCO4.log | Migración nueva desde cero verificada; compatibilidad con filas antiguas previa a migración y batería final pendientes |
+| Maestros | Catálogo grande | Búsqueda y paginación servidor, selección después de primera página | Endpoints actuales limitan listas a50/100 y no tienen página | PARTIAL | P1-CAT-001 | Pendiente | API compras y requerimientos | Catálogos grandes truncados |
+| Inventario | Stock/FIFO/anulación/físico | Contabilidad exacta e idempotencia | Referencia402PASS y baseline77; falta batería final | PARTIAL | Investigación en curso | No alterar reglas aprobadas | Evidencia previa preservada | Ensayo final pendiente |
+| Entregas | GRE externa sintética | Guardián, una salida, reintentos/concurrencia y reversión | Referencia56/56 y suite anterior preservadas | NOT_RUN | Ninguno nuevo confirmado | No habilitar despacho real | .kardex-ai/evidence/v10_consolidacion | Ensayo actual pendiente |
+| HSE | Módulo opcional | Procesos contratados completos y denegación cuando no contratado | Referencias previas preservadas | NOT_RUN | Investigación UI pendientes | Reusar contratos vigentes | Configuraciones A/B limpias | Ensayo actual pendiente |
+| Seguridad/reportes | Roles, tenant y consultas | No cruce, documentos y saldos correctos | Evidencia previa; pruebas afectadas se harán primero | NOT_RUN | No atribuir PASS al código final aún | Mantener gates/contratos | Contrato candidato no activo | Batería final pendiente |
+
+Defectos P0/P1 se corrigen por funcionalidad comprobada; P2/P3 se registran sin ola estética. La limitación de Órdenes a los primeros100 requerimientos está identificada en fuente y pendiente de reproducción/clasificación definitiva.
+
+FUNCTIONAL_CLOSURE=PARTIAL
+V10_ACTIVE=NO
+DEMO_5195=UNCHANGED
+SUNAT_REAL=NOT_CONTACTED
+REAL_DISPATCH=DISABLED
+COMMERCIAL_READY=NO
+
+Evidencia de trabajo: D:/KardexCierreFuncionalV10. PRESERVAR fixtures/recibos ante interrupción; cada ejecutor propio limpia sus clústeres en finally. No tocar clústeres ajenos ni borrar pg_wal. No se reescribieron commits previos ni los informes/handoff sin confirmar.

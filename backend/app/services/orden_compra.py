@@ -1,3 +1,4 @@
+from app.services.empresa_compradora import elegir_compradora, snapshot_respuesta, SNAPSHOTS
 from app.services.proyecto_scope import contexto_operativo_verificado, contexto_sesion_verificado
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -293,6 +294,7 @@ def _respuesta(
     ).all()
 
     return OrdenCompraRespuesta(
+        empresa_compradora=snapshot_respuesta(orden),
         id=orden.id,
         codigo=orden.codigo,
         version=orden.version,
@@ -391,6 +393,7 @@ def crear_orden_compra_desde_cotizacion(
     usuario_rol: str,
 ) -> OrdenCompraRespuesta:
     contexto_operativo_verificado(db, usuario_id, usuario_rol, permiso_codigo='cotizaciones.orden_compra.crear')
+    compradora = elegir_compradora(db, datos.empresa_compradora_id)
     (
         cotizacion,
         requerimiento,
@@ -583,6 +586,7 @@ def crear_orden_compra_desde_cotizacion(
     )
 
     orden = OrdenCompra(
+        **compradora,
         codigo=codigo,
         anio=datos.fecha_emision.year,
         mes=datos.fecha_emision.month,
@@ -1603,6 +1607,8 @@ def crear_nueva_version_orden_compra(
             orden_actual
             .proyecto_nombre_snapshot
         ),
+        empresa_compradora_id=orden_actual.empresa_compradora_id,
+        **{name: getattr(orden_actual, name) for name in SNAPSHOTS},
         datos_pdf=datos.datos_pdf.model_dump(
             mode="json"
         ),
@@ -1725,3 +1731,12 @@ def crear_nueva_version_orden_compra(
         db,
         nueva,
     )
+
+
+def listar_empresas_compradoras(db, *, cotizacion_id, usuario_id, usuario_rol):
+    from app.models.empresa_gestionada import EmpresaGestionada
+    from app.services.empresa_compradora import datos_fiscales
+    actor=contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='cotizaciones.orden_compra.crear')
+    _contexto(db,cotizacion_id=cotizacion_id,usuario_id=usuario_id,usuario_rol=usuario_rol,escritura=True,bloquear=False)
+    empresas=db.scalars(select(EmpresaGestionada).where(EmpresaGestionada.tenant_id==actor.tenant_id,EmpresaGestionada.activo.is_(True)).order_by(EmpresaGestionada.nombre,EmpresaGestionada.id)).all()
+    return [dict(id=e.id,nombre=e.razon_social or e.nombre,ruc=e.ruc,completa=datos_fiscales(e) is not None) for e in empresas]
