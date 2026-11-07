@@ -6,8 +6,9 @@ import asyncio, hashlib, importlib.util, json, os, secrets, shutil, subprocess, 
 from decimal import Decimal
 from pathlib import Path
 
-BASE = Path('D:/KardexIntegracionV10'); H = BASE / '.kardex-ai/tools/v10_consolidacion'; CERT = Path(os.environ['CERT_V10_OUT']); X = CERT / 'gate2b'; X.mkdir(parents=True, exist_ok=True)
-CABEZA = 'f9a0b1c2d3e4'
+BASE = Path('D:/KardexIntegracionV10'); H = BASE / '.kardex-ai/tools/v10_consolidacion'; CERT = Path(os.environ['CERT_V10_OUT'])
+# Cierre con catálogos oficiales: cabeza A0 y carpeta propia (la evidencia F9 en 'gate2b' se conserva intacta).
+CABEZA = os.environ.get('G2B_CABEZA', 'a0b1c2d3e4f5'); X = CERT / os.environ.get('G2B_CARPETA', 'gate2b-catalogo'); X.mkdir(parents=True, exist_ok=True)
 driver = H / 'instalacion_limpia_v10.py'; sys.argv = [str(driver), 'gate2b-gre-externa']
 spec = importlib.util.spec_from_file_location('g2b', driver); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.ENV0['KARDEX_CABEZA'] = CABEZA; os.environ.update(m.ENV0)
 ns = {'__name__': 'g2b_adapter'}; exec(compile((m.H / 'ab_v10.py').read_text(encoding='utf-8').split('accion = sys.argv[1]')[0], str(m.H / 'ab_v10.py'), 'exec'), ns); a9 = ns['a9']
@@ -26,7 +27,7 @@ def etapa(nombre, fn):
 PY = sys.executable; BACK = BASE / 'backend'; E = '/api/gre-externas'; PDF = b'%PDF-1.4\nGUIA SINTETICA GATE 2B\n%%EOF\n'; CONS = b'%PDF-1.4\nCONSTANCIA SINTETICA DE CONSULTA\n%%EOF\n'
 
 
-def xml_gre(ruc, serie, num, fecha, dest, motivo, modalidad, inicio, peso, unidad, partida, llegada, lineas, placa=None, conductor=None, transportista=None, extra=''):
+def xml_gre(ruc, serie, num, fecha, dest, motivo, modalidad, inicio, peso, unidad, partida, llegada, lineas, placa=None, conductor=None, transportista=None, extra='', est_partida=None, est_llegada=None):
     trans = f'<cac:CarrierParty><cac:PartyIdentification><cbc:ID schemeID="6">{transportista}</cbc:ID></cac:PartyIdentification></cac:CarrierParty>' if transportista else ''
     driver_ = f'<cac:DriverPerson><cbc:ID schemeID="1">{conductor}</cbc:ID></cac:DriverPerson>' if conductor else ''
     equipo = f'<cac:TransportHandlingUnit><cac:TransportEquipment><cbc:ID>{placa}</cbc:ID></cac:TransportEquipment></cac:TransportHandlingUnit>' if placa else ''
@@ -38,7 +39,8 @@ def xml_gre(ruc, serie, num, fecha, dest, motivo, modalidad, inicio, peso, unida
             f'<cac:DeliveryCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="{dest[0]}">{dest[1]}</cbc:ID></cac:PartyIdentification><cac:PartyLegalEntity><cbc:RegistrationName>{dest[2]}</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:DeliveryCustomerParty>'
             f'<cac:Shipment><cbc:ID>1</cbc:ID><cbc:HandlingCode>{motivo}</cbc:HandlingCode><cbc:GrossWeightMeasure unitCode="{unidad}">{peso}</cbc:GrossWeightMeasure>'
             f'<cac:ShipmentStage><cbc:TransportModeCode>{modalidad}</cbc:TransportModeCode><cac:TransitPeriod><cbc:StartDate>{inicio}</cbc:StartDate></cac:TransitPeriod>{trans}{driver_}</cac:ShipmentStage>'
-            f'<cac:Delivery><cac:DeliveryAddress><cbc:ID>{llegada}</cbc:ID></cac:DeliveryAddress><cac:Despatch><cac:DespatchAddress><cbc:ID>{partida}</cbc:ID></cac:DespatchAddress></cac:Despatch></cac:Delivery>'
+            '<cac:Delivery>' + (f'<cac:DeliveryAddress><cbc:ID>{llegada}</cbc:ID>' + (f'<cbc:AddressTypeCode listID="{ruc}">{est_llegada}</cbc:AddressTypeCode>' if est_llegada else '') + '</cac:DeliveryAddress>' if llegada else '')
+            + f'<cac:Despatch><cac:DespatchAddress><cbc:ID>{partida}</cbc:ID>' + (f'<cbc:AddressTypeCode listID="{ruc}">{est_partida}</cbc:AddressTypeCode>' if est_partida else '') + '</cac:DespatchAddress></cac:Despatch></cac:Delivery>'
             f'{equipo}</cac:Shipment>{items}</DespatchAdvice>').encode()
 
 
@@ -46,8 +48,8 @@ c = cb = None; ctx = {}
 try:
     for n in ('a', 'b'): assert not m.raiz(n).exists() and not m.abierto(m.PUERTO[n]) and not m.abierto(8041 if n == 'a' else 8042), 'DISPOSABLE_BUSY'
     for n in ('a', 'b'): assert m.instalar(n), 'INSTALLATION_FAILED_' + n
-    check('instalacion_limpia_a_cabeza_f9', m.q('a', 'SELECT version_num FROM alembic_version') == CABEZA)
-    check('instalacion_limpia_b_cabeza_f9', m.q('b', 'SELECT version_num FROM alembic_version') == CABEZA)
+    check('instalacion_limpia_a_cabeza', m.q('a', 'SELECT version_num FROM alembic_version') == CABEZA)
+    check('instalacion_limpia_b_cabeza', m.q('b', 'SELECT version_num FROM alembic_version') == CABEZA)
     check('tablas_nuevas_vacias_y_permisos_139', all(m.q('a', f'SELECT count(*) FROM {t}') == '0' for t in ('gre_externa_documentos', 'gre_externa_eventos', 'gre_externa_habilitaciones')) and m.q('a', 'SELECT count(*) FROM permisos') == '139')
     c = a9.Cliente('a'); cb = a9.Cliente('b'); tenant = c.q('SELECT id FROM tenants'); url = f"postgresql+psycopg://postgres:{c.leer('su.txt')}@127.0.0.1:{c.pg}/{c.db}"
     r = subprocess.run([PY, 'scripts/modulos_organizacion.py', '--tenant-id', tenant, '--modulo', 'gre', '--expected-db', c.db, '--retirar', '--operador', 'gate2b', '--motivo', 'Ensayo GRE externa sin GRE integrada'], cwd=str(BACK), env=dict(c.entorno(), KARDEX_INSTALL_DATABASE_URL=url), capture_output=True, text=True, encoding='utf-8', timeout=120)
@@ -172,6 +174,9 @@ try:
         k = str(uuid.uuid4()); r1 = salida(h, g, k); r2 = salida(h, g, k)
         check('salida_ensayo_unica_e_idempotente', r1.status_code == 201 and r2.status_code == 200 and stock() == s0 - 1, (r1.status_code, r2.status_code, r1.text[:160]))
         check('segunda_salida_misma_gre_409', salida(h, g).status_code == 409 and stock() == s0 - 1)
+        # Sucesores de E37/E38 de la suite histórica 'externa' (mismas aserciones, sobre una salida con traslado y aprobación).
+        check('sucesor_E37_vinculo_entrega_documento', c.q(f"SELECT g.movimiento_id=o.movimiento_id, o.modo_documental FROM gre_externas g JOIN entrega_operaciones o ON o.gre_externa_id=g.id WHERE g.id={g}") == 't|GRE_EXTERNA_ENSAYO')
+        check('sucesor_E38_sin_guia_interna_ni_numero_propio', c.q(f"SELECT m.numero_documento IS NULL FROM movimientos m JOIN gre_externas g ON g.movimiento_id=m.id WHERE g.id={g}") == 't' and c.q("SELECT count(*) FROM movimientos WHERE numero_documento LIKE 'GS%'") == '0' and c.q('SELECT count(*) FROM guias_remision') == '0')
         g2 = verificada(21); data(hj.post(f'{E}/{g2}/aprobar-salida')); s1 = stock(); res = []
         hilos = [threading.Thread(target=lambda: res.append(salida(h, g2).status_code)) for _ in range(4)]; [t.start() for t in hilos]; [t.join() for t in hilos]
         check('concurrencia_una_sola_salida', sorted(res).count(201) == 1 and stock() == s1 - 1, res)
@@ -245,6 +250,8 @@ try:
         inv = data(h.post('/api/inventarios-fisicos', dict(almacen_codigo=principal, fecha_ajuste=hoy, responsable_nombre='Responsable sintético')))['id']; data(h.post(f'/api/inventarios-fisicos/{inv}/iniciar'))
         s1 = stock(); r = salida(h, g2); op = c.q(f'SELECT operacion_pendiente_id FROM entrega_operaciones WHERE gre_externa_id={g2}')
         check('salida_en_cola_no_mueve_stock', r.status_code in (200, 201, 202) and op.isdigit() and c.q(f'SELECT estado FROM operaciones_pendientes_inventario WHERE id={op}') == 'PENDIENTE' and stock() == s1, (r.status_code, r.text[:160], op))
+        r = salida(h, g2); check('sucesor_E44_en_cola_no_se_reutiliza', r.status_code == 409 and 'en cola' in r.text and stock() == s1, (r.status_code, r.text[:160]))
+        check('sucesor_E45_una_sola_operacion', c.q(f'SELECT count(*) FROM entrega_operaciones WHERE gre_externa_id={g2}') == '1')
         r = baja(hr, g2); ctx['g_cola'] = g2
         check('baja_cancela_salida_en_cola', r.status_code == 200 and c.q(f'SELECT estado FROM operaciones_pendientes_inventario WHERE id={op}') == 'CANCELADO' and evento(g2, 'BAJA').startswith('SALIDA_EN_COLA_CANCELADA') and stock() == s1, (r.status_code, r.text[:160]))
         det = data(h.get(f'/api/inventarios-fisicos/{inv}'))['detalles']
@@ -302,6 +309,93 @@ try:
         check('salidas_gre_unicas_y_vinculadas', c.q('SELECT count(*) FROM gre_externas g JOIN entrega_operaciones o ON o.gre_externa_id=g.id WHERE g.movimiento_id IS DISTINCT FROM o.movimiento_id AND o.movimiento_id IS NOT NULL') == '0')
         check('despacho_real_bloqueado', c.q("SELECT count(*) FROM entrega_operaciones WHERE modo_documental='GRE_EXTERNA'") == '0' and c.q("SELECT count(*) FROM gre_externa_habilitaciones WHERE modo='REAL'") == '0')
 
+    OFICIAL_20 = [('01', 'Venta'), ('02', 'Compra'), ('03', 'Venta con entrega a terceros'), ('04', 'Traslado entre establecimientos de la misma empresa'), ('05', 'Consignación'),
+                  ('06', 'Devolución'), ('07', 'Recojo de bienes transformados'), ('08', 'Importación'), ('09', 'Exportación'), ('13', 'Otros no comprendidos en ningún código del presente catálogo'),
+                  ('14', 'Venta sujeta a confirmación del comprador'), ('17', 'Traslado de bienes para transformación'), ('18', 'Traslado por emisor itinerante de comprobantes de pago'), ('19', 'Traslado de mercancía extranjera')]
+    ANEXO_20_SHA = '2289dd2662081f3c32164b071ee5d05ce1f9509f4b270a9b87443ee41600c392'  # anexo1-000240-2024.pdf; se compara con el catálogo publicado
+
+    def catalogo_oficial():
+        tercero = dict(tipo_documento='6', documento=ruc_prov, nombre='Cliente Sintético SAC'); propio = TR['destinatario']; dni = dict(tipo_documento='1', documento='45678912', nombre='Persona Sintética')
+        def t(motivo, dest=tercero, **k):
+            return {**TR, 'motivo': motivo, 'motivo_descripcion': 'Traslado a obra propia' if motivo == '13' else None, 'destinatario': dest, **k}
+        n = iter(range(500, 700)); reg = lambda tr: hr.post(E, cuerpo(next(n), traslado=tr)); docs0 = c.q('SELECT count(*) FROM gre_externa_documentos'); s0 = stock()
+        cat = data(hr.get(f'{E}/catalogo')); mot = {x['codigo']: x for x in cat['motivos']}
+        check('catalogo20_completo_y_textual', [(x['codigo'], x['descripcion']) for x in cat['motivos']] == OFICIAL_20, [(x['codigo'], x['descripcion']) for x in cat['motivos']])
+        check('catalogo20_procedencia', cat['version'] == 'GRE_EXT_CATALOGO_V1' and cat['sha256'] == ANEXO_20_SHA and '000240-2024' in cat['norma'] and cat['fuente'].startswith('https://www.sunat.gob.pe/'), cat)
+        check('catalogo20_habilitacion_por_motivo', {k for k, v in mot.items() if not v['registro']} == {'08', '09', '19'} and {k for k, v in mot.items() if not v['salida']} == {'02', '07', '08', '09', '19'})
+        check('catalogo_consulta_403_y_sin_token_401', hq.get(f'{E}/catalogo').status_code == 403 and a9.H(c.api, 'token-invalido').get(f'{E}/catalogo').status_code == 401)
+        ub = lambda k: hr.get(f'{E}/catalogo/ubigeo/{k}')
+        r1, r2, r3 = ub('150101'), ub('010101'), ub('120307')
+        check('ubigeo_valido_con_nombres', r1.status_code == 200 and (r1.json()['distrito'], r1.json()['provincia'], r1.json()['departamento']) == ('Lima', 'Lima', 'Lima'))
+        check('ubigeo_ceros_iniciales_conservados', r2.status_code == 200 and r2.json()['ubigeo'] == '010101' and r2.json()['departamento'] == 'Amazonas')
+        check('ubigeo_inei_nuevo_con_observacion_sfs', r3.status_code == 200 and r3.json()['distrito'] == 'Sangani' and r3.json()['observacion'])
+        check('ubigeo_inexistente_provincial_y_corto_404', all(ub(k).status_code == 404 for k in ('999999', '150100', '10101', '1501011')))
+        validos = {'01_venta': t('01', documentos_relacionados=[dict(tipo='01', numero='F001-1', ruc=ruc)]), '02_compra': t('02', propio, proveedor=dict(tercero)),
+                   '03_venta_terceros': t('03', comprador=dni), '04_establecimientos': t('04', propio, partida={**TR['partida'], 'establecimiento': '0000'}, llegada={**TR['llegada'], 'establecimiento': '0001'}),
+                   '05_consignacion': t('05'), '06_devolucion': t('06', documentos_relacionados=[dict(tipo='01', numero='F002-9', ruc=ruc_prov)]), '07_recojo': t('07', propio, proveedor=dict(tercero)),
+                   '13_otros_con_comprador_opcional': t('13', propio, comprador=dni), '14_venta_sujeta': t('14', dni), '17_transformacion': t('17'), '18_itinerante_sin_llegada': t('18', propio, llegada=None),
+                   'partida_ubigeo_con_cero_inicial': t('05', partida=dict(ubigeo='010101', direccion='Partida en Chachapoyas'))}
+        ids = {}
+        for nombre, tr in validos.items():
+            r = reg(tr); ids[nombre] = r.json().get('id') if r.status_code == 201 else None
+            check('motivo_admitido_' + nombre, r.status_code == 201 and r.json()['traslado']['catalogo_version'] == 'GRE_EXT_CATALOGO_V1', (r.status_code, r.text[:200]))
+        check('registro_version2_conserva_codigos_texto', c.q(f"SELECT partida_ubigeo||'|'||motivo_traslado||'|'||datos_traslado_version FROM gre_externas WHERE id={ids['partida_ubigeo_con_cero_inicial']}") == '010101|05|2'
+              and c.q(f"SELECT coalesce(llegada_ubigeo,'NULO')||'|'||coalesce(llegada_direccion,'NULO') FROM gre_externas WHERE id={ids['18_itinerante_sin_llegada']}") == 'NULO|NULO')
+        rechazos = {'08_importacion_bloqueada': t('08'), '09_exportacion_bloqueada': t('09'), '19_mercancia_extranjera_bloqueada': t('19'), 'motivo_inexistente_20': t('20'), 'motivo_sin_cero_1': t('1 '),
+                    '02_destinatario_tercero': t('02', proveedor=dict(tercero)), '02_proveedor_es_remitente': t('02', propio, proveedor=dict(propio)), '07_proveedor_sin_ruc': t('07', propio, proveedor=dni),
+                    '03_comprador_es_destinatario': t('03', comprador=dict(tercero)), '01_con_proveedor_no_aplica': t('01', proveedor=dict(tercero)), '04_sin_establecimientos': t('04', propio),
+                    '04_destinatario_tercero': t('04', partida={**TR['partida'], 'establecimiento': '0000'}, llegada={**TR['llegada'], 'establecimiento': '0001'}),
+                    '06_destinatario_sin_ruc': t('06', dni), '17_destinatario_sin_ruc': t('17', dni), '05_destinatario_es_remitente': t('05', propio),
+                    '18_llegada_con_establecimiento': t('18', propio, llegada={**TR['llegada'], 'establecimiento': '0001'}), '13_sin_llegada': t('13', propio, llegada=None),
+                    '13_descripcion_vacia': {**t('13', propio), 'motivo_descripcion': '  '}, 'documento_dam_no_admitido': t('05', documentos_relacionados=[dict(tipo='50', numero='118-2026-10-123', ruc=ruc)]),
+                    'documento_tipo_inexistente': t('05', documentos_relacionados=[dict(tipo='99', numero='X-1', ruc=ruc)]), '01_factura_de_otro_emisor': t('01', documentos_relacionados=[dict(tipo='01', numero='F001-2', ruc=ruc_prov)]),
+                    '06_factura_no_emitida_por_destinatario': t('06', documentos_relacionados=[dict(tipo='01', numero='F001-3', ruc=ruc)]), 'ubigeo_inexistente_999999': t('05', partida=dict(ubigeo='999999', direccion='Inventada')),
+                    'ubigeo_provincial_150100': t('05', llegada=dict(ubigeo='150100', direccion='Provincia, no distrito')), 'ubigeo_sin_cero_inicial': t('05', partida=dict(ubigeo='10101', direccion='Sin cero inicial')),
+                    'establecimiento_mal_formado': t('04', propio, partida={**TR['partida'], 'establecimiento': '01'}, llegada={**TR['llegada'], 'establecimiento': '0001'})}
+        for nombre, tr in rechazos.items():
+            r = reg(tr); check('motivo_rechaza_' + nombre, r.status_code == 422, (r.status_code, r.text[:200]))
+        r = reg(t('19')); check('bloqueo_aduanero_explicado', r.status_code == 422 and 'comercio exterior' in r.text and 'demás motivos' in r.text, r.text[:240])
+        r = reg(t('02', propio)); obs = r.json()['traslado']['observaciones'] if r.status_code == 201 else []
+        check('02_sin_proveedor_admitido_con_observacion_4375', r.status_code == 201 and any('4375' in o for o in obs), (r.status_code, obs))
+        r = reg(t('03')); check('03_sin_comprador_admitido_con_observacion_4378', r.status_code == 201 and any('4378' in o for o in r.json()['traslado']['observaciones']), r.text[:200])
+        r = reg(t('05', partida=dict(ubigeo='120307', direccion='Distrito nuevo INEI'))); check('ubigeo_nuevo_inei_admitido_con_observacion', r.status_code == 201 and any('SFS' in o for o in r.json()['traslado']['observaciones']), r.text[:200])
+        lugar = r.json()['traslado']['partida']['lugar'] if r.status_code == 201 else {}
+        check('vista_resuelve_nombre_del_ubigeo', (lugar or {}).get('distrito') == 'Sangani')
+        def verificada_t(tr):
+            g = data(hr.post(E, cuerpo(next(n), traslado=tr)))['id']; data(hr.multipart(f'{E}/{g}/evidencia', {}, PDF + str(g).encode())); data(hr.post(f'{E}/{g}/solicitar-verificacion'))
+            data(hc.multipart(f'{E}/{g}/verificar', dict(resultado='VALIDA', observacion='Consulta sintética en SUNAT: válida', fecha_consulta=hoy, consulta_propia='true', emisor_contrastado='true', traslado_contrastado='true'), CONS + b'cat' + str(g).encode()))
+            return g
+        g02, g18 = verificada_t(t('02', propio, proveedor=dict(tercero))), verificada_t(t('18', propio, llegada=None))
+        r = hj.post(f'{E}/{g02}/aprobar-salida'); check('compra_no_sustenta_salida_409', r.status_code == 409 and 'ingreso' in r.text and c.q(f'SELECT salida_aprobada_por_id IS NULL FROM gre_externas WHERE id={g02}') == 't', (r.status_code, r.text[:200]))
+        r = hj.post(f'{E}/{g18}/aprobar-salida'); check('itinerante_sin_llegada_aprobable', r.status_code == 200 and r.json()['salida_aprobada_por_id'] == U['jefe']['id'], (r.status_code, r.text[:200]))
+        g01 = ids['01_venta']; base = f"FROM gre_externas WHERE id={g01}"
+        try:
+            c.q("INSERT INTO gre_externas (tenant_id,empresa_id,proyecto_id,ruc_emisor,serie,correlativo,fecha_emision,fecha_traslado,materiales,registrado_por_id,datos_traslado_version,catalogo_version,"
+                "motivo_traslado,modalidad_traslado,destinatario_tipo_documento,destinatario_documento,destinatario_nombre,partida_ubigeo,partida_direccion,llegada_ubigeo,llegada_direccion,peso_bruto,unidad_peso,vehiculo_m1_l) "
+                f"SELECT tenant_id,empresa_id,proyecto_id,ruc_emisor,'ZZ08',1,fecha_emision,fecha_traslado,materiales,registrado_por_id,2,catalogo_version,'08',modalidad_traslado,destinatario_tipo_documento,destinatario_documento,destinatario_nombre,partida_ubigeo,partida_direccion,llegada_ubigeo,llegada_direccion,peso_bruto,unidad_peso,true {base}")
+            defensa = False
+        except (RuntimeError, subprocess.CalledProcessError) as e:
+            defensa = 'ck_gre_externas_traslado' in (str(e) + str(getattr(e, 'stderr', '')))
+        check('bd_rechaza_motivo_bloqueado_aunque_se_omita_la_api', defensa)
+        try:
+            c.q(f"UPDATE gre_externas SET proveedor_nombre='Alterado' WHERE id={ids['02_compra']}"); inmutable = False
+        except (RuntimeError, subprocess.CalledProcessError) as e:
+            inmutable = 'GRE_EXTERNA_REGISTRO_INMUTABLE' in (str(e) + str(getattr(e, 'stderr', '')))
+        check('bd_columnas_nuevas_inmutables', inmutable)
+        check('registros_no_mueven_stock_ni_documentos', stock() == s0 and int(c.q('SELECT count(*) FROM gre_externa_documentos')) == int(docs0) + 4)
+        hist = data(hr.get(f"{E}/{ids['04_establecimientos']}/historial"))['gre']['traslado']
+        check('vista_establecimientos_y_nombre_motivo', hist['partida']['establecimiento'] == '0000' and hist['llegada']['establecimiento'] == '0001' and hist['motivo_nombre'] == OFICIAL_20[3][1] and hist['sustenta_salida'])
+        # Cotejo local de los campos nuevos: establecimientos del XML contra lo registrado; llegada ausente en ambos lados (18) = NO_APLICA.
+        g04, g18b = ids['04_establecimientos'], ids['18_itinerante_sin_llegada']; num = lambda g: int(c.q(f'SELECT correlativo FROM gre_externas WHERE id={g}'))
+        cot = lambda g: json.loads(c.q(f"SELECT cotejo::text FROM gre_externa_documentos WHERE gre_externa_id={g} ORDER BY id DESC LIMIT 1"))['campos']
+        data(hr.multipart(f'{E}/{g04}/evidencia', {}, xml(num(g04), motivo='04', est_partida='0000', est_llegada='0001'))); k04 = cot(g04)
+        check('cotejo_xml_establecimientos_coinciden', k04['partida_establecimiento']['estado'] == 'COINCIDE' and k04['llegada_establecimiento']['estado'] == 'COINCIDE' and k04['motivo_traslado']['estado'] == 'COINCIDE', {k: v['estado'] for k, v in k04.items()})
+        data(hr.multipart(f'{E}/{g18b}/evidencia', {}, xml(num(g18b), motivo='18', llegada=None))); k18 = cot(g18b)
+        check('cotejo_xml_llegada_ausente_no_aplica_en_18', k18['llegada_ubigeo']['estado'] == 'NO_APLICA' and k18['proveedor_documento']['estado'] == 'NO_APLICA', {k: v['estado'] for k, v in k18.items()})
+        data(hr.multipart(f'{E}/{ids["05_consignacion"]}/evidencia', {}, xml(num(ids['05_consignacion']), motivo='05', dest=('6', ruc_prov, 'Cliente Sintético SAC'), est_llegada='0007')))
+        check('cotejo_xml_establecimiento_no_registrado_discrepa', cot(ids['05_consignacion'])['llegada_establecimiento']['estado'] == 'DISCREPA')
+        R['ids']['catalogo'] = ids
+
     def interfaz():
         spec2 = importlib.util.spec_from_file_location('g2b_cdp', 'D:/proyectos/kardex-rhidroperu/.kardex-ai/diagnostics/kardex-commercial-web-gre-v1/browser-v1/cdp.py'); cdp = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(cdp)
         cfg = X / 'vite.g2b.mjs'; cfg.write_text("export default {root:'D:/KardexIntegracionV10/frontend',preview:{host:'127.0.0.1',port:" + str(PUERTO_UI) + ",strictPort:true,proxy:{'/api':'http://127.0.0.1:" + str(c.api) + "'}}};", encoding='utf-8')
@@ -331,17 +425,26 @@ try:
                 await p.wait("document.body.innerText.includes('Empresa emisora') && !document.body.innerText.includes('Cargando guías')", timeout=30)
                 await p.eval('window.scrollTo(0,0)'); await p.screenshot(X / 'ui-banner-1440.png')
                 check('ui_banner_empresa_emisora_y_habilitacion', await p.eval(f"document.body.innerText.includes('RUC {ruc}') && document.body.innerText.includes('Vigente')"))
-                await p.click(boton('Registrar GRE')); await p.wait('!!' + campo('Serie'))
+                await p.click(boton('Registrar GRE')); await p.wait('!!' + campo('Serie') + '&&!!' + campo('Descripción del motivo'), timeout=20)
+                opciones = await p.eval(f"[...{campo('Motivo de traslado')}.options].map(o=>o.value+(o.disabled?'-':''))")
+                check('ui_motivos_del_catalogo_oficial', opciones == ['01', '02', '03', '04', '05', '06', '07', '08-', '09-', '13', '14', '17', '18', '19-'], opciones)
                 for t, v in (('Serie', 'EG02'), ('Número', '40'), ('Cantidad', '1'), ('Descripción del motivo', 'Traslado a obra propia'), ('Documento del destinatario', ruc), ('Nombre o razón social del destinatario', c.cfg['organizacion']['razon_social']),
                              ('Ubigeo de partida', '150101'), ('Dirección de partida', 'Almacén central sintético'), ('Ubigeo de llegada', '150132'), ('Dirección de llegada', 'Obra sintética Gate 2B'), ('Peso bruto total', '12.500'),
                              ('Placa del vehículo', 'ABC123'), ('Documento del conductor', '45678912'), ('Nombre del conductor', 'Conductor Sintético'), ('Licencia del conductor', 'Q45678912')):
                     await p.type(campo(t), v)
                 await p.wait(campo('Proyecto') + '.options.length>1&&' + campo('Producto') + '.options.length>1', timeout=20)
                 await p.select(campo('Proyecto'), str(proyecto)); await p.select(campo('Producto'), str(prod['id']))
+                await texto(p, 'Lima, Lima, Lima')
+                check('ui_ubigeo_resuelto_desde_inei', await p.eval("document.body.innerText.includes('Lima, Lima, Lima') && document.body.innerText.includes('San Juan de Lurigancho')"))
                 check('ui_formulario_traslado_sin_desborde_1440', not (await p.overflow())['over']); await p.screenshot(X / 'ui-registro-traslado-1440.png')
+                await p.viewport(375, 812, True); await p.select(campo('Motivo de traslado'), '04'); await p.wait('!!' + campo('Código de establecimiento de partida'), timeout=10)
+                await p.screenshot(X / 'ui-motivo04-establecimientos-375.png'); check('ui_motivo04_pide_establecimientos_sin_desborde_375', not (await p.overflow())['over'])
+                await p.select(campo('Motivo de traslado'), '02'); await p.wait("!![...document.querySelectorAll('legend')].find(l=>l.innerText.startsWith('Proveedor'))", timeout=10)
+                check('ui_motivo02_pide_proveedor_y_avisa_sin_salida', await p.eval("document.body.innerText.includes('sustenta un ingreso')")); await p.screenshot(X / 'ui-motivo02-proveedor-375.png')
+                await p.viewport(1440, 900, False); await p.select(campo('Motivo de traslado'), '13'); await p.wait('!!' + campo('Descripción del motivo'), timeout=10)
                 await p.click(boton('Guardar GRE')); await texto(p, 'GRE registrada')
                 gid = int(c.q("SELECT id FROM gre_externas WHERE serie='EG02' AND correlativo=40"))
-                check('ui_registro_con_datos_traslado', c.q(f'SELECT datos_traslado_version||modalidad_traslado||vehiculo_placa FROM gre_externas WHERE id={gid}') == '102ABC123')
+                check('ui_registro_con_datos_traslado', c.q(f'SELECT datos_traslado_version||modalidad_traslado||vehiculo_placa FROM gre_externas WHERE id={gid}') == '202ABC123')
                 fila = "[...document.querySelectorAll('tr')].find(e=>e.innerText.includes('EG02-40'))"
                 await p.wait('!!' + fila, timeout=20); await archivo(p, f'{fila}.querySelector("input[type=file]")', xml_ui)
                 await texto(p, 'revisa el cotejo en el detalle'); await texto(p, 'Coincide')
@@ -425,6 +528,7 @@ try:
     etapa('brecha4_autorizacion_empresarial', brecha4_autorizacion)
     etapa('brecha1_baja_no_conformidad', brecha1_baja_no_conformidad)
     etapa('aislamiento_e_integridad', aislamiento_e_integridad)
+    etapa('catalogo_oficial', catalogo_oficial)
     etapa('interfaz', interfaz)
     etapa('brecha5_respaldo_restauracion', respaldo_y_restauracion)
     guardar()
