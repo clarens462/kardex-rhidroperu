@@ -1,0 +1,274 @@
+{
+ "head": "1005bda63b0fb20fb85e2342b111d685e6f646b7",
+ "checks": [
+  {
+   "name": "instalacion_b_e8",
+   "passed": true
+  },
+  {
+   "name": "ui_req_formulario_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_requerimiento_creado_borrador",
+   "passed": true
+  },
+  {
+   "name": "ui_requerimiento_enviado",
+   "passed": true
+  },
+  {
+   "name": "ui_historial_eventos_requerimiento_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_cotizacion_formulario_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_cotizacion_registrada_importe_servidor",
+   "passed": true
+  },
+  {
+   "name": "ui_cotizacion_en_revision_con_archivo",
+   "passed": true
+  },
+  {
+   "name": "ui_cotizacion_aprobada_para_pago_sin_pago",
+   "passed": true
+  },
+  {
+   "name": "ui_orden_revision_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_orden_borrador_importes",
+   "passed": true
+  },
+  {
+   "name": "ui_orden_detalle_consultable",
+   "passed": true
+  },
+  {
+   "name": "ui_orden_pdf_descargado",
+   "passed": true
+  },
+  {
+   "name": "movil_boton_utilizable_PENDIENTE_APROBACION",
+   "passed": true
+  },
+  {
+   "name": "movil_orden_PENDIENTE_APROBACION",
+   "passed": true
+  },
+  {
+   "name": "movil_boton_utilizable_APROBADA",
+   "passed": true
+  },
+  {
+   "name": "movil_orden_APROBADA",
+   "passed": true
+  },
+  {
+   "name": "movil_boton_utilizable_ENVIADA_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "movil_orden_ENVIADA_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "movil_boton_utilizable_ACEPTADA_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "movil_orden_ACEPTADA_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "movil_orden_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "ui_pago_formulario_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "pago_importe_saldo_estado_coherentes",
+   "passed": true
+  },
+  {
+   "name": "pago_no_ingresa_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_saldo_y_estado_visibles",
+   "passed": true
+  },
+  {
+   "name": "ui_sin_segundo_pago_tras_pagada",
+   "passed": true
+  },
+  {
+   "name": "trazabilidad_auditoria_compras",
+   "passed": true
+  },
+  {
+   "name": "ui_compras_sin_excepciones_ni_5xx",
+   "passed": true
+  },
+  {
+   "name": "ui_almacen_sin_aprobar_ni_pagar",
+   "passed": true
+  },
+  {
+   "name": "api_almacen_no_registra_pago",
+   "passed": true
+  },
+  {
+   "name": "api_consulta_solicita_segun_matriz_aprobada",
+   "passed": true
+  },
+  {
+   "name": "api_consulta_no_registra_pago",
+   "passed": true
+  },
+  {
+   "name": "api_consulta_no_aprueba_cotizacion",
+   "passed": true
+  },
+  {
+   "name": "operador_retira_gre_integrada",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_aviso_no_equivale_cdr",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_validacion_serie_bloquea_envio",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_ruc_ajeno_rechazado_servidor",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_formulario_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_registrada_pendiente",
+   "passed": true
+  },
+  {
+   "name": "gre_no_autoriza_despacho_ni_equivale_cdr",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_estado_pendiente_verificacion_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_registrador_no_verifica_su_gre",
+   "passed": true
+  },
+  {
+   "name": "ui_consulta_sin_registrar_ni_verificar",
+   "passed": true
+  },
+  {
+   "name": "api_consulta_no_registra_gre",
+   "passed": true
+  },
+  {
+   "name": "api_almacen_no_verifica",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_verificacion_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_verificada_por_otra_persona",
+   "passed": true
+  },
+  {
+   "name": "gre_sin_salida_real_ni_movimientos",
+   "passed": true
+  },
+  {
+   "name": "gre_verificada_sigue_sin_cdr_ni_despacho_real",
+   "passed": true
+  },
+  {
+   "name": "gre_historial_auditado",
+   "passed": true
+  },
+  {
+   "name": "movil_gre_listado_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "ui_gre_sin_excepciones_ni_5xx",
+   "passed": true
+  }
+ ],
+ "ids": {
+  "proveedor": 1,
+  "producto": 1,
+  "proyecto": 1,
+  "usuarios": {
+   "CONTABILIDAD": 2,
+   "CONSULTA": 3,
+   "ALMACEN": 4
+  },
+  "requerimiento": {
+   "id": 1,
+   "codigo": "REQ-2026-000001",
+   "estado_actual": "BORRADOR"
+  },
+  "cotizacion": {
+   "id": 1,
+   "estado": "REGISTRADA",
+   "importe_total": 125.0
+  },
+  "orden": {
+   "id": 1,
+   "codigo": "CLIENTE_B_LIMPIO OC-OP01-11-2026",
+   "estado": "BORRADOR",
+   "subtotal": 125.0,
+   "igv_monto": 22.5,
+   "total": 147.5
+  },
+  "pagos": {
+   "total_oc": "147.50",
+   "importe_pagado": "147.50",
+   "saldo_pendiente": "0.00",
+   "estado_pago": "PAGADA"
+  },
+  "gre_externa": {
+   "id": 1,
+   "serie": "EG01",
+   "correlativo": 501,
+   "estado": "PENDIENTE",
+   "movimiento_id": null,
+   "registrado_por_id": 1
+  }
+ },
+ "circuitos": {
+  "PURCHASES_UI_E2E": "COMPLETADO",
+  "PURCHASES_UI_E2E_checks": {
+   "PASS": 33,
+   "FAIL": 0
+  },
+  "EXTERNAL_GRE_UI_E2E": "COMPLETADO",
+  "EXTERNAL_GRE_UI_E2E_checks": {
+   "PASS": 19,
+   "FAIL": 0
+  }
+ },
+ "PASS": 53,
+ "FAIL": 0,
+ "limpieza": "ELIMINADO"
+}

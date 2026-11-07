@@ -1,0 +1,5 @@
+{
+ "error": "TimeoutError('timeout waiting for document.body.innerText.includes(\"Adjuntarlo no verifica la gu\\\\u00eda\")')",
+ "texto": "Saltar al contenido\nKardex\nCliente B limpio (ficticio)\nInicio\nStock\nEntregas\nCompras\nAlmacén\nDevoluciones\nAjustes\nGRE emitidas en SUNAT\nMovimientos\nReportes\nMaestros\nAdministración\nContraer menú\nAlmacén / GRE emitidas en SUNAT\nAdmin Cliente B\nSalir\nGRE emitidas en SUNAT\n\nRegistra las guías que emites en SUNAT SEE-SOL y su verificación por otra persona.\n\nRegistrar GRE\n\nVerificación manual. No equivale a una CDR obtenida automáticamente y todavía no autoriza despachos: su uso comercial requiere validación del responsable tributario. Kardex no emite guías ni guarda tu Clave SOL.\n\nRevisa la operación\n\nField required\n\nGRE emitidas en SUNAT\nGRE\n↕\n\tRUC emisor\n↕\n\tTraslado\n↕\n\tEstado\n↕\n\tAcciones\nEG01-501\t20610001018\t2026-11-07\tPendiente\t\nAdjuntar documento\n1 registros · Página 1 de 1\nAnterior\nSiguiente",
+ "excepciones": []
+}

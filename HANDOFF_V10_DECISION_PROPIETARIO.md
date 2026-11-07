@@ -17,5 +17,13 @@ Decisión posterior y vigente del propietario (prevalece sobre esa instrucción)
   despliegue comercial, push, merge, cambios en master/DEMO 5195/piloto/QA/principal.
 - La instancia de revisión 5210 conserva una versión anterior y no se actualiza automáticamente.
 
+## Cierre del Gate 1 (2026-11-07)
+
+- `TECHNICAL_CERTIFICATION=PASS` sobre el código `1005bda`; ver `CERTIFICACION_TECNICA_KARDEX_V10.md`.
+- Evidencia: `f18ad59` (certificación parcial y herramientas), `1005bda` (corrección P1-GRE-UI-001 y contrato sucesor
+  candidato resellado, inactivo) y el commit documental final.
+- Recorridos de compras y GRE externa por interfaz completados; P0=0, P1=0; P2-INV-002 y P3 registrados sin corregir.
+- Detenido tras el dictamen: no iniciar el gate tributario ni el piloto sin autorización del propietario.
+
 Siguiente paso tras la certificación: gate tributario (requiere autorización independiente) y,
 después, piloto controlado. No reabrir desarrollo visual o funcional salvo defectos críticos comprobados.

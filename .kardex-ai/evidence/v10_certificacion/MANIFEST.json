@@ -111,6 +111,98 @@
    "origen": "D:\\KardexCertificacionV10\\epp-intento1-carrera-ui\\APPROVAL_ROLE_MATRIX.json",
    "sha256": "4dcfe93ceff263a0307d64b5843411784104df464d3f626e183873d39a2981f8",
    "bytes": 299
+  },
+  "UI_COMPRAS_GRE_FINAL.json": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\CERT_UI_FINAL.json",
+   "sha256": "3d21d20bb1382a2dda05225b22116a4bd34857d3088405dcebd956182a603451",
+   "bytes": 5357
+  },
+  "P1_GRE_MULTIPART_REPRODUCCION.json": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final-intento2-gre-multipart-P1\\ERROR_EXTERNAL_GRE_UI_E2E.json",
+   "sha256": "e6a3eb147596dfd559eafeb1b885a702bf46b43b5889fe2af603554eb3258e12",
+   "bytes": 1044
+  },
+  "UI_INTENTO2_ANTES_DE_CORREGIR.json": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final-intento2-gre-multipart-P1\\CERT_UI_FINAL.json",
+   "sha256": "d6e25e92328c338c97537b7e3019da05ba42f3bc892c7c61e67ee7437ef0e3ea",
+   "bytes": 5813
+  },
+  "SUCCESSOR_TRAS_FIX.log": {
+   "origen": "D:\\KardexCertificacionV10\\SUCCESSOR_FIX_GRE.log",
+   "sha256": "513cf9eda8b0c96b2fd6a94771213e49b1992d522d3d77f100ed197f891fd469",
+   "bytes": 198
+  },
+  "BUILD_TRAS_FIX.log": {
+   "origen": "D:\\KardexCertificacionV10\\BUILD_FIX_GRE.log",
+   "sha256": "86ec98f2711e5add73386494b16f36fb7f1dad9f40fe041131f59172e59a978f",
+   "bytes": 197
+  },
+  "ui-compras-01-requerimiento-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-01-requerimiento-1440.png",
+   "sha256": "e12863c56d2e4ee728d6d42093b3946c02a24b173c7117310af1e5cf639859b4",
+   "bytes": 92094
+  },
+  "ui-compras-02-requerimiento-enviado-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-02-requerimiento-enviado-1440.png",
+   "sha256": "3838df3998ab1a060405265391bec338f4572dc5fa6a6aa1c0cdfad196810bf6",
+   "bytes": 154483
+  },
+  "ui-compras-03-cotizacion-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-03-cotizacion-1440.png",
+   "sha256": "d7364dad1d797523ebbb8c4e72c8144713df083a914149446160fda75135a6f1",
+   "bytes": 87808
+  },
+  "ui-compras-04-orden-revision-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-04-orden-revision-1440.png",
+   "sha256": "362f3d34e012ff3db2b760c8ec817fae35234d7ebdac71e0fd3ead061ef20461",
+   "bytes": 106336
+  },
+  "ui-compras-05-orden-aceptada-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-05-orden-aceptada-375.png",
+   "sha256": "1e0e576ce23452002610074310f6668ef1ebe231426277588b34bc169d532c7c",
+   "bytes": 35413
+  },
+  "ui-compras-06-pago-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-06-pago-1440.png",
+   "sha256": "83c0d6e63bbf63951ea39dc021da25fdfb616ed6a1eed888d8b21259b8560ba2",
+   "bytes": 89926
+  },
+  "ui-compras-07-pagada-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-07-pagada-1440.png",
+   "sha256": "f9a5d962d8d325879a8af8728eafa7d851f4d34ef343b8057abcecd7dc5b216a",
+   "bytes": 53424
+  },
+  "ui-compras-08-almacen-sin-pago-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\compras-08-almacen-sin-pago-1440.png",
+   "sha256": "3a278766c8144c181de8c1bf65d90d3b232b6720717109f15690407139019cf3",
+   "bytes": 64544
+  },
+  "ui-gre-01-formulario-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\gre-01-formulario-1440.png",
+   "sha256": "30d7242aa96650255be4333adb36af5bdcc88bd8331ed2edfe70921aabd3d751",
+   "bytes": 73388
+  },
+  "ui-gre-02-consulta-sin-acciones-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\gre-02-consulta-sin-acciones-1440.png",
+   "sha256": "79bd80731d53dbfb07d0119bc986744b3e77aa7143c79a1e4351b1b348b02df0",
+   "bytes": 67937
+  },
+  "ui-gre-03-verificacion-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\gre-03-verificacion-1440.png",
+   "sha256": "f3678d77e8f6a11ceb9d074ae051ba067740e8d49b82be1e6f99685900f71b32",
+   "bytes": 90753
+  },
+  "ui-gre-04-verificada-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\ui-final\\gre-04-verificada-375.png",
+   "sha256": "7ed43eb74752a14b967ba000b432cb2896290a7b360fdb72ea4b416d72819b3a",
+   "bytes": 47024
   }
- }
+ },
+ "head_codigo_certificado": "1005bda",
+ "head_codigo_bateria": "194efe7",
+ "commit_evidencia_parcial": "f18ad59",
+ "diferencia_producto_194efe7_a_1005bda": [
+  "frontend/src/pages/GreExternasPage.tsx",
+  ".kardex-ai/tools/kardex_v10_1_successor_v1.json"
+ ]
 }
