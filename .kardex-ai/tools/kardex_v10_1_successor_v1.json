@@ -9,7 +9,7 @@
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
   ".gitattributes": {
-   "sha256": "484b661017676f0db1784de39820a347d7f909634f7044e68875e4a7b8e21902",
+   "sha256": "15dc6d6690b6f1ebe9a2670fa98470e24e66a6be8d53e24f350aef3b04a8e6ed",
    "sha256_base": null
   },
   "backend/app/api/compras.py": {
@@ -19,6 +19,10 @@
   "backend/app/api/entregas.py": {
    "sha256": "45b3c5e8a7697b719baf5d09c3bef243f236d0e177b5c63861170a07388f224a",
    "sha256_base": "114ca1ddfbfd860169052e8a5fd241607c86c1d0e7aa89d0848604d79cbfa48e"
+  },
+  "backend/app/api/epp.py": {
+   "sha256": "ea26287f56ff4cf249cb2b50bfac4522d9f041ce147c312eb54623d1eb3b6e39",
+   "sha256_base": "b9e24737d8e015410d5602446dd2a1c34d3535f2c80a906c5ccf646506692020"
   },
   "backend/app/api/gre_externa.py": {
    "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
@@ -40,6 +44,10 @@
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
   },
+  "backend/app/models/devolucion_epp.py": {
+   "sha256": "61ed8f8949285f2abbbf2f8a8864a1c6091f50f5de06324f1a499fd4a5f2fdc8",
+   "sha256_base": null
+  },
   "backend/app/models/orden_compra.py": {
    "sha256": "9f0028812fc24e3ee6024d9267abc4512f7156b8f8541b1dbff6520bc09e685d",
    "sha256_base": "1be631f30358cbc2c80069f95177139a536dbd0cad30a9fc7ad066c1fa3f4f2d"
@@ -51,6 +59,10 @@
   "backend/app/schemas/compra.py": {
    "sha256": "f2673d0fca8a56c50ea32be76046d8ed40e0b89761a002f6214e08c2b2c7a307",
    "sha256_base": "475bd899dbde2fe685cf60c515991020d45da95ff449927a3d026fb085c7de4d"
+  },
+  "backend/app/schemas/devolucion_epp.py": {
+   "sha256": "894979f6a4216731becf92940518f7008b4eebc1dd0faf8e9c1b51d9814cf7a1",
+   "sha256_base": null
   },
   "backend/app/schemas/movimiento_financiero.py": {
    "sha256": "f975efe6e165049a7f52f8996f9d6e5ac3924f2744095cdfa5c239efaca4e326",
@@ -65,7 +77,7 @@
    "sha256_base": "d2a98d14b811cf25ab9145189a0fc6013fab534a2c921b0b48396c60c9db5277"
   },
   "backend/app/services/anulacion_movimiento.py": {
-   "sha256": "ee0b7364e2336349c5e2c9a04ab1c6588d99f28bcd0cb9b11e62f39aff5e315b",
+   "sha256": "dad1d8c6d7171cdfdb07490b60af04d863a4a7d5a57787f2360476b2da8a2bb4",
    "sha256_base": "68f5daecd80460f562d222897d40d53014c36d39cfb8e107a16525ff394e41e2"
   },
   "backend/app/services/cierre_inventario.py": {
@@ -76,9 +88,17 @@
    "sha256": "a7df1bfa70b7cebe18bf4100efad11604386975493aac820054bdf01bead7295",
    "sha256_base": "925c91aa0704c04ed73f133965c1b3f8454b7636b6274a835e1ad326dc01d45e"
   },
+  "backend/app/services/devolucion_epp.py": {
+   "sha256": "2819ba33bb5a0b7a7ca22ce5b135732484377ab49637643a732347b3ba8793f9",
+   "sha256_base": null
+  },
   "backend/app/services/empresa_compradora.py": {
    "sha256": "37b6803f1a0056648dc827e208f59d33b2087ef8d9b33e88506b737c91b69c6d",
    "sha256_base": null
+  },
+  "backend/app/services/entrega.py": {
+   "sha256": "c664a5290515204b6104c4bc78377e8c6f7b814b50a78c2a9f90ee5b0a32f8a8",
+   "sha256_base": "353ef9bdd956ae94b7cd15b0a565df121ce5bc4ee5db07aa556b3aea87d6d08e"
   },
   "backend/app/services/gre_externa.py": {
    "sha256": "704d202b7029a4857f8c0dd6a051edbd372c91f22426bcc76e7c2e8170f232fb",
@@ -109,7 +129,7 @@
    "sha256_base": "5ab9a067cbe8f03cb31b9daf349f310ffdf9f18e2fdb483b5d6e5f92f4c2cbc0"
   },
   "backend/app/services/proyecto_scope.py": {
-   "sha256": "d16336b0bdc3ba5b09b0fbde68175b14e6e1757c4ed3bec0fe007dd0bbce390d",
+   "sha256": "f92c52b6be51b92db6c77705349eb9f181347aa826fe6d2ef729c293c5c427f4",
    "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
   },
   "backend/app/services/recepcion_pago.py": {
@@ -132,8 +152,12 @@
    "sha256": "ea185d292f4dc087bca51d5e5dc58a3b034c5fdcf13c682b100e5c8c981793e1",
    "sha256_base": null
   },
+  "backend/migrations/versions/e8f9a0b1c2d3_devoluciones_epp_inspeccion.py": {
+   "sha256": "6ec7de1a9b418f0552a1b950af72edd93993d4690159f647f226825f1387e879",
+   "sha256_base": null
+  },
   "backend/scripts/install_clean.py": {
-   "sha256": "a82c27dbc0550f4d846e64209a813829ecee06713519f04c90bbf3295914d877",
+   "sha256": "707687339bab2f5f07e0894ebd71815daaaf10eae8f23052d92688692c720cc9",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
@@ -147,6 +171,10 @@
   "frontend/src/api/compras.ts": {
    "sha256": "61788b3cdafc683abac27e76a7503b245320779c45f7b1b1fcdb25b0a20a260d",
    "sha256_base": "5320322e0cd67f80f44b0c7ab82be4dc78c0766c3af22ac4e7eea13fa5ba0e46"
+  },
+  "frontend/src/api/devolucionesEpp.ts": {
+   "sha256": "014834c1ccf2b8b9acdf1f239af7cf12420f6e67d23f0de16501580237fafc5a",
+   "sha256_base": null
   },
   "frontend/src/api/entregas.ts": {
    "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",
@@ -171,6 +199,10 @@
   "frontend/src/components/AppShell.tsx": {
    "sha256": "a4373ad70379adf7d2a73b45bb5ef6425782bd683b4177a13cb921afb38219ae",
    "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
+  },
+  "frontend/src/components/EppDevoluciones.tsx": {
+   "sha256": "a4dcce0d5d2623e48fd66fbb599e2af23515762a7396ad510d934f19d1183380",
+   "sha256_base": null
   },
   "frontend/src/components/GreExternaSalida.tsx": {
    "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
@@ -247,6 +279,10 @@
   "frontend/src/pages/EntregasPage.tsx": {
    "sha256": "034cb287c287fb956458564bee22fb804627b09795334e052993e253f52f1c29",
    "sha256_base": "d8fd009fa8f6db161f0ba714e82ff9bf392e31645933a78fe8dc075e97fa3316"
+  },
+  "frontend/src/pages/EppPage.tsx": {
+   "sha256": "c85c19fa3e84dfd03a2e3af72a9cda97309443ec99c49f27788e0623a36fad8b",
+   "sha256_base": "51115b2e560be88d2df48183ec9a238e413c5849d1ff8ce87ad2e255939268cb"
   },
   "frontend/src/pages/GreExternasPage.tsx": {
    "sha256": "f4fa208649d96c04f1584b33c30a33b8d3b88b2b052a0f4af759950ba588f62e",

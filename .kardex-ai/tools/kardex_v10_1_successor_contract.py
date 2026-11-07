@@ -57,6 +57,26 @@ def comprobar(s, leer, cambiados, previo):
     esquema = tx('backend/migrations/versions/d7e8f9a0b1c2_recepciones_parciales_pago.py')
     exige('reservada+NEW.cantidad>pagada' in esquema, 'RECEPCION_DB_SIN_TOPE')
     exige('t<>NEW.tenant_id' in esquema and "TG_OP<>'INSERT'" in esquema, 'RECEPCION_DB_CRUZADA_O_MUTABLE')
+    retorno = tx('backend/app/services/devolucion_epp.py')
+    exige("modulo_contratado(db, actor.tenant_id, 'hse')" in retorno and "not in ('ADMIN', 'HSE')" in retorno, 'RETORNO_EPP_SIN_FRONTERA_HSE')
+    exige("actor = autorizar(db, usuario_id, 'inspecciones.crear')" in retorno, 'INSPECCION_EPP_SIN_PERMISO_INDEPENDIENTE')
+    exige('cantidad + devuelta > linea.cantidad or cantidad + del_lote > consumo.cantidad_consumida' in retorno, 'RETORNO_EPP_SUPERA_ORIGEN')
+    exige('DevolucionEPP.tenant_id == actor.tenant_id' in retorno and 'producto.tenant_id != actor.tenant_id' in retorno, 'RETORNO_EPP_CRUZADO')
+    exige("datos.resultado == 'APTO' and (not regla['permitido'] or d.condicion in ('DANADO', 'INUTILIZABLE'))" in retorno, 'EPP_NO_REUTILIZABLE_APTO')
+    exige('anterior.huella != huella(datos)' in retorno, 'RETORNO_EPP_REINTENTO_DISTINTO')
+    exige("estado='PENDIENTE_INSPECCION'" in retorno, 'RETORNO_EPP_SIN_CUSTODIA')
+    exige('bloquear_anulacion_entrega(db, movimiento.id)' in tx('backend/app/services/entrega.py'), 'ENTREGA_EPP_ANULABLE_CON_RETORNOS')
+    epp_migracion = tx('backend/migrations/versions/e8f9a0b1c2d3_devoluciones_epp_inspeccion.py')
+    exige('previous+NEW.cantidad>q' in epp_migracion and "TG_OP<>'INSERT'" in epp_migracion, 'RETORNO_EPP_DB_SIN_CONTROL')
+    exige("actor=autorizar(db,usuario_id,'reposiciones.crear')" in retorno, 'REINTEGRO_EPP_SIN_APROBACION_INDEPENDIENTE')
+    exige("costo=fila[4].costo_unitario_real" in retorno and "regla='FIFO_ORIGINAL_EPP_V10'" in retorno, 'REINTEGRO_EPP_COSTO_INVENTADO')
+    exige("if d.estado!='APTO' or not inspeccion or inspeccion.resultado!='APTO'" in retorno, 'REINTEGRO_EPP_SIN_APTO')
+    exige("actual!=inspeccion.politica or actual['catalogo']!=contexto_catalogo(epp,producto,tipo)" in retorno, 'REINTEGRO_EPP_APROBACION_DESACTUALIZADA')
+    exige('buscar_inventario_activo_por_almacen(db,almacen.id)' in retorno, 'REINTEGRO_EPP_DURANTE_CONTEO')
+    exige('anterior.devolucion_id!=d.id or anterior.huella!=huella(datos)' in retorno, 'REINTEGRO_EPP_REINTENTO_ALTERADO')
+    exige("if any(r['estado']=='CONFIRMADO' for r in historial_reincorporaciones(db,d)):" in retorno, 'REINTEGRO_EPP_DUPLICADO')
+    exige('anular_reincorporacion(db,movimiento,usuario_id,motivo)' in tx(AN) and 'lote_consumido(db,lote.id)' in retorno and 'tabla=ConsumoFIFO.__table__' in retorno, 'REINTEGRO_EPP_ANULACION_SIN_FIFO')
+    exige('La devolución ya tiene un ingreso vigente' in epp_migracion and 'md.costo_unitario=costo' in epp_migracion, 'REINTEGRO_EPP_DB_SIN_TOPE_O_COSTO')
     # El resto de lo sellado por el contrato anterior sigue byte a byte.
     for p, d in previo['reemplaza'].items():
         if p not in s['archivos']: exige(sha(leer(p)) == d['sha256'], 'ARCHIVO_V10_ALTERADO: ' + p)
@@ -149,6 +169,23 @@ def controles(s, previo):
                  recepcion_db_sin_tope=(esquema,b'reservada+NEW.cantidad>pagada',b'false'),
                  recepcion_db_cruzada=(esquema,b't<>NEW.tenant_id',b'false'),
                  recepcion_db_mutable=(esquema,b"TG_OP<>'INSERT'",b'false'))
+    retorno='backend/app/services/devolucion_epp.py'
+    casos.update(retorno_epp_sin_modulo=(retorno,b"modulo_contratado(db, actor.tenant_id, 'hse')",b'True'),
+                 inspeccion_epp_sin_permiso=(retorno,b"actor = autorizar(db, usuario_id, 'inspecciones.crear')",b"actor = autorizar(db, usuario_id, 'entregas.crear')"),
+                 retorno_epp_sin_tope=(retorno,b'cantidad + devuelta > linea.cantidad or cantidad + del_lote > consumo.cantidad_consumida',b'False'),
+                 retorno_epp_cruzado=(retorno,b'producto.tenant_id != actor.tenant_id',b'False'),
+                 epp_danado_apto=(retorno,b"datos.resultado == 'APTO' and (not regla['permitido'] or d.condicion in ('DANADO', 'INUTILIZABLE'))",b'False'),
+                 retorno_epp_sin_custodia=(retorno,b"estado='PENDIENTE_INSPECCION'",b"estado='APTO'"),
+                 entrega_epp_anulada_con_retorno=('backend/app/services/entrega.py',b'bloquear_anulacion_entrega(db, movimiento.id)',b'print(movimiento.id)'),
+                 retorno_epp_db_sin_tope=('backend/migrations/versions/e8f9a0b1c2d3_devoluciones_epp_inspeccion.py',b'previous+NEW.cantidad>q',b'false'),
+                 reintegro_epp_sin_aprobacion=(retorno,b"actor=autorizar(db,usuario_id,'reposiciones.crear')",b"actor=autorizar(db,usuario_id,'entregas.crear')"),
+                 reintegro_epp_coste_cliente=(retorno,b'costo=fila[4].costo_unitario_real',b"costo=Decimal('999')"),
+                 reintegro_epp_sin_apto=(retorno,b"if d.estado!='APTO' or not inspeccion or inspeccion.resultado!='APTO'",b'if False'),
+                 reintegro_epp_catalogo_cambiado=(retorno,b"actual!=inspeccion.politica or actual['catalogo']!=contexto_catalogo(epp,producto,tipo)",b'False'),
+                 reintegro_epp_sin_guardia_inventario=(retorno,b'buscar_inventario_activo_por_almacen(db,almacen.id)',b'False'),
+                 reintegro_epp_reintento_modificado=(retorno,b'anterior.devolucion_id!=d.id or anterior.huella!=huella(datos)',b'False'),
+                 reintegro_epp_consumo_oculto=(retorno,b'tabla=ConsumoFIFO.__table__',b'tabla=Movimiento.__table__'),
+                 reintegro_epp_anulacion_generica=(AN,b'anular_reincorporacion(db,movimiento,usuario_id,motivo)',b'False'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
