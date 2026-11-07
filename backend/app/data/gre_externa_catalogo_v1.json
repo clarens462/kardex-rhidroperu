@@ -1,0 +1,488 @@
+{
+ "catalogo_20": {
+  "fecha_norma": "2024-11-12",
+  "motivos": [
+   {
+    "bloqueo": null,
+    "codigo": "01",
+    "comprador": "NO_APLICA",
+    "descripcion": "Venta",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": false,
+    "docs_emisor": {
+     "01": "REMITENTE",
+     "03": "REMITENTE",
+     "12": "REMITENTE"
+    },
+    "establecimientos": false,
+    "filas": [
+     102,
+     121,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "02",
+    "comprador": "NO_APLICA",
+    "descripcion": "Compra",
+    "destinatario": "IGUAL",
+    "destinatario_ruc": false,
+    "docs_emisor": {
+     "04": "REMITENTE",
+     "48": "REMITENTE"
+    },
+    "establecimientos": false,
+    "filas": [
+     104,
+     122,
+     134,
+     135,
+     142,
+     143,
+     147,
+     155
+    ],
+    "llegada": true,
+    "nota_salida": "Una compra trae bienes al remitente desde un tercero: sustenta un ingreso, no una salida de stock.",
+    "proveedor": "ESPERADO",
+    "proveedor_tipos": [
+     "1",
+     "4",
+     "6",
+     "7"
+    ],
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": false
+   },
+   {
+    "bloqueo": null,
+    "codigo": "03",
+    "comprador": "ESPERADO",
+    "descripcion": "Venta con entrega a terceros",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": false,
+    "docs_emisor": {
+     "01": "REMITENTE",
+     "03": "REMITENTE",
+     "12": "REMITENTE"
+    },
+    "establecimientos": false,
+    "filas": [
+     102,
+     121,
+     159,
+     160,
+     165,
+     169,
+     170,
+     178,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "04",
+    "comprador": "NO_APLICA",
+    "descripcion": "Traslado entre establecimientos de la misma empresa",
+    "destinatario": "IGUAL",
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": true,
+    "filas": [
+     122,
+     416,
+     421,
+     443,
+     448
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "05",
+    "comprador": "NO_APLICA",
+    "descripcion": "Consignación",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     121,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "06",
+    "comprador": "NO_APLICA",
+    "descripcion": "Devolución",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": true,
+    "docs_emisor": {
+     "01": "DESTINATARIO",
+     "03": "DESTINATARIO",
+     "12": "DESTINATARIO"
+    },
+    "establecimientos": false,
+    "filas": [
+     105,
+     116,
+     121,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "07",
+    "comprador": "NO_APLICA",
+    "descripcion": "Recojo de bienes transformados",
+    "destinatario": "IGUAL",
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     122,
+     134,
+     136,
+     142,
+     147,
+     155
+    ],
+    "llegada": true,
+    "nota_salida": "El recojo de bienes transformados los devuelve al remitente: sustenta un ingreso, no una salida de stock.",
+    "proveedor": "ESPERADO",
+    "proveedor_tipos": [
+     "6"
+    ],
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": false
+   },
+   {
+    "bloqueo": "Traslado de comercio exterior: exige DAM/DS/Manifiesto de Carga con formato por régimen, puerto o aeropuerto validado contra su catálogo, contenedores, precintos, bultos e indicadores (RS 000240-2024 y RS 000108-2026). Esos catálogos y reglas no están integrados en Kardex: el registro de esta GRE queda bloqueado; los demás motivos no se ven afectados.",
+    "codigo": "08",
+    "comprador": "NO_APLICA",
+    "descripcion": "Importación",
+    "destinatario": null,
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     50,
+     51,
+     78,
+     79,
+     193,
+     197,
+     204,
+     210,
+     212,
+     213,
+     222,
+     257,
+     408,
+     409,
+     415,
+     422,
+     461,
+     469,
+     492
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": false,
+    "requiere_descripcion": false,
+    "salida": false
+   },
+   {
+    "bloqueo": "Traslado de comercio exterior: exige DAM/DS/Manifiesto de Carga con formato por régimen, puerto o aeropuerto validado contra su catálogo, contenedores, precintos, bultos e indicadores (RS 000240-2024 y RS 000108-2026). Esos catálogos y reglas no están integrados en Kardex: el registro de esta GRE queda bloqueado; los demás motivos no se ven afectados.",
+    "codigo": "09",
+    "comprador": "NO_APLICA",
+    "descripcion": "Exportación",
+    "destinatario": null,
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     50,
+     51,
+     80,
+     81,
+     193,
+     199,
+     209,
+     221,
+     222,
+     436,
+     450,
+     461,
+     492,
+     510,
+     511
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": false,
+    "requiere_descripcion": false,
+    "salida": false
+   },
+   {
+    "bloqueo": null,
+    "codigo": "13",
+    "comprador": "OPCIONAL",
+    "descripcion": "Otros no comprendidos en ningún código del presente catálogo",
+    "destinatario": null,
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     52,
+     134,
+     137,
+     159,
+     160,
+     188,
+     189,
+     190,
+     192
+    ],
+    "llegada": true,
+    "proveedor": "OPCIONAL",
+    "registro": true,
+    "requiere_descripcion": true,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "14",
+    "comprador": "NO_APLICA",
+    "descripcion": "Venta sujeta a confirmación del comprador",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     121,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "17",
+    "comprador": "NO_APLICA",
+    "descripcion": "Traslado de bienes para transformación",
+    "destinatario": "DISTINTO",
+    "destinatario_ruc": true,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     116,
+     121,
+     442
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": null,
+    "codigo": "18",
+    "comprador": "NO_APLICA",
+    "descripcion": "Traslado por emisor itinerante de comprobantes de pago",
+    "destinatario": "IGUAL",
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     122,
+     433,
+     439,
+     449
+    ],
+    "llegada": false,
+    "proveedor": "NO_APLICA",
+    "registro": true,
+    "requiere_descripcion": false,
+    "salida": true
+   },
+   {
+    "bloqueo": "Traslado de comercio exterior: exige DAM/DS/Manifiesto de Carga con formato por régimen, puerto o aeropuerto validado contra su catálogo, contenedores, precintos, bultos e indicadores (RS 000240-2024 y RS 000108-2026). Esos catálogos y reglas no están integrados en Kardex: el registro de esta GRE queda bloqueado; los demás motivos no se ven afectados.",
+    "codigo": "19",
+    "comprador": "NO_APLICA",
+    "descripcion": "Traslado de mercancía extranjera",
+    "destinatario": null,
+    "destinatario_ruc": false,
+    "docs_emisor": {},
+    "establecimientos": false,
+    "filas": [
+     54,
+     55,
+     57,
+     58,
+     59,
+     60,
+     116,
+     255,
+     262,
+     407,
+     408,
+     444,
+     448,
+     462,
+     470,
+     482,
+     512,
+     513,
+     514,
+     515,
+     516
+    ],
+    "llegada": true,
+    "proveedor": "NO_APLICA",
+    "registro": false,
+    "requiere_descripcion": false,
+    "salida": false
+   }
+  ],
+  "norma": "Resolución de Superintendencia N.° 000240-2024/SUNAT, Anexo I (art. 5.1: sustituye el catálogo 20 del anexo 8 de la RS 097-2012/SUNAT)",
+  "normas_posteriores_revisadas": [
+   {
+    "efecto": "Crea el motivo 19 (traslado de mercancía extranjera) y sus requisitos.",
+    "norma": "RS N.° 000240-2024/SUNAT (texto)",
+    "sha256": "8af529f6d4a5d27e131c7fa0d390a1f8141fe46bc2886fef5f4917e05f1e576f",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2024/000240-2024.pdf"
+   },
+   {
+    "efecto": "Su Anexo I sustituye los catálogos 55 y 61; no modifica el catálogo 20. Ajusta requisitos de 08, 09 y 19 (contenedores, precintos, bultos, cita/orden de entrega).",
+    "norma": "RS N.° 000108-2026/SUNAT (29/05/2026, vigente 01/06/2026)",
+    "sha256": "09cf337ce261333b7e25b45efcb953e27618368aaddae30c99410ffa3e24bb0b",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2026/000108-2026.pdf"
+   },
+   {
+    "efecto": "Anexo 12 (campos 23-28, 39, 39-A, 47-49, 54) y anexo 14 UBL: el motivo usa el catálogo 20 (listURI catalogo20).",
+    "norma": "RS N.° 000108-2026/SUNAT, Anexos",
+    "sha256": "bf8e6f103d50bc4e06ff6720d236dc4539046ad4bc035fba3c45886fde961b7c",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2026/anexo-000108-2026.pdf"
+   },
+   {
+    "efecto": "Posterga al 01/11/2026 la derogación del acápite 3.2.9.1 del RCP (ticket de salida). No modifica el catálogo 20.",
+    "norma": "RS N.° 000124-2026/SUNAT (26/06/2026)",
+    "sha256": "79e68ff416921a975c2675d9d87b7da487a83c0a296302636549cc2629397658",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2026/000124-2026.pdf"
+   }
+  ],
+  "reglas_condicionales": {
+   "filas": "backend/app/services/gre5c/data/reglas_remitente.json",
+   "fuente": "ValidaExprRegGreRemitente-2.0.1.xsl",
+   "sha256": "1f8ccb036a1ac5082eb844cb294cb652ad6eb9b675c463b44706ba93ced49445",
+   "version": "SFS_v-2.5; miembros 25/09/2026"
+  },
+  "sha256": "2289dd2662081f3c32164b071ee5d05ce1f9509f4b270a9b87443ee41600c392",
+  "url": "https://www.sunat.gob.pe/legislacion/superin/2024/anexo1-000240-2024.pdf",
+  "vigencia_desde": "2024-11-14"
+ },
+ "consultado": "2026-11-07",
+ "documentos_relacionados": {
+  "admitidos": [
+   "01",
+   "03",
+   "04",
+   "09",
+   "12",
+   "31",
+   "48",
+   "49",
+   "80"
+  ],
+  "fuente": "RS N.° 000108-2026/SUNAT, Anexo I, catálogo 61 (versión 2.0)"
+ },
+ "generado_por": ".kardex-ai/tools/v10_consolidacion/generar_catalogo_gre_externa_v10.py",
+ "ubigeo": {
+  "contraste": [
+   {
+    "archivo": "3908763-directorio-nacional-de-municipalidades-provinciales-y-distritales-noviembre-2026.xlsx",
+    "coincidencia": "codigos y nombres identicos al snapshot (sin las notas al pie)",
+    "consultado": "2026-11-07",
+    "distritos": 1893,
+    "fuente": "INEI, Directorio Nacional de Municipalidades 2026, actualizado al izado al 04/11/2026",
+    "sha256": "9ebf248eb8950bcbe6a11e95f01af8998cef3d644d5ac32f539af45f1d0564bc",
+    "url": "https://www.gob.pe/institucion/inei/informes-publicaciones/3908763-directorio-nacional-de-municipalidades-provinciales-y-distritales-octubre-2024"
+   },
+   {
+    "ausentes_en_2026": [],
+    "cambios_denominacion": [
+     [
+      "030602",
+      "APURIMAC / CHINCHEROS / ANCO_HUALLO",
+      "Apurímac / Chincheros / Anco-Huallo"
+     ],
+     [
+      "100106",
+      "HUANUCO / HUANUCO / QUISQUI (KICHKI)",
+      "Huánuco / Huánuco / Quisqui"
+     ]
+    ],
+    "consultado": "2026-11-07",
+    "distritos": 1891,
+    "fuente": "INEI, UBIGEO 2022 (1891 distritos), Plataforma Nacional de Datos Abiertos",
+    "nuevos_desde_2022": [
+     "120307",
+     "160405"
+    ],
+    "sha256": "4270794025045dc2a994e16f9b6dd508c3e0019cb26dfab1d339d1ec57d7d77e",
+    "url": "https://www.datosabiertos.gob.pe/sites/default/files/UBIGEO%202022_1891%20distritos.xlsx"
+   }
+  ],
+  "no_confirmados_sfs": [
+   "120307",
+   "160405"
+  ],
+  "notas_inei": {
+   "060414": "2/ Distrito con nulidad electoral, el alcalde será elegido en Elecciones Complementarias.",
+   "120307": "4/ Distrito creado en julio del año 2026, proceso electoral por definir para elegir a las autoridades municipales.",
+   "130112": "1/ Distrito creado en diciembre del año 2022, proceso electoral por definir para elegir a las autoridades municipales. Administrador temporal (a).",
+   "160405": "3/ Distrito creado en julio del año 2025, proceso electoral por definir para elegir a las autoridades municipales. Administrador temporal (a)."
+  },
+  "regla": "Partida y llegada deben pertenecer al directorio INEI vigente (distrito). Un código del INEI ausente del snapshot SFS 2.5 se admite con observación visible: la GRE ya fue emitida y aceptada en SUNAT. No se infiere, rellena ni corrige ningún código.",
+  "vigente": {
+   "archivo": "backend/app/services/gre5c/data/ubigeos_inei.json",
+   "distritos": 1893,
+   "origen": "INEI, Directorio Nacional de Municipalidades Provinciales y Distritales (snapshot fijado en gre5c, 14/10/2026)",
+   "sha256": "2d0cd5ce2b0db3465859391c836739ce80dd6ee1f47d6998cd1fe48cb8db4afc"
+  }
+ },
+ "version": "GRE_EXT_CATALOGO_V1"
+}
