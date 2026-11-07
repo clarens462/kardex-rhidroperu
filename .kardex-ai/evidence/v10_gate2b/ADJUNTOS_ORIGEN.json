@@ -1,0 +1,45 @@
+{
+ "raiz": "D:\\KardexV2Dev\\tmp\\v9-cli-a\\storage",
+ "tablas": {
+  "gre_externa_documentos.ruta": {
+   "registros": 42,
+   "correctos": 42
+  },
+  "gre_externa_habilitaciones.facultad_ruta": {
+   "registros": 4,
+   "correctos": 4
+  },
+  "gre_externas.evidencia_ruta": {
+   "registros": 17,
+   "correctos": 17
+  },
+  "gre_externas.consulta_ruta": {
+   "registros": 15,
+   "correctos": 15
+  },
+  "cotizacion_archivos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "movimiento_financiero_archivos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "documentos_compra.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "adjuntos_operativos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "maar_evidencias.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  }
+ },
+ "problemas": [],
+ "referenciados": 46,
+ "archivos_sin_registro": [],
+ "resultado": "PASS"
+}

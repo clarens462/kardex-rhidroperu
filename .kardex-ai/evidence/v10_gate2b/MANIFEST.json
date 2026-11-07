@@ -1,0 +1,77 @@
+{
+ "evidencia_externa": "D:\\KardexCertificacionV10",
+ "archivos": {
+  "SUITE_PRINCIPAL_116.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\GATE2B.json",
+   "sha256": "2be292a0886a74acf5a2eab095edc86a24fb5e0593a9a2ba2685a9b1934047ab"
+  },
+  "FUENTES_PROBADAS.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\FUENTES_PROBADAS.json",
+   "sha256": "d8cc24cf6d2029f5c1ad417652f2bae951515651026c7c15c6c99b78c03a2e1e"
+  },
+  "UPGRADE_E8_F9_13.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b-upgrade\\GATE2B_UPGRADE.json",
+   "sha256": "38791032b28a9b96cdfb31f53228a1dfd11c3016ca42037050ebcb21e1b57d33"
+  },
+  "ADJUNTOS_ORIGEN.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\ADJUNTOS_ORIGEN.json",
+   "sha256": "03d4abc82f810ef4796d554f9636bc5555e686fc65aa47668b483bd277dc6888"
+  },
+  "ADJUNTOS_RESTAURADO.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\ADJUNTOS_RESTAURADO.json",
+   "sha256": "3b1fd30116def410ba3880a7a0cf6e00d81d78f9cbf5095a8390e84fedf383a1"
+  },
+  "ADJUNTOS_NEGATIVO.json": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\ADJUNTOS_NEGATIVO.json",
+   "sha256": "c5f0ee55be68b6f51bcb18d6ee5ccc53c3d279e02568e9642bf6469079748110"
+  },
+  "BACKUP.log": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\BACKUP.log",
+   "sha256": "31682255badfdd51d7fc75b57bc24c55068c4ca47cb4a2ec7dffa14846934d8c"
+  },
+  "RESTORE.log": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\RESTORE.log",
+   "sha256": "420d3b605e07fbbd1663cb91c2caa55777efbbc317bae29f6a5c5c8e5e92dfea"
+  },
+  "BATERIA_F9_TAL_CUAL.json": {
+   "origen": "D:\\KardexCertificacionV10\\limpio\\gate2b-bateria\\RESULTADOS.json",
+   "sha256": "ff8b62d80067679c67d6ab0aba259a0d6d1747a1c5ca6d257d88a16c61d1aa53"
+  },
+  "BATERIA_F9_PDF_COMPLETO.json": {
+   "origen": "D:\\KardexCertificacionV10\\limpio\\gate2b-bateria-pdf-completo\\RESULTADOS.json",
+   "sha256": "6ad5e1b21eb54dc38e6927b55e2fa9f58ee4e37566690c233b4900a44b597fe3"
+  },
+  "SUCCESSOR.log": {
+   "origen": "D:\\KardexCertificacionV10\\SUCCESSOR_GATE2B.log",
+   "sha256": "3ddf459ace4eec55c45d326503426d56976c0baac09da022084c691be7554301"
+  },
+  "GRAPH_REFRESH.log": {
+   "origen": "D:\\KardexCertificacionV10\\GRAPH_REFRESH_GATE2B.log",
+   "sha256": "375835c0d023f1ea1063d8dafbbd00c16224b4d6398007dd05f8650a2fd8b12b"
+  },
+  "ui-registro-traslado-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-registro-traslado-1440.png",
+   "sha256": "0dcbdd15e6c59ef54b2a256676034e956130b10a3fe927a49c537dfb9c404fdf"
+  },
+  "ui-detalle-cotejo-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-detalle-cotejo-1440.png",
+   "sha256": "c77c43706cfcb1f81e11cd097d59265dec0d5fefb22dd9468e1eecfe1a8ba505"
+  },
+  "ui-detalle-cotejo-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-detalle-cotejo-375.png",
+   "sha256": "fe9d090188f7834b4959bd5d198e93decc9e988785851db61a35916cea157892"
+  },
+  "ui-baja-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-baja-1440.png",
+   "sha256": "2aaa27bb68d0bdb6c43fd0fecd7cf71f3a742796a7b4392947174a47703ba483"
+  },
+  "ui-aprobacion-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-aprobacion-375.png",
+   "sha256": "07999c8956ff2def128b1d689be990240de653886f85f6006821019a16620239"
+  },
+  "ui-banner-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\gate2b\\ui-banner-1440.png",
+   "sha256": "b798a79b752509898cba22cf576d87c30bb3c303300b3b1c0aa48a4ddd49a6ee"
+  }
+ }
+}

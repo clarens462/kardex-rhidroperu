@@ -27,3 +27,10 @@ Decisión posterior y vigente del propietario (prevalece sobre esa instrucción)
 
 Siguiente paso tras la certificación: gate tributario (requiere autorización independiente) y,
 después, piloto controlado. No reabrir desarrollo visual o funcional salvo defectos críticos comprobados.
+
+## Gate 2A y Gate 2B (2026-11-07)
+
+- Gate 2A documentado (`GATE_2A_EVALUACION_TRIBUTARIA_V10.md`); modelo inicial elegido por el propietario: GRE externa.
+- Gate 2B (`GATE_2B_CIERRE_GRE_EXTERNA_V10.md`): cinco brechas implementadas y probadas en entornos desechables; GATE_2B = PARTIAL
+  únicamente por los catálogos oficiales completos de motivo y ubigeo. Habilitación empresarial inactiva: el modo REAL no se puede otorgar.
+- Sin despacho real, sin SUNAT, sin migración persistente. Piloto no autorizado.

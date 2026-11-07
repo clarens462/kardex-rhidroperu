@@ -1,11 +1,16 @@
 """Gate 2B: regresión de la batería certificada de dos instalaciones (Gate 1) sobre la cabeza F9, sin cambiar sus aserciones.
-Identifica qué comprobaciones históricas cambian por el nuevo contrato de salida con GRE externa (habilitación y aprobación previas).
-Ejecutar con certificacion_redirigir_v10.py y CERT_V10_OUT."""
-import importlib.util, json, os, subprocess, sys
+Identifica qué comprobaciones históricas cambian por el nuevo contrato de GRE externa.
+Uso: certificacion_redirigir_v10.py gate2b_bateria_v10.py [tal-cual|pdf-completo]   con CERT_V10_OUT.
+'pdf-completo' activa gate2b_adaptador_pdf/sitecustomize.py: solo completa la marca %%EOF de los PDF sintéticos históricos que se envían
+a /api/gre-externas/{id}/evidencia|verificar (el Gate 2B exige un PDF íntegro). Ninguna aserción cambia."""
+import importlib.util, os, sys
 from pathlib import Path
 
 BASE = Path('D:/KardexIntegracionV10'); H = BASE / '.kardex-ai/tools/v10_consolidacion'
-driver = H / 'instalacion_limpia_v10.py'; sys.argv = [str(driver), 'gate2b-bateria']
+MODO = sys.argv[1] if len(sys.argv) > 1 else 'tal-cual'
+if MODO == 'pdf-completo':
+    os.environ['PYTHONPATH'] = str(H / 'gate2b_adaptador_pdf') + os.pathsep + os.environ.get('PYTHONPATH', '')
+driver = H / 'instalacion_limpia_v10.py'; sys.argv = [str(driver), 'gate2b-bateria' + ('-pdf-completo' if MODO == 'pdf-completo' else '')]
 spec = importlib.util.spec_from_file_location('g2b_bateria', driver); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.ENV0['KARDEX_CABEZA'] = 'f9a0b1c2d3e4'
 original_suite = m.suite
 def suite(name, cmd, cwd, env_extra=None, tiempo=900):

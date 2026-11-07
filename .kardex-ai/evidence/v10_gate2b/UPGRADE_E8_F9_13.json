@@ -1,0 +1,61 @@
+{
+ "head": "295b5fcb7c581bcc042fa7240d5d1c6e80ad410c",
+ "checks": [
+  {
+   "name": "fixture_e8_historico_con_codigo_anterior",
+   "passed": true
+  },
+  {
+   "name": "upgrade_e8_a_f9",
+   "passed": true
+  },
+  {
+   "name": "gre_historicas_sin_cambios",
+   "passed": true
+  },
+  {
+   "name": "salidas_movimientos_y_stock_sin_cambios",
+   "passed": true
+  },
+  {
+   "name": "evidencias_copiadas_como_historicas",
+   "passed": true
+  },
+  {
+   "name": "columnas_nuevas_sin_inferencias",
+   "passed": true
+  },
+  {
+   "name": "permisos_sin_cambio_y_fk_validadas",
+   "passed": true
+  },
+  {
+   "name": "registro_historico_protegido_por_trigger",
+   "passed": true
+  },
+  {
+   "name": "historicas_visibles_sin_datos_traslado",
+   "passed": true
+  },
+  {
+   "name": "historial_muestra_documentos_historicos",
+   "passed": true
+  },
+  {
+   "name": "historica_sin_traslado_no_se_aprueba",
+   "passed": true
+  },
+  {
+   "name": "historica_admite_nueva_evidencia_con_cotejo_no_verificado",
+   "passed": true
+  },
+  {
+   "name": "adjuntos_historicos_integros_tras_upgrade",
+   "passed": true
+  }
+ ],
+ "completed": true,
+ "limpieza": "ELIMINADO",
+ "PASS": 13,
+ "FAIL": 0
+}

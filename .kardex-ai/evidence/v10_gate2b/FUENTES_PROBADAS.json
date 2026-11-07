@@ -1,0 +1,18 @@
+{
+ ".kardex-ai/tools/kardex_v10_1_successor_v1.json": "6d86804d7713b569029f5ac75282725ff10eb1850f1f9165bb573276eb978b3d",
+ ".kardex-ai/tools/v10_consolidacion/gate2b_bateria_v10.py": "1356a291a65851695a145f51b975e30fda67cc840451a48772154337a53540fa",
+ ".kardex-ai/tools/v10_consolidacion/gate2b_gre_externa_v10.py": "43f7cb04e24cd149ff8ccfc7b04d137adf689808aff3e417744ee32397d05f2f",
+ ".kardex-ai/tools/v10_consolidacion/gate2b_upgrade_v10.py": "d0b733b7dc99fb5d3eb8fccdba06a2b4b9caff2a5b017a3363bd68e54d629879",
+ "backend/app/api/gre_externa.py": "fa6d2f2a8bd20acb1a1d907b30555b9eeeeb9044b61eddca5282faf259bcd762",
+ "backend/app/models/__init__.py": "2f5d9e5c216e7f4537f34db4e1b5105f63f83bcca390a44eccce29ac9cf5f72c",
+ "backend/app/models/gre_externa.py": "f6ec5bd31d0ecdfe45498b48f163a2cb2e2f17a1688ea92e24769b9a884cc700",
+ "backend/app/services/gre_externa.py": "fd3d5b71950ce26c0c1913dcc5f198011a7889d80a7451b1606bbfc868536d66",
+ "backend/app/services/gre_externa_documentos.py": "3fb4d9534e8a7742f7e9f8c2c449cb1dcb2421c9f1972bfc9a748e0b0db59ad0",
+ "backend/app/services/gre_externa_habilitacion.py": "a8fddbec98f2d038209d2c8e0ad5d877bf5bcecaf5d445cc7026fc8e67a5069e",
+ "backend/migrations/versions/f9a0b1c2d3e4_gre_externa_gate2b.py": "613a7c83aeedc8be3057ac0ff1d43f97d63b2eb1760f7be4739c36a14f5be63a",
+ "backend/scripts/habilitacion_gre_externa.py": "6a56cf9e9230e313c4dbea6048f118a0c87791cee6ba91bbddb2a3f3d1532ac2",
+ "backend/scripts/install_clean.py": "8229c9db7eb3819988f4f1a9f4a1ec864d9063c7836e6b8a87fd4e392bcde219",
+ "backend/scripts/verificar_adjuntos.py": "c904c6dcb4fb835ae0561d238c4aa3ab485c5b110111dfb199927f79b5523d87",
+ "frontend/src/api/entregas.ts": "2c42f51b8556edd5c82e4a657d4e894b77301a9a9c22fca73bb17097da2b038c",
+ "frontend/src/pages/GreExternasPage.tsx": "17ed06bf825273dee08eaaeb128d84122b7188e8e0123237985553d05e7de400"
+}

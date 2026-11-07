@@ -1,0 +1,496 @@
+{
+ "head": "295b5fcb7c581bcc042fa7240d5d1c6e80ad410c",
+ "checks": [
+  {
+   "name": "instalacion_limpia_a_cabeza_f9",
+   "passed": true
+  },
+  {
+   "name": "instalacion_limpia_b_cabeza_f9",
+   "passed": true
+  },
+  {
+   "name": "tablas_nuevas_vacias_y_permisos_139",
+   "passed": true
+  },
+  {
+   "name": "operador_retira_gre_integrada",
+   "passed": true
+  },
+  {
+   "name": "api_registro_sin_traslado_compatible",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_publico_sin_transportista",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_privado_sin_vehiculo",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_motivo_no_soportado",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_venta_a_si_mismo",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_privado_con_transportista",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_motivo_13_sin_descripcion",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_ubigeo_invalido",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_licencia_invalida",
+   "passed": true
+  },
+  {
+   "name": "traslado_rechaza_campo_desconocido",
+   "passed": true
+  },
+  {
+   "name": "traslado_privado_m1l_sin_vehiculo_admitido",
+   "passed": true
+  },
+  {
+   "name": "traslado_publico_con_transportista_admitido",
+   "passed": true
+  },
+  {
+   "name": "traslado_snapshot_completo",
+   "passed": true
+  },
+  {
+   "name": "registro_ruc_ajeno_422",
+   "passed": true
+  },
+  {
+   "name": "registro_fecha_traslado_anterior_422",
+   "passed": true
+  },
+  {
+   "name": "db_registro_inmutable_trigger",
+   "passed": true
+  },
+  {
+   "name": "xml_coincidente_cotejo_coincide",
+   "passed": true
+  },
+  {
+   "name": "hash_sha256_registrado",
+   "passed": true
+  },
+  {
+   "name": "documento_bajo_carpeta_de_su_organizacion",
+   "passed": true
+  },
+  {
+   "name": "xml_discrepante_lista_campos",
+   "passed": true
+  },
+  {
+   "name": "discrepancia_impide_verificar_valida",
+   "passed": true
+  },
+  {
+   "name": "nueva_version_corrige_y_conserva_anterior",
+   "passed": true
+  },
+  {
+   "name": "pdf_campos_no_verificados",
+   "passed": true
+  },
+  {
+   "name": "no_verificados_revisados_por_otra_persona_auditado",
+   "passed": true
+  },
+  {
+   "name": "xml_con_dtd_entidad_rechazado",
+   "passed": true
+  },
+  {
+   "name": "xml_que_no_es_gre_rechazado",
+   "passed": true
+  },
+  {
+   "name": "contenido_no_reconocido_415",
+   "passed": true
+  },
+  {
+   "name": "pdf_truncado_rechazado",
+   "passed": true
+  },
+  {
+   "name": "tamano_maximo_configurable",
+   "passed": true
+  },
+  {
+   "name": "documentos_solo_insercion_en_bd",
+   "passed": true
+  },
+  {
+   "name": "documento_descargable_integro",
+   "passed": true
+  },
+  {
+   "name": "consulta_no_lee_documentos",
+   "passed": true
+  },
+  {
+   "name": "sin_habilitacion_no_aprueba",
+   "passed": true
+  },
+  {
+   "name": "estado_sin_habilitacion_visible",
+   "passed": true
+  },
+  {
+   "name": "cli_modo_real_no_habilitable",
+   "passed": true
+  },
+  {
+   "name": "cli_vigencia_maxima",
+   "passed": true
+  },
+  {
+   "name": "cli_otorga_habilitacion_ensayo_firmada",
+   "passed": true
+  },
+  {
+   "name": "habilitacion_auditada_con_evidencia",
+   "passed": true
+  },
+  {
+   "name": "registrador_no_aprueba_403",
+   "passed": true
+  },
+  {
+   "name": "no_responsable_no_aprueba_403",
+   "passed": true
+  },
+  {
+   "name": "consulta_no_aprueba_403",
+   "passed": true
+  },
+  {
+   "name": "gre_sin_datos_traslado_no_se_aprueba",
+   "passed": true
+  },
+  {
+   "name": "responsable_aprueba_salida",
+   "passed": true
+  },
+  {
+   "name": "segunda_aprobacion_409",
+   "passed": true
+  },
+  {
+   "name": "aprobador_no_ejecuta_salida_403",
+   "passed": true
+  },
+  {
+   "name": "salida_ensayo_unica_e_idempotente",
+   "passed": true
+  },
+  {
+   "name": "segunda_salida_misma_gre_409",
+   "passed": true
+  },
+  {
+   "name": "concurrencia_una_sola_salida",
+   "passed": true
+  },
+  {
+   "name": "habilitacion_no_editable_en_bd",
+   "passed": true
+  },
+  {
+   "name": "alteracion_directa_invalida_firma_y_bloquea",
+   "passed": true
+  },
+  {
+   "name": "revocada_no_aprueba",
+   "passed": true
+  },
+  {
+   "name": "revocacion_irreversible",
+   "passed": true
+  },
+  {
+   "name": "habilitacion_designa_emisor_con_dos_empresas",
+   "passed": true
+  },
+  {
+   "name": "emisor_ambiguo_bloquea_registro_y_salida",
+   "passed": true
+  },
+  {
+   "name": "nueva_habilitacion_resuelve_emisor",
+   "passed": true
+  },
+  {
+   "name": "sin_modo_ensayo_no_se_aprueba_ni_sale",
+   "passed": true
+  },
+  {
+   "name": "baja_antes_traslado_sin_salida",
+   "passed": true
+  },
+  {
+   "name": "baja_duplicada_409",
+   "passed": true
+  },
+  {
+   "name": "baja_no_se_aprueba_ni_sale",
+   "passed": true
+  },
+  {
+   "name": "baja_irreversible_en_bd",
+   "passed": true
+  },
+  {
+   "name": "baja_motivo_invalido_422",
+   "passed": true
+  },
+  {
+   "name": "baja_fecha_futura_422",
+   "passed": true
+  },
+  {
+   "name": "baja_consulta_403",
+   "passed": true
+  },
+  {
+   "name": "salida_en_cola_no_mueve_stock",
+   "passed": true
+  },
+  {
+   "name": "baja_cancela_salida_en_cola",
+   "passed": true
+  },
+  {
+   "name": "cierre_inventario_no_aplica_cola_cancelada",
+   "passed": true
+  },
+  {
+   "name": "baja_con_salida_conserva_salida_sin_restituir",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_por_quien_registro_baja_403",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_sin_permiso_403",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_referencia_invalida_422",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_con_devolucion_trazable",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_duplicada_409",
+   "passed": true
+  },
+  {
+   "name": "nc_total_con_campos_422",
+   "passed": true
+  },
+  {
+   "name": "nc_parcial_sin_campos_422",
+   "passed": true
+  },
+  {
+   "name": "nc_campo_desconocido_422",
+   "passed": true
+  },
+  {
+   "name": "nc_registrada_no_es_baja",
+   "passed": true
+  },
+  {
+   "name": "nc_duplicada_409",
+   "passed": true
+  },
+  {
+   "name": "nc_bloquea_aprobacion",
+   "passed": true
+  },
+  {
+   "name": "nc_regularizada_con_nueva_gre",
+   "passed": true
+  },
+  {
+   "name": "nc_regularizada_sigue_sin_sustentar_salida",
+   "passed": true
+  },
+  {
+   "name": "nc_tras_salida_sin_restitucion",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_documentada_no_referencia_422",
+   "passed": true
+  },
+  {
+   "name": "regularizacion_documentada",
+   "passed": true
+  },
+  {
+   "name": "eventos_solo_insercion_en_bd",
+   "passed": true
+  },
+  {
+   "name": "eventos_auditados",
+   "passed": true
+  },
+  {
+   "name": "token_de_b_rechazado_en_a",
+   "passed": true
+  },
+  {
+   "name": "token_de_a_rechazado_en_b",
+   "passed": true
+  },
+  {
+   "name": "b_con_gre_integrada_no_usa_camino_externo",
+   "passed": true
+  },
+  {
+   "name": "b_sin_filas_gre_externa",
+   "passed": true
+  },
+  {
+   "name": "documentos_y_eventos_del_tenant_de_su_gre",
+   "passed": true
+  },
+  {
+   "name": "stock_concilia_con_lotes",
+   "passed": true
+  },
+  {
+   "name": "cola_cancelada_no_figura_como_salida_registrada",
+   "passed": true
+  },
+  {
+   "name": "salidas_gre_unicas_y_vinculadas",
+   "passed": true
+  },
+  {
+   "name": "despacho_real_bloqueado",
+   "passed": true
+  },
+  {
+   "name": "ui_banner_empresa_emisora_y_habilitacion",
+   "passed": true
+  },
+  {
+   "name": "ui_formulario_traslado_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_registro_con_datos_traslado",
+   "passed": true
+  },
+  {
+   "name": "ui_xml_cotejo_coincide_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_detalle_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_detalle_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "ui_baja_registrada",
+   "passed": true
+  },
+  {
+   "name": "ui_movil_responsable_aprueba_salida",
+   "passed": true
+  },
+  {
+   "name": "ui_movil_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "ui_sin_excepciones_ni_5xx",
+   "passed": true
+  },
+  {
+   "name": "adjuntos_origen_integros",
+   "passed": true
+  },
+  {
+   "name": "backup_oficial_bd_y_storage_cifrado",
+   "passed": true
+  },
+  {
+   "name": "restore_oficial_en_base_nueva",
+   "passed": true
+  },
+  {
+   "name": "restauracion_sin_referencias_rotas_y_hashes_iguales",
+   "passed": true
+  },
+  {
+   "name": "restore_rechaza_base_existente",
+   "passed": true
+  },
+  {
+   "name": "restore_rechaza_storage_existente",
+   "passed": true
+  },
+  {
+   "name": "copia_restaurada_no_hereda_habilitacion",
+   "passed": true
+  },
+  {
+   "name": "verificador_detecta_ausente_y_alterado",
+   "passed": true
+  }
+ ],
+ "ids": {
+  "tenant": "1",
+  "proyecto": 1,
+  "producto": 1,
+  "usuarios": {
+   "registra": 2,
+   "jefe": 3,
+   "conta": 4,
+   "consulta": 5
+  },
+  "sin_traslado": 1
+ },
+ "etapas": {
+  "brecha2_datos_traslado": "COMPLETADA",
+  "brecha3_documentos_cotejo": "COMPLETADA",
+  "brecha4_autorizacion_empresarial": "COMPLETADA",
+  "brecha1_baja_no_conformidad": "COMPLETADA",
+  "aislamiento_e_integridad": "COMPLETADA",
+  "interfaz": "COMPLETADA",
+  "brecha5_respaldo_restauracion": "COMPLETADA"
+ },
+ "PASS": 116,
+ "FAIL": 0,
+ "limpieza": {
+  "a": "ELIMINADO",
+  "b": "ELIMINADO"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "raiz": "D:\\KardexCertificacionV10\\gate2b\\respaldo\\storage-restaurado\\storage",
+ "tablas": {
+  "gre_externa_documentos.ruta": {
+   "registros": 42,
+   "correctos": 40
+  },
+  "gre_externa_habilitaciones.facultad_ruta": {
+   "registros": 4,
+   "correctos": 4
+  },
+  "gre_externas.evidencia_ruta": {
+   "registros": 17,
+   "correctos": 16
+  },
+  "gre_externas.consulta_ruta": {
+   "registros": 15,
+   "correctos": 15
+  },
+  "cotizacion_archivos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "movimiento_financiero_archivos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "documentos_compra.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "adjuntos_operativos.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  },
+  "maar_evidencias.ruta_relativa": {
+   "registros": 0,
+   "correctos": 0
+  }
+ },
+ "problemas": [
+  {
+   "tabla": "gre_externa_documentos",
+   "columna": "ruta",
+   "id": 1,
+   "ruta": "gre_externas/1/4/guia-31df638b564b445b989b8e1ffb903c54.xml",
+   "problema": "ARCHIVO_AUSENTE"
+  },
+  {
+   "tabla": "gre_externa_documentos",
+   "columna": "ruta",
+   "id": 42,
+   "ruta": "gre_externas/1/22/baja-1a51f508523d4b0a85ed54e6f3549f69.pdf",
+   "problema": "HASH_DISTINTO"
+  },
+  {
+   "tabla": "gre_externas",
+   "columna": "evidencia_ruta",
+   "id": 4,
+   "ruta": "gre_externas/1/4/guia-31df638b564b445b989b8e1ffb903c54.xml",
+   "problema": "ARCHIVO_AUSENTE"
+  }
+ ],
+ "referenciados": 44,
+ "archivos_sin_registro": [
+  "gre_externas/1/22/baja-1a51f508523d4b0a85ed54e6f3549f69.pdf"
+ ],
+ "resultado": "FAIL"
+}

@@ -1,0 +1,30 @@
+{
+ "tal_cual.externa": [
+  "FAIL E12_adjunta_documento (422, '{\"detail\":\"El PDF está incompleto o dañado.\"}')",
+  "FAIL E13_adjuntar_no_verifica (409, '{\"detail\":\"Adjunta el documento de la GRE antes de solicitar su verificación.\"}')",
+  "FAIL E14_estado_tras_adjuntar_no_es_verificada ",
+  "FAIL E15b_sin_contrastar_emisor_rechazada (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')",
+  "FAIL E15b_sin_contrastar_traslado_rechazada (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')",
+  "FAIL E15b_consulta_ajena_rechazada (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')",
+  "FAIL E15b_fecha_futura_rechazada (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')",
+  "FAIL E15b_fecha_anterior_a_emision_rechazada (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')",
+  "FAIL E17_observacion_obligatoria ",
+  "FAIL E18_misma_guia_no_sirve_de_constancia ",
+  "FAIL E19_resultado_incierto (409, '{\"detail\":\"Esta GRE no está en verificación.\"}')"
+ ],
+ "tal_cual.otros": [
+  "FAIL O02_modulos_propios {\"gre\":false,\"adjuntos\":false,\"inventario_fisico\":false,\"hse\":false,\"portal_proveedores\":false}"
+ ],
+ "pdf_completo.externa": [
+  "FAIL E31_evidencia_recuperable_e_integra 200",
+  "FAIL E35_salida_unica_e_idempotente (409, 409, '{\"detail\":\"Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida. No salió stock.\"}', Decimal('4.0000'))",
+  "FAIL E36_segunda_salida_misma_GRE_rechazada (409, '{\"detail\":\"Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida. No salió stock.\"}')",
+  "FAIL E37_vinculo_entrega_documento ",
+  "FAIL E38_sin_guia_interna_ni_numero_propio ",
+  "FAIL E41_concurrencia_una_sola_salida ([409, 409, 409, 409], Decimal('4.0000'))",
+  "FAIL E43_salida_en_cola (409, '{\"detail\":\"Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida. No salió stock.\"}', Decimal('4.0000'))",
+  "FAIL E44_en_cola_no_se_reutiliza (409, '{\"detail\":\"Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida. No salió stock.\"}')",
+  "FAIL E45_una_sola_operacion "
+ ],
+ "pdf_completo.otros": []
+}

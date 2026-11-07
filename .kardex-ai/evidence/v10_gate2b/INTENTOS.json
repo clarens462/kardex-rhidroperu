@@ -1,0 +1,20 @@
+{
+ "directorios": [
+  "gate2b-intento1-captura-prueba",
+  "gate2b-intento2-regularizacion-500",
+  "gate2b-intento3-carrera-cartel",
+  "gate2b-upgrade-intento-previo-renombrado"
+ ],
+ "logs": [
+  "GATE2B_1.log",
+  "GATE2B_2.log",
+  "GATE2B_3.log",
+  "GATE2B_4.log",
+  "GATE2B_5.log",
+  "GATE2B_BATERIA.log",
+  "GATE2B_BATERIA_PDF.log",
+  "GATE2B_UPGRADE_1.log",
+  "GATE2B_UPGRADE_2.log",
+  "GATE2B_UPGRADE_3.log"
+ ]
+}
