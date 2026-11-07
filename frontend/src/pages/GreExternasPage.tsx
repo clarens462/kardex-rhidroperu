@@ -37,12 +37,12 @@ export function GreExternasPage() {
   }
   function subir(g: GreExterna, archivo: File) {
     const datos = new FormData(); datos.append('archivo', archivo);
-    void ejecutar(() => api.post(`/api/gre-externas/${g.id}/evidencia`, datos), 'Documento adjuntado. Adjuntarlo no verifica la guía.');
+    void ejecutar(() => api.post(`/api/gre-externas/${g.id}/evidencia`, datos, { headers: { 'Content-Type': 'multipart/form-data' } }), 'Documento adjuntado. Adjuntarlo no verifica la guía.');
   }
   function enviarVerificacion() {
     if (!verif?.archivo) { setError('Adjunta la constancia de tu consulta en SUNAT.'); return; }
     const d = new FormData(); d.append('resultado', verif.resultado); d.append('observacion', verif.observacion); d.append('fecha_consulta', verif.fecha); d.append('consulta_propia', String(verif.propia)); d.append('emisor_contrastado', String(verif.emisor)); d.append('traslado_contrastado', String(verif.traslado)); d.append('archivo', verif.archivo);
-    void ejecutar(() => api.post(`/api/gre-externas/${verif.g.id}/verificar`, d), 'Resultado de la verificación registrado.').then(ok => { if (ok) setVerif(null); });
+    void ejecutar(() => api.post(`/api/gre-externas/${verif.g.id}/verificar`, d, { headers: { 'Content-Type': 'multipart/form-data' } }), 'Resultado de la verificación registrado.').then(ok => { if (ok) setVerif(null); });
   }
   const columnas: ErpColumn<GreExterna>[] = [
     { key: 'numero', label: 'GRE', value: g => g.numero, render: g => <strong>{g.numero}</strong> },

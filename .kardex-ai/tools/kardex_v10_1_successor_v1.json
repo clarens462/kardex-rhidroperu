@@ -285,7 +285,7 @@
    "sha256_base": "51115b2e560be88d2df48183ec9a238e413c5849d1ff8ce87ad2e255939268cb"
   },
   "frontend/src/pages/GreExternasPage.tsx": {
-   "sha256": "f4fa208649d96c04f1584b33c30a33b8d3b88b2b052a0f4af759950ba588f62e",
+   "sha256": "3f3bd07524b7f8cf4b6f13ad57d7d81cabbf0f4778ea4149583417709d719b1d",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
