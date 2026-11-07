@@ -6,9 +6,11 @@ export interface GreExternaParaSalida {
   verificado_por_nombre: string | null; verificado_en: string | null;
   materiales_detalle: { producto_id: number; cantidad: string; codigo: string | null; descripcion: string | null; unidad: string | null }[];
   salida_registrada: boolean; salida_ensayo_disponible: boolean;
+  situacion_fiscal: string; salida_aprobada_por_id: number | null;
 }
 
-export const listarGreExternasParaSalida = async () => (await api.get<GreExternaParaSalida[]>('/api/gre-externas')).data.filter(g => g.estado === 'VERIFICADA_MANUAL' && !g.salida_registrada);
+// Solo GRE vigentes cuya salida ya aprobó un responsable habilitado; el servidor vuelve a comprobarlo todo al confirmar.
+export const listarGreExternasParaSalida = async () => (await api.get<GreExternaParaSalida[]>('/api/gre-externas')).data.filter(g => g.estado === 'VERIFICADA_MANUAL' && !g.salida_registrada && g.situacion_fiscal === 'VIGENTE' && g.salida_aprobada_por_id != null);
 
 import type {
   EntregaAnular,
