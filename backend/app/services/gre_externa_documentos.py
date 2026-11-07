@@ -84,6 +84,10 @@ def leer_xml(contenido: bytes) -> dict:
         transportista_ruc=_txt(etapa, 'cac:CarrierParty/cac:PartyIdentification/cbc:ID') if etapa is not None else None,
         vehiculo_placa=_txt(envio, 'cac:TransportHandlingUnit/cac:TransportEquipment/cbc:ID') if envio is not None else None,
         conductor_documento=_txt(etapa, 'cac:DriverPerson/cbc:ID') if etapa is not None else None,
+        proveedor_documento=_txt(raiz, 'cac:SellerSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID'),
+        comprador_documento=_txt(raiz, 'cac:BuyerCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID'),
+        partida_establecimiento=_txt(envio, 'cac:Delivery/cac:Despatch/cac:DespatchAddress/cbc:AddressTypeCode') if envio is not None else None,
+        llegada_establecimiento=_txt(envio, 'cac:Delivery/cac:DeliveryAddress/cbc:AddressTypeCode') if envio is not None else None,
         lineas=lineas)
 
 
@@ -94,10 +98,13 @@ def _igual_decimal(a, b):
         return False
 
 
-OPCIONALES = ('transportista_ruc', 'vehiculo_placa', 'conductor_documento')  # condicionales por modalidad
+# Condicionales por modalidad o por motivo (catálogo 20): ausentes en ambos lados = NO_APLICA.
+OPCIONALES = ('transportista_ruc', 'vehiculo_placa', 'conductor_documento', 'llegada_ubigeo', 'proveedor_documento', 'comprador_documento',
+              'partida_establecimiento', 'llegada_establecimiento')
 CAMPOS = ('ruc_emisor', 'serie', 'correlativo', 'fecha_emision', 'fecha_traslado', 'destinatario_tipo_documento', 'destinatario_documento',
           'destinatario_nombre', 'motivo_traslado', 'modalidad_traslado', 'peso_bruto', 'unidad_peso', 'partida_ubigeo', 'llegada_ubigeo',
-          'transportista_ruc', 'vehiculo_placa', 'conductor_documento')
+          'transportista_ruc', 'vehiculo_placa', 'conductor_documento', 'proveedor_documento', 'comprador_documento', 'partida_establecimiento',
+          'llegada_establecimiento')
 
 
 def registrado(gre, productos: dict) -> dict:

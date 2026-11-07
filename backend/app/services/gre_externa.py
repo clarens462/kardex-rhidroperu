@@ -19,7 +19,8 @@ from app.models.proyecto import Proyecto
 from app.services.auditoria import registrar_auditoria
 from app.services import gre_externa_documentos as documentos
 from app.services import gre_externa_habilitacion as habilitacion
-from app.services.gre_catalogos import MODALIDADES, MOTIVOS, UNIDADES_PESO, documento_valido, ruc_valido
+from app.services import gre_externa_catalogo as catalogo
+from app.services.gre_catalogos import MODALIDADES, UNIDADES_PESO, documento_valido, ruc_valido
 from app.services.instancia_ensayo import auditar_rechazo, ensayo_salida_habilitado
 from app.services.proyecto_scope import contexto_operativo_verificado, modulo_contratado
 
@@ -79,21 +80,46 @@ def _lineas(detalles):
 
 def vista(f):
     return dict(id=f.id, numero=f'{f.serie}-{f.correlativo}', ruc_emisor=f.ruc_emisor, serie=f.serie, correlativo=f.correlativo, proyecto_id=f.proyecto_id, fecha_emision=f.fecha_emision.isoformat(), fecha_traslado=f.fecha_traslado.isoformat(), materiales=f.materiales, estado=f.estado, tiene_evidencia=f.evidencia_ruta is not None, consulta_resultado=f.consulta_resultado, consulta_observacion=f.consulta_observacion, consulta_fecha=f.consulta_fecha.isoformat() if f.consulta_fecha else None, emisor_contrastado=f.emisor_contrastado, traslado_contrastado=f.traslado_contrastado, registrado_por_id=f.registrado_por_id, verificado_por_id=f.verificado_por_id, verificado_en=f.verificado_en.isoformat() if f.verificado_en else None, movimiento_id=f.movimiento_id, tipo_verificacion='MANUAL_SEE_SOL', equivale_a_cdr=False, despacho_real_autorizado=DESPACHO_REAL_AUTORIZADO,
-                datos_traslado_completos=f.datos_traslado_version == 1, traslado=_vista_traslado(f), situacion_fiscal=f.situacion_fiscal,
+                datos_traslado_completos=f.datos_traslado_version in (1, 2), traslado=_vista_traslado(f), situacion_fiscal=f.situacion_fiscal,
                 pendiente_regularizacion=f.pendiente_regularizacion, salida_aprobada_por_id=f.salida_aprobada_por_id,
                 salida_aprobada_en=f.salida_aprobada_en.isoformat() if f.salida_aprobada_en else None)
 
 
 def _vista_traslado(f):
-    if f.datos_traslado_version != 1:
+    if f.datos_traslado_version not in (1, 2):
         return None
-    return dict(motivo=f.motivo_traslado, motivo_descripcion=f.motivo_descripcion, modalidad=f.modalidad_traslado,
+    regla = catalogo.motivo(f.motivo_traslado)
+    persona = lambda p: dict(tipo_documento=getattr(f, f'{p}_tipo_documento'), documento=getattr(f, f'{p}_documento'), nombre=getattr(f, f'{p}_nombre')) if getattr(f, f'{p}_documento') else None
+    punto = lambda p: dict(ubigeo=getattr(f, f'{p}_ubigeo'), direccion=getattr(f, f'{p}_direccion'), establecimiento=getattr(f, f'{p}_establecimiento'),
+                           lugar=catalogo.ubigeo(getattr(f, f'{p}_ubigeo'))) if getattr(f, f'{p}_ubigeo') else None
+    return dict(motivo=f.motivo_traslado, motivo_nombre=regla['descripcion'] if regla else None, motivo_descripcion=f.motivo_descripcion, modalidad=f.modalidad_traslado,
+                catalogo_version=f.catalogo_version, observaciones=observaciones_traslado(f), sustenta_salida=bool(regla and regla['salida']),
                 destinatario=dict(tipo_documento=f.destinatario_tipo_documento, documento=f.destinatario_documento, nombre=f.destinatario_nombre),
-                partida=dict(ubigeo=f.partida_ubigeo, direccion=f.partida_direccion), llegada=dict(ubigeo=f.llegada_ubigeo, direccion=f.llegada_direccion),
+                proveedor=persona('proveedor'), comprador=persona('comprador'), partida=punto('partida'), llegada=punto('llegada'),
                 transportista=dict(ruc=f.transportista_ruc, razon_social=f.transportista_razon_social) if f.transportista_ruc else None,
                 vehiculo_placa=f.vehiculo_placa, conductor=dict(tipo_documento=f.conductor_tipo_documento, documento=f.conductor_documento,
                 nombre=f.conductor_nombre, licencia=f.conductor_licencia) if f.conductor_documento else None, vehiculo_m1_l=f.vehiculo_m1_l,
                 peso_bruto=format(f.peso_bruto, 'f') if f.peso_bruto is not None else None, unidad_peso=f.unidad_peso, documentos_relacionados=f.documentos_relacionados)
+
+
+def observaciones_traslado(f):
+    """Hechos que no impiden registrar la guía (SUNAT la aceptó) pero que la persona debe ver. Los datos nunca se corrigen aquí."""
+    regla, obs = catalogo.motivo(f.motivo_traslado), []
+    if regla is None:
+        return [f'El motivo {f.motivo_traslado} no existe en el catálogo vigente: esta guía no sustenta una salida.']
+    if regla['proveedor'] == 'ESPERADO' and not f.proveedor_documento:
+        obs.append('La guía no identifica al proveedor (SUNAT lo observa, código 4375).')
+    if regla['comprador'] == 'ESPERADO' and not f.comprador_documento:
+        obs.append('La guía no identifica al comprador (SUNAT lo observa, código 4378).')
+    if not regla['salida']:
+        obs.append(regla.get('nota_salida') or f'El motivo {f.motivo_traslado} no sustenta una salida de stock.')
+    for nombre, codigo in (('partida', f.partida_ubigeo), ('llegada', f.llegada_ubigeo)):
+        lugar = catalogo.ubigeo(codigo) if codigo else None
+        if codigo and lugar is None:
+            obs.append(f'Ubigeo de {nombre} {codigo} ausente del directorio INEI vigente: se conserva tal como se registró y no sustenta una salida.')
+        elif lugar and lugar['observacion']:
+            obs.append(f"Ubigeo de {nombre} {codigo}: {lugar['observacion']}.")
+    return obs
 
 
 def vistas_lista(db, filas):
@@ -122,33 +148,67 @@ def _traslado(t, ruc_emisor):
     if t is None:
         return {}
     falla = lambda m: HTTPException(422, m)
-    if t.motivo not in MOTIVOS:
-        raise falla('Motivo de traslado no soportado en esta versión (01 venta, 04 entre establecimientos de la misma empresa, 13 otros).')
-    if t.motivo == '13' and not (t.motivo_descripcion or '').strip():
-        raise falla('El motivo 13 (otros) requiere su descripción, tal como figura en la guía.')
+    regla = catalogo.motivo(t.motivo)
+    if regla is None:
+        raise falla(f'El motivo {t.motivo} no existe en el catálogo 20 de SUNAT ({catalogo.VERSION}).')
+    if not regla['registro']:
+        raise falla(f"Motivo {t.motivo} ({regla['descripcion']}): {regla['bloqueo']}")
+    if regla['requiere_descripcion'] and not (t.motivo_descripcion or '').strip():
+        raise falla(f"El motivo {t.motivo} requiere su descripción, tal como figura en la guía.")
     if t.modalidad not in MODALIDADES:
         raise falla('Modalidad de traslado inválida (01 público, 02 privado).')
     d = t.destinatario
     if not documento_valido(d.tipo_documento, d.documento):
         raise falla('Documento del destinatario inválido.')
     propio = d.tipo_documento == '6' and d.documento == ruc_emisor
-    if t.motivo == '01' and propio:
-        raise falla('En una venta el destinatario debe ser un tercero.')
-    if t.motivo == '04' and not propio:
-        raise falla('En un traslado entre establecimientos el destinatario es la misma empresa emisora.')
-    for punto in (t.partida, t.llegada):
-        if not UBIGEO.match(punto.ubigeo):
-            raise falla('El ubigeo de partida y de llegada debe tener 6 dígitos.')
+    if regla['destinatario_ruc'] and d.tipo_documento != '6':
+        raise falla(f"En el motivo {t.motivo} ({regla['descripcion']}) el destinatario se identifica con RUC.")
+    if regla['destinatario'] == 'DISTINTO' and propio:
+        raise falla(f"En el motivo {t.motivo} ({regla['descripcion']}) el destinatario debe ser distinto del remitente.")
+    if regla['destinatario'] == 'IGUAL' and not propio:
+        raise falla(f"En el motivo {t.motivo} ({regla['descripcion']}) el destinatario es la misma empresa emisora.")
+    partes = {}
+    for nombre, persona in (('proveedor', t.proveedor), ('comprador', t.comprador)):
+        if persona is None:
+            continue
+        if regla[nombre] == 'NO_APLICA':
+            raise falla(f"El motivo {t.motivo} no lleva {nombre}: registra solo los datos que figuran en la guía para ese motivo.")
+        if not documento_valido(persona.tipo_documento, persona.documento) or (nombre == 'proveedor' and regla.get('proveedor_tipos') and persona.tipo_documento not in regla['proveedor_tipos']):
+            raise falla(f'Documento del {nombre} inválido para el motivo {t.motivo}.')
+        if persona.tipo_documento == '6' and persona.documento == ruc_emisor and regla[nombre] == 'ESPERADO':
+            raise falla(f'El {nombre} no puede ser el propio remitente.')
+        if nombre == 'comprador' and regla['comprador'] == 'ESPERADO' and (persona.tipo_documento, persona.documento) == (d.tipo_documento, d.documento):
+            raise falla('El comprador no puede ser el mismo destinatario.')
+        partes.update({f'{nombre}_tipo_documento': persona.tipo_documento, f'{nombre}_documento': persona.documento, f'{nombre}_nombre': persona.nombre.strip()})
+    if t.llegada is None and regla['llegada']:
+        raise falla(f'El motivo {t.motivo} requiere el punto de llegada.')
+    if regla['establecimientos'] and not (t.partida.establecimiento and t.llegada.establecimiento):
+        raise falla(f"El motivo {t.motivo} ({regla['descripcion']}) requiere el código de establecimiento anexo de partida y de llegada.")
+    if not regla['llegada'] and t.llegada is not None and t.llegada.establecimiento:
+        raise falla(f'En el motivo {t.motivo} el punto de llegada no lleva código de establecimiento.')
+    for punto in (p for p in (t.partida, t.llegada) if p is not None):
+        if catalogo.ubigeo(punto.ubigeo) is None:
+            raise falla(f'El ubigeo {punto.ubigeo} no existe en el directorio INEI vigente: escríbelo tal como figura en la guía (6 dígitos, con ceros iniciales).')
     if t.unidad_peso not in UNIDADES_PESO:
         raise falla('Unidad de peso inválida (KGM o TNE).')
-    columnas = dict(datos_traslado_version=1, motivo_traslado=t.motivo, motivo_descripcion=(t.motivo_descripcion or '').strip() or None, modalidad_traslado=t.modalidad,
+    llegada = t.llegada
+    columnas = dict(datos_traslado_version=2, catalogo_version=catalogo.VERSION, motivo_traslado=t.motivo, motivo_descripcion=(t.motivo_descripcion or '').strip() or None, modalidad_traslado=t.modalidad,
                     destinatario_tipo_documento=d.tipo_documento, destinatario_documento=d.documento, destinatario_nombre=d.nombre.strip(),
-                    partida_ubigeo=t.partida.ubigeo, partida_direccion=t.partida.direccion.strip(), llegada_ubigeo=t.llegada.ubigeo, llegada_direccion=t.llegada.direccion.strip(),
+                    partida_ubigeo=t.partida.ubigeo, partida_direccion=t.partida.direccion.strip(), partida_establecimiento=t.partida.establecimiento,
+                    llegada_ubigeo=llegada.ubigeo if llegada else None, llegada_direccion=llegada.direccion.strip() if llegada else None,
+                    llegada_establecimiento=llegada.establecimiento if llegada else None,
                     peso_bruto=t.peso_bruto, unidad_peso=t.unidad_peso, vehiculo_m1_l=t.vehiculo_m1_l,
-                    documentos_relacionados=[r.model_dump() for r in t.documentos_relacionados])
+                    documentos_relacionados=[r.model_dump() for r in t.documentos_relacionados], **partes)
     for r in t.documentos_relacionados:
+        if not catalogo.documento_admitido(r.tipo):
+            raise falla(f'El tipo de documento relacionado {r.tipo} no se admite en esta versión (catálogo 61; los aduaneros acompañan a motivos bloqueados).')
         if not ruc_valido(r.ruc):
             raise falla('RUC inválido en un documento relacionado.')
+        emisor = regla['docs_emisor'].get(r.tipo)
+        if emisor == 'REMITENTE' and r.ruc != ruc_emisor:
+            raise falla(f'En el motivo {t.motivo} el documento relacionado {r.tipo} debe estar emitido por el remitente.')
+        if emisor == 'DESTINATARIO' and r.ruc != d.documento:
+            raise falla(f'En el motivo {t.motivo} el documento relacionado {r.tipo} debe estar emitido por el destinatario.')
     if t.modalidad == '01':
         if t.vehiculo or t.conductor:
             raise falla('En transporte público los datos del vehículo y del conductor corresponden al transportista: no se registran aquí.')
@@ -348,8 +408,18 @@ def _exigir_operable(db, fila):
         raise HTTPException(409, 'La GRE fue dada de baja en SUNAT: no sustenta ninguna salida. No salió stock.')
     if db.scalar(select(GreExternaEvento.id).where(GreExternaEvento.gre_externa_id == fila.id, GreExternaEvento.tipo == 'NO_CONFORMIDAD')) is not None:
         raise HTTPException(409, 'El destinatario comunicó su no conformidad con esta GRE: usa una nueva guía. No salió stock.')
-    if fila.datos_traslado_version != 1:
+    if fila.datos_traslado_version not in (1, 2):
         raise HTTPException(409, 'Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida. No salió stock.')
+    # Se vuelve a comprobar contra el catálogo vigente (también las filas históricas); los datos registrados nunca se corrigen.
+    regla = catalogo.motivo(fila.motivo_traslado)
+    if regla is None or not regla['salida']:
+        nota = (regla or {}).get('nota_salida') or f'El motivo {fila.motivo_traslado} no está habilitado para salidas.'
+        raise HTTPException(409, f'{nota} No salió stock.')
+    if fila.datos_traslado_version == 1 and regla['establecimientos']:
+        raise HTTPException(409, f'Esta GRE se registró antes del catálogo oficial y no tiene los códigos de establecimiento que exige el motivo {fila.motivo_traslado}. No se completan aquí: regulariza con una nueva GRE. No salió stock.')
+    for codigo in (c for c in (fila.partida_ubigeo, fila.llegada_ubigeo) if c):
+        if catalogo.ubigeo(codigo) is None:
+            raise HTTPException(409, f'El ubigeo {codigo} registrado en esta GRE no existe en el directorio INEI vigente. No se corrige automáticamente: regulariza con una nueva GRE. No salió stock.')
     empresa, _, motivo = habilitacion.entidad_emisora(db, fila.tenant_id, hoy_peru())
     if empresa is None or empresa.id != fila.empresa_id:
         raise HTTPException(409, 'No se puede determinar la empresa emisora o no es la de esta GRE. No salió stock.')

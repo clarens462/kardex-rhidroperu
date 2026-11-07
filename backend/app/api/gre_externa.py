@@ -32,6 +32,7 @@ class Persona(_Estricto):
 class Punto(_Estricto):
     ubigeo: str = Field(min_length=6, max_length=6)
     direccion: str = Field(min_length=3, max_length=500)
+    establecimiento: str | None = Field(default=None, pattern=r'^[0-9]{4}$')
 
 
 class Transportista(_Estricto):
@@ -48,19 +49,21 @@ class Conductor(Persona):
 
 
 class DocumentoRelacionado(_Estricto):
-    tipo: str = Field(pattern=r'^(01|03)$')
+    tipo: str = Field(pattern=r'^[0-9]{2}$')  # catálogo 61; los admitidos se validan contra el catálogo oficial en el servicio
     numero: str = Field(min_length=1, max_length=100)
     ruc: str = Field(pattern=r'^[0-9]{11}$')
 
 
 class Traslado(_Estricto):
-    """Datos tal como figuran en la GRE emitida. Los condicionales por modalidad se validan en el servicio."""
+    """Datos tal como figuran en la GRE emitida. Los condicionales por motivo (catálogo 20) y por modalidad se validan en el servicio."""
     motivo: str = Field(min_length=2, max_length=2)
     motivo_descripcion: str | None = Field(default=None, max_length=100)
     modalidad: str = Field(min_length=2, max_length=2)
     destinatario: Persona
+    proveedor: Persona | None = None
+    comprador: Persona | None = None
     partida: Punto
-    llegada: Punto
+    llegada: Punto | None = None
     peso_bruto: Decimal = Field(gt=0, max_digits=16, decimal_places=3)
     unidad_peso: str = Field(min_length=3, max_length=3)
     vehiculo_m1_l: bool = False
@@ -88,6 +91,24 @@ def habilitacion(db: Session = Depends(get_db), usuario: Usuario = Depends(obten
     from app.services.hora_peru import hoy_peru
     servicio.permiso_lectura(db, usuario)
     return estado(db, usuario.tenant_id, hoy_peru())
+
+
+@router.get('/catalogo')
+def catalogo(db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    from app.services import gre_externa_catalogo
+    servicio.permiso_lectura(db, usuario)
+    return gre_externa_catalogo.publico()
+
+
+@router.get('/catalogo/ubigeo/{codigo}')
+def ubigeo(codigo: str, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    from fastapi import HTTPException
+    from app.services import gre_externa_catalogo
+    servicio.permiso_lectura(db, usuario)
+    fila = gre_externa_catalogo.ubigeo(codigo)
+    if fila is None:
+        raise HTTPException(404, 'El código no existe en el directorio INEI vigente.')
+    return fila
 
 
 @router.get('')
