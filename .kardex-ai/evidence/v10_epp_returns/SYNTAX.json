@@ -1,0 +1,24 @@
+{
+ "PASS": 19,
+ "paths": [
+  "backend/app/models/devolucion_epp.py",
+  "backend/app/schemas/devolucion_epp.py",
+  "backend/app/services/devolucion_epp.py",
+  "backend/app/api/epp.py",
+  "backend/app/services/entrega.py",
+  "backend/app/services/anulacion_movimiento.py",
+  "backend/app/services/proyecto_scope.py",
+  "backend/scripts/install_clean.py",
+  "backend/migrations/versions/e8f9a0b1c2d3_devoluciones_epp_inspeccion.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_approval_permissions_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_final_focus_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_fixture_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_prepare_d7_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_project_consumption_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_reintegration_api_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_returns_api_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_returns_browser_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_returns_regression_v10.py",
+  ".kardex-ai/tools/v10_consolidacion/epp_returns_suite_v10.py"
+ ]
+}

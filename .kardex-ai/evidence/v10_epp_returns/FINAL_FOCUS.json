@@ -1,0 +1,203 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "final_a_empty_install_e8",
+   "passed": true
+  },
+  {
+   "name": "reintegration_requires_apt_inspection",
+   "passed": true
+  },
+  {
+   "name": "changed_category_cannot_reuse_old_approval",
+   "passed": true
+  },
+  {
+   "name": "physical_inventory_blocks_reintegration_without_early_stock",
+   "passed": true
+  },
+  {
+   "name": "authorized_hse_reintegration_exact_original_cost",
+   "passed": true
+  },
+  {
+   "name": "concurrent_reintegration_retry_once",
+   "passed": true
+  },
+  {
+   "name": "approval_key_payload_conflict",
+   "passed": true
+  },
+  {
+   "name": "different_approval_key_cannot_duplicate_active_ingress",
+   "passed": true
+  },
+  {
+   "name": "client_cannot_supply_recovered_cost",
+   "passed": true
+  },
+  {
+   "name": "custody_cannot_be_annulled_with_active_ingress",
+   "passed": true
+  },
+  {
+   "name": "independent_stock_approval_permission_required",
+   "passed": true
+  },
+  {
+   "name": "unused_ingress_annul_restores_custody_not_original_fifo",
+   "passed": true
+  },
+  {
+   "name": "repeated_ingress_annul_cannot_reverse_twice",
+   "passed": true
+  },
+  {
+   "name": "annulled_approval_retry_never_reapplies",
+   "passed": true
+  },
+  {
+   "name": "concurrent_new_approval_one_active_ingress",
+   "passed": true
+  },
+  {
+   "name": "recovered_delivery_vs_annul_is_consistent",
+   "passed": true
+  },
+  {
+   "name": "worker_b_receives_recovered_lot_at_original_fifo_cost",
+   "passed": true
+  },
+  {
+   "name": "consumed_reintegration_annul_blocked",
+   "passed": true
+  },
+  {
+   "name": "original_fifo_consumptions_never_erased_or_revalued",
+   "passed": true
+  },
+  {
+   "name": "approval_and_second_delivery_fully_audited",
+   "passed": true
+  },
+  {
+   "name": "ordinary_general_return_annulment_unchanged",
+   "passed": true
+  },
+  {
+   "name": "final_b_empty_install_e8",
+   "passed": true
+  },
+  {
+   "name": "final_b_all_four_epp_ledgers_empty",
+   "passed": true
+  },
+  {
+   "name": "uncontracted_hse_stays_forbidden",
+   "passed": true
+  },
+  {
+   "name": "a_token_rejected_by_b_epp",
+   "passed": true
+  },
+  {
+   "name": "b_token_rejected_by_a_epp",
+   "passed": true
+  },
+  {
+   "name": "unapproved_custody_cannot_supply_second_worker",
+   "passed": true
+  },
+  {
+   "name": "ui_configures_category_manufacturer_rule",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_contained",
+   "passed": true
+  },
+  {
+   "name": "ui_keyboard_focus_visible",
+   "passed": true
+  },
+  {
+   "name": "ui_return_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_return_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_return_double_submit_once_BUENO",
+   "passed": true
+  },
+  {
+   "name": "ui_inspection_complete_APTO",
+   "passed": true
+  },
+  {
+   "name": "ui_return_double_submit_once_DANADO",
+   "passed": true
+  },
+  {
+   "name": "ui_damaged_apt_option_disabled",
+   "passed": true
+  },
+  {
+   "name": "ui_inspection_complete_NO_APTO",
+   "passed": true
+  },
+  {
+   "name": "ui_annul_keeps_history_no_stock",
+   "passed": true
+  },
+  {
+   "name": "ui_approval_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_approval_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_approval_double_submit_one_lot",
+   "passed": true
+  },
+  {
+   "name": "ui_ingress_annul_returns_to_apt_custody",
+   "passed": true
+  },
+  {
+   "name": "ui_reapproval_preserves_prior_ingress_history",
+   "passed": true
+  },
+  {
+   "name": "ui_worker_b_receives_recovered_epp_with_original_cost",
+   "passed": true
+  },
+  {
+   "name": "ui_consumed_ingress_annulment_not_offered",
+   "passed": true
+  },
+  {
+   "name": "ui_history_no_overflow_1440",
+   "passed": true
+  },
+  {
+   "name": "ui_history_no_overflow_375",
+   "passed": true
+  },
+  {
+   "name": "ui_no_frontend_exceptions",
+   "passed": true
+  }
+ ],
+ "PASS": 48,
+ "FAIL": 0,
+ "cleanup": {
+  "a": "ELIMINADO",
+  "b": "ELIMINADO"
+ }
+}

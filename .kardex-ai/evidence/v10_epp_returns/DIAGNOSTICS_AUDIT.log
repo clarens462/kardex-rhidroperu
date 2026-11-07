@@ -1,0 +1,2 @@
+{"stage": "REFERENCES_CHECKED", "metadata_documents": 360, "conservative_pins": 908}
+{"mode": "AUDIT", "free_bytes": 190763081728, "diagnostics_bytes": 523, "clusters": 0, "pins": 908, "errors": 0, "top20": [{"path": "disk-maintenance-v1", "bytes": 523}]}

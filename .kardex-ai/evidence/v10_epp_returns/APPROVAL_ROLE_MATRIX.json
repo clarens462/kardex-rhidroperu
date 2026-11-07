@@ -1,0 +1,26 @@
+[
+ {
+  "rol": "ADMIN",
+  "approval": 200
+ },
+ {
+  "rol": "HSE",
+  "approval": 200
+ },
+ {
+  "rol": "ALMACEN",
+  "approval": 403
+ },
+ {
+  "rol": "CONTABILIDAD",
+  "approval": 403
+ },
+ {
+  "rol": "CONSULTA",
+  "approval": 403
+ },
+ {
+  "rol": "PROVEEDOR",
+  "approval": 403
+ }
+]

@@ -1,0 +1,50 @@
+PASS d7_to_e8_exact_head
+PASS eight_historical_tables_unchanged
+PASS original_two_fifo_lots_exposed
+PASS partial_return_pending_without_stock
+PASS return_retry_same_id
+PASS same_key_other_payload_conflict
+PASS excess_return_rejected
+PASS unknown_source_rejected
+PASS tenant_and_cost_injection_rejected
+PASS negative_return_rejected
+PASS future_return_rejected
+PASS concurrent_same_key_once
+PASS concurrent_distinct_keys_quantity_cap
+PASS complete_return_balance_zero
+PASS no_category_manufacturer_rule_blocks_apt
+PASS authorized_apt_inspection_no_stock
+PASS inspection_retry_no_duplicate
+PASS inspection_cannot_be_overwritten
+PASS damaged_cannot_be_apt
+PASS damaged_inspection_no_stock
+PASS nonreusable_cannot_be_apt
+PASS inspection_retains_original_rule_snapshot
+PASS disabled_reuse_rule_blocks_reintegration
+PASS original_delivery_annul_blocked_by_returns
+PASS six_role_return_boundary_ADMIN
+PASS six_role_return_boundary_HSE
+PASS six_role_return_boundary_ALMACEN
+PASS six_role_return_boundary_CONTABILIDAD
+PASS six_role_return_boundary_CONSULTA
+PASS six_role_return_boundary_PROVEEDOR
+PASS annul_return_idempotent_no_stock
+PASS receiver_without_independent_inspection_permission_denied
+PASS history_fifo_and_stock_unchanged
+PASS return_audit_recorded
+PASS annulled_custody_restores_balance_not_stock
+PASS reintegration_requires_apt_inspection
+Traceback (most recent call last):
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\epp_returns_suite_v10.py", line 26, in <module>
+    reintegrar(c,h,a9,check)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\KardexIntegracionV10\.kardex-ai\tools\v10_consolidacion\epp_reintegration_api_v10.py", line 16, in run
+    tipo=int(c.q(f'SELECT tipo_epp_id FROM productos_epp WHERE id={pe}'));c.q(f"UPDATE tipos_epp SET categoria='Otra categor�a' WHERE id={tipo}")
+                                                                          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\proyectos/kardex-rhidroperu/.kardex-ai/diagnostics/comercial-multicliente-v1\aceptacion_v9.py", line 17, in q
+    return subprocess.run([str(BIN / 'psql.exe'), '-h', '127.0.0.1', '-p', str(self.pg), '-U', 'postgres', '-d', self.db, '-w', '-v', 'ON_ERROR_STOP=1', '-Atc', s], env=dict(os.environ, PGPASSWORD=self.leer('su.txt'), PGCLIENTENCODING='UTF8'), check=True, capture_output=True, text=True, encoding='utf-8', stdin=subprocess.DEVNULL).stdout.strip()
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ACER\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe', '-h', '127.0.0.1', '-p', '55481', '-U', 'postgres', '-d', 'kardex_cliente_a', '-w', '-v', 'ON_ERROR_STOP=1', '-Atc', "UPDATE tipos_epp SET categoria='Otra categor�a' WHERE id=2"]' returned non-zero exit status 1.

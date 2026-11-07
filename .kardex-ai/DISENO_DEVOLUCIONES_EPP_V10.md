@@ -1,38 +1,37 @@
-# Devoluciones EPP V10 — diseño pendiente de aprobación
+# Devoluciones EPP V10 — política aprobada con inspección
 
-EPP_RETURNS_POLICY=PENDING_APPROVAL
-EPP_RETURN_TRACEABILITY=NOT_IMPLEMENTED
-EPP_REUSE_POLICY=PENDING_APPROVAL
-EPP_STOCK_REINTEGRATION=DISABLED
+EPP_RETURNS_POLICY=APPROVED_WITH_INSPECTION
+EPP_REUSE_POLICY=APPROVED
+EPP_STOCK_REINTEGRATION=ALLOWED_ONLY_AFTER_AUTHORIZED_APPROVAL
 
-El propietario autorizó documentar este diseño y continuar el cierre de los demás procesos. No se implementa una devolución, permiso, migración ni reintegro por este documento.
+El propietario aprobó devolución por trabajador, inspección y reincorporación controlada, incluida una migración aditiva cuando sea necesaria. Esta aprobación sustituye el estado pendiente del corte b261c42. La regla contable específica también fue aprobada: ver VALORACION_REINCORPORACION_EPP_V10.md. No se vuelve a solicitar aprobación de la política de reutilización.
 
-## Contrato de entrega recuperado
+## Reuse Gate verificado
 
-La especificación técnica vigente se conserva en `backend/app/schemas/entrega_epp.py`, `backend/app/models/entrega_epp.py`, `backend/app/services/entrega_epp.py` y la dotación/historial en `frontend/src/components/EppDotacion.tsx`. La entrega identifica trabajador, cargo/matriz usados, evento/proyecto, documento, productos/cantidades, movimiento y detalle de movimiento. La respuesta expone costos, lotes y consumos FIFO por detalle. El proyecto corresponde al evento; no es un proyecto permanente del trabajador. El almacén se obtiene por su función operativa EPP y contexto empresarial; no debe convertirse en un identificador fijo.
+Contrato de entrega existente: backend/app/models/entrega_epp.py, schemas/entrega_epp.py y services/entrega_epp.py; dotación/historial: EppDotacion.tsx. La entrega identifica trabajador, proyecto del evento, documento, producto, cantidad y detalle de movimiento, conservando consumos FIFO y costos/lotes originales. No se cambia la vida útil ni la dotación histórica.
 
-Se recuperaron además las pruebas históricas `D:/proyectos/kardex-rhidroperu/.kardex-ai/diagnostics/chat-v80-entrega-epp-inspection/V80_ENTREGA_EPP_INSPECTION.json` y `.../chat-v80-entrega-epp-runtime-proof/V80_ENTREGA_EPP_RUNTIME_PROOF.json`. Son evidencia del contrato de autorización/servicio de aquella versión, no certificación funcional del candidato actual. No se localizó un documento funcional independiente de devoluciones aprobado en la búsqueda acotada. Las reglas nuevas del propietario prevalecen.
+La devolución general usa el mayor costo histórico y el almacén PRINCIPAL; no conserva la relación de trabajador y condición del EPP. Por eso no se aplica automáticamente. El almacén EPP sigue determinado por su función operativa y empresa, sin códigos fijos ni almacenes ficticios.
 
-## Diseño propuesto
+## Implementación de custodia e inspección
 
-1. Registrar un hecho de devolución enlazado a la entrega y a cada detalle original. Mantener trabajador, producto y cantidad emitida de ese origen; no deducirlos del catálogo actual ni aceptar enlaces entre empresas.
-2. Conservar fecha, motivo, condición física, responsable autenticado de recepción, destino/custodia, inspección cuando corresponda y auditoría. Mostrar cantidad entregada, previamente devuelta y saldo retornable antes de confirmar.
-3. Bloquear el detalle original durante el registro y comprobar la suma de devoluciones confirmadas más la nueva cantidad. No superar lo entregado. Un exceso requiere una operación correctiva distinta, previamente autorizada.
-4. Mantener una clave de idempotencia y un historial de estados. Un reintento no crea otra devolución. No representar una devolución mediante entrega negativa, ajuste genérico o anulación de la entrega original.
-5. Separar custodia física y stock utilizable. Registrar una devolución no crea lote ni incrementa `stock_almacen`; no borra/modifica `consumos_fifo`, costos, lotes históricos o documento de entrega.
-6. Estados conceptuales del propietario: recibido pendiente de evaluación; apto para reutilización cuando una política lo permita; no apto; disposición final. Ninguno habilita hoy un reintegro automático.
-7. Reutilizar identificación de trabajador, detalle de entrega, proyecto del evento, almacén EPP configurable y auditoría. Una futura capacidad de devolución deberá aprobar su política de roles/alcances; no reutilizar automáticamente el permiso de devolución general ni ampliar autorizaciones existentes.
+- Documento DEV-EPP, empresa, trabajador, entrega/detalle y consumo/lote originales; cantidad entregada, ya devuelta, devuelta ahora, fecha, motivo, estado físico y receptor autenticado. Snapshot inmutable de referencias y costos históricos; nunca un costo introducido por el cliente.
+- Bloqueos en orden movimiento→detalle→consumo; suma acumulada limitada tanto por detalle entregado como por lote consumido. UUID por devolución; reintentos no crean otro registro. Constraints y triggers adicionales en PostgreSQL.
+- La recepción queda PENDIENTE_INSPECCION, físicamente en custodia y fuera de stock disponible. No es un ajuste ni una entrega negativa; no altera lotes, consumos o costos originales.
+- Cada producto EPP parte con reutilización bloqueada. Un responsable de maestros documenta las condiciones/referencias de categoría y fabricante. APTO exige esa habilitación y condición BUENO/USADO; DANADO/INUTILIZABLE no admiten APTO. NO_APTO exige destino y observaciones, sin stock.
+- La inspección conserva fecha, responsable, resultado, observaciones, destino y snapshot de condiciones. No se sobrescribe una inspección emitida. Repetir el mismo envío no crea otra.
+- Permisos existentes y módulo HSE contratado: registrar=entregas.crear; inspeccionar=inspecciones.crear; configurar condiciones=productos.editar+tipos.editar; anular=movimientos.anular; aprobar reincorporación=reposiciones.crear. Todos conservan frontera ADMIN/HSE y ámbito de empresa/proyecto. Recibir no concede inspeccionar ni reincorporar.
+- Anulación documentada de custodia sin tocar stock; conserva inspección/auditoría y reabre únicamente la cantidad retornable. Una entrega original con devoluciones vigentes no puede anularse para duplicar existencias.
+- Interfaz en la sección existente /hse/epp?tab=devoluciones, con tablas, formularios y diálogos ERP reutilizados, paginación servidor, bloqueo de doble envío y protección de edición pendiente. Sin nueva identidad visual.
 
-## Decisiones pendientes
+## Reincorporación y valoración
 
-- Qué tipos de EPP usados admiten reutilización y bajo qué norma/política; qué inspección, evidencia y responsables la autorizan.
-- Destino y control de custodia/cuarentena, sin crear almacenes ficticios ni contar estos bienes como disponibles.
-- Cómo afectan las devoluciones a dotación vigente, vida útil y reposición. Hasta aprobarlo, no recalcular fechas ni reemplazar las reglas existentes.
-- Reversión/corrección de una devolución, interacción con una entrega anulada, documentación y autorización para disposición final.
-- Diseño persistente y migración aditiva, política de permisos y operación posterior de reintegro si llega a autorizarse. Requieren revisión antes de programar.
+APTO no equivale a ingreso de inventario. La valoración específica fue aprobada expresamente: «Apruebo conservar el costo FIFO original». Se implementa autorización independiente con reposiciones.crear, movimiento/lote nuevo al costo del consumo identificado y trazabilidad en epp_reincorporaciones. La fecha/clave se confirman por formulario; el cliente no puede introducir costos o cantidades nuevas. Se conservan autorización e historial de anulaciones sin reescribir documentos previos.
 
-## Pruebas requeridas para la implementación futura
+Una reincorporación vigente impide otro ingreso y la anulación de custodia. La anulación del ingreso solo procede antes de consumir su lote: revierte stock a custodia APTO y conserva el evento original. Reintentar la clave anulada no reingresa; una autorización posterior requiere otra clave. Se bloquean inventario físico activo, inspección no apta, fabricante/categoría no permitidos, catálogo cambiado y falta de permiso independiente. La segunda entrega utiliza el FIFO existente y permite identificar el lote recuperado consumido.
 
-Dos devoluciones concurrentes no superan la cantidad entregada; reintento idempotente; rechazo de entrega/trabajador/producto/empresa incompatibles; permisos y módulo opcional; devolución parcial y acumulada; auditoría e inspección; stock disponible y FIFO histórico idénticos antes/después del registro. El reintegro solo tendrá pruebas positivas después de aprobar su política. Todas estas pruebas están NOT_RUN porque esta funcionalidad no se implementó.
 
-El cierre debe informar EPP_DELIVERY según la prueba actual, HSE_OPTIONAL_MODULE=PARTIAL mientras la devolución requerida no esté implementada, y los cuatro indicadores anteriores. Este pendiente no impide probar ni cerrar los procesos independientes de compras, inventario y entregas GRE sintéticas.
+## Evidencia y límites
+
+Pruebas nuevas y matriz: D:/KardexEppReturnsV10; resultados definitivos en el informe de cierre. Ensayos PostgreSQL/API/frontend reales, migración D7→E8 y desde vacío; no modificar instalaciones persistentes. Las481 verificaciones previas se preservan como referencia y solo se repiten dependencias afectadas.
+
+El indicador de anulación y su guardia comprueban cualquier consumo posterior del lote propio autorizado, aunque pertenezca a un proyecto no asignado. Solo consultan existencia; no revelan los detalles de ese proyecto. Evidencia final:100 verificaciones focalizadas PASS, compilación PASS y86/86 controles del candidato. Ver CIERRE_FUNCIONAL_KARDEX_V10.md.

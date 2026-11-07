@@ -1,0 +1,12 @@
+PASS 51_tipo_epp 
+PASS 52_producto_epp 
+PASS 53_compra_a_su_inventario_epp 
+PASS 53b_stock_en_almacen_configurado 
+PASS 54a_cargo 
+PASS 54b_matriz_epp 
+PASS 54_trabajador 
+PASS 55_entrega_epp_desde_su_almacen 
+PASS 56_dotacion 
+PASS 57_sin_almacen_de_kits_informado 
+PASS 58_inventario_fisico_en_su_almacen 
+PASS 58b_cancela 

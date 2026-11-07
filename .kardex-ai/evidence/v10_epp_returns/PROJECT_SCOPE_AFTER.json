@@ -1,0 +1,9 @@
+{
+ "PASS": 4,
+ "FAIL": 0,
+ "anulable": false,
+ "hidden_project_details_exposed": false,
+ "reversal_status": 409,
+ "global_lots_equal_stock": true,
+ "expected_total_stock": "0"
+}

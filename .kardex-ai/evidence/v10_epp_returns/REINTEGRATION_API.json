@@ -1,0 +1,115 @@
+{
+ "completed": true,
+ "fixture": {
+  "warehouse": "EPP-A",
+  "project": 1,
+  "provider": 2,
+  "product": {
+   "producto_epp_id": 2,
+   "producto_id": 2,
+   "codigo": "EPP-RET-001-1",
+   "descripcion": "Equipo sint\u00e9tico con trazabilidad FIFO",
+   "marca": null,
+   "unidad": "UND",
+   "tipo_epp_id": 2,
+   "tipo_epp_codigo": "RETORNO-1",
+   "tipo_epp": "Equipo sint\u00e9tico retornable-1",
+   "talla": null,
+   "stock_minimo": "0",
+   "stock_actual": "0",
+   "activo": true
+  },
+  "workers": [
+   {
+    "id": 3,
+    "documento": "SINT-RET-A-1",
+    "nombre_completo": "Trabajador sint\u00e9tico A-1",
+    "cargo_id": 2,
+    "cargo": "Puesto sint\u00e9tico de retorno-1",
+    "area": null,
+    "telefono": null,
+    "fecha_ingreso": null,
+    "observacion": null,
+    "activo": true
+   },
+   {
+    "id": 4,
+    "documento": "SINT-RET-B-1",
+    "nombre_completo": "Trabajador sint\u00e9tico B-1",
+    "cargo_id": 2,
+    "cargo": "Puesto sint\u00e9tico de retorno-1",
+    "area": null,
+    "telefono": null,
+    "fecha_ingreso": null,
+    "observacion": null,
+    "activo": true
+   }
+  ],
+  "delivery": {
+   "movimiento_id": 6,
+   "entrega_epp_id": 2,
+   "fecha": "2026-11-06",
+   "trabajador_id": 3,
+   "trabajador": "Trabajador sint\u00e9tico A-1",
+   "cargo_id": 2,
+   "matriz_epp_id": 2,
+   "proyecto_id": 1,
+   "almacen_codigo": "EPP-A",
+   "tipo_documento": "FICHA_EPP",
+   "numero_documento": "EPP-ORIGEN-RET-1",
+   "total_productos": 1,
+   "cantidad_total": "4",
+   "costo_total": "60.0000",
+   "detalles": [
+    {
+     "entrega_epp_detalle_id": 2,
+     "movimiento_detalle_id": 6,
+     "producto_epp_id": 2,
+     "producto_id": 2,
+     "tipo_epp_id": 2,
+     "tipo_epp": "Equipo sint\u00e9tico retornable-1",
+     "codigo": "EPP-RET-001-1",
+     "descripcion": "Equipo sint\u00e9tico con trazabilidad FIFO",
+     "talla": null,
+     "cantidad": "4",
+     "en_matriz": true,
+     "cantidad_requerida_matriz": 4,
+     "motivo_entrega": "DOTACION_INICIAL",
+     "justificacion": null,
+     "vida_util_valor_aplicada": null,
+     "vida_util_unidad_aplicada": null,
+     "fecha_ultima_entrega_tipo": null,
+     "fecha_reposicion_anterior": null,
+     "proxima_reposicion": null,
+     "costo_unitario_promedio": "15.000000",
+     "costo_total": "60.0000",
+     "stock_anterior": "4.0000",
+     "stock_nuevo": "0.0000",
+     "lotes_consumidos": 2,
+     "fifo": [
+      {
+       "lote_id": 3,
+       "fecha_entrada": "2026-11-06",
+       "tipo_entrada": "COMPRA",
+       "cantidad_consumida": "2.0000",
+       "costo_unitario_real": "10.000000",
+       "costo_total_real": "20.0000"
+      },
+      {
+       "lote_id": 4,
+       "fecha_entrada": "2026-11-06",
+       "tipo_entrada": "COMPRA",
+       "cantidad_consumida": "2.0000",
+       "costo_unitario_real": "20.000000",
+       "costo_total_real": "40.0000"
+      }
+     ]
+    }
+   ]
+  },
+  "hoy": "2026-11-06"
+ },
+ "return_id": 1,
+ "movement_id": 8,
+ "recovered_lot_id": 6
+}

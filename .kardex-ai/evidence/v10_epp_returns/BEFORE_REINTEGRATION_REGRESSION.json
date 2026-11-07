@@ -1,0 +1,48 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "fresh_a_e8_normal_installation",
+   "passed": true
+  },
+  {
+   "name": "existing_epp_delivery_fifo_10_and_20_unchanged",
+   "passed": true
+  },
+  {
+   "name": "db_return_origin_immutable",
+   "passed": true
+  },
+  {
+   "name": "db_return_cannot_disappear",
+   "passed": true
+  },
+  {
+   "name": "db_no_apt_without_inspection",
+   "passed": true
+  },
+  {
+   "name": "return_vs_delivery_annul_serialized",
+   "passed": true
+  },
+  {
+   "name": "return_vs_custody_annul_quantity_consistent",
+   "passed": true
+  },
+  {
+   "name": "unvalued_custody_cannot_supply_second_worker",
+   "passed": true
+  },
+  {
+   "name": "ordinary_second_worker_delivery_still_uses_fifo",
+   "passed": true
+  },
+  {
+   "name": "existing_hse_regression_12_pass",
+   "passed": true
+  }
+ ],
+ "PASS": 10,
+ "FAIL": 0,
+ "cleanup": "ELIMINADO"
+}

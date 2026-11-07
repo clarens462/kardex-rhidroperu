@@ -1,0 +1,20 @@
+{
+ "main": {
+  "head": "057678f",
+  "modified": 174,
+  "untracked": 434
+ },
+ "owner_uncommitted_unchanged": {
+  "HANDOFF_LATEST.md": true,
+  ".kardex-ai/V10_PRIMERA_OLA.md": true
+ },
+ "development_5210_http": 200,
+ "owned_clusters_removed": true,
+ "free_bytes": 190761218048,
+ "external_evidence_bytes": 11955457,
+ "artifact_budget_bytes": 700000000,
+ "protected_instances": "UNCHANGED",
+ "V10_ACTIVE": false,
+ "REAL_DISPATCH": false,
+ "SUNAT_CONTACTED": false
+}

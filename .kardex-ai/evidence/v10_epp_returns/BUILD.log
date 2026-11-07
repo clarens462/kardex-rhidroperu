@@ -1,0 +1,127 @@
+
+> frontend@0.0.0 build
+> npm run check:text && tsc -b && vite build
+
+
+> frontend@0.0.0 check:text
+> node scripts/check-text-encoding.mjs
+
+TEXTOS UTF-8: OK
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 2214 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                           0.63 kB │ gzip:   0.35 kB
+dist/assets/SourceSans3-latin-Bo_j9asI.woff2             28.87 kB
+dist/assets/ComprasAltaRapida-OfbSnDmJ.css                0.30 kB │ gzip:   0.16 kB
+dist/assets/ErpPrivateFilePreview-CtoRVcf-.css            0.40 kB │ gzip:   0.22 kB
+dist/assets/InspeccionesHsePage-YpatlS1O.css              0.56 kB │ gzip:   0.25 kB
+dist/assets/UbigeoSelector-B-d-PsSZ.css                   0.57 kB │ gzip:   0.31 kB
+dist/assets/AdministracionPage-ZLoPLtDK.css               0.66 kB │ gzip:   0.29 kB
+dist/assets/MaarPage-DSU2qmbP.css                         0.76 kB │ gzip:   0.33 kB
+dist/assets/MatricesHsePage-DPZQNvlC.css                  0.85 kB │ gzip:   0.34 kB
+dist/assets/MaestrosAlmacenesPage-CYDMkQsn.css            0.98 kB │ gzip:   0.43 kB
+dist/assets/CompraDocumentosPanel-DwXF8MLK.css            0.98 kB │ gzip:   0.41 kB
+dist/assets/MaestrosProductosPage-Os5pe5rb.css            1.06 kB │ gzip:   0.39 kB
+dist/assets/AuditoriaPage-CPM6U2so.css                    1.07 kB │ gzip:   0.45 kB
+dist/assets/EppPage-DygxHfoj.css                          1.10 kB │ gzip:   0.43 kB
+dist/assets/MovimientosPage-CIkCLDkO.css                  1.22 kB │ gzip:   0.44 kB
+dist/assets/ActivosHsePage-p0pYQD1p.css                   1.33 kB │ gzip:   0.50 kB
+dist/assets/GuiasRemisionPage-1OFdMfP0.css                1.36 kB │ gzip:   0.57 kB
+dist/assets/MaestrosUnidadesPage-8ogdiAQ-.css             1.46 kB │ gzip:   0.59 kB
+dist/assets/MaestrosEmpresasPage-CSiLB-Jz.css             1.64 kB │ gzip:   0.55 kB
+dist/assets/StockPage-DFf4cBM_.css                        2.02 kB │ gzip:   0.65 kB
+dist/assets/ConfiguracionEmpresaPage-D1PVSTcU.css         2.23 kB │ gzip:   0.66 kB
+dist/assets/CompraCombobox-NiokfLsZ.css                   2.23 kB │ gzip:   0.68 kB
+dist/assets/ErpTaskDialog-CDvSOPyM.css                    2.55 kB │ gzip:   0.86 kB
+dist/assets/AdjuntosOperativos-Chq7MpnG.css               3.09 kB │ gzip:   0.78 kB
+dist/assets/TrabajadoresPage-CnsUI9m2.css                 3.53 kB │ gzip:   1.03 kB
+dist/assets/EntregasPage-DWlkDEjS.css                     3.84 kB │ gzip:   0.95 kB
+dist/assets/PortalProveedor-SC7kVM7J.css                  4.17 kB │ gzip:   1.19 kB
+dist/assets/PerfilEmpresaPage-CfVcDTAG.css                4.41 kB │ gzip:   1.21 kB
+dist/assets/GreEnvioPanel-DhN7kL_b.css                    4.44 kB │ gzip:   1.25 kB
+dist/assets/MaestrosCatalogPolish-Drsuh749.css            5.09 kB │ gzip:   1.11 kB
+dist/assets/ConfiguracionProductosPage-ij64NZ1a.css       7.04 kB │ gzip:   1.71 kB
+dist/assets/AjustesPage-RgPA3bIN.css                      8.17 kB │ gzip:   1.85 kB
+dist/assets/DevolucionesPage---AG86Pk.css                 8.55 kB │ gzip:   1.73 kB
+dist/assets/MaestrosProveedoresPage-D-QCzK0k.css          8.59 kB │ gzip:   1.86 kB
+dist/assets/InventarioFisicoPage-DRc4UVis.css            11.27 kB │ gzip:   2.34 kB
+dist/assets/ReportesPage-DCh28Gqq.css                    13.46 kB │ gzip:   3.17 kB
+dist/assets/ProyectosModal-DRLGbGAf.css                  13.60 kB │ gzip:   2.70 kB
+dist/assets/DocumentosPage-CTVpS4ju.css                  15.88 kB │ gzip:   3.28 kB
+dist/assets/RolesPage-B2QhDWBP.css                       22.93 kB │ gzip:   4.22 kB
+dist/assets/ComprasPage-C8Q3GAcu.css                     24.36 kB │ gzip:   4.03 kB
+dist/assets/index-C-tjs4NE.css                           79.83 kB │ gzip:  15.16 kB
+dist/assets/ubigeo-jIiPwLL9.js                            0.22 kB │ gzip:   0.19 kB
+dist/assets/circle-check-Cs6YPknQ.js                      0.24 kB │ gzip:   0.20 kB
+dist/assets/axios-C58Mp3yK.js                             0.26 kB │ gzip:   0.21 kB
+dist/assets/eye-3xKSj7f5.js                               0.29 kB │ gzip:   0.22 kB
+dist/assets/vidaUtilEpp-BQwQ9rIX.js                       0.30 kB │ gzip:   0.26 kB
+dist/assets/trash-Dd8MPVmh.js                             0.38 kB │ gzip:   0.24 kB
+dist/assets/ProyectosModal-BYA_zUfj.js                    0.44 kB │ gzip:   0.26 kB
+dist/assets/inspeccionesHse-BTCMpzPC.js                   0.47 kB │ gzip:   0.31 kB
+dist/assets/cantidades-CoV2JUQC.js                        0.51 kB │ gzip:   0.34 kB
+dist/assets/hash-CGfUPA98.js                              0.55 kB │ gzip:   0.32 kB
+dist/assets/movimientos-DBc_SukB.js                       0.55 kB │ gzip:   0.28 kB
+dist/assets/entregas-CfHAiTxT.js                          0.65 kB │ gzip:   0.37 kB
+dist/assets/exportarCsv-CzuOVddQ.js                       0.77 kB │ gzip:   0.54 kB
+dist/assets/personalHse-tabWhMjT.js                       0.88 kB │ gzip:   0.37 kB
+dist/assets/onboardingProductos--g0FLe5k.js               1.03 kB │ gzip:   0.52 kB
+dist/assets/compras-2mTgOhq0.js                           1.18 kB │ gzip:   0.42 kB
+dist/assets/useErpConfirmation-CGWlqdzI.js                1.31 kB │ gzip:   0.65 kB
+dist/assets/ErpPrivateFilePreview-P4IvJmOI.js             1.38 kB │ gzip:   0.68 kB
+dist/assets/UnidadCampo-CAjOSJHM.js                       1.48 kB │ gzip:   0.89 kB
+dist/assets/checklistsHse-B32h3rB6.js                     1.53 kB │ gzip:   0.55 kB
+dist/assets/UbigeoSelector-MONb3nao.js                    1.84 kB │ gzip:   0.73 kB
+dist/assets/ErpForm-sUQ_WfSK.js                           2.19 kB │ gzip:   0.91 kB
+dist/assets/CompraCombobox-CvpOpNyM.js                    2.39 kB │ gzip:   1.16 kB
+dist/assets/ErpTaskDialog-C38TowUl.js                     2.70 kB │ gzip:   1.22 kB
+dist/assets/InventarioInicial-BqDPOXqn.js                 3.08 kB │ gzip:   1.39 kB
+dist/assets/ConfiguracionEmpresaPage-1Sj9FAOQ.js          3.53 kB │ gzip:   1.48 kB
+dist/assets/PlantillaInicial-DM0Bo4ux.js                  3.97 kB │ gzip:   1.63 kB
+dist/assets/MaestrosUnidadesPage-D_ynJZof.js              3.98 kB │ gzip:   1.75 kB
+dist/assets/MaestrosProveedoresPage-D-IfF2Vm.js           4.30 kB │ gzip:   1.77 kB
+dist/assets/ErpDataTable-DlsOVfnN.js                      4.38 kB │ gzip:   1.77 kB
+dist/assets/AuditoriaPage-B3IVlvo_.js                     4.91 kB │ gzip:   1.95 kB
+dist/assets/RevisionInicial-D_da3zsh.js                   6.02 kB │ gzip:   2.49 kB
+dist/assets/ComprasAltaRapida-rZSR7Vdm.js                 6.19 kB │ gzip:   2.33 kB
+dist/assets/MaestrosTransportePage-qAb1ja3H.js            6.99 kB │ gzip:   2.10 kB
+dist/assets/GreEnvioPanel-VnaBmN2v.js                     7.14 kB │ gzip:   2.72 kB
+dist/assets/InspeccionesHsePage-yQ2X4a08.js               7.25 kB │ gzip:   2.55 kB
+dist/assets/MaestrosAreasRequerimientoPage-uYsB_6gk.js    7.59 kB │ gzip:   2.68 kB
+dist/assets/ReposicionesHsePage-8KoIp1xU.js               7.84 kB │ gzip:   2.92 kB
+dist/assets/MaestrosAlmacenesPage-xw7tH5_C.js             7.95 kB │ gzip:   2.93 kB
+dist/assets/CompraDocumentosPanel-DrEjW9ab.js             8.18 kB │ gzip:   3.26 kB
+dist/assets/MaestrosProductosPage-CRzO_rol.js             8.85 kB │ gzip:   3.29 kB
+dist/assets/GreExternasPage-CwbGj7bd.js                   9.74 kB │ gzip:   3.19 kB
+dist/assets/StockPage-BAAR4AUm.js                         9.95 kB │ gzip:   3.36 kB
+dist/assets/InspeccionesHsePage-Blz9V6Wv.js              10.31 kB │ gzip:   3.54 kB
+dist/assets/MaestrosEmpresasPage-JWbg3-Uq.js             10.36 kB │ gzip:   3.96 kB
+dist/assets/PerfilEmpresaPage-BwKX84QK.js                10.71 kB │ gzip:   3.70 kB
+dist/assets/jsx-runtime-BEsJJaRM.js                      11.59 kB │ gzip:   4.57 kB
+dist/assets/ConfiguracionAlmacenesPage-DmskoxZi.js       11.89 kB │ gzip:   4.16 kB
+dist/assets/GuiasRemisionPage-DlVx4ie6.js                12.18 kB │ gzip:   4.12 kB
+dist/assets/MatricesHsePage-BTIlCdz3.js                  12.60 kB │ gzip:   3.97 kB
+dist/assets/DevolucionesPage-DzqLhLal.js                 13.13 kB │ gzip:   3.89 kB
+dist/assets/AdjuntosOperativos-CMSAoM9P.js               13.97 kB │ gzip:   5.02 kB
+dist/assets/AjustesPage-D-55KrdH.js                      15.42 kB │ gzip:   4.23 kB
+dist/assets/PortalProveedor-BnNqYrca.js                  16.17 kB │ gzip:   5.02 kB
+dist/assets/AdministracionPage-BDQVmsil.js               16.55 kB │ gzip:   5.04 kB
+dist/assets/MovimientosPage-CUX5mQrz.js                  17.09 kB │ gzip:   5.14 kB
+dist/assets/TrabajadoresPage-BiwaVOzf.js                 17.37 kB │ gzip:   5.17 kB
+dist/assets/ReportesPage-D981MJk4.js                     19.77 kB │ gzip:   5.52 kB
+dist/assets/InventarioFisicoPage-BSE9XBfT.js             21.33 kB │ gzip:   6.04 kB
+dist/assets/DocumentosPage-CJzoz1VJ.js                   23.54 kB │ gzip:   6.30 kB
+dist/assets/ConfiguracionProductosPage-CMIQ_-7C.js       24.58 kB │ gzip:   8.04 kB
+dist/assets/MaestrosProyectosPage-DxdV4IR-.js            26.27 kB │ gzip:   7.99 kB
+dist/assets/MaarPage-BAiBlp6q.js                         28.10 kB │ gzip:   8.15 kB
+dist/assets/ActivosHsePage-L7G9dtPS.js                   34.67 kB │ gzip:   8.54 kB
+dist/assets/EppPage-DnT7Eva_.js                          42.92 kB │ gzip:  11.20 kB
+dist/assets/RolesPage-CZZICpDS.js                        46.02 kB │ gzip:  10.29 kB
+dist/assets/EntregasPage-lZcUch64.js                     48.68 kB │ gzip:  13.45 kB
+dist/assets/client-CuSmxcER.js                           51.66 kB │ gzip:  19.43 kB
+dist/assets/ComprasPage-Da6TOkVn.js                     106.68 kB │ gzip:  25.80 kB
+dist/assets/index-C1g0eXsf.js                           395.83 kB │ gzip: 121.56 kB
+
+✓ built in 1.39s
