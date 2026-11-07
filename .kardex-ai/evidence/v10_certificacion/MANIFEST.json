@@ -1,0 +1,116 @@
+{
+ "head": "194efe7",
+ "evidencia_externa": "D:\\KardexCertificacionV10",
+ "archivos": {
+  "BATERIA_402.json": {
+   "origen": "D:\\KardexCertificacionV10\\limpio\\certificacion-tecnica\\RESULTADOS.json",
+   "sha256": "276c62d6e55d812adb37498a65c7358139aaa4b980787afcb46fbaf0b01a261f",
+   "bytes": 5144
+  },
+  "FASE1_ESTADO_BATERIA.json": {
+   "origen": "D:\\KardexCertificacionV10\\limpia\\CERT_LIMPIA.json",
+   "sha256": "4417beb35d1124836e8325365b9bdaef2ed2b0a5c9046b5949406e746599e5a0",
+   "bytes": 10854
+  },
+  "FASE1B_INSTALACIONES_NUEVAS.json": {
+   "origen": "D:\\KardexCertificacionV10\\reintento\\CERT_REINTENTO.json",
+   "sha256": "6784c8f68b270e844bbb961cbb75534e9ae7c9ef750dc260d10d72a0584a702b",
+   "bytes": 15828
+  },
+  "CIRCUITOS_B.json": {
+   "origen": "D:\\KardexCertificacionV10\\reintento\\CIRCUITOS_b.json",
+   "sha256": "52b9fc15d8c49a7089c0cbbf8464e8a83ca35193d378a879ab8326b5c22cd6bc",
+   "bytes": 1076
+  },
+  "CIRCUITOS_A.json": {
+   "origen": "D:\\KardexCertificacionV10\\reintento-circuitos_cef_a\\CIRCUITOS_a.json",
+   "sha256": "3051cdc150f748247f5cf0f9a5c3d56e547671fab25c0c9b68bf0bda2f3014df",
+   "bytes": 2844
+  },
+  "UPGRADE_C6_E8.json": {
+   "origen": "D:\\KardexCertificacionV10\\upgrade\\CERT_UPGRADE.json",
+   "sha256": "45acc5574b8b2b78f031cc1a2e6999b6a946ef1bba4a4516150f09e969d62b93",
+   "bytes": 2565
+  },
+  "EPP_D7_E8_SUITE.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp\\RESULTADOS.json",
+   "sha256": "f0412cee855337874411fab27aafede9ba1d51cae999112ecbcb34cbdd6fb8c7",
+   "bytes": 6721
+  },
+  "EPP_FINAL_FOCUS.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp\\FINAL_FOCUS.json",
+   "sha256": "c01628d872c6b58083189e07e54bf14dd5eefc5e9b2b98b9b278077e38515a3b",
+   "bytes": 4098
+  },
+  "EPP_APPROVAL_PERMISSIONS.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp-intento1-carrera-ui\\APPROVAL_PERMISSIONS.json",
+   "sha256": "2ebe173c375b1923a7893197f2eee9df29e2e2ee2665c8c74f35e4dc7d76fdcf",
+   "bytes": 1143
+  },
+  "EPP_PROJECT_SCOPE_AFTER.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp-intento1-carrera-ui\\PROJECT_SCOPE_AFTER.json",
+   "sha256": "8e63a79e93565ae5392b765daf7228c6886b61a4cf44c6b0481c4d6aac563cbe",
+   "bytes": 185
+  },
+  "EPP_INSTRUMENTACION_UI.jsonl": {
+   "origen": "D:\\KardexCertificacionV10\\epp\\INSTRUMENTACION_UI.jsonl",
+   "sha256": "14c2a10e7edb44b034b60bad2ec28dfecee0aecf0b11f54f953c1206e34c1c52",
+   "bytes": 2098
+  },
+  "SONDA_SELECCION_INTENTO1.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp-intento1-carrera-ui\\SONDA_SELECCION.json",
+   "sha256": "885be03a6ec40076e6944437311d7906dbbed944b2dbcfdcaeb1e78aa8ad4eab",
+   "bytes": 2073
+  },
+  "SONDA_SELECCION_FINAL.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp\\SONDA_SELECCION.json",
+   "sha256": "a2167c9774b1294356942c22671c30166f677103a03aa723b3aaebe57c3f5682",
+   "bytes": 4329
+  },
+  "SUCCESSOR.log": {
+   "origen": "D:\\KardexCertificacionV10\\SUCCESSOR.log",
+   "sha256": "12eee27dbd78df38b18d9ead1464e2ef4ff12a7fbd820486c640c7e7a51e6054",
+   "bytes": 205
+  },
+  "GATE_V6_PRINCIPAL.log": {
+   "origen": "D:\\KardexCertificacionV10\\GATE_V6_PRINCIPAL.log",
+   "sha256": "2babaf4dabd22b5f7478edf1a0af67e06ed85b09363a91ac8ba6d7720a313c3e",
+   "bytes": 87
+  },
+  "GATE_V6_RAMA.log": {
+   "origen": "D:\\KardexCertificacionV10\\GATE_V6_RAMA.log",
+   "sha256": "07c78f3297c7b9d9d736bbd0bc11a4df778d56656914d1f3b39a89b68a6ca5b4",
+   "bytes": 147
+  },
+  "inventario-revision-a-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\reintento-circuitos_cef_a\\inventario-revision-a-375.png",
+   "sha256": "31059130bb6e19597cbf0026e2d691a1b873fbbd762c9dcf77e3fdbba7aff57d",
+   "bytes": 44524
+  },
+  "ajuste-negativo-a-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\reintento-circuitos_cef_a\\ajuste-negativo-a-1440.png",
+   "sha256": "034a98e6b1668450a7204dc238485b97adccc7aa855894237f3b8f0881dc7825",
+   "bytes": 92878
+  },
+  "kardex-movimientos-a-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\reintento-circuitos_cef_a\\kardex-movimientos-a-375.png",
+   "sha256": "22f9078124eb45bea7b4a41b678f885eb3aaad7a6ff921eefd6118a4cd9419c0",
+   "bytes": 56637
+  },
+  "reportes-a-1440.png": {
+   "origen": "D:\\KardexCertificacionV10\\reintento-circuitos_cef_a\\reportes-a-1440.png",
+   "sha256": "7c0668e51d4486e95bfbaf6fa8957f3a38506217981073bb2f2a9e17f788b18a",
+   "bytes": 76127
+  },
+  "epp-segunda-entrega-375.png": {
+   "origen": "D:\\KardexCertificacionV10\\epp\\epp-segunda-entrega-375.png",
+   "sha256": "89339eed04c3fa438674a8090843de3d0e3867870f8c9b3e1aa82076cbdade80",
+   "bytes": 44992
+  },
+  "EPP_APPROVAL_ROLE_MATRIX.json": {
+   "origen": "D:\\KardexCertificacionV10\\epp-intento1-carrera-ui\\APPROVAL_ROLE_MATRIX.json",
+   "sha256": "4dcfe93ceff263a0307d64b5843411784104df464d3f626e183873d39a2981f8",
+   "bytes": 299
+  }
+ }
+}

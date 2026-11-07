@@ -1,0 +1,56 @@
+[
+ {
+  "directorio": "epp-intento1-carrera-ui",
+  "error": "timeout waiting for !!document.querySelector('button[aria-label=\"Seleccionar EPP-RET-001\"]')"
+ },
+ {
+  "directorio": "epp-intento2-estabilizado",
+  "error": "timeout waiting for !!document.querySelector('button[aria-label=\"Seleccionar EPP-RET-001\"]')"
+ },
+ {
+  "directorio": "reintento",
+  "error": "TimeoutError('timeout waiting for [...document.querySelectorAll(\\'button\\')].find(e=>e.innerText.trim()===\"Nuevo ajuste\")||document.querySelector(\\'[aria-label=\"Buscar productos para ajuste\"]\\')')"
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a",
+  "error": null
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-422",
+  "error": "TimeoutError('timeout waiting for !![...document.querySelectorAll(\\'button\\')].find(e=>e.innerText.trim()===\"Rellenar con stock actual\")')"
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-boton-dev",
+  "error": "TimeoutError('timeout waiting for !![...document.querySelectorAll(\\'button\\')].find(e=>e.innerText.trim()===\"Rellenar con stock actual\")')"
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-carrera-almacen",
+  "error": "TimeoutError('timeout waiting for !![...document.querySelectorAll(\\'button\\')].find(e=>e.innerText.trim()===\"Rellenar con stock actual\")')"
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-espera-mayusculas",
+  "error": "TimeoutError(\"timeout waiting for document.body.innerText.includes('Anulado')||document.body.innerText.includes('ANULADO')\")"
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-expectativa-bloqueo",
+  "error": null
+ },
+ {
+  "directorio": "reintento-circuitos_cef_a-intento-sin-confirmacion",
+  "error": "TimeoutError('timeout waiting for !!document.querySelector(\\'[aria-label=\"Anular movimiento #\"]\\')')"
+ },
+ {
+  "directorio": "REINTENTO.log",
+  "error": null
+ },
+ {
+  "etapa": "recepcion_parcial_ui_roles_b",
+  "error": "AssertionError('six_role_equivalence_ADMIN')",
+  "clasificacion": "estado tras batería: inventario EN_CONTEO y cola en B (E42/E43)"
+ },
+ {
+  "etapa": "circuitos_cef_b",
+  "error": "AssertionError((403, '{\"detail\":\"Tu organización no tiene habilitado este módulo o tu usuario no tiene acceso. Consulta con un administrador.\"}'))",
+  "clasificacion": "estado tras batería: inventario EN_CONTEO y cola en B (E42/E43)"
+ }
+]

@@ -1,0 +1,139 @@
+{
+ "head": "194efe7d883de69b91e07d4310f72bb48d2814cc",
+ "checks": [
+  {
+   "name": "c6_fixture_preparado",
+   "passed": true
+  },
+  {
+   "name": "identidad_cluster_propio",
+   "passed": true
+  },
+  {
+   "name": "cabeza_previa_c6",
+   "passed": true
+  },
+  {
+   "name": "respaldo_previo_al_upgrade",
+   "passed": true
+  },
+  {
+   "name": "alembic_upgrade_head_sin_error",
+   "passed": true
+  },
+  {
+   "name": "cabeza_final_e8",
+   "passed": true
+  },
+  {
+   "name": "historial_c6_intacto_todas_las_tablas",
+   "passed": true
+  },
+  {
+   "name": "tablas_nuevas_recepcion_y_epp",
+   "passed": true
+  },
+  {
+   "name": "tablas_nuevas_sin_filas_inventadas",
+   "passed": true
+  },
+  {
+   "name": "fk_validadas",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_ordenes_compra",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_movimientos_financieros",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_movimiento_financiero_detalles",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_movimientos",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_movimiento_detalles",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_lotes",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_stock_almacen",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_consumos_fifo",
+   "passed": true
+  },
+  {
+   "name": "fixture_hash_documentos_compra",
+   "passed": true
+  },
+  {
+   "name": "restauracion_respaldo_previo",
+   "passed": true
+  },
+  {
+   "name": "recepcion_historica_visible_y_completa",
+   "passed": true
+  },
+  {
+   "name": "pendiente_cuatro_unidades",
+   "passed": true
+  },
+  {
+   "name": "parcial_2_de_4",
+   "passed": true
+  },
+  {
+   "name": "reintento_idempotente",
+   "passed": true
+  },
+  {
+   "name": "misma_clave_otro_contenido_409",
+   "passed": true
+  },
+  {
+   "name": "exceso_rechazado",
+   "passed": true
+  },
+  {
+   "name": "saldo_completo_sin_pendiente",
+   "passed": true
+  },
+  {
+   "name": "saldos_financieros_sin_cambio",
+   "passed": true
+  },
+  {
+   "name": "conciliacion_stock_lotes",
+   "passed": true
+  },
+  {
+   "name": "filas_historicas_c6_conservadas_tras_operar",
+   "passed": true
+  }
+ ],
+ "tablas_c6": 88,
+ "tablas_cambiadas": [],
+ "tablas_nuevas": [
+  "epp_devoluciones",
+  "epp_inspecciones_devolucion",
+  "epp_politicas_reuso",
+  "epp_reincorporaciones",
+  "recepcion_pago_detalles",
+  "recepciones_pago"
+ ],
+ "completed": true,
+ "limpieza": "ELIMINADO",
+ "PASS": 30,
+ "FAIL": 0
+}

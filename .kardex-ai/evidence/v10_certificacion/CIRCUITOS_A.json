@@ -1,0 +1,147 @@
+{
+ "cliente": "a",
+ "PASS": 35,
+ "FAIL": 0,
+ "checks": [
+  {
+   "name": "a_ingresos_dos_lotes_fifo",
+   "passed": true
+  },
+  {
+   "name": "a_ingreso_documento_duplicado_rechazado",
+   "passed": true
+  },
+  {
+   "name": "a_simulacion_no_mueve_stock",
+   "passed": true
+  },
+  {
+   "name": "a_ajuste_negativo_consume_fifo_antiguo_primero",
+   "passed": true
+  },
+  {
+   "name": "a_ajuste_negativo_excesivo_rechazado",
+   "passed": true
+  },
+  {
+   "name": "a_ajuste_positivo_crea_lote",
+   "passed": true
+  },
+  {
+   "name": "a_anular_ingreso_consumido_rechazado",
+   "passed": true
+  },
+  {
+   "name": "a_anular_ajuste_positivo",
+   "passed": true
+  },
+  {
+   "name": "a_anulacion_repetida_rechazada",
+   "passed": true
+  },
+  {
+   "name": "a_anular_ajuste_negativo_restituye_lotes",
+   "passed": true
+  },
+  {
+   "name": "a_kardex_conserva_historial_con_estados",
+   "passed": true
+  },
+  {
+   "name": "a_stock_api_coincide",
+   "passed": true
+  },
+  {
+   "name": "a_conciliacion_stock_lotes_tras_c",
+   "passed": true
+  },
+  {
+   "name": "a_auditoria_de_anulaciones",
+   "passed": true
+  },
+  {
+   "name": "a_ui_simulacion_sin_stock",
+   "passed": true
+  },
+  {
+   "name": "a_ui_ajuste_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "a_ui_ajuste_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "a_ui_ajuste_negativo_registrado_una_vez",
+   "passed": true
+  },
+  {
+   "name": "a_ui_anulacion_restituye_y_conserva",
+   "passed": true
+  },
+  {
+   "name": "a_ui_kardex_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "a_inventario_abierto_encola_compra_sin_stock",
+   "passed": true
+  },
+  {
+   "name": "a_compra_en_cola_del_inventario",
+   "passed": true
+  },
+  {
+   "name": "a_ui_inventario_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "a_ui_inventario_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "a_cierre_rechaza_stock_distinto_del_corte_409",
+   "passed": true
+  },
+  {
+   "name": "a_anular_ajuste_intruso_restituye_corte",
+   "passed": true
+  },
+  {
+   "name": "a_ui_inventario_cerrado_con_ajuste_negativo",
+   "passed": true
+  },
+  {
+   "name": "a_cola_aplicada_tras_cierre_stock_8_mas_1",
+   "passed": true
+  },
+  {
+   "name": "a_inventario_cerrado_no_se_cierra_otra_vez",
+   "passed": true
+  },
+  {
+   "name": "a_salidas_rehabilitadas_tras_cierre",
+   "passed": true
+  },
+  {
+   "name": "a_reporte_inventario_api",
+   "passed": true
+  },
+  {
+   "name": "a_ui_reportes_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "a_ui_reportes_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "a_ui_sin_excepciones_ni_5xx",
+   "passed": true
+  },
+  {
+   "name": "a_trazabilidad_documento_motivo_usuario",
+   "passed": true
+  }
+ ]
+}

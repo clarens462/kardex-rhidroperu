@@ -1,0 +1,342 @@
+{
+ "head": "194efe7d883de69b91e07d4310f72bb48d2814cc",
+ "etapas": {
+  "bateria_dos_instalaciones": {
+   "estado": "COMPLETADA",
+   "resultado": {
+    "PASS": 402,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+   }
+  },
+  "fiscal_versiones": {
+   "estado": "COMPLETADA",
+   "resultado": [
+    {
+     "name": "inactive_purchaser_rejected_for_new_order",
+     "passed": true
+    },
+    {
+     "name": "new_version_inherits_immutable_snapshot",
+     "passed": true
+    },
+    {
+     "name": "version_payload_cannot_replace_purchaser",
+     "passed": true
+    },
+    {
+     "name": "original_order_snapshot_preserved",
+     "passed": true
+    },
+    {
+     "name": "version_pdf_available_from_snapshot_when_master_inactive",
+     "passed": true
+    },
+    {
+     "name": "version_never_discounts_stock",
+     "passed": true
+    }
+   ]
+  },
+  "recepcion_parcial_ui_roles_a": {
+   "estado": "COMPLETADA",
+   "resultado": [
+    {
+     "name": "six_role_equivalence_ADMIN",
+     "passed": true
+    },
+    {
+     "name": "six_role_equivalence_ALMACEN",
+     "passed": true
+    },
+    {
+     "name": "six_role_equivalence_HSE",
+     "passed": true
+    },
+    {
+     "name": "unauthorized_primary_receipt_HSE",
+     "passed": true
+    },
+    {
+     "name": "six_role_equivalence_CONTABILIDAD",
+     "passed": true
+    },
+    {
+     "name": "unauthorized_primary_receipt_CONTABILIDAD",
+     "passed": true
+    },
+    {
+     "name": "six_role_equivalence_CONSULTA",
+     "passed": true
+    },
+    {
+     "name": "unauthorized_primary_receipt_CONSULTA",
+     "passed": true
+    },
+    {
+     "name": "six_role_equivalence_PROVEEDOR",
+     "passed": true
+    },
+    {
+     "name": "unauthorized_primary_receipt_PROVEEDOR",
+     "passed": true
+    },
+    {
+     "name": "negative_roles_do_not_change_stock",
+     "passed": true
+    },
+    {
+     "name": "queue_fixture_no_stock_cantidad",
+     "passed": true
+    },
+    {
+     "name": "tampered_queue_rollback_cantidad",
+     "passed": true
+    },
+    {
+     "name": "queue_fixture_no_stock_costo_unitario",
+     "passed": true
+    },
+    {
+     "name": "tampered_queue_rollback_costo_unitario",
+     "passed": true
+    },
+    {
+     "name": "ui_accepted_quantity_not_assumed",
+     "passed": true
+    },
+    {
+     "name": "ui_excess_blocked",
+     "passed": true
+    },
+    {
+     "name": "ui_keyboard_focus_contained",
+     "passed": true
+    },
+    {
+     "name": "ui_keyboard_focus_visible",
+     "passed": true
+    },
+    {
+     "name": "ui_escape_preserves_dirty_data_and_stock",
+     "passed": true
+    },
+    {
+     "name": "ui_partial_no_overflow_1440",
+     "passed": true
+    },
+    {
+     "name": "ui_modal_body_no_overflow_1440",
+     "passed": true
+    },
+    {
+     "name": "ui_partial_no_overflow_375",
+     "passed": true
+    },
+    {
+     "name": "ui_modal_body_no_overflow_375",
+     "passed": true
+    },
+    {
+     "name": "ui_receives_four_not_six",
+     "passed": true
+    },
+    {
+     "name": "ui_remaining_two_visible",
+     "passed": true
+    },
+    {
+     "name": "ui_final_stock_six_once",
+     "passed": true
+    },
+    {
+     "name": "ui_two_receipts_one_payment",
+     "passed": true
+    },
+    {
+     "name": "ui_financial_amount_unchanged",
+     "passed": true
+    },
+    {
+     "name": "ui_partial_no_frontend_errors",
+     "passed": true
+    },
+    {
+     "name": "product_excel_dialog_no_overflow_1440",
+     "passed": true
+    },
+    {
+     "name": "product_excel_dialog_no_overflow_375",
+     "passed": true
+    },
+    {
+     "name": "product_excel_preview_never_changes_stock",
+     "passed": true
+    },
+    {
+     "name": "final_receipt_lots_match_stock",
+     "passed": true
+    },
+    {
+     "name": "final_requirement_purchase_registered",
+     "passed": true
+    }
+   ]
+  },
+  "recepcion_parcial_ui_roles_b": {
+   "estado": "ERROR",
+   "error": "AssertionError('six_role_equivalence_ADMIN')",
+   "traza": "line 29, in etapa\n    try: R['etapas'][nombre] = dict(estado='COMPLETADA', resultado=fn())\n                                                                   ~~^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_limpia_v10.py\", line 99, in <lambda>\n    etapa('recepcion_parcial_ui_roles_b', lambda: parcial(a9, X, 'b'))\n                                                  ~~~~~~~^^^^^^^^^^^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\final_partial_ui_focus_v10.py\", line 31, in run\n    roles.append(dict(role=role,legacy=legacy.status_code,partial=partial.status_code));check('six_role_equivalence_'+role,legacy.status_code in (400,403,404) and partial.status_code in (403,404,422) and (legacy.status_code==403)==(partial.status_code==403))\n                                                                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\final_partial_ui_focus_v10.py\", line 11, in check\n    def check(name,value):checks.append(dict(name=name,passed=bool(value)));print('PASS' if value else 'FAIL',name,flush=True);assert value,name\n                                                                                                                                      ^^^^^\nAssertionError: six_role_equivalence_ADMIN\n"
+  },
+  "circuitos_cef_a": {
+   "estado": "COMPLETADA",
+   "resultado": {
+    "cliente": "a",
+    "PASS": 15,
+    "FAIL": 1,
+    "checks": [
+     {
+      "name": "a_ingresos_dos_lotes_fifo",
+      "passed": true
+     },
+     {
+      "name": "a_ingreso_documento_duplicado_rechazado",
+      "passed": true
+     },
+     {
+      "name": "a_simulacion_no_mueve_stock",
+      "passed": true
+     },
+     {
+      "name": "a_ajuste_negativo_consume_fifo_antiguo_primero",
+      "passed": true
+     },
+     {
+      "name": "a_ajuste_negativo_excesivo_rechazado",
+      "passed": true
+     },
+     {
+      "name": "a_ajuste_positivo_crea_lote",
+      "passed": true
+     },
+     {
+      "name": "a_anular_ingreso_consumido_rechazado",
+      "passed": true
+     },
+     {
+      "name": "a_anular_ajuste_positivo",
+      "passed": true
+     },
+     {
+      "name": "a_anulacion_repetida_rechazada",
+      "passed": true
+     },
+     {
+      "name": "a_anular_ajuste_negativo_restituye_lotes",
+      "passed": true
+     },
+     {
+      "name": "a_kardex_conserva_historial_con_estados",
+      "passed": true
+     },
+     {
+      "name": "a_stock_api_coincide",
+      "passed": true
+     },
+     {
+      "name": "a_conciliacion_stock_lotes_tras_c",
+      "passed": true
+     },
+     {
+      "name": "a_auditoria_de_anulaciones",
+      "passed": true
+     },
+     {
+      "name": "a_ui_recorrido_completo",
+      "passed": false,
+      "detail": "PermissionError(13, 'Permission denied')"
+     },
+     {
+      "name": "a_trazabilidad_documento_motivo_usuario",
+      "passed": true
+     }
+    ]
+   }
+  },
+  "circuitos_cef_b": {
+   "estado": "ERROR",
+   "error": "AssertionError((403, '{\"detail\":\"Tu organización no tiene habilitado este módulo o tu usuario no tiene acceso. Consulta con un administrador.\"}'))",
+   "traza": "Traceback (most recent call last):\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_limpia_v10.py\", line 29, in etapa\n    try: R['etapas'][nombre] = dict(estado='COMPLETADA', resultado=fn())\n                                                                   ~~^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_limpia_v10.py\", line 106, in <lambda>\n    etapa('circuitos_cef_b', lambda: circ('b'))\n                                     ~~~~^^^^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_limpia_v10.py\", line 103, in circ\n    try: return circuitos(c, a9.entrar(c.api, c.cfg['administrador']['usuario'], c.leer('admin.txt')), a9, X, n)\n                ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_circuitos_v10.py\", line 46, in run\n    sim = data(h.post('/api/ajustes/negativos/simular', neg))\n  File \"D:\\KardexIntegracionV10\\.kardex-ai\\tools\\v10_consolidacion\\certificacion_circuitos_v10.py\", line 12, in data\n    assert r.status_code in (200, 201), (r.status_code, r.text[:500])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (403, '{\"detail\":\"Tu organización no tiene habilitado este módulo o tu usuario no tiene acceso. Consulta con un administrador.\"}')\n"
+  },
+  "integridad_y_aislamiento_final": {
+   "estado": "COMPLETADA",
+   "resultado": {
+    "a": {
+     "rastros_ajenos": {},
+     "empresa_ajena": 0,
+     "organizaciones": "CLIENTE_A_LIMPIO",
+     "fk_no_validadas": 0,
+     "stock_vs_lotes_diferencias": 0,
+     "lotes_fuera_de_rango": 0,
+     "consumos_mayores_que_lote": 0,
+     "PASS": true
+    },
+    "b": {
+     "rastros_ajenos": {},
+     "empresa_ajena": 0,
+     "organizaciones": "CLIENTE_B_LIMPIO",
+     "fk_no_validadas": 0,
+     "stock_vs_lotes_diferencias": 0,
+     "lotes_fuera_de_rango": 0,
+     "consumos_mayores_que_lote": 0,
+     "PASS": true
+    }
+   }
+  },
+  "backup_restauracion_ampliado": {
+   "estado": "COMPLETADA",
+   "resultado": {
+    "a": {
+     "tablas": 94,
+     "filas_movimientos": 14,
+     "filas_devoluciones_epp": 0,
+     "dump_ok": true,
+     "restore_ok": true,
+     "restore_err": "",
+     "todas_las_tablas_identicas": true,
+     "tablas_distintas": [],
+     "misma_revision": true,
+     "fk_no_validadas": 0,
+     "triggers_iguales": true,
+     "api_opera_sobre_restaurada": true,
+     "stock_restaurado_total": "25.0000",
+     "stock_original_total": "25.0000",
+     "PASS": true
+    },
+    "b": {
+     "tablas": 94,
+     "filas_movimientos": 9,
+     "filas_devoluciones_epp": 0,
+     "dump_ok": true,
+     "restore_ok": true,
+     "restore_err": "",
+     "todas_las_tablas_identicas": true,
+     "tablas_distintas": [],
+     "misma_revision": true,
+     "fk_no_validadas": 0,
+     "triggers_iguales": true,
+     "api_opera_sobre_restaurada": true,
+     "stock_restaurado_total": "6.0000",
+     "stock_original_total": "6.0000",
+     "PASS": true
+    }
+   }
+  }
+ },
+ "bateria_resultados": "D:\\KardexCertificacionV10\\limpio\\certificacion-tecnica\\RESULTADOS.json",
+ "limpieza": {
+  "a": "ELIMINADO",
+  "b": "ELIMINADO"
+ }
+}

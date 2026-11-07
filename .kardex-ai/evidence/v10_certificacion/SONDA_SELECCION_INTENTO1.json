@@ -1,0 +1,66 @@
+{
+ "devoluciones_1440_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_1440_despues": [
+  {
+   "value": "1",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_1440_trazabilidad_visible": true,
+ "devoluciones_1440_texto": "Saltar al contenido\nKardex\nCliente A limpio (ficticio)\nInicio\nStock\nEntregas\nCompras\nAlmacén\nMaestros\nHSE y seguridad\nAdministración\nContraer menú\nHSE / EPP\nAdmin Cliente A limpio\nSalir\nEquipos de protección personal\n\nCatálogos, dotación por trabajador y entregas con trazabilidad.\n\nDotación y entregas\nTipos EPP\nProductos EPP\nDevoluciones e inspección\nDevoluciones por trabajador\n\nLo recibido queda ",
+ "devoluciones_375_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_375_despues": [
+  {
+   "value": "1",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_375_trazabilidad_visible": false,
+ "devoluciones_375_texto": "Saltar al contenido\nEquipos de protección personal\n\nCatálogos, dotación por trabajador y entregas con trazabilidad.\n\nDotación y entregas\nTipos EPP\nProductos EPP\nDevoluciones e inspección\nDevoluciones por trabajador\n\nLo recibido queda en custodia, fuera del stock disponible, hasta inspección y autorización de reincorporación.\n\nTrabajador\nSelecciona un trabajador\nTrabajador sintético A · SINT-RET-A\n",
+ "inmediato_como_ejecutor_paneles_antes": [
+  {
+   "value": "1",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "inmediato_como_ejecutor_paneles_despues": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "inmediato_como_ejecutor_dotacion_visible": false,
+ "tras_estabilizar_paneles_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "tras_estabilizar_paneles_despues": [
+  {
+   "value": "2",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "tras_estabilizar_dotacion_visible": true,
+ "excepciones": [],
+ "limpieza": "ELIMINADO"
+}

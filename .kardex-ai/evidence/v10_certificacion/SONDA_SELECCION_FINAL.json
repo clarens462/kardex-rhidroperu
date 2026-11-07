@@ -1,0 +1,112 @@
+{
+ "devoluciones_1440_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_1440_despues": [
+  {
+   "value": "1",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_1440_trazabilidad_visible": true,
+ "devoluciones_1440_texto": "Saltar al contenido\nKardex\nCliente A limpio (ficticio)\nInicio\nStock\nEntregas\nCompras\nAlmacén\nMaestros\nHSE y seguridad\nAdministración\nContraer menú\nHSE / EPP\nAdmin Cliente A limpio\nSalir\nEquipos de protección personal\n\nCatálogos, dotación por trabajador y entregas con trazabilidad.\n\nDotación y entregas\nTipos EPP\nProductos EPP\nDevoluciones e inspección\nDevoluciones por trabajador\n\nLo recibido queda ",
+ "devoluciones_375_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_375_despues": [
+  {
+   "value": "1",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "devoluciones_375_trazabilidad_visible": false,
+ "devoluciones_375_texto": "Saltar al contenido\nEquipos de protección personal\n\nCatálogos, dotación por trabajador y entregas con trazabilidad.\n\nDotación y entregas\nTipos EPP\nProductos EPP\nDevoluciones e inspección\nDevoluciones por trabajador\n\nLo recibido queda en custodia, fuera del stock disponible, hasta inspección y autorización de reincorporación.\n\nTrabajador\nSelecciona un trabajador\nTrabajador sintético A · SINT-RET-A\n",
+ "inmediato_como_ejecutor_paneles_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "inmediato_como_ejecutor_paneles_despues": [
+  {
+   "value": "2",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "inmediato_como_ejecutor_dotacion_visible": true,
+ "tras_estabilizar_paneles_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "tras_estabilizar_paneles_despues": [
+  {
+   "value": "2",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "tras_estabilizar_dotacion_visible": true,
+ "traza_movil": [
+  [
+   0.0,
+   "218589:3:1",
+   "?tab=dotacion"
+  ],
+  [
+   0.15,
+   "629357:3:",
+   "?tab=dotacion"
+  ]
+ ],
+ "movil_1.5_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "movil_1.5_valor_tras_change": "2",
+ "movil_1.5_despues": [
+  {
+   "value": "2",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "movil_1.5_dotacion_visible": true,
+ "movil_1.5_texto": "erido: 4\nSin entrega\n4\nSin entrega\nSin fecha\nSin vida útil definida\nVer variantes\n1 registros · Página 1 de 1\nAnterior\nSiguiente\nVariantes de Equipo sintético retornable\nVariantes disponibles: Equipo sintético retornable\nProducto\tUnidad\tActual / reservado / disponible\tStock mínimo\tSelección\nEPP-RET-001 · Equipo sintético con trazabilidad FIFO\nSin marca · Talla —\nUND\n0 / 0 / 0\n0\nBajo mínimo\nSeleccionar\n1 registros · Página 1 de 1\nAnterior\nSiguiente\nHistorial de entregas EPP\n\n0 entregas · 0 productos · Costo acumulado del servidor: 0.00\n\nLimpiar búsqueda\nSin registros\n\nNo hay registros disponibles para tu acceso.\n\n0 registros · Página 1 de 1\nAnterior\nSiguiente\nInicio\nStock\nEntregas\nCompras\nMás",
+ "movil_5_antes": [
+  {
+   "value": "",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "movil_5_valor_tras_change": "2",
+ "movil_5_despues": [
+  {
+   "value": "2",
+   "conectado": true,
+   "visible": true
+  }
+ ],
+ "movil_5_dotacion_visible": true,
+ "movil_5_texto": "erido: 4\nSin entrega\n4\nSin entrega\nSin fecha\nSin vida útil definida\nVer variantes\n1 registros · Página 1 de 1\nAnterior\nSiguiente\nVariantes de Equipo sintético retornable\nVariantes disponibles: Equipo sintético retornable\nProducto\tUnidad\tActual / reservado / disponible\tStock mínimo\tSelección\nEPP-RET-001 · Equipo sintético con trazabilidad FIFO\nSin marca · Talla —\nUND\n0 / 0 / 0\n0\nBajo mínimo\nSeleccionar\n1 registros · Página 1 de 1\nAnterior\nSiguiente\nHistorial de entregas EPP\n\n0 entregas · 0 productos · Costo acumulado del servidor: 0.00\n\nLimpiar búsqueda\nSin registros\n\nNo hay registros disponibles para tu acceso.\n\n0 registros · Página 1 de 1\nAnterior\nSiguiente\nInicio\nStock\nEntregas\nCompras\nMás",
+ "excepciones": [],
+ "limpieza": "ELIMINADO"
+}

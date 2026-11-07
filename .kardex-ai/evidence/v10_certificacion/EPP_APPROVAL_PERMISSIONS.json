@@ -1,0 +1,60 @@
+{
+ "completed": true,
+ "checks": [
+  {
+   "name": "approval_six_role_ADMIN",
+   "passed": true
+  },
+  {
+   "name": "approval_six_role_HSE",
+   "passed": true
+  },
+  {
+   "name": "approval_six_role_ALMACEN",
+   "passed": true
+  },
+  {
+   "name": "generic_reversal_cannot_bypass_hse_ALMACEN",
+   "passed": true
+  },
+  {
+   "name": "approval_six_role_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "generic_reversal_cannot_bypass_hse_CONTABILIDAD",
+   "passed": true
+  },
+  {
+   "name": "approval_six_role_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "generic_reversal_cannot_bypass_hse_CONSULTA",
+   "passed": true
+  },
+  {
+   "name": "approval_six_role_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "generic_reversal_cannot_bypass_hse_PROVEEDOR",
+   "passed": true
+  },
+  {
+   "name": "withdrawn_hse_blocks_old_approval_key",
+   "passed": true
+  },
+  {
+   "name": "withdrawn_hse_blocks_generic_stock_reversal",
+   "passed": true
+  },
+  {
+   "name": "restored_hse_preserves_authorized_reversal",
+   "passed": true
+  }
+ ],
+ "PASS": 13,
+ "FAIL": 0,
+ "cleanup": "ELIMINADO"
+}

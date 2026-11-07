@@ -1,0 +1,59 @@
+{
+ "cliente": "b",
+ "PASS": 13,
+ "FAIL": 0,
+ "checks": [
+  {
+   "name": "b_ingresos_dos_lotes_fifo",
+   "passed": true
+  },
+  {
+   "name": "b_ingreso_documento_duplicado_rechazado",
+   "passed": true
+  },
+  {
+   "name": "b_ajustes_sin_modulo_denegados_403",
+   "passed": true
+  },
+  {
+   "name": "b_inventario_sin_modulo_denegado_403",
+   "passed": true
+  },
+  {
+   "name": "b_anular_ingreso_sin_consumo",
+   "passed": true
+  },
+  {
+   "name": "b_anulacion_repetida_rechazada",
+   "passed": true
+  },
+  {
+   "name": "b_ui_anulacion_ingreso_conserva_historial",
+   "passed": true
+  },
+  {
+   "name": "b_ui_kardex_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "b_ui_reportes_sin_desborde_1440",
+   "passed": true
+  },
+  {
+   "name": "b_ui_reportes_sin_desborde_375",
+   "passed": true
+  },
+  {
+   "name": "b_ui_sin_excepciones_ni_5xx",
+   "passed": true
+  },
+  {
+   "name": "b_kardex_conserva_dos_ingresos_anulados",
+   "passed": true
+  },
+  {
+   "name": "b_reporte_inventario_api",
+   "passed": true
+  }
+ ]
+}
