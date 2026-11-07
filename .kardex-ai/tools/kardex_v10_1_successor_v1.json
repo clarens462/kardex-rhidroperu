@@ -25,7 +25,7 @@
    "sha256_base": "b9e24737d8e015410d5602446dd2a1c34d3535f2c80a906c5ccf646506692020"
   },
   "backend/app/api/gre_externa.py": {
-   "sha256": "6da4e8c44c8c234aab11a0ad6dfe0b92b163b412170416a2384778bbfc4136f9",
+   "sha256": "fa6d2f2a8bd20acb1a1d907b30555b9eeeeb9044b61eddca5282faf259bcd762",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
   "backend/app/api/ordenes_compra.py": {
@@ -44,9 +44,17 @@
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
   },
+  "backend/app/models/__init__.py": {
+   "sha256": "2f5d9e5c216e7f4537f34db4e1b5105f63f83bcca390a44eccce29ac9cf5f72c",
+   "sha256_base": "280c2f0516bddc9ac002c56209c98782c0ae7ae3e6fe031dd02a181fd1159044"
+  },
   "backend/app/models/devolucion_epp.py": {
    "sha256": "61ed8f8949285f2abbbf2f8a8864a1c6091f50f5de06324f1a499fd4a5f2fdc8",
    "sha256_base": null
+  },
+  "backend/app/models/gre_externa.py": {
+   "sha256": "f6ec5bd31d0ecdfe45498b48f163a2cb2e2f17a1688ea92e24769b9a884cc700",
+   "sha256_base": "a90caf4847caaf616a09963ec686663a26f9c3d20ab73d35f91ea78c645cb012"
   },
   "backend/app/models/orden_compra.py": {
    "sha256": "9f0028812fc24e3ee6024d9267abc4512f7156b8f8541b1dbff6520bc09e685d",
@@ -101,8 +109,16 @@
    "sha256_base": "353ef9bdd956ae94b7cd15b0a565df121ce5bc4ee5db07aa556b3aea87d6d08e"
   },
   "backend/app/services/gre_externa.py": {
-   "sha256": "704d202b7029a4857f8c0dd6a051edbd372c91f22426bcc76e7c2e8170f232fb",
+   "sha256": "fd3d5b71950ce26c0c1913dcc5f198011a7889d80a7451b1606bbfc868536d66",
    "sha256_base": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33"
+  },
+  "backend/app/services/gre_externa_documentos.py": {
+   "sha256": "3fb4d9534e8a7742f7e9f8c2c449cb1dcb2421c9f1972bfc9a748e0b0db59ad0",
+   "sha256_base": null
+  },
+  "backend/app/services/gre_externa_habilitacion.py": {
+   "sha256": "a8fddbec98f2d038209d2c8e0ad5d877bf5bcecaf5d445cc7026fc8e67a5069e",
+   "sha256_base": null
   },
   "backend/app/services/instancia_ensayo.py": {
    "sha256": "a292685d93ef208c6c752e6a70d17fcd4a0eb71242b0d77aeb0c0e79914a290d",
@@ -156,12 +172,24 @@
    "sha256": "6ec7de1a9b418f0552a1b950af72edd93993d4690159f647f226825f1387e879",
    "sha256_base": null
   },
+  "backend/migrations/versions/f9a0b1c2d3e4_gre_externa_gate2b.py": {
+   "sha256": "613a7c83aeedc8be3057ac0ff1d43f97d63b2eb1760f7be4739c36a14f5be63a",
+   "sha256_base": null
+  },
+  "backend/scripts/habilitacion_gre_externa.py": {
+   "sha256": "6a56cf9e9230e313c4dbea6048f118a0c87791cee6ba91bbddb2a3f3d1532ac2",
+   "sha256_base": null
+  },
   "backend/scripts/install_clean.py": {
-   "sha256": "707687339bab2f5f07e0894ebd71815daaaf10eae8f23052d92688692c720cc9",
+   "sha256": "8229c9db7eb3819988f4f1a9f4a1ec864d9063c7836e6b8a87fd4e392bcde219",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
    "sha256": "c05f7dce29c0c0e10a32bee7b038b447b974bff9679ddc2400cde6e7fcc60f47",
+   "sha256_base": null
+  },
+  "backend/scripts/verificar_adjuntos.py": {
+   "sha256": "c904c6dcb4fb835ae0561d238c4aa3ab485c5b110111dfb199927f79b5523d87",
    "sha256_base": null
   },
   "frontend/src/api/client.ts": {
@@ -177,7 +205,7 @@
    "sha256_base": null
   },
   "frontend/src/api/entregas.ts": {
-   "sha256": "3e36403fb2ec0050e297c268aade7d4a56485d1f8534cf7adee8948fa20db136",
+   "sha256": "2c42f51b8556edd5c82e4a657d4e894b77301a9a9c22fca73bb17097da2b038c",
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/api/ordenesCompra.ts": {
@@ -285,7 +313,7 @@
    "sha256_base": "51115b2e560be88d2df48183ec9a238e413c5849d1ff8ce87ad2e255939268cb"
   },
   "frontend/src/pages/GreExternasPage.tsx": {
-   "sha256": "3f3bd07524b7f8cf4b6f13ad57d7d81cabbf0f4778ea4149583417709d719b1d",
+   "sha256": "17ed06bf825273dee08eaaeb128d84122b7188e8e0123237985553d05e7de400",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
