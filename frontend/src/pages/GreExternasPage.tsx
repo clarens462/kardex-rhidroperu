@@ -14,12 +14,16 @@ interface Producto { id: number; codigo: string; descripcion: string }
 interface Campo { estado: 'COINCIDE' | 'DISCREPA' | 'NO_VERIFICADO' | 'NO_APLICA'; registrado: unknown; documento: unknown; motivo?: string }
 interface Documento { id: number; tipo: string; formato: string; sha256: string; origen: string; creado_en: string; cotejo: { resultado: string; campos: Record<string, Campo>; discrepancias: string[]; no_verificados: string[] } | null }
 interface Evento { id: number; tipo: string; fecha_evento: string; motivo_codigo: string; motivo: string; responsable_externo: string; alcance: string | null; campos: string[] | null; situacion_stock: string; movimiento_id: number | null; referencia_tipo: string | null; referencia_id: number | null; registrado_por_id: number }
-interface TrasladoVista { motivo: string; motivo_descripcion: string | null; modalidad: string; vehiculo_m1_l: boolean; destinatario: { nombre: string; documento: string }; partida: { ubigeo: string; direccion: string }; llegada: { ubigeo: string; direccion: string }; peso_bruto: string; unidad_peso: string; transportista: { ruc: string; razon_social: string } | null; vehiculo_placa: string | null; conductor: { nombre: string; licencia: string } | null }
+interface Lugar { ubigeo: string; departamento: string; provincia: string; distrito: string; observacion: string | null }
+interface PuntoVista { ubigeo: string; direccion: string; establecimiento?: string | null; lugar?: Lugar | null }
+interface Parte { tipo_documento: string; documento: string; nombre: string }
+interface TrasladoVista { motivo: string; motivo_nombre?: string | null; motivo_descripcion: string | null; modalidad: string; vehiculo_m1_l: boolean; destinatario: { nombre: string; documento: string }; proveedor?: Parte | null; comprador?: Parte | null; partida: PuntoVista | null; llegada: PuntoVista | null; peso_bruto: string; unidad_peso: string; transportista: { ruc: string; razon_social: string } | null; vehiculo_placa: string | null; conductor: { nombre: string; licencia: string } | null; observaciones?: string[]; sustenta_salida?: boolean; catalogo_version?: string | null }
+interface Motivo { codigo: string; descripcion: string; registro: boolean; salida: boolean; bloqueo: string | null; nota_salida: string | null; requiere_descripcion: boolean; proveedor: 'ESPERADO' | 'OPCIONAL' | 'NO_APLICA'; comprador: 'ESPERADO' | 'OPCIONAL' | 'NO_APLICA'; establecimientos: boolean; llegada: boolean }
+interface Catalogo { version: string; norma: string; motivos: Motivo[] }
 interface Historial { gre: GreExterna & { traslado: TrasladoVista | null }; documentos: Documento[]; eventos: Evento[] }
 interface Habilitacion { empresa_emisora: { ruc: string; razon_social: string } | null; motivo_emisor: string | null; despacho_real_habilitable: boolean; habilitaciones: { id: number; ruc: string; modo: string; representante: string; cargo: string; responsables: number[]; vigente_hasta: string; valida: boolean; motivo: string | null }[] }
 const ESTADOS: Record<string, [string, 'success' | 'neutral' | 'warning' | 'danger']> = { PENDIENTE: ['Pendiente', 'neutral'], PENDIENTE_VERIFICACION: ['Pendiente de verificación', 'warning'], VERIFICADA_MANUAL: ['Verificada manualmente', 'success'], INCIERTA: ['Incierta', 'warning'], RECHAZADA: ['Rechazada', 'danger'] };
 const COTEJO: Record<string, [string, 'success' | 'neutral' | 'warning' | 'danger']> = { COINCIDE: ['Coincide', 'success'], DISCREPA: ['Discrepa', 'danger'], NO_VERIFICADO: ['No verificado', 'warning'], NO_APLICA: ['No aplica', 'neutral'] };
-const MOTIVOS = [['01', 'Venta'], ['04', 'Traslado entre establecimientos de la misma empresa'], ['13', 'Otros']];
 const DOCUMENTOS = [['6', 'RUC'], ['1', 'DNI'], ['4', 'Carnet de extranjería'], ['7', 'Pasaporte']];
 const CAMPOS_NC = [['REMITENTE', 'Remitente'], ['TRANSPORTISTA', 'Transportista'], ['SERIE_NUMERO', 'Serie y número'], ['BIENES', 'Bienes']];
 const ARCHIVOS_GUIA = 'application/xml,text/xml,.xml,application/pdf,image/png,image/jpeg';
@@ -27,15 +31,20 @@ const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
 const VACIO = { ruc_emisor: '', serie: '', correlativo: '', fecha_emision: hoy(), fecha_traslado: hoy(), proyecto_id: '', producto_id: '', cantidad: '',
   motivo: '13', motivo_descripcion: '', modalidad: '02', dest_tipo: '6', dest_numero: '', dest_nombre: '', partida_ubigeo: '', partida_direccion: '', llegada_ubigeo: '', llegada_direccion: '',
+  partida_est: '', llegada_est: '', prov_tipo: '6', prov_numero: '', prov_nombre: '', comp_tipo: '6', comp_numero: '', comp_nombre: '',
   peso: '', unidad_peso: 'KGM', m1l: false, transp_ruc: '', transp_nombre: '', placa: '', cond_tipo: '1', cond_numero: '', cond_nombre: '', licencia: '' };
 type Form = typeof VACIO;
 type EventoForm = { tipo: 'baja' | 'no-conformidad' | 'regularizacion'; g: GreExterna; motivo_codigo: string; alcance: string; campos: string[]; fecha: string; motivo: string; responsable: string; referencia: string; archivo: File | null };
 
-function traslado(f: Form) {
-  const t: Record<string, unknown> = { motivo: f.motivo, motivo_descripcion: f.motivo === '13' ? f.motivo_descripcion : null, modalidad: f.modalidad,
+function traslado(f: Form, m: Motivo | undefined) {
+  const punto = (ubigeo: string, direccion: string, est: string) => ({ ubigeo, direccion: direccion.trim(), establecimiento: est || null });
+  const t: Record<string, unknown> = { motivo: f.motivo, motivo_descripcion: m?.requiere_descripcion ? f.motivo_descripcion : null, modalidad: f.modalidad,
     destinatario: { tipo_documento: f.dest_tipo, documento: f.dest_numero.trim(), nombre: f.dest_nombre.trim() },
-    partida: { ubigeo: f.partida_ubigeo, direccion: f.partida_direccion.trim() }, llegada: { ubigeo: f.llegada_ubigeo, direccion: f.llegada_direccion.trim() },
+    partida: punto(f.partida_ubigeo, f.partida_direccion, f.partida_est),
+    llegada: m?.llegada !== false || f.llegada_ubigeo ? punto(f.llegada_ubigeo, f.llegada_direccion, m?.llegada === false ? '' : f.llegada_est) : null,
     peso_bruto: f.peso, unidad_peso: f.unidad_peso, vehiculo_m1_l: f.m1l };
+  if (m && m.proveedor !== 'NO_APLICA' && f.prov_numero.trim()) t.proveedor = { tipo_documento: f.prov_tipo, documento: f.prov_numero.trim(), nombre: f.prov_nombre.trim() };
+  if (m && m.comprador !== 'NO_APLICA' && f.comp_numero.trim()) t.comprador = { tipo_documento: f.comp_tipo, documento: f.comp_numero.trim(), nombre: f.comp_nombre.trim() };
   if (f.modalidad === '01' && f.transp_ruc) t.transportista = { ruc: f.transp_ruc, razon_social: f.transp_nombre.trim() };
   if (f.modalidad === '02' && f.placa) { t.vehiculo = { placa: f.placa.toUpperCase() }; t.conductor = { tipo_documento: f.cond_tipo, documento: f.cond_numero.trim(), nombre: f.cond_nombre.trim(), licencia: f.licencia.toUpperCase() }; }
   return t;
@@ -48,6 +57,7 @@ export function GreExternasPage() {
   const [form, setForm] = useState<Form | null>(null);
   const [verif, setVerif] = useState<{ g: GreExterna; resultado: string; observacion: string; fecha: string; propia: boolean; emisor: boolean; traslado: boolean; archivo: File | null } | null>(null);
   const [habilitacion, setHabilitacion] = useState<Habilitacion | null>(null), [detalle, setDetalle] = useState<Historial | null>(null), [evento, setEvento] = useState<EventoForm | null>(null);
+  const [catalogo, setCatalogo] = useState<Catalogo | null>(null), [lugares, setLugares] = useState<Record<string, Lugar | null>>({});
   const lock = useRef(false), detalleRef = useRef<HTMLElement>(null);
   const verificador = ['ADMIN', 'CONTABILIDAD'].includes(usuario?.rol ?? ''), registra = ['ADMIN', 'ALMACEN'].includes(usuario?.rol ?? '');
   const responsable = !!habilitacion?.habilitaciones.some(h => h.valida && usuario && h.responsables.includes(usuario.id));
@@ -59,6 +69,15 @@ export function GreExternasPage() {
     return () => { active = false; };
   }, [version, registra]);
   useEffect(() => { if (detalle) detalleRef.current?.focus(); }, [detalle]);
+  useEffect(() => { if (registra && !catalogo) void api.get<Catalogo>('/api/gre-externas/catalogo').then(r => setCatalogo(r.data)).catch(e => setError(mensajeApi(e))); }, [registra, catalogo]);
+  const pendientes = form ? [form.partida_ubigeo, form.llegada_ubigeo].filter(c => /^[0-9]{6}$/.test(c) && !(c in lugares)) : [];
+  useEffect(() => {
+    for (const c of pendientes) void api.get<Lugar>(`/api/gre-externas/catalogo/ubigeo/${c}`).then(r => setLugares(l => ({ ...l, [c]: r.data }))).catch(() => setLugares(l => ({ ...l, [c]: null })));
+  }, [pendientes.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const motivo = catalogo?.motivos.find(m => m.codigo === form?.motivo);
+  const pista = (c: string) => !/^[0-9]{6}$/.test(c) ? 'Seis dígitos, con ceros iniciales, tal como figura en la guía.' : !(c in lugares) ? 'Buscando en el directorio INEI…'
+    : lugares[c] ? `${lugares[c]!.distrito}, ${lugares[c]!.provincia}, ${lugares[c]!.departamento}${lugares[c]!.observacion ? ` · ${lugares[c]!.observacion}` : ''}` : 'Este código no existe en el directorio INEI vigente.';
+  const lugarTxt = (p: PuntoVista | null | undefined) => p ? `${p.ubigeo}${p.lugar ? ` (${p.lugar.distrito}, ${p.lugar.provincia}, ${p.lugar.departamento})` : ''} · ${p.direccion}${p.establecimiento ? ` · establecimiento ${p.establecimiento}` : ''}` : 'No aplica';
   async function ejecutar(accion: () => Promise<unknown>, mensaje: string) {
     if (lock.current) return false;
     lock.current = true; setBusy(true); setError(''); setAviso('');
@@ -118,7 +137,7 @@ export function GreExternasPage() {
     </ErpFormSection>}
     {loading && <ErpState kind="loading" title="Cargando guías…" />}
     {error && <ErpState kind="error" title="Revisa la operación" description={error} />}{aviso && <p role="status">{aviso}</p>}
-    {form && <form onSubmit={e => { e.preventDefault(); void ejecutar(() => api.post('/api/gre-externas', { ruc_emisor: form.ruc_emisor, serie: form.serie, correlativo: Number(form.correlativo), fecha_emision: form.fecha_emision, fecha_traslado: form.fecha_traslado, proyecto_id: Number(form.proyecto_id), detalles: [{ producto_id: Number(form.producto_id), cantidad: form.cantidad }], traslado: traslado(form) }), 'GRE registrada. Ahora adjunta su documento.').then(ok => { if (ok) setForm(null); }); }}><ErpFormSection title="Registrar GRE emitida en SUNAT" description="Copia los datos tal como figuran en la guía emitida."><fieldset disabled={busy} className="almacenes-form">
+    {form && <form onSubmit={e => { e.preventDefault(); void ejecutar(() => api.post('/api/gre-externas', { ruc_emisor: form.ruc_emisor, serie: form.serie, correlativo: Number(form.correlativo), fecha_emision: form.fecha_emision, fecha_traslado: form.fecha_traslado, proyecto_id: Number(form.proyecto_id), detalles: [{ producto_id: Number(form.producto_id), cantidad: form.cantidad }], traslado: traslado(form, motivo) }), 'GRE registrada. Ahora adjunta su documento.').then(ok => { if (ok) setForm(null); }); }}><ErpFormSection title="Registrar GRE emitida en SUNAT" description="Copia los datos tal como figuran en la guía emitida."><fieldset disabled={busy} className="almacenes-form">
       <ErpField label="RUC emisor" required><input required inputMode="numeric" maxLength={11} pattern="[0-9]{11}" value={form.ruc_emisor} onChange={e => setForm({ ...form, ruc_emisor: e.target.value })} /></ErpField>
       <ErpField label="Serie" required><input required minLength={4} maxLength={4} value={form.serie} onChange={e => setForm({ ...form, serie: e.target.value.toUpperCase() })} /></ErpField>
       <ErpField label="Número" required><input required inputMode="numeric" value={form.correlativo} onChange={e => setForm({ ...form, correlativo: e.target.value })} /></ErpField>
@@ -127,15 +146,26 @@ export function GreExternasPage() {
       <ErpField label="Proyecto" required><select required className="erp-select" value={form.proyecto_id} onChange={e => setForm({ ...form, proyecto_id: e.target.value })}><option value="">Elige un proyecto</option>{proyectos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></ErpField>
       <ErpField label="Producto" required><select required className="erp-select" value={form.producto_id} onChange={e => setForm({ ...form, producto_id: e.target.value })}><option value="">Elige un producto</option>{productos.map(p => <option key={p.id} value={p.id}>{p.codigo} · {p.descripcion}</option>)}</select></ErpField>
       <ErpField label="Cantidad" required><input required inputMode="decimal" value={form.cantidad} onChange={e => setForm({ ...form, cantidad: e.target.value })} /></ErpField>
-      <ErpField label="Motivo de traslado" required><select className="erp-select" value={form.motivo} onChange={e => setForm({ ...form, motivo: e.target.value })}>{MOTIVOS.map(([c, n]) => <option key={c} value={c}>{c} · {n}</option>)}</select></ErpField>
-      {form.motivo === '13' && <ErpField label="Descripción del motivo" required><input required maxLength={100} value={form.motivo_descripcion} onChange={e => setForm({ ...form, motivo_descripcion: e.target.value })} /></ErpField>}
+      <ErpField label="Motivo de traslado" required hint={motivo ? (motivo.bloqueo ?? motivo.nota_salida ?? (catalogo ? `Catálogo 20 de SUNAT · ${catalogo.version}` : undefined)) : 'Cargando el catálogo oficial…'}><select className="erp-select" value={form.motivo} onChange={e => setForm({ ...form, motivo: e.target.value })}>{(catalogo?.motivos ?? []).map(m => <option key={m.codigo} value={m.codigo} disabled={!m.registro}>{m.codigo} · {m.descripcion}{!m.registro ? ' (no disponible)' : !m.salida ? ' (no sustenta salida)' : ''}</option>)}</select></ErpField>
+      {motivo?.requiere_descripcion && <ErpField label="Descripción del motivo" required><input required minLength={3} maxLength={100} value={form.motivo_descripcion} onChange={e => setForm({ ...form, motivo_descripcion: e.target.value })} /></ErpField>}
       <ErpField label="Tipo de documento del destinatario" required><select className="erp-select" value={form.dest_tipo} onChange={e => setForm({ ...form, dest_tipo: e.target.value })}>{DOCUMENTOS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></ErpField>
       <ErpField label="Documento del destinatario" required><input required maxLength={15} value={form.dest_numero} onChange={e => setForm({ ...form, dest_numero: e.target.value })} /></ErpField>
       <ErpField label="Nombre o razón social del destinatario" required><input required maxLength={250} value={form.dest_nombre} onChange={e => setForm({ ...form, dest_nombre: e.target.value })} /></ErpField>
-      <ErpField label="Ubigeo de partida" required><input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.partida_ubigeo} onChange={e => setForm({ ...form, partida_ubigeo: e.target.value })} /></ErpField>
+      {(['prov', 'comp'] as const).filter(k => motivo && motivo[k === 'prov' ? 'proveedor' : 'comprador'] !== 'NO_APLICA').map(k => {
+        const p = k === 'prov' ? 'proveedor' : 'comprador', esperado = motivo![p] === 'ESPERADO';
+        const tipo = `${k}_tipo` as const, numero = `${k}_numero` as const, nombre = `${k}_nombre` as const;
+        return <fieldset key={k}><legend>{p === 'proveedor' ? 'Proveedor' : 'Comprador'} {esperado ? '(figura en la guía para este motivo; si no lo trae, quedará observado)' : '(opcional: solo si figura en la guía)'}</legend>
+          <ErpField label={`Tipo de documento del ${p}`}><select className="erp-select" value={form[tipo]} onChange={e => setForm({ ...form, [tipo]: e.target.value })}>{DOCUMENTOS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></ErpField>
+          <ErpField label={`Documento del ${p}`}><input maxLength={15} value={form[numero]} onChange={e => setForm({ ...form, [numero]: e.target.value })} /></ErpField>
+          <ErpField label={`Nombre o razón social del ${p}`} required={!!form[numero].trim()}><input required={!!form[numero].trim()} maxLength={250} value={form[nombre]} onChange={e => setForm({ ...form, [nombre]: e.target.value })} /></ErpField>
+        </fieldset>;
+      })}
+      <ErpField label="Ubigeo de partida" required hint={pista(form.partida_ubigeo)}><input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.partida_ubigeo} onChange={e => setForm({ ...form, partida_ubigeo: e.target.value })} /></ErpField>
       <ErpField label="Dirección de partida" required><input required minLength={3} maxLength={500} value={form.partida_direccion} onChange={e => setForm({ ...form, partida_direccion: e.target.value })} /></ErpField>
-      <ErpField label="Ubigeo de llegada" required><input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.llegada_ubigeo} onChange={e => setForm({ ...form, llegada_ubigeo: e.target.value })} /></ErpField>
-      <ErpField label="Dirección de llegada" required><input required minLength={3} maxLength={500} value={form.llegada_direccion} onChange={e => setForm({ ...form, llegada_direccion: e.target.value })} /></ErpField>
+      {motivo?.establecimientos && <ErpField label="Código de establecimiento de partida" required hint="Código de establecimiento anexo SUNAT (4 dígitos)."><input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={form.partida_est} onChange={e => setForm({ ...form, partida_est: e.target.value })} /></ErpField>}
+      <ErpField label="Ubigeo de llegada" required={motivo?.llegada !== false} hint={motivo?.llegada === false && !form.llegada_ubigeo ? 'Este motivo no exige punto de llegada: déjalo vacío si la guía no lo trae.' : pista(form.llegada_ubigeo)}><input required={motivo?.llegada !== false || !!form.llegada_direccion} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.llegada_ubigeo} onChange={e => setForm({ ...form, llegada_ubigeo: e.target.value })} /></ErpField>
+      <ErpField label="Dirección de llegada" required={motivo?.llegada !== false}><input required={motivo?.llegada !== false || !!form.llegada_ubigeo} minLength={3} maxLength={500} value={form.llegada_direccion} onChange={e => setForm({ ...form, llegada_direccion: e.target.value })} /></ErpField>
+      {motivo?.establecimientos && <ErpField label="Código de establecimiento de llegada" required hint="Código de establecimiento anexo SUNAT (4 dígitos)."><input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={form.llegada_est} onChange={e => setForm({ ...form, llegada_est: e.target.value })} /></ErpField>}
       <ErpField label="Peso bruto total" required><input required inputMode="decimal" value={form.peso} onChange={e => setForm({ ...form, peso: e.target.value })} /></ErpField>
       <ErpField label="Unidad de peso" required><select className="erp-select" value={form.unidad_peso} onChange={e => setForm({ ...form, unidad_peso: e.target.value })}><option value="KGM">Kilogramos</option><option value="TNE">Toneladas</option></select></ErpField>
       <ErpField label="Modalidad de traslado" required><select className="erp-select" value={form.modalidad} onChange={e => setForm({ ...form, modalidad: e.target.value })}><option value="02">02 · Transporte privado</option><option value="01">01 · Transporte público</option></select></ErpField>
@@ -185,9 +215,11 @@ export function GreExternasPage() {
     {detalle && <section ref={detalleRef} tabIndex={-1} aria-label={`Detalle ${detalle.gre.numero}`}>
       <ErpFormSection title={`Detalle ${detalle.gre.numero}`} description={`Situación fiscal: ${detalle.gre.situacion_fiscal === 'DADA_DE_BAJA' ? 'dada de baja' : 'vigente'}${detalle.gre.pendiente_regularizacion ? ' · regularización pendiente' : ''}`}>
         {t ? <dl className="ordenes-resumen">
-          <div><dt>Motivo</dt><dd>{t.motivo}{t.motivo_descripcion ? ` · ${t.motivo_descripcion}` : ''}</dd></div><div><dt>Modalidad</dt><dd>{t.modalidad === '01' ? 'Transporte público' : 'Transporte privado'}{t.vehiculo_m1_l ? ' · vehículo M1/L' : ''}</dd></div>
-          <div><dt>Destinatario</dt><dd>{t.destinatario?.nombre} · {t.destinatario?.documento}</dd></div><div><dt>Partida</dt><dd>{t.partida?.ubigeo} · {t.partida?.direccion}</dd></div>
-          <div><dt>Llegada</dt><dd>{t.llegada?.ubigeo} · {t.llegada?.direccion}</dd></div><div><dt>Peso bruto</dt><dd>{t.peso_bruto} {t.unidad_peso}</dd></div>
+          <div><dt>Motivo</dt><dd>{t.motivo}{t.motivo_nombre ? ` · ${t.motivo_nombre}` : ''}{t.motivo_descripcion ? ` · ${t.motivo_descripcion}` : ''}</dd></div><div><dt>Modalidad</dt><dd>{t.modalidad === '01' ? 'Transporte público' : 'Transporte privado'}{t.vehiculo_m1_l ? ' · vehículo M1/L' : ''}</dd></div>
+          <div><dt>Destinatario</dt><dd>{t.destinatario?.nombre} · {t.destinatario?.documento}</dd></div><div><dt>Partida</dt><dd>{lugarTxt(t.partida)}</dd></div>
+          {t.proveedor && <div><dt>Proveedor</dt><dd>{t.proveedor.nombre} · {t.proveedor.documento}</dd></div>}{t.comprador && <div><dt>Comprador</dt><dd>{t.comprador.nombre} · {t.comprador.documento}</dd></div>}
+          <div><dt>Llegada</dt><dd>{lugarTxt(t.llegada)}</dd></div><div><dt>Peso bruto</dt><dd>{t.peso_bruto} {t.unidad_peso}</dd></div>
+          {!!t.observaciones?.length && <div><dt>Observaciones</dt><dd><ul>{t.observaciones.map(o => <li key={o}>{o}</li>)}</ul></dd></div>}
           {t.transportista && <div><dt>Transportista</dt><dd>{t.transportista.razon_social} · RUC {t.transportista.ruc}</dd></div>}
           {t.conductor && <div><dt>Vehículo / conductor</dt><dd>{t.vehiculo_placa} · {t.conductor.nombre} · {t.conductor.licencia}</dd></div>}
         </dl> : <p>Esta GRE no tiene registrados los datos del traslado: no puede sustentar una salida.</p>}
