@@ -25,7 +25,7 @@
    "sha256_base": "b9e24737d8e015410d5602446dd2a1c34d3535f2c80a906c5ccf646506692020"
   },
   "backend/app/api/gre_externa.py": {
-   "sha256": "fa6d2f2a8bd20acb1a1d907b30555b9eeeeb9044b61eddca5282faf259bcd762",
+   "sha256": "54ccd406f0bf88fe8ea0c1db731cd28bf630a7a3167bc327c4d1fb46fbd33f1d",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
   "backend/app/api/ordenes_compra.py": {
@@ -44,6 +44,14 @@
    "sha256": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
    "sha256_base": "abdccb06c2495df54ceb9525b33c9751af1cc0fbb53589fa8c9b09922759d59f"
   },
+  "backend/app/data/.gitattributes": {
+   "sha256": "2a982f57876bdb4659861a017e129c3595f495f2e4eb430b60a543a7347ab71d",
+   "sha256_base": null
+  },
+  "backend/app/data/gre_externa_catalogo_v1.json": {
+   "sha256": "442c870fa324f8ece5fb15b3a323c32e9d95b384c39d205ba773b9331deed097",
+   "sha256_base": null
+  },
   "backend/app/models/__init__.py": {
    "sha256": "2f5d9e5c216e7f4537f34db4e1b5105f63f83bcca390a44eccce29ac9cf5f72c",
    "sha256_base": "280c2f0516bddc9ac002c56209c98782c0ae7ae3e6fe031dd02a181fd1159044"
@@ -53,7 +61,7 @@
    "sha256_base": null
   },
   "backend/app/models/gre_externa.py": {
-   "sha256": "f6ec5bd31d0ecdfe45498b48f163a2cb2e2f17a1688ea92e24769b9a884cc700",
+   "sha256": "0dc931289291ace4e4f0e392a433c3f2e2aa86bbe039bb8063587070f6ee8c4f",
    "sha256_base": "a90caf4847caaf616a09963ec686663a26f9c3d20ab73d35f91ea78c645cb012"
   },
   "backend/app/models/orden_compra.py": {
@@ -109,11 +117,15 @@
    "sha256_base": "353ef9bdd956ae94b7cd15b0a565df121ce5bc4ee5db07aa556b3aea87d6d08e"
   },
   "backend/app/services/gre_externa.py": {
-   "sha256": "fd3d5b71950ce26c0c1913dcc5f198011a7889d80a7451b1606bbfc868536d66",
+   "sha256": "bfc196908a3349db170788a101e857f9cad8954654da4a362e714d64c5575bb0",
    "sha256_base": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33"
   },
+  "backend/app/services/gre_externa_catalogo.py": {
+   "sha256": "96f75e4e9bdab02a09d2ab494d40236c109519575decb449fc71985cad534aea",
+   "sha256_base": null
+  },
   "backend/app/services/gre_externa_documentos.py": {
-   "sha256": "3fb4d9534e8a7742f7e9f8c2c449cb1dcb2421c9f1972bfc9a748e0b0db59ad0",
+   "sha256": "30171fd4f664648267e25dcc3590f4ecd7ae06e36171ddc3e2dd0b73199a4211",
    "sha256_base": null
   },
   "backend/app/services/gre_externa_habilitacion.py": {
@@ -160,6 +172,10 @@
    "sha256": "6c6a2405aae0a8f010a3e2380f0a02a2e9c8e603bfa1d179da7bc83ee0d2efb3",
    "sha256_base": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae"
   },
+  "backend/migrations/versions/a0b1c2d3e4f5_gre_externa_catalogo_oficial.py": {
+   "sha256": "8d4310dae368b170958adac8bfcd31fd32aba5958ced7b2723190244a1b20cd4",
+   "sha256_base": null
+  },
   "backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py": {
    "sha256": "a56b2f6348a0644741b268dada288bb96f38781d645e1c8f55e369ea4da98e7a",
    "sha256_base": null
@@ -181,7 +197,7 @@
    "sha256_base": null
   },
   "backend/scripts/install_clean.py": {
-   "sha256": "8229c9db7eb3819988f4f1a9f4a1ec864d9063c7836e6b8a87fd4e392bcde219",
+   "sha256": "c8b008f179e09cb776a3f6a77cfcdcd1d9d73426f327742ba9d770dbbab934a1",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
@@ -313,7 +329,7 @@
    "sha256_base": "51115b2e560be88d2df48183ec9a238e413c5849d1ff8ce87ad2e255939268cb"
   },
   "frontend/src/pages/GreExternasPage.tsx": {
-   "sha256": "17ed06bf825273dee08eaaeb128d84122b7188e8e0123237985553d05e7de400",
+   "sha256": "dd4ac4fab167ccc016e5905ebf6292585d08cdbcd083f7dcd3b33c0b5f6f138f",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
