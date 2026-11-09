@@ -57,11 +57,14 @@ class EntregaCrear(BaseModel):
     # GRE emitida en SUNAT fuera de Kardex, ya verificada por otra persona.
     gre_externa_id: int | None = Field(default=None, gt=0)
 
+    # UAT-004: GRE simulada con aceptación simulada y aprobación de ensayo; solo en una instancia sintética autorizada.
+    gre_simulada_id: int | None = Field(default=None, gt=0)
+
     @model_validator(mode='after')
     def documento_completo(self):
         if (self.tipo_documento is None) != (self.numero_documento is None):
             raise ValueError('tipo_documento y numero_documento van juntos.')
-        if self.numero_documento is not None and (self.guia_id or self.excepcion_gre or self.gre_externa_id or self.clave_idempotencia):
+        if self.numero_documento is not None and (self.guia_id or self.excepcion_gre or self.gre_externa_id or self.gre_simulada_id or self.clave_idempotencia):
             raise ValueError('Una salida con clave no lleva documento propio.')
         return self
 

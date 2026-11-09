@@ -42,6 +42,8 @@ def _materiales(detalles) -> list:
 def hash_operacion(datos) -> str:
     excepcion = datos.excepcion_gre
     externa = {'gre_externa': datos.gre_externa_id} if datos.gre_externa_id else {}
+    if getattr(datos, 'gre_simulada_id', None):
+        externa['gre_simulada'] = datos.gre_simulada_id
     contenido = dict(**externa, fecha=str(datos.fecha), proyecto_id=datos.proyecto_id, observacion=(datos.observacion or '').strip(), detalles=_materiales(datos.detalles),
                      guia_id=datos.guia_id, excepcion=[excepcion.codigo, excepcion.motivo.strip()] if excepcion else None)
     return hashlib.sha256(json.dumps(contenido, sort_keys=True).encode()).hexdigest()
@@ -104,7 +106,7 @@ def registrar_salida(db, datos, usuario):
     from app.services.gre import _guia, autorizar
     if not datos.clave_idempotencia:
         raise HTTPException(422, 'Falta la clave de la operación.')
-    if sum(map(bool, (datos.guia_id, datos.excepcion_gre, datos.gre_externa_id))) != 1:
+    if sum(map(bool, (datos.guia_id, datos.excepcion_gre, datos.gre_externa_id, datos.gre_simulada_id))) != 1:
         raise HTTPException(422, 'La salida requiere una GRE o una excepción identificada.')
     huella = hash_operacion(datos)
     guia = None
@@ -117,15 +119,20 @@ def registrar_salida(db, datos, usuario):
     if existente is not None:
         return _repetir(existente, huella)
     excepcion = datos.excepcion_gre
-    externa = None
+    externa = simulada = None
     if datos.gre_externa_id:
         from app.services.gre_externa import comprobar_para_salida
         from app.services.gre_externa import modo_salida
         externa = comprobar_para_salida(db, usuario, datos.gre_externa_id, datos); modo = modo_salida()
+    elif datos.gre_simulada_id:
+        # UAT-004: solo con aceptación simulada, aprobación de ensayo y la instancia sintética autorizada; siempre rotulada como ensayo.
+        from app.services.gre_simulada import comprobar_para_salida as comprobar_simulada
+        simulada = comprobar_simulada(db, usuario, datos.gre_simulada_id, datos); modo = 'GRE_SIMULADA_ENSAYO'
     else:
         modo = _comprobar_guia(db, guia, datos, usuario) if guia else _modo_excepcion(db, excepcion.codigo, usuario)
     operacion = EntregaOperacion(tenant_id=usuario.tenant_id, clave_idempotencia=datos.clave_idempotencia, hash_operacion=huella, modo_documental=modo,
-                                 guia_id=guia.id if guia else None, gre_externa_id=externa.id if externa else None, excepcion_codigo=excepcion.codigo if excepcion else None,
+                                 guia_id=guia.id if guia else None, gre_externa_id=externa.id if externa else None,
+                                 gre_simulada_id=simulada.id if simulada else None, excepcion_codigo=excepcion.codigo if excepcion else None,
                                  excepcion_motivo=excepcion.motivo.strip() if excepcion else None, usuario_id=usuario.id, respuesta={})
     pendiente = intentar_encolar_entrega(db=db, datos=datos, usuario_id=usuario.id)
     if pendiente is not None:
@@ -144,9 +151,15 @@ def registrar_salida(db, datos, usuario):
         guia.movimiento_id = respuesta.movimiento_id
     if externa:
         externa.movimiento_id = respuesta.movimiento_id
+    if simulada:
+        simulada.movimiento_id = respuesta.movimiento_id
     db.flush()
     detalle = f'movimiento={respuesta.movimiento_id}; modo={modo}'
-    detalle += f'; guia={guia.id}' if guia else f'; gre_externa={externa.id}' if externa else f'; excepcion={excepcion.codigo}; motivo={excepcion.motivo.strip()}'
+    if simulada:
+        from app.services.gre_simulada import numero as numero_simulada
+        detalle += f'; gre_simulada={simulada.id}; {numero_simulada(simulada)}; salida de ensayo, no es despacho real'
+    else:
+        detalle += f'; guia={guia.id}' if guia else f'; gre_externa={externa.id}' if externa else f'; excepcion={excepcion.codigo}; motivo={excepcion.motivo.strip()}'
     registrar_auditoria(db=db, usuario_id=usuario.id, accion='CONFIRMAR_SALIDA_FISICA', entidad='MOVIMIENTO', entidad_id=respuesta.movimiento_id, detalle=detalle)
     return respuesta
 
@@ -157,7 +170,11 @@ def exigir_ensayo_en_cola(db, pendiente_id, usuario_id):
     operacion = db.scalar(select(EntregaOperacion).where(EntregaOperacion.operacion_pendiente_id == pendiente_id))
     if operacion is None or not operacion.modo_documental.endswith('_ENSAYO'):
         return
-    habilitado = ensayo_habilitado(db) if operacion.modo_documental == 'GRE_EXTERNA_ENSAYO' else ensayo_salida_habilitado(db)
+    if operacion.modo_documental == 'GRE_SIMULADA_ENSAYO':
+        from app.services.gre_simulada_guardia import simulador_habilitado
+        habilitado = simulador_habilitado(db)
+    else:
+        habilitado = ensayo_habilitado(db) if operacion.modo_documental == 'GRE_EXTERNA_ENSAYO' else ensayo_salida_habilitado(db)
     if not habilitado:
         auditar_rechazo(db, usuario_id, f'cola={pendiente_id}')
         raise HTTPException(409, 'Hay una salida de ensayo en cola que este entorno no puede aplicar. No salió stock ni se cerró el inventario.')
@@ -178,6 +195,9 @@ def completar_pendiente(db, pendiente_id, respuesta):
     if operacion.gre_externa_id:
         from app.models.gre_externa import GreExterna
         db.get(GreExterna, operacion.gre_externa_id).movimiento_id = respuesta.movimiento_id
+    if operacion.gre_simulada_id:
+        from app.models.gre_simulada import GreSimulada
+        db.get(GreSimulada, operacion.gre_simulada_id).movimiento_id = respuesta.movimiento_id
     db.flush()
 
 
