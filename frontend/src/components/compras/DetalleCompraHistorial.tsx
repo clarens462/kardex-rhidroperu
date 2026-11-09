@@ -6,6 +6,8 @@ import { obtenerDetalleHistorialCompra } from '../../api/compras';
 import { listarDocumentosCompra, obtenerArchivoDocumentoCompra } from '../../api/documentosCompra';
 import { mensajeApi } from '../../api/client';
 import { ErpState, ErpStatusBadge } from '../erp/ErpFeedback';
+import { ErpPrivateFilePreview } from '../erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from '../erp/ErpPrivateFilePreview';
 import { dineroHistorial } from './historialFormato';
 import { AdjuntosOperativos } from '../AdjuntosOperativos';
 
@@ -16,7 +18,7 @@ export function DetalleCompraHistorial({ id, trigger, onClose }: { id: number; t
   const [retry, setRetry] = useState(0);
   const [response, setResponse] = useState<{ key: number; data: CompraHistorialDetalle | null; error: string } | null>(null);
   const [documents, setDocuments] = useState<{ data: DocumentosCompraListado | null; error: string } | null>(null);
-  const [download, setDownload] = useState<number | null>(null), [fileError, setFileError] = useState('');
+  const [documento, setDocumento] = useState<DocumentoPrivado | null>(null);
   useEffect(() => {
     const element = dialog.current, position = { x: window.scrollX, y: window.scrollY };
     element?.showModal(); close.current?.focus({ preventScroll: true });
@@ -34,18 +36,9 @@ export function DetalleCompraHistorial({ id, trigger, onClose }: { id: number; t
       .catch(e => { if (active) setDocuments({ data: null, error: mensajeApi(e, 'No se pudo consultar el expediente documental.') }); });
     return () => { active = false; };
   }, [id]);
-  async function descargar(documentoId: number, nombre: string) {
-    if (download !== null) return;
-    setDownload(documentoId); setFileError('');
-    try {
-      const blob = await obtenerArchivoDocumentoCompra(documentoId, true), url = URL.createObjectURL(blob);
-      const link = document.createElement('a'); link.href = url; link.download = nombre.replace(/[\\/:*?"<>|]/g, '_'); link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (e) { setFileError(mensajeApi(e, 'No se pudo descargar el documento privado.')); }
-    finally { setDownload(null); }
-  }
   const data = response?.key === retry ? response.data : null;
   return <dialog ref={dialog} className="erp-dialog compras-history-dialog" aria-labelledby={titleId} onCancel={e => { e.preventDefault(); onClose(); }}>
+    <ErpPrivateFilePreview documento={documento} onClose={() => setDocumento(null)} />
     <header className="erp-dialog-header"><h2 id={titleId}>Detalle de compra #{id}</h2><button ref={close} type="button" className="erp-button" aria-label="Cerrar detalle de compra" onClick={onClose}><IconCerrar size={18} aria-hidden="true" /></button></header>
     <div className="erp-dialog-body">
       {response?.key !== retry ? <ErpState kind="loading" title="Cargando compra…" /> : response.error ? <ErpState kind="error" title="Detalle no disponible" description={response.error} onRetry={() => setRetry(value => value + 1)} /> : data && <>
@@ -57,8 +50,7 @@ export function DetalleCompraHistorial({ id, trigger, onClose }: { id: number; t
         </tbody></table></div><p className="history-detail-total">Total registrado <strong>{dineroHistorial(data.costo_total)}</strong></p>
         <section aria-label="Documentos asociados"><h3>Documentos asociados</h3>
           <AdjuntosOperativos entidad="compras" id={id} nombre={`Compra #${id}`} />
-          {!documents ? <ErpState kind="loading" title="Cargando documentos…" /> : documents.error ? <ErpState kind="error" title="Expediente no disponible" description={documents.error} /> : !documents.data?.documentos.length ? <ErpState kind="empty" title="Sin documentos asociados" /> : <ul className="history-documents">{documents.data.documentos.map(doc => <li key={doc.id}><div><strong>{doc.tipo_documento} · v{doc.version}</strong><span>{doc.nombre_original} · {doc.activo ? 'Actual' : 'Histórica'}</span></div><button type="button" className="erp-button" disabled={download !== null} onClick={() => void descargar(doc.id, doc.nombre_original)}>{download === doc.id ? 'Descargando…' : 'Descargar'}</button></li>)}</ul>}
-          {fileError && <p role="alert">{fileError}</p>}
+          {!documents ? <ErpState kind="loading" title="Cargando documentos…" /> : documents.error ? <ErpState kind="error" title="Expediente no disponible" description={documents.error} /> : !documents.data?.documentos.length ? <ErpState kind="empty" title="Sin documentos asociados" /> : <ul className="history-documents">{documents.data.documentos.map(doc => <li key={doc.id}><div><strong>{doc.tipo_documento} · v{doc.version}</strong><span>{doc.nombre_original} · {doc.activo ? 'Actual' : 'Histórica'}</span></div><button type="button" className="erp-button" onClick={() => setDocumento({ nombre: doc.nombre_original, cargar: () => obtenerArchivoDocumentoCompra(doc.id) })}>Ver documento</button></li>)}</ul>}
         </section>
       </>}
     </div><footer className="erp-dialog-actions"><button type="button" className="erp-button" onClick={onClose}>Cerrar detalle</button></footer>

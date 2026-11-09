@@ -5,13 +5,15 @@ import { useAuth } from '../../auth/AuthContext';
 import { mensajeApi } from '../../api/client';
 import { obtenerRequerimientos } from '../../api/requerimientos';
 import { aprobarCotizacionPago, enviarCotizacionesRevision, obtenerCotizacion, obtenerCotizacionesRequerimiento } from '../../api/cotizaciones';
-import { descargarArchivoCotizacion, subirArchivoCotizacion } from '../../api/cotizacionArchivos';
+import { obtenerArchivoCotizacion, subirArchivoCotizacion } from '../../api/cotizacionArchivos';
 import type { CotizacionDocumento } from '../../api/cotizacionArchivos';
 import type { Cotizacion } from '../../types/cotizacion';
 import type { RequerimientoResumen } from '../../types/requerimiento';
 import { ErpDataTable, ErpPagination } from '../erp/ErpDataTable';
 import { ErpField, ErpFormSection } from '../erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../erp/ErpFeedback';
+import { ErpPrivateFilePreview } from '../erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from '../erp/ErpPrivateFilePreview';
 import { IconCerrar } from '../../ui/iconBank';
 import { useErpConfirmation } from '../erp/useErpConfirmation';
 import { NuevaCotizacion } from './NuevaCotizacion';
@@ -29,6 +31,7 @@ function DetalleCotizacion({ id, trigger, gestion, aprueba, onCerrar, onCambio, 
   const [item, setItem] = useState<CotizacionDocumento | null>(null), [loading, setLoading] = useState(true), [version, setVersion] = useState(0);
   const [archivo, setArchivo] = useState<File | null>(null), [observacion, setObservacion] = useState('');
   const [ocupado, setOcupado] = useState(false), [confirmando, setConfirmando] = useState(false), [error, setError] = useState(''), [aviso, setAviso] = useState('');
+  const [documento, setDocumento] = useState<DocumentoPrivado | null>(null);
   useEffect(() => {
     const element = modal.current, position = { x: window.scrollX, y: window.scrollY };
     element?.showModal(); close.current?.focus({ preventScroll: true });
@@ -65,6 +68,7 @@ function DetalleCotizacion({ id, trigger, gestion, aprueba, onCerrar, onCambio, 
     });
   }
   return <dialog ref={modal} className="erp-dialog cot-dialog" aria-labelledby={titleId} aria-busy={ocupado} onCancel={e => { e.preventDefault(); if (!lock.current) onCerrar(); }}>
+    <ErpPrivateFilePreview documento={documento} onClose={() => setDocumento(null)} />
     <header className="erp-dialog-header"><h2 id={titleId}>{confirmando ? 'Aprobar cotización para pago' : item?.numero || `Detalle de cotización #${id}`}</h2><button ref={close} type="button" className="erp-button" aria-label="Cerrar detalle de cotización" disabled={ocupado} onClick={() => { if (!lock.current) onCerrar(); }}><IconCerrar size={18} aria-hidden="true" /></button></header>
     <div className="erp-dialog-body">
       {loading ? <ErpState kind="loading" title="Cargando cotización…" /> : item && <>
@@ -76,7 +80,7 @@ function DetalleCotizacion({ id, trigger, gestion, aprueba, onCerrar, onCambio, 
         <p className="cot-detail-total">Importe total <strong>{dinero(item.importe_total, item.moneda)}</strong></p>
         {item.motivo_prioridad && <p>Motivo de prioridad: {item.motivo_prioridad}</p>}{item.observacion && <p>Observación: {item.observacion}</p>}
         {confirmando ? <section className="cot-approval-review"><h3>Confirmar selección de propuesta</h3><p>Se seleccionará esta propuesta de {item.proveedor}. Las otras propuestas en revisión se descartarán según el flujo existente.</p><p><strong>No se ejecutará ningún pago.</strong></p></section> : <>
-          <section aria-label="Documento privado"><h3>Documento del proveedor</h3>{item.archivo_actual ? <div className="cot-document-current"><div><strong>{item.archivo_actual.nombre_original}</strong><span>{Math.ceil(item.archivo_actual.tamano_bytes / 1024)} KB · Versión {item.archivo_actual.version}</span></div><button type="button" className="erp-button" disabled={ocupado} onClick={() => void ejecutar(() => descargarArchivoCotizacion(id, item.archivo_actual!.nombre_original))}>Descargar archivo privado</button></div> : <ErpState kind="empty" title="Archivo pendiente" description="Adjunta la propuesta antes de enviar las cotizaciones a revisión." />}
+          <section aria-label="Documento privado"><h3>Documento del proveedor</h3>{item.archivo_actual ? <div className="cot-document-current"><div><strong>{item.archivo_actual.nombre_original}</strong><span>{Math.ceil(item.archivo_actual.tamano_bytes / 1024)} KB · Versión {item.archivo_actual.version}</span></div><button type="button" className="erp-button" disabled={ocupado} onClick={() => setDocumento({ nombre: item.archivo_actual!.nombre_original, cargar: () => obtenerArchivoCotizacion(id) })}>Ver archivo</button></div> : <ErpState kind="empty" title="Archivo pendiente" description="Adjunta la propuesta antes de enviar las cotizaciones a revisión." />}
             {puedeSubir && <form className="cot-file-form" onSubmit={e => { e.preventDefault(); void cargar(); }}><fieldset disabled={ocupado}><legend>{item.archivo_actual ? 'Nueva versión' : 'Adjuntar documento'}</legend><ErpField label="Archivo de la cotización" required hint="PDF, JPG, JPEG o PNG. Máximo 20 MB. El servidor valida el contenido."><input ref={fileInput} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setArchivo(e.target.files?.[0] || null)} /></ErpField><ErpField label="Observación del archivo"><input maxLength={2000} value={observacion} onChange={e => setObservacion(e.target.value)} /></ErpField></fieldset><button type="submit" className="erp-button erp-button-primary" disabled={ocupado || !archivo}>{ocupado ? 'Procesando…' : item.archivo_actual ? 'Cargar nueva versión' : 'Cargar archivo'}</button></form>}
           </section>
           <div className="cot-detail-actions">{aprueba && item.estado === 'PENDIENTE_REVISION' && <button ref={approval} type="button" className="erp-button erp-button-primary" disabled={ocupado} onClick={() => { setError(''); setConfirmando(true); }}>Aprobar para pago</button>}{gestion && item.estado === 'APROBADA_PAGO' && onSeleccionar && <button type="button" className="erp-button erp-button-primary" disabled={ocupado} onClick={() => { if (!lock.current) { onSeleccionar(item); onCerrar(); } }}>Usar para OC</button>}</div>

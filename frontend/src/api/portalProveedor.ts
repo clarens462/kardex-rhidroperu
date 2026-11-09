@@ -25,9 +25,7 @@ export async function obtenerMiOrden(id: number, signal?: AbortSignal) {
 export async function responderMiOrden(id: number, accion: AccionProveedor, comentario: string) {
   return (await api.post<{ estado_nuevo: string; accion: AccionProveedor; comentario: string | null }>(`/api/proveedor/ordenes-compra/${id}/responder`, { accion, comentario: comentario.trim() || null })).data;
 }
-export async function descargarMiOrden(id: number) {
-  const data = await obtenerArchivoApi(`/api/proveedor/ordenes-compra/${id}/pdf`);
-  const url = URL.createObjectURL(data), link = document.createElement('a');
-  link.href = url; link.download = `orden-compra-${id}.pdf`; link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+/** Authenticated PDF of the supplier's own order; the shared viewer verifies it before showing or saving it. */
+export function obtenerPdfMiOrden(id: number): Promise<Blob> {
+  return obtenerArchivoApi(`/api/proveedor/ordenes-compra/${id}/pdf`);
 }

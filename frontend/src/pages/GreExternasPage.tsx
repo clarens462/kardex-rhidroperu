@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, mensajeApi } from '../api/client';
+import { api, mensajeApi, obtenerArchivoApi } from '../api/client';
 import { ErpField, ErpFormActions, ErpFormSection } from '../components/erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from '../components/erp/ErpFeedback';
 import { useAuth } from '../auth/AuthContext';
 import { ErpDataTable } from '../components/erp/ErpDataTable';
 import type { ErpColumn } from '../components/erp/ErpDataTable';
+import { ErpPrivateFilePreview } from '../components/erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from '../components/erp/ErpPrivateFilePreview';
+import { descargarArchivoVerificado } from '../api/archivoPrivado';
 import './MaestrosAlmacenesPage.css';
 
 interface GreExterna { salida_registrada?: boolean; salida_ensayo_disponible?: boolean; id: number; numero: string; ruc_emisor: string; proyecto_id: number; fecha_emision: string; fecha_traslado: string; estado: string; tiene_evidencia: boolean; consulta_resultado: string | null; consulta_observacion: string | null; registrado_por_id: number; verificado_por_id: number | null; datos_traslado_completos?: boolean; situacion_fiscal?: string; pendiente_regularizacion?: boolean; salida_aprobada_por_id?: number | null }
@@ -57,6 +60,7 @@ export function GreExternasPage() {
   const [form, setForm] = useState<Form | null>(null);
   const [verif, setVerif] = useState<{ g: GreExterna; resultado: string; observacion: string; fecha: string; propia: boolean; emisor: boolean; traslado: boolean; archivo: File | null } | null>(null);
   const [habilitacion, setHabilitacion] = useState<Habilitacion | null>(null), [detalle, setDetalle] = useState<Historial | null>(null), [evento, setEvento] = useState<EventoForm | null>(null);
+  const [documento, setDocumento] = useState<DocumentoPrivado | null>(null);
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null), [lugares, setLugares] = useState<Record<string, Lugar | null>>({});
   const lock = useRef(false), detalleRef = useRef<HTMLElement>(null);
   const verificador = ['ADMIN', 'CONTABILIDAD'].includes(usuario?.rol ?? ''), registra = ['ADMIN', 'ALMACEN'].includes(usuario?.rol ?? '');
@@ -129,6 +133,7 @@ export function GreExternasPage() {
   const t = detalle?.gre.traslado;
   const sinNc = (d: Historial) => !d.eventos.some(e => e.tipo === 'NO_CONFORMIDAD');
   return <div className="erp-page almacenes-page">
+    <ErpPrivateFilePreview documento={documento} onClose={() => setDocumento(null)} />
     <ErpPageHeader level={1} title="GRE emitidas en SUNAT" module="Almacén" description="Registra las guías que emites en SUNAT SEE-SOL y su verificación por otra persona." actions={registra && <button className="erp-button erp-button-primary" disabled={busy || loading} onClick={() => setForm({ ...VACIO, ruc_emisor: habilitacion?.empresa_emisora?.ruc ?? '' })}>Registrar GRE</button>} />
     <p role="note"><strong>Verificación manual.</strong> No equivale a una CDR obtenida automáticamente y todavía no autoriza despachos: su uso comercial requiere validación del responsable tributario. Kardex no emite guías ni guarda tu Clave SOL. El cotejo de un archivo XML o PDF es una comprobación local, no una respuesta de SUNAT.</p>
     {habilitacion && <ErpFormSection title="Empresa emisora y habilitación de salidas" description={habilitacion.despacho_real_habilitable ? '' : 'Las salidas reales con GRE externa no se pueden habilitar en esta versión; solo existen habilitaciones de ensayo en instancias sintéticas.'}>
@@ -228,6 +233,14 @@ export function GreExternasPage() {
           { key: 'cotejo', label: 'Cotejo local (no oficial)', render: d => d.cotejo ? <><ErpStatusBadge tone={COTEJO[d.cotejo.resultado]?.[1] ?? 'neutral'}>{COTEJO[d.cotejo.resultado]?.[0] ?? d.cotejo.resultado}</ErpStatusBadge>{d.cotejo.discrepancias.length > 0 && <small> Discrepa: {d.cotejo.discrepancias.join(', ')}</small>}{d.cotejo.no_verificados.length > 0 && <small> No verificado: {d.cotejo.no_verificados.length} campos</small>}</> : '—' },
           { key: 'hash', label: 'SHA-256', render: d => <small>{d.sha256.slice(0, 16)}…</small> },
           { key: 'fecha', label: 'Fecha', render: d => new Date(d.creado_en).toLocaleString('es-PE') },
+          // UAT-002: existing tenant/permission-checked endpoint. PDF/images open in the shared viewer; XML is never rendered, only downloaded.
+          { key: 'archivo', label: 'Archivo', render: d => {
+            const nombre = `GRE-${detalle.gre.numero}-${d.tipo.toLowerCase()}${d.formato === 'PDF' ? '.pdf' : d.formato === 'XML' ? '.xml' : ''}`;
+            const cargar = () => obtenerArchivoApi(`/api/gre-externas/${detalle.gre.id}/documentos/${d.id}`);
+            return d.formato === 'XML'
+              ? <button type="button" className="erp-button" disabled={busy} onClick={() => void ejecutar(() => descargarArchivoVerificado(cargar, nombre), '')}>Descargar XML</button>
+              : <button type="button" className="erp-button" onClick={() => setDocumento({ nombre, cargar })}>Ver archivo</button>;
+          } },
         ]} />
         {detalle.eventos.length > 0 && <ErpDataTable rows={detalle.eventos} rowKey={e => e.id} caption="Eventos fiscales registrados" columns={[
           { key: 'tipo', label: 'Evento', render: e => <>{e.tipo.replaceAll('_', ' ')} · {e.motivo_codigo.replaceAll('_', ' ')}{e.campos?.length ? ` (${e.campos.join(', ')})` : ''}</> },

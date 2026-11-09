@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, obtenerArchivoApi } from './client';
 import type { CotizacionCompleta } from '../types/cotizacion';
 
 export interface ArchivoCotizacion {
@@ -15,10 +15,7 @@ export async function subirArchivoCotizacion(id: number, archivo: File, observac
   if (observacion.trim()) body.append('observacion', observacion.trim());
   return (await api.post<ArchivoCotizacion>(`/api/cotizaciones/${id}/archivo`, body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
 }
-export async function descargarArchivoCotizacion(id: number, nombre: string) {
-  const { data } = await api.get<Blob>(`/api/cotizaciones/${id}/archivo`, { params: { descargar: true }, responseType: 'blob' });
-  const url = URL.createObjectURL(data);
-  const link = document.createElement('a');
-  link.href = url; link.download = nombre.replace(/[\\/:*?<>|]/g, '_'); link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+/** Authenticated private quotation file; the shared viewer verifies it before showing or saving it. */
+export function obtenerArchivoCotizacion(id: number): Promise<Blob> {
+  return obtenerArchivoApi(`/api/cotizaciones/${id}/archivo`);
 }

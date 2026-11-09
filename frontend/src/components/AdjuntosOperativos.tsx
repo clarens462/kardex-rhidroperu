@@ -14,10 +14,10 @@ import { ErpState, ErpStatusBadge } from './erp/ErpFeedback';
 import { ErpField, ErpFormActions } from './erp/ErpForm';
 import { ErpTaskDialog } from './erp/ErpTaskDialog';
 import { ErpPrivateFilePreview } from './erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from './erp/ErpPrivateFilePreview';
 import './AdjuntosOperativos.css';
 
 type Estado = { busy: boolean; dirty: boolean };
-type ArchivoVista = { url: string; name: string; mime: string };
 type Props = { entidad: EntidadAdjunto; id: number; nombre: string; onStatus?: (state: Estado) => void };
 // Internal document classes for operation evidence; recorded in the existing description (no schema change).
 const TIPOS_EVIDENCIA = ['Guía de remisión', 'Documento de transporte', 'Acta o cargo de entrega', 'Copia de comprobante', 'Orden de compra', 'Evidencia fotográfica', 'Otro documento'];
@@ -28,12 +28,11 @@ export function PanelAdjuntosOperativos({ entidad, id, nombre, onStatus }: Props
   const [revision, setRevision] = useState(0), [archivo, setArchivo] = useState<File | null>(null);
   const [descripcion, setDescripcion] = useState(''), [reemplaza, setReemplaza] = useState(''), [tipo, setTipo] = useState('');
   const [busy, setBusy] = useState(false), [progreso, setProgreso] = useState<number | null>(null);
-  const [error, setError] = useState(''), [aviso, setAviso] = useState(''), [preview, setPreview] = useState<ArchivoVista | null>(null);
+  const [error, setError] = useState(''), [aviso, setAviso] = useState(''), [preview, setPreview] = useState<DocumentoPrivado | null>(null);
   const lock = useRef(false), mounted = useRef(true), input = useRef<HTMLInputElement>(null);
   const foto = entidad === 'productos', dirty = !!archivo || !!descripcion || !!reemplaza || !!tipo;
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { onStatus?.({ busy, dirty }); }, [busy, dirty, onStatus]);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
   useEffect(() => {
     const controller = new AbortController();
     listarAdjuntos(entidad, id, true, controller.signal).then(data => { if (!controller.signal.aborted) setResponse({ data }); })
@@ -57,20 +56,10 @@ export function PanelAdjuntosOperativos({ entidad, id, nombre, onStatus }: Props
     } catch (e) { if (mounted.current) { setError(mensajeApi(e, 'No se confirmó la carga. Actualiza el historial antes de reintentar.')); actualizar(); } }
     finally { lock.current = false; if (mounted.current) { setBusy(false); setProgreso(null); } }
   }
-  async function abrir(item: AdjuntoOperativo, descargar: boolean) {
-    if (lock.current) return; lock.current = true; setBusy(true); setError('');
-    try {
-      const blob = await archivoAdjunto(entidad, item.id, descargar); if (!mounted.current) return;
-      const url = URL.createObjectURL(blob);
-      if (descargar) {
-        const link = document.createElement('a'); link.href = url; link.download = item.nombre_original.replace(/[\\/:*?"<>|]/g, '_'); link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-      } else setPreview({ url, name: item.nombre_original, mime: blob.type.split(';')[0] || item.mime_type });
-    } catch (e) { if (mounted.current) setError(mensajeApi(e, 'El archivo no está disponible. Actualiza el historial o informa al responsable.')); }
-    finally { lock.current = false; if (mounted.current) setBusy(false); }
-  }
+  // UAT-002: the shared viewer fetches, validates and then offers the download; the first click never saves a file.
+  function abrir(item: AdjuntoOperativo) { setPreview({ nombre: item.nombre_original, cargar: () => archivoAdjunto(entidad, item.id) }); }
   return <section className="adjuntos-operativos adjuntos-panel" aria-label={`Archivos de ${nombre}`}>
-    <ErpPrivateFilePreview file={preview} onClose={() => setPreview(null)} />
+    <ErpPrivateFilePreview documento={preview} onClose={() => setPreview(null)} />
     <p>{foto ? 'Fotografías privadas del producto.' : 'Evidencias internas de la operación; no representan aceptación de SUNAT.'} Los reemplazos conservan los archivos anteriores.</p>
     {error && <ErpState kind="error" title="No se pudo completar la operación" description={error} />}
     {aviso && <p role="status">{aviso}</p>}
@@ -98,7 +87,7 @@ export function PanelAdjuntosOperativos({ entidad, id, nombre, onStatus }: Props
         { key: 'nombre', label: 'Archivo', render: item => <><strong>{item.nombre_original}</strong><span>{item.descripcion || 'Sin descripción'}</span><small>{tamano(item.tamano_bytes)}</small></> },
         { key: 'estado', label: 'Versión', render: item => <ErpStatusBadge tone={item.activo ? 'success' : 'neutral'}>{item.activo ? 'Actual' : 'Histórica'}</ErpStatusBadge> },
         { key: 'fecha', label: 'Registro', render: item => new Date(item.creado_en).toLocaleString('es-PE') },
-        { key: 'acciones', label: 'Archivo privado', render: item => <div className="adjuntos-actions"><button type="button" className="erp-button" disabled={busy} onClick={() => void abrir(item, false)}>Vista previa</button><button type="button" className="erp-button" disabled={busy} onClick={() => void abrir(item, true)}>Descargar</button></div> },
+        { key: 'acciones', label: 'Archivo privado', render: item => <div className="adjuntos-actions"><button type="button" className="erp-button" disabled={busy} onClick={() => abrir(item)}>Ver archivo</button></div> },
       ]} />
     </>}
   </section>;

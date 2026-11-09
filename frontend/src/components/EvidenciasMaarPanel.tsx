@@ -7,6 +7,7 @@ import { ErpDataTable } from './erp/ErpDataTable';
 import { ErpField, ErpFormActions, ErpFormSection } from './erp/ErpForm';
 import { ErpPageHeader, ErpState } from './erp/ErpFeedback';
 import { ErpPrivateFilePreview } from './erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from './erp/ErpPrivateFilePreview';
 import { useErpConfirmation } from './erp/useErpConfirmation';
 
 const tipos:Record<string,string>={APERTURA:'Apertura',SEGUIMIENTO:'Seguimiento',CIERRE:'Cierre'};
@@ -24,9 +25,8 @@ export function EvidenciasMaarPanel({maar,seguimientos,disabled,onBusy,onUploade
   const [seguimiento,setSeguimiento]=useState('');
   const [archivo,setArchivo]=useState<File|null>(null);
   const [ocupado,setOcupado]=useState(false);
-  const [cargandoArchivo,setCargandoArchivo]=useState(false);
   const [progreso,setProgreso]=useState<number|null>(null);
-  const [preview,setPreview]=useState<{url:string;name:string;mime:string}|null>(null);
+  const [preview,setPreview]=useState<DocumentoPrivado|null>(null);
   const inputRef=useRef<HTMLInputElement>(null);
   const errorRef=useRef<HTMLDivElement>(null);
   const lock=useRef(false);
@@ -44,7 +44,6 @@ export function EvidenciasMaarPanel({maar,seguimientos,disabled,onBusy,onUploade
     return()=>{vigente=false;};
   },[maar.id,version]);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
-  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview.url);},[preview]);
   function busy(value:boolean){setOcupado(value);onBusy(value);}
   function actualizar(){setErrorListado('');setCargando(true);setVersion(value=>value+1);}
   async function enviar(){
@@ -64,34 +63,23 @@ export function EvidenciasMaarPanel({maar,seguimientos,disabled,onBusy,onUploade
     }catch(e){if(mounted.current)setError(mensajeApi(e,'No se confirmó la carga. Actualiza el listado y revisa el archivo antes de reintentar.'));}
     finally{lock.current=false;if(mounted.current){busy(false);setProgreso(null);}}
   }
-  async function abrir(item:EvidenciaMaar,download:boolean){
-    if(lock.current||disabled)return;
-    lock.current=true;busy(true);setCargandoArchivo(true);setError('');
-    try{
-      const blob=await archivoEvidenciaMaar(maar.id,item.id,download);
-      if(!mounted.current)return;
-      const url=URL.createObjectURL(blob);
-      if(download){const link=document.createElement('a');link.href=url;link.download=item.nombre_original.replace(/[\\/:*?"<>|]/g,'_');link.click();window.setTimeout(()=>URL.revokeObjectURL(url),60000);}
-      else setPreview({url,name:item.nombre_original,mime:blob.type.split(';')[0]||item.mime_type});
-    }catch(e){if(mounted.current)setError(mensajeApi(e,'No se pudo abrir la evidencia. Actualiza el listado y vuelve a intentarlo.'));}
-    finally{lock.current=false;if(mounted.current){setCargandoArchivo(false);busy(false);}}
-  }
-  return <section className="maar-evidencias">{dialog}<ErpPrivateFilePreview file={preview} onClose={()=>setPreview(null)}/>
+  // UAT-002: the shared viewer fetches, validates and then offers the download.
+  function abrir(item:EvidenciaMaar){if(!disabled)setPreview({nombre:item.nombre_original,cargar:()=>archivoEvidenciaMaar(maar.id,item.id,false)});}
+  return <section className="maar-evidencias">{dialog}<ErpPrivateFilePreview documento={preview} onClose={()=>setPreview(null)}/>
     <ErpPageHeader level={2} title="Evidencias privadas" description="Archivos del hallazgo, sus seguimientos y cierre." actions={<button type="button" className="erp-button" disabled={disabled||ocupado||cargando} onClick={actualizar}>Actualizar evidencias</button>}/>
     {error&&<div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa la evidencia" description={error}/></div>}{errorListado&&<ErpState kind="error" title="No se pudieron cargar evidencias" description={errorListado} onRetry={actualizar}/>}{aviso&&<p className="hse-status" role="status">{aviso}</p>}
-    {cargandoArchivo&&<ErpState kind="loading" title="Obteniendo archivo con tu sesión…"/>}
     {cargando&&items.length===0?<ErpState kind="loading" title="Cargando evidencias…"/>:!errorListado&&<ErpDataTable rows={items} rowKey={item=>item.id} caption="Archivos privados del MAAR" searchText={item=>`${item.nombre_original} ${item.tipo_evidencia} ${item.seguimiento_tipo||''}`} columns={[
       {key:'nombre',label:'Archivo',render:item=>item.nombre_original},{key:'tipo',label:'Tipo',render:item=>tipos[item.tipo_evidencia]||item.tipo_evidencia},
       {key:'seguimiento',label:'Seguimiento',render:item=>item.seguimiento_tipo||'Sin seguimiento'}, {key:'tamano',label:'Tamaño',render:item=>tamano(item.tamano_bytes)},
       {key:'fecha',label:'Subido por / fecha',render:item=><>{item.usuario_subida||'Usuario autorizado'}<small className="hse-muted">{new Date(item.creado_en).toLocaleString('es-PE')}</small></>},
-      {key:'acciones',label:'Acciones',render:item=><div className="maar-row-actions"><button type="button" className="erp-button" disabled={disabled||ocupado} onClick={()=>void abrir(item,false)}>Ver evidencia</button><button type="button" className="erp-button" disabled={disabled||ocupado} onClick={()=>void abrir(item,true)}>Descargar evidencia</button></div>},
+      {key:'acciones',label:'Acciones',render:item=><div className="maar-row-actions"><button type="button" className="erp-button" disabled={disabled||ocupado} onClick={()=>abrir(item)}>Ver evidencia</button></div>},
     ]}/>}
     {terminalAnulado?<p role="status">El MAAR está anulado. Se conserva la consulta de sus evidencias; no se admiten nuevas cargas.</p>:<form className="maar-evidencia-form" onSubmit={event=>{event.preventDefault();void enviar();}}><fieldset disabled={disabled||ocupado}><legend>Adjuntar evidencia a {maar.codigo}</legend><ErpFormSection title="Archivo y contexto" description="PDF, JPG, JPEG o PNG, máximo 20 MB. El formato real se verifica en el servidor."><div className="hse-grid">
       <ErpField label="Tipo de evidencia" required><select value={tipoActual} onChange={event=>{setTipo(event.target.value);setSeguimiento('');}}>{(maar.estado==='CERRADO'?['CIERRE']:['APERTURA','SEGUIMIENTO']).map(value=><option key={value} value={value}>{tipos[value]}</option>)}</select></ErpField>
       {tipoActual!=='APERTURA'&&<ErpField label="Seguimiento de la evidencia" required><select value={seguimientoActual} onChange={event=>setSeguimiento(event.target.value)}><option value="">Seleccionar seguimiento</option>{opcionesSeguimiento.map(item=><option key={item.id} value={item.id}>{item.fecha} · {item.tipo} · {item.comentario.slice(0,80)}</option>)}</select></ErpField>}
       <ErpField label="Archivo de evidencia" required><input ref={inputRef} type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={event=>{setArchivo(event.target.files?.[0]??null);setError('');}}/></ErpField>
     </div>{archivo&&<p>{archivo.name} · {tamano(archivo.size)}</p>}
-      {ocupado&&!cargandoArchivo&&<div><label htmlFor={progressId}>Progreso de carga</label><progress id={progressId} max={100} value={progreso??undefined}/><p role="status">{progreso===100?'Validando archivo en el servidor…':progreso===null?'Enviando archivo…':`Enviando archivo: ${progreso}%`}</p></div>}
+      {ocupado&&<div><label htmlFor={progressId}>Progreso de carga</label><progress id={progressId} max={100} value={progreso??undefined}/><p role="status">{progreso===100?'Validando archivo en el servidor…':progreso===null?'Enviando archivo…':`Enviando archivo: ${progreso}%`}</p></div>}
     </ErpFormSection><ErpFormActions><button type="submit" className="erp-button erp-button-primary" disabled={disabled||ocupado||!archivo}>{ocupado?'Cargando…':'Revisar evidencia'}</button><button type="button" className="erp-button" disabled={disabled||ocupado||!archivo} onClick={()=>{setArchivo(null);if(inputRef.current)inputRef.current.value='';}}>Limpiar archivo</button></ErpFormActions></fieldset></form>}
   </section>;
 }

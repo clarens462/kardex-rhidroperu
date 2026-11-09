@@ -1,4 +1,4 @@
-import { api, ArchivoDescargaError, obtenerArchivoApi } from "./client";
+import { api, obtenerArchivoApi } from "./client";
 
 export type OrdenCompraAccion = 'enviar-aprobacion' | 'aprobar' | 'enviar-proveedor' | 'registrar-aceptacion';
 
@@ -17,15 +17,9 @@ export async function ejecutarAccionOrden(id: number, accion: OrdenCompraAccion,
   return data;
 }
 
-export async function descargarPdfOrden(id: number): Promise<void> {
-  // UAT-001: no Content-Disposition requested (antivirus web filters blank it); never save a non-PDF.
-  const data = await obtenerArchivoApi(`/api/ordenes-compra/${id}/pdf`);
-  const firma = new TextDecoder().decode(await data.slice(0, 5).arrayBuffer());
-  if (firma !== '%PDF-') throw new ArchivoDescargaError('El PDF de la orden llegó vacío o dañado. Un antivirus o filtro web del equipo pudo bloquear la descarga; intenta nuevamente o revisa su configuración.');
-  const url = URL.createObjectURL(data);
-  const link = document.createElement('a');
-  link.href = url; link.download = `orden-compra-${id}.pdf`; link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+/** UAT-001: no Content-Disposition requested (antivirus web filters blank it). The shared viewer verifies the bytes (UAT-002). */
+export function obtenerPdfOrden(id: number): Promise<Blob> {
+  return obtenerArchivoApi(`/api/ordenes-compra/${id}/pdf`);
 }
 
 import type {

@@ -7,6 +7,7 @@ import { ErpDataTable } from './erp/ErpDataTable';
 import { ErpField, ErpFormActions, ErpFormSection } from './erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from './erp/ErpFeedback';
 import { ErpPrivateFilePreview } from './erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from './erp/ErpPrivateFilePreview';
 import { useErpConfirmation } from './erp/useErpConfirmation';
 import './CompraDocumentosPanel.css';
 
@@ -24,13 +25,12 @@ function DocumentosExpediente({compra,onCambio,onBusy,disabled=false}:Props){
   const [archivo,setArchivo]=useState<File|null>(null);
   const [busy,setBusy]=useState(false),[progreso,setProgreso]=useState<number|null>(null);
   const [error,setError]=useState(''),[aviso,setAviso]=useState('');
-  const [preview,setPreview]=useState<{url:string;name:string;mime:string}|null>(null);
+  const [preview,setPreview]=useState<DocumentoPrivado|null>(null);
   const lock=useRef(false),mounted=useRef(true),input=useRef<HTMLInputElement>(null),errorRef=useRef<HTMLDivElement>(null);
   const {request,dialog}=useErpConfirmation();
   const cargando=listado?.version!==version;
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
-  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview.url);},[preview]);
   useEffect(()=>{
     let activo=true;
     void listarDocumentosCompra(compra.movimiento_id).then(data=>{if(activo)setListado({version,items:data.documentos,estado:data.estado_documental,error:''});}).catch(e=>{if(activo)setListado({version,items:[],estado:compra.estado_documental,error:mensajeApi(e)});});
@@ -54,16 +54,10 @@ function DocumentosExpediente({compra,onCambio,onBusy,disabled=false}:Props){
     }catch(e){if(mounted.current)setError(mensajeApi(e,'No se confirmó la carga. Actualiza los documentos antes de reintentar.'));}
     finally{lock.current=false;if(mounted.current){ocupado(false);setProgreso(null);}}
   }
-  async function abrir(item:DocumentoCompraItem,descargar:boolean){
-    if(lock.current||disabled)return;lock.current=true;ocupado(true);setError('');
-    try{const blob=await obtenerArchivoDocumentoCompra(item.id,descargar);if(!mounted.current)return;const url=URL.createObjectURL(blob);
-      if(descargar){const link=document.createElement('a');link.href=url;link.download=item.nombre_original.replace(/[\\/:*?"<>|]/g,'_');link.click();window.setTimeout(()=>URL.revokeObjectURL(url),60000);}
-      else setPreview({url,name:item.nombre_original,mime:blob.type.split(';')[0]||item.mime_type});
-    }catch(e){if(mounted.current)setError(mensajeApi(e,'No se pudo obtener el archivo privado.'));}
-    finally{lock.current=false;if(mounted.current)ocupado(false);}
-  }
+  // UAT-002: the shared viewer fetches, validates and then offers the download.
+  function abrir(item:DocumentoCompraItem){if(!disabled)setPreview({nombre:item.nombre_original,cargar:()=>obtenerArchivoDocumentoCompra(item.id)});}
   return <section className="compra-doc-panel erp-card" aria-label={`Documentos de compra #${compra.movimiento_id}`}>
-    {dialog}<ErpPrivateFilePreview file={preview} onClose={()=>setPreview(null)}/>
+    {dialog}<ErpPrivateFilePreview documento={preview} onClose={()=>setPreview(null)}/>
     <ErpPageHeader level={2} title={`Documentos de compra #${compra.movimiento_id}`} description="Expediente privado y versiones de documentos." actions={<button type="button" className="erp-button" disabled={busy||cargando||disabled} onClick={()=>setVersion(v=>v+1)}>Actualizar documentos</button>}/>
     <p>Estado documental: <ErpStatusBadge tone={(listado?.estado||compra.estado_documental)==='VERIFICADA'?'success':'neutral'}>{listado?.estado||compra.estado_documental}</ErpStatusBadge></p>
     {error&&<div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa el documento" description={error}/></div>}{aviso&&<p role="status">{aviso}</p>}
@@ -81,7 +75,7 @@ function DocumentosExpediente({compra,onCambio,onBusy,disabled=false}:Props){
       {key:'version',label:'Versión',render:item=><>v{item.version} · <ErpStatusBadge tone={item.activo?'success':'neutral'}>{item.activo?'Actual':'Histórica'}</ErpStatusBadge></>},
       {key:'fecha',label:'Registro',render:item=><>{new Date(item.fecha_subida).toLocaleString('es-PE')}<small>{item.usuario_subida||'Sin usuario disponible'}</small></>},
       {key:'observacion',label:'Observación',render:item=>item.observacion||'—'},
-      {key:'acciones',label:'Archivo privado',render:item=><div className="compra-doc-acciones"><button type="button" className="erp-button" disabled={busy||disabled} onClick={()=>void abrir(item,false)}>Ver archivo</button><button type="button" className="erp-button" disabled={busy||disabled} onClick={()=>void abrir(item,true)}>Descargar archivo</button></div>},
+      {key:'acciones',label:'Archivo privado',render:item=><div className="compra-doc-acciones"><button type="button" className="erp-button" disabled={busy||disabled} onClick={()=>abrir(item)}>Ver archivo</button></div>},
     ]}/>}
   </section>;
 }

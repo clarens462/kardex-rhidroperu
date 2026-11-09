@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { mensajeApi } from '../../api/client';
 import { obtenerCatalogosRequerimiento, obtenerRequerimientos } from '../../api/requerimientos';
 import { obtenerCotizacion, obtenerCotizacionesRequerimiento } from '../../api/cotizaciones';
-import { aceptacionInternaDisponible, obtenerCompradorasCotizacion, crearOrdenCompra, crearVersionOrden, descargarPdfOrden, ejecutarAccionOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
+import { aceptacionInternaDisponible, obtenerCompradorasCotizacion, crearOrdenCompra, crearVersionOrden, ejecutarAccionOrden, obtenerPdfOrden, obtenerOrdenCompra, obtenerOrdenesCompraCotizacion } from '../../api/ordenesCompra';
 import { esUnidadEntera, formatearCantidad } from '../../utils/cantidades';
 import type { EmpresaCompradoraOpcion, OrdenCompraAccion } from '../../api/ordenesCompra';
 import type { Cotizacion, CotizacionCompleta } from '../../types/cotizacion';
@@ -11,6 +11,8 @@ import type { OrdenCompra } from '../../types/ordenCompra';
 import { ErpDataTable } from '../erp/ErpDataTable';
 import { ErpField, ErpFormSection } from '../erp/ErpForm';
 import { ErpConfirmationDialog, ErpPageHeader, ErpState, ErpStatusBadge } from '../erp/ErpFeedback';
+import { ErpPrivateFilePreview } from '../erp/ErpPrivateFilePreview';
+import type { DocumentoPrivado } from '../erp/ErpPrivateFilePreview';
 import { PagosOrden } from './PagosOrden';
 import './OrdenesCompra.css';
 
@@ -51,6 +53,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
   const [igv, setIgv] = useState('18');
   const [comentario, setComentario] = useState('');
   const [accion, setAccion] = useState<OrdenCompraAccion | null>(null);
+  const [pdf, setPdf] = useState<DocumentoPrivado | null>(null);
   const [confirmarCreacion, setConfirmarCreacion] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
@@ -160,6 +163,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
     : { descripcion: 'Ya tienes una cotización aprobada. Genera la primera orden con Nueva orden.', accion: '', seccion: '' };
 
   return <section className="ordenes-compra-card" aria-busy={ocupado}>
+    <ErpPrivateFilePreview documento={pdf} onClose={() => setPdf(null)} />
     <ErpPageHeader level={2} title="Órdenes de compra" description="Revisa importes y estados, y gestiona la aprobación de cada orden." actions={<div className="ordenes-selector">
       <button type="button" className="erp-button" disabled={ocupado || cargando} onClick={() => void cargarOrdenes()}>Actualizar</button>
       {gestion && aprobadas.length > 0 && <button type="button" className="erp-button erp-button-primary" disabled={ocupado || cargando} onClick={nuevaOrden}>{ocupado ? 'Procesando…' : 'Nueva orden'}</button>}
@@ -226,7 +230,7 @@ export function OrdenesCompra({ cotizaciones: proporcionadas, onIrA }: Props) {
         {detalle.observacion && <p>Observación: {detalle.observacion}</p>}
         {aprobador && <PagosOrden orden={detalle} />}
         <div className="ordenes-selector">
-          <button type="button" className="erp-button" disabled={ocupado} onClick={() => void ejecutar(() => descargarPdfOrden(detalle.id))}>Descargar PDF</button>
+          <button type="button" className="erp-button" disabled={ocupado} onClick={() => setPdf({ nombre: `${detalle.codigo}.pdf`, cargar: () => obtenerPdfOrden(detalle.id) })}>Ver PDF</button>
           {accionDisponible && <button type="button" className="erp-button erp-button-primary" disabled={ocupado} onClick={() => { setComentario(''); setAccion(accionDisponible); }}>{etiquetas[accionDisponible]}</button>}
           {gestion && detalle.es_actual && detalle.estado === 'OBSERVADA_PROVEEDOR' && <button type="button" className="erp-button erp-button-primary" disabled={ocupado} onClick={() => void revisarVersion()}>Preparar nueva versión</button>}
           <button type="button" className="erp-button" disabled={ocupado} onClick={() => setDetalle(null)}>Cerrar detalle</button>
