@@ -42,6 +42,8 @@ export interface EntregaCrear {
   guia_id?: number;
   excepcion_gre?: { codigo: string; motivo: string };
   gre_externa_id?: number;
+  /** UAT-004: GRE simulada aceptada y aprobada; solo en una instancia de ensayo autorizada. */
+  gre_simulada_id?: number;
 }
 
 export interface EntregaFIFO {

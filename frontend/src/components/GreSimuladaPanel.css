@@ -1,0 +1,25 @@
+/* UAT-004: GRE simulada. Solo tokens de HYBRID V2; el ámbar marca el ensayo sin parecer un estado fiscal. */
+.kx .sim-etiqueta, .sim-etiqueta { display:inline-block; margin-left:8px; padding:2px 8px; border:1px solid var(--av, #b45309); border-radius:999px; color:var(--av, #b45309);
+  background:var(--avs, #fff7ed); font-size:12px; font-weight:600; letter-spacing:.02em; vertical-align:middle; white-space:nowrap; }
+.kx .sim-aviso { border-color:var(--av, #b45309); background:var(--avs, #fff7ed); }
+.sim-panel h3 { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.sim-nota { color:var(--txt2, #475467); margin:0; }
+.sim-estado { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+.sim-estado:focus { outline:0; }
+.sim-pasos { list-style:none; margin:0; padding:0; display:grid; gap:10px; counter-reset:paso; }
+.sim-pasos li { counter-increment:paso; display:grid; gap:6px; padding-left:34px; position:relative; min-width:0; }
+.sim-pasos li::before { content:counter(paso); position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+  font-size:13px; font-weight:600; border:2px solid var(--neu, #667085); color:var(--neu, #667085); background:transparent; }
+.sim-pasos li.hecho::before { content:'✓'; border-color:var(--ok, #067647); background:var(--ok, #067647); color:#fff; }
+.sim-pasos li.actual::before { border-color:var(--pri, #1d4ed8); color:var(--pri, #1d4ed8); }
+.sim-pasos li > span { font-weight:600; }
+.sim-pasos small, .sim-panel > small { color:var(--txt2, #475467); overflow-wrap:anywhere; }
+.sim-acciones { display:flex; flex-wrap:wrap; gap:8px; }
+.sim-respuestas { margin:8px 0 0; padding-left:18px; display:grid; gap:6px; }
+.sim-form { display:grid; gap:16px; min-width:0; }
+.sim-form section { display:grid; gap:8px; min-width:0; }
+.sim-form h3 { margin:0; font-size:15px; }
+.sim-form fieldset legend { font-weight:600; margin-bottom:8px; }
+.sim-check { display:flex; gap:8px; align-items:center; }
+.sim-check input { width:18px; height:18px; }
+.sim-banda p { margin:0; }

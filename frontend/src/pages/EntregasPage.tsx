@@ -52,6 +52,10 @@ import { KxTopBar } from '../components/v2/KxShell';
 import { useAuth } from '../auth/AuthContext';
 import { cancelarGuia } from '../api/gre';
 import type { GuiaGre } from '../api/gre';
+import { AVISO_ENSAYO, capacidadGreSimulada, obtenerGreSimulada } from '../api/greSimulada';
+import type { CapacidadGreSimulada, GreSimulada } from '../api/greSimulada';
+import { GreSimuladaPanel } from '../components/GreSimuladaPanel';
+import '../components/GreSimuladaPanel.css';
 
 const nuevaClaveOperacion = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}-entrega`;
 const EXCEPCIONES: [string, string][] = [['SIN_TRASLADO_EXTERNO', 'Sin traslado externo'], ['RECOJO_POR_DESTINATARIO', 'Recojo por el destinatario'], ['OTRA_AUTORIZADA', 'Otra excepción autorizada']];
@@ -196,9 +200,12 @@ export function EntregasPage() {
   useEffect(() => { void almacenesOperativos().then(o => setAlmacenPrincipal(o.PRINCIPAL?.codigo ?? '')).catch(() => setAlmacenPrincipal('')); }, []);
   const [greActiva, setGreActiva] = useState(false);
   const modulosContratados = useModulosOrganizacion();
-  const [parametros] = useSearchParams();
+  const [parametros, setParametros] = useSearchParams();
   const [greExternas, setGreExternas] = useState<GreExternaParaSalida[]>([]);
   const [greExterna, setGreExterna] = useState<GreExternaParaSalida | null>(null);
+  // UAT-004: el servidor dice si esta instancia de ensayo admite el simulador; sin esa respuesta no se muestra nada.
+  const [capSim, setCapSim] = useState<CapacidadGreSimulada>({ habilitado: false, puede_emitir: false, puede_aprobar: false });
+  const [greSimulada, setGreSimuladaEstado] = useState<GreSimulada | null>(null);
   const guiaDeEntrega = useRef<number | null>(null);
   const [entregaVersion, setEntregaVersion] = useState(0);
   const prepararGuia = useRef<(() => Promise<GuiaGre | null>) | null>(null);
@@ -393,6 +400,35 @@ export function EntregasPage() {
       setError(obtenerError(e));
     }
   };
+  // UAT-004: la GRE simulada fija proyecto, fecha y materiales; la URL la conserva al recargar.
+  const setGreSimulada = (g: GreSimulada | null) => {
+    setGreSimuladaEstado(g); setError(null);
+    setParametros(actual => { const p = new URLSearchParams(actual); if (g) p.set('gre_simulada', String(g.id)); else p.delete('gre_simulada'); return p; }, { replace: true });
+  };
+  const elegirGreSimulada = async (g: GreSimulada) => {
+    const proyecto = proyectos.find(item => item.id === g.proyecto_id);
+    if (!proyecto) { setError(`No tienes acceso al proyecto de la GRE simulada ${g.numero}.`); return; }
+    try {
+      const nuevas: LineaEntrega[] = [];
+      for (const m of g.materiales_detalle) {
+        const stock = (await buscarStockEntrega(m.codigo ?? '')).items.find(item => item.producto_id === m.producto_id);
+        nuevas.push({ producto: stock ?? { stock_id: 0, producto_id: m.producto_id, almacen_id: 0, almacen_codigo: '', almacen_nombre: '', codigo: m.codigo ?? '', descripcion: m.descripcion ?? '', marca: null, unidad: m.unidad ?? '', cantidad: '0', reservado: '0', disponible: '0' }, cantidad: m.cantidad });
+      }
+      invalidarSimulacion();
+      setProyectoId(String(proyecto.id)); setBusquedaProyecto(proyecto.nombre); setFecha(g.fecha_traslado); setLineas(nuevas); setGreSimulada(g); setGreExterna(null); setExcepcionCodigo(''); setExcepcionMotivo(''); setError(null); setIntentado(false);
+    } catch (e) {
+      setError(obtenerError(e));
+    }
+  };
+  useEffect(() => { void capacidadGreSimulada().then(setCapSim).catch(() => setCapSim({ habilitado: false, puede_emitir: false, puede_aprobar: false })); }, []);
+  useEffect(() => {
+    const pedida = Number(parametros.get('gre_simulada'));
+    if (!capSim.habilitado || cargando || !pedida || greSimulada) return;
+    let vigente = true;
+    void obtenerGreSimulada(pedida).then(g => { if (vigente && g.movimiento_id === null) void elegirGreSimulada(g); else if (vigente) setGreSimulada(null); }).catch(() => { if (vigente) setGreSimulada(null); });
+    return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una sola carga al conocer la capacidad y los proyectos
+  }, [capSim.habilitado, cargando]);
   useEffect(() => {
     if (!sinGreIntegrada || cargando) return;
     let vigente = true;
@@ -645,9 +681,18 @@ export function EntregasPage() {
   const revisarYConfirmar = async () => {
     if (envioEnCurso.current) return;
     setIntentado(true);
-    if (!proyectoId || !fecha || lineas.length === 0 || lineas.some(errorDeLinea) || (!greActiva && !greExterna && !excepcionValida)) return;
+    if (!proyectoId || !fecha || lineas.length === 0 || lineas.some(errorDeLinea) || (!greActiva && !greExterna && !greSimulada && !excepcionValida)) return;
     const datos = construirPayload();
     if (!datos) return;
+    if (greSimulada && !greSimulada.salida_disponible) {
+      // Puede haberse aprobado desde otra sesión: se consulta antes de avisar. El servidor vuelve a comprobarlo al confirmar.
+      const actual = await obtenerGreSimulada(greSimulada.id).catch(() => greSimulada);
+      setGreSimuladaEstado(actual);
+      if (!actual.salida_disponible) {
+        setError(actual.estado === 'SIMULADA_RECHAZADA' ? `La GRE simulada ${actual.numero} tiene un rechazo simulado: no sustenta la salida.` : `La GRE simulada ${actual.numero} aún necesita aceptación simulada y aprobación de ensayo.`);
+        return;
+      }
+    }
     let revisada = simulacion;
     if (!revisada) {
       setProcesando(true);
@@ -662,9 +707,9 @@ export function EntregasPage() {
       }
     }
     const continuar = await confirmarOperacion({
-      title: greExterna ? 'Confirmar salida de ensayo' : 'Confirmar entrega', confirmLabel: greExterna ? 'Confirmar salida de ensayo' : 'Confirmar y descontar stock', cancelLabel: 'Volver a revisar',
+      title: greSimulada ? 'Confirmar salida sintética' : greExterna ? 'Confirmar salida de ensayo' : 'Confirmar entrega', confirmLabel: greSimulada ? 'Confirmar salida sintética' : greExterna ? 'Confirmar salida de ensayo' : 'Confirmar y descontar stock', cancelLabel: 'Volver a revisar',
       body: <>{tablaResumen(filas)}
-        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greExterna ? <><dt>GRE</dt><dd>{greExterna.numero}, verificada manualmente por {greExterna.verificado_por_nombre ?? 'otra persona'}. No equivale a una CDR.</dd><dt>Ensayo</dt><dd>Mueve el stock de esta instancia de prueba. No es un despacho real.</dd></> : greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
+        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greSimulada ? <><dt>GRE simulada</dt><dd>{greSimulada.numero}: aceptación simulada y ensayo aprobado por {greSimulada.aprobada_por_nombre ?? 'un administrador'}. No es una GRE emitida ni una CDR.</dd><dt>Ensayo</dt><dd>Descuenta el stock sintético de esta instancia de prueba. No es un despacho real.</dd></> : greExterna ? <><dt>GRE</dt><dd>{greExterna.numero}, verificada manualmente por {greExterna.verificado_por_nombre ?? 'otra persona'}. No equivale a una CDR.</dd><dt>Ensayo</dt><dd>Mueve el stock de esta instancia de prueba. No es un despacho real.</dd></> : greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
         <p>Se descontará el stock de {almacen}. Podrás anularla después indicando el motivo.</p></>,
     });
     if (continuar) await confirmarEntrega(revisada);
@@ -714,7 +759,7 @@ export function EntregasPage() {
           await registrarEntrega({
             ...datos,
             clave_idempotencia: claveOperacion.current,
-            ...(greExterna ? { gre_externa_id: greExterna.id } : guia ? { guia_id: guia.id } : { excepcion_gre: { codigo: excepcionCodigo, motivo: excepcionMotivo.trim() } }),
+            ...(greExterna ? { gre_externa_id: greExterna.id } : greSimulada ? { gre_simulada_id: greSimulada.id } : guia ?{ guia_id: guia.id } : { excepcion_gre: { codigo: excepcionCodigo, motivo: excepcionMotivo.trim() } }),
           });
         guiaDeEntrega.current = guia?.id ?? null;
         // INVENTARIO_FISICO_PENDIENTE
@@ -728,6 +773,7 @@ export function EntregasPage() {
         setEntregaRegistrada(
           respuesta,
         );
+        if (greSimulada) void obtenerGreSimulada(greSimulada.id).then(setGreSimuladaEstado).catch(() => undefined);
 
 
         setEntregaAnulada(null);
@@ -808,6 +854,7 @@ export function EntregasPage() {
         setEntregaAnulada(respuesta);
         setSimulacion(null);
         setGreActiva(false);
+        if (greSimulada) void obtenerGreSimulada(greSimulada.id).then(setGreSimuladaEstado).catch(() => undefined);
 
         setMostrarAnulacion(false);
         setMotivoAnulacion("");
@@ -837,6 +884,7 @@ export function EntregasPage() {
     setProyectoId("");
     setBusquedaProyecto("");
     setGreExterna(null);
+    setGreSimulada(null);
     if (sinGreIntegrada) void cargarGreExternas();
     claveOperacion.current = nuevaClaveOperacion();
     setExcepcionCodigo('');
@@ -964,7 +1012,13 @@ export function EntregasPage() {
   const conInvalida = lineas.filter(linea => errorDeLinea(linea) === 'invalida').length;
   const faltaProyecto = intentado && !proyectoId;
   const faltaFecha = intentado && !fecha;
-  const faltaExcepcion = intentado && !greActiva && !greExterna && !excepcionValida;
+  const faltaExcepcion = intentado && !greActiva && !greExterna && !greSimulada && !excepcionValida;
+  // Proyecto, fecha y materiales quedan fijados por el documento elegido (GRE externa o simulada).
+  const fijadaPorDocumento = !!greExterna || !!greSimulada;
+  const faltanParaSimulada = [...(!proyectoId ? ['el proyecto'] : []), ...(!fecha ? ['la fecha'] : []), ...(lineas.length === 0 ? ['los materiales'] : []),
+    ...(lineas.some(errorDeLinea) ? ['cantidades válidas dentro del stock'] : [])];
+  const datosParaSimulada = () => faltanParaSimulada.length ? null : { proyecto_id: Number(proyectoId), proyecto_nombre: busquedaProyecto, fecha, observacion: observacion.trim() || null,
+    detalles: lineas.map(linea => ({ producto_id: linea.producto.producto_id, cantidad: Number(linea.cantidad), codigo: linea.producto.codigo, descripcion: linea.producto.descripcion, unidad: linea.producto.unidad })) };
   const problemas = intentado && !post ? [
     ...(faltaProyecto ? ['falta el proyecto'] : []), ...(faltaFecha ? ['falta la fecha'] : []), ...(faltaExcepcion ? ['falta justificar la salida sin GRE'] : []),
     ...(lineas.length === 0 ? ['falta agregar materiales'] : []),
@@ -973,7 +1027,7 @@ export function EntregasPage() {
   ] : [];
   const sinStock = !cargando && !hayLineas && !busqueda.trim() && !buscando && productos.length === 0;
   const bloqueoGre = greActiva && greEstado.faltantes.length > 0;
-  const textoPrincipal = procesando ? 'Procesando...' : fallaSalida ? 'Reintentar entrega' : greExterna ? 'Revisar y confirmar salida de ensayo' : greActiva ? 'Revisar y confirmar con GRE' : 'Revisar y confirmar';
+  const textoPrincipal = procesando ? 'Procesando...' : fallaSalida ? 'Reintentar entrega' : greSimulada ? 'Revisar y confirmar salida sintética' : greExterna ? 'Revisar y confirmar salida de ensayo' : greActiva ? 'Revisar y confirmar con GRE' : 'Revisar y confirmar';
   const motivoCosto = conExceso || conInvalida ? 'El costo se calcula al corregir la cantidad.' : simulando ? 'Calculando costo…' : errorSimulacion ?? 'El costo se calcula al elegir el proyecto.';
   const pieGre = post && !entregaAnulada ? greEstado.pie : null;
 
@@ -1001,6 +1055,7 @@ export function EntregasPage() {
       <div className="dv">
         <div className="dv-scroll">
           <div className="dv-izq">
+            {capSim.habilitado && <div className="mw"><div className="msg mi sim-aviso" role="note"><p><b>Entorno de prueba.</b> {AVISO_ENSAYO}</p></div></div>}
             {aviso && <div className="mw"><div className="msg mi" role="status"><p>{aviso}</p></div></div>}
             {problemas.length > 0 && <div className="mw"><div className="msg me" role="alert"><p><b>Revisa {problemas.length === 1 ? '1 dato' : `${problemas.length} datos`}.</b> {problemas.join(' y ').replace(/^./, c => c.toLocaleUpperCase('es'))}. No salió nada del almacén.</p></div></div>}
             {error && !fallaSalida && !post && <div className="mw"><div ref={errorRef} tabIndex={-1} className="msg me" role="alert"><p><b>Revisa la entrega.</b> {error}</p></div></div>}
@@ -1008,7 +1063,7 @@ export function EntregasPage() {
               ? <p><b>No se pudo confirmar si la salida se registró.</b> Reintenta: esta misma operación nunca crea una segunda salida. Los datos quedan bloqueados hasta saberlo.</p>
               : <p><b>La salida no se registró y no salió stock.</b> {error}{error && !/[.!?]$/.test(error) ? '.' : ''} {fallaSalida.conGuia ? 'La GRE preparada se conserva: reintentar no crea otra ni duplica la salida. Si cambias proyecto o materiales, la GRE se prepara de nuevo.' : ''}</p>}</div></div>}
             {cargando && <div role="status" style={{ padding: '16px 20px', color: 'var(--txt2)' }}>Cargando proyectos y stock…</div>}
-            <fieldset className="entregas-campos" disabled={bloqueado}>{post || greExterna ? <div className="sc entregas-datos"><dl className="grd2 kv"><div><dt>Proyecto</dt><dd>{busquedaProyecto}</dd></div><div><dt>Fecha</dt><dd>{fechaCorta(fecha)}</dd></div><div><dt>Almacén</dt><dd>{almacen}</dd></div>{entregaRegistrada && <div><dt>Movimiento</dt><dd>#{entregaRegistrada.movimiento_id}</dd></div>}</dl></div> : <>
+            <fieldset className="entregas-campos" disabled={bloqueado}>{post || fijadaPorDocumento ? <div className="sc entregas-datos"><dl className="grd2 kv"><div><dt>Proyecto</dt><dd>{busquedaProyecto}</dd></div><div><dt>Fecha</dt><dd>{fechaCorta(fecha)}</dd></div><div><dt>Almacén</dt><dd>{almacen}</dd></div>{entregaRegistrada && <div><dt>Movimiento</dt><dd>#{entregaRegistrada.movimiento_id}</dd></div>}</dl></div> : <>
               <div className="entregas-cabecera">
                 <div className="entregas-proyecto">
                   <CompraCombobox label="Proyecto" required value={busquedaProyecto} placeholder="Busca por nombre"
@@ -1040,9 +1095,9 @@ export function EntregasPage() {
               { key: 'material', label: 'Material', className: 'c-material', render: fila => <><span className="cod">{fila.codigo}</span> <span className="nom">{fila.descripcion}</span><small className="solo-movil">Hay {formatearNumero(fila.disponible)} {fila.unidad}. {fila.error === 'exceso' ? <span className="falta">Faltan {formatearNumero(Number(fila.cantidad) - fila.disponible)} {fila.unidad}.</span> : `Quedan ${formatearNumero(fila.queda)} ${fila.unidad}.`}</small></> },
               { key: 'unidad', label: 'Unidad', className: 'c-oculta', render: fila => fila.unidad },
               { key: 'disponible', label: 'Disponible', className: 'n c-oculta', render: fila => formatearNumero(fila.disponible) },
-              { key: 'cantidad', label: 'Cantidad', className: 'n c-cantidad', render: fila => post || greExterna ? <>{formatearNumero(fila.cantidad)}</> : <span className="qu"><input className="in q" type="text" aria-label={`Cantidad de ${fila.descripcion} en ${fila.unidad}`} aria-invalid={fila.error ? true : undefined} inputMode={esUnidadEntera(fila.unidad) ? 'numeric' : 'decimal'} value={fila.cantidad} onChange={event => cambiarCantidad(fila.id, sanitizarCantidad(event.target.value, fila.unidad))} /><span className="solo-movil">{fila.unidad}</span></span> },
+              { key: 'cantidad', label: 'Cantidad', className: 'n c-cantidad', render: fila => post || fijadaPorDocumento ? <>{formatearNumero(fila.cantidad)}</> : <span className="qu"><input className="in q" type="text" aria-label={`Cantidad de ${fila.descripcion} en ${fila.unidad}`} aria-invalid={fila.error ? true : undefined} inputMode={esUnidadEntera(fila.unidad) ? 'numeric' : 'decimal'} value={fila.cantidad} onChange={event => cambiarCantidad(fila.id, sanitizarCantidad(event.target.value, fila.unidad))} /><span className="solo-movil">{fila.unidad}</span></span> },
               { key: 'queda', label: 'Queda', className: 'n c-oculta', render: fila => fila.error === 'exceso' ? <span className="falta">Faltan {formatearNumero(Number(fila.cantidad) - fila.disponible)}</span> : formatearNumero(fila.queda) },
-              ...(post || greExterna ? [] : [{ key: 'accion', label: <span className="vh">Acciones</span>, className: 'n c-quitar', render: (fila: FilaEntrega) => <button type="button" className="btn bte" aria-label={`Quitar ${fila.descripcion}`} onClick={() => eliminarProducto(fila.id)}>Quitar</button> }]),
+              ...(post || fijadaPorDocumento ? [] : [{ key: 'accion', label: <span className="vh">Acciones</span>, className: 'n c-quitar', render: (fila: FilaEntrega) => <button type="button" className="btn bte" aria-label={`Quitar ${fila.descripcion}`} onClick={() => eliminarProducto(fila.id)}>Quitar</button> }]),
             ]} /></div>}
             {!post && hayLineas && <>
               {simulacion ? <div className="sc solo-movil">{desgloseFifo}</div> : <div className="sc solo-movil" style={{ color: 'var(--txt2)' }}>{motivoCosto}</div>}
@@ -1056,11 +1111,14 @@ export function EntregasPage() {
                 : <div className="msg mo" role="status"><p><b>Entrega registrada.</b> Movimiento #{entregaRegistrada.movimiento_id}. {yaRegistrada ? 'Ya estaba registrada: no se creó otra salida.' : 'El stock se descontó una sola vez.'}</p></div>}</div>{error && <div className="msg me" role="alert" style={{ marginTop: 8 }}><p>{error}</p></div>}</div>
               : <div className="pnh"><h2>Resumen de salida</h2><p>{hayLineas ? `${lineas.length} ${lineas.length === 1 ? 'material' : 'materiales'} desde ${almacen}.` : 'Aparecerá al agregar materiales.'}</p></div>}
             {!post && hayLineas && <div className="sc solo-escritorio">{tablaResumen(filas)}{simulacion ? desgloseFifo : <p style={{ color: 'var(--txt2)', marginTop: 8 }}>{motivoCosto}</p>}</div>}
-            {post && !greActiva && !greExterna && !entregaAnulada && <div className="sc"><h3>Documentos de este traslado</h3><dl className="dl"><dt>Entrega</dt><dd><span className="st so">Registrada</span></dd><dt>GRE</dt><dd><span className="st sn">Sin GRE: excepción registrada</span></dd></dl></div>}
+            {post && !greActiva && !greExterna && !greSimulada && !entregaAnulada && <div className="sc"><h3>Documentos de este traslado</h3><dl className="dl"><dt>Entrega</dt><dd><span className="st so">Registrada</span></dd><dt>GRE</dt><dd><span className="st sn">Sin GRE: excepción registrada</span></dd></dl></div>}
             {!entregaAnulada && <GreEntregaSection key={entregaVersion} accion={prepararGuia} accionPie={accionPieGre} movimientoId={entregaRegistrada && !entregaAnulada ? entregaRegistrada.movimiento_id : null} entregaRevisada={simulacion !== null} onEstado={setGreEstado} activa={greActiva} onActivaChange={setGreActiva} proyectoId={proyectoId} proyectos={proyectos} construirMateriales={construirMateriales} disabled={procesando} />}
-            {sinGreIntegrada && !entregaAnulada && <GreExternaSalida disponibles={greExternas} elegida={greExterna} soloLectura={post} deshabilitado={bloqueado || procesando} onElegir={gre => void elegirGreExterna(gre)} onQuitar={nuevaEntrega} />}
+            {!greExterna && !greActiva && (!post || greSimulada) && <GreSimuladaPanel capacidad={capSim} usuarioId={usuario?.id ?? null} datos={datosParaSimulada} faltantes={faltanParaSimulada}
+              gre={greSimulada} onGre={setGreSimulada} soloLectura={post} deshabilitado={bloqueado || procesando} onUsar={g => void elegirGreSimulada(g)} />}
+            {sinGreIntegrada && !entregaAnulada && !greSimulada && <GreExternaSalida disponibles={greExternas} elegida={greExterna} soloLectura={post} deshabilitado={bloqueado || procesando} onElegir={gre => void elegirGreExterna(gre)} onQuitar={nuevaEntrega} />}
             {entregaAnulada && greExterna && <div className="sc"><p style={{ color: 'var(--txt2)' }}>La salida de ensayo se revirtió. La GRE {greExterna.numero} queda usada: no admite otra salida.</p></div>}
-            {!post && !greActiva && !greExterna && hayLineas && <div className="sc stk entregas-excepcion">
+            {entregaAnulada && greSimulada && <div className="sc"><p style={{ color: 'var(--txt2)' }}>La salida sintética se revirtió y el stock se restauró. La GRE simulada {greSimulada.numero} queda usada: no admite otra salida.</p></div>}
+            {!post && !greActiva && !greExterna && !greSimulada && hayLineas && <div className="sc stk entregas-excepcion">
               <div className="f"><label htmlFor="exc-codigo">Motivo de salida sin GRE <i>*</i></label><select id="exc-codigo" className="in" disabled={bloqueado} aria-invalid={faltaExcepcion && !excepcionCodigo ? true : undefined} value={excepcionCodigo} onChange={event => { setExcepcionCodigo(event.target.value); invalidarSimulacion(); }}><option value="">Selecciona…</option>{EXCEPCIONES.map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}</select></div>
               <div className="f"><label htmlFor="exc-motivo">Justificación <i>*</i></label><textarea id="exc-motivo" className="in" maxLength={500} disabled={bloqueado} aria-invalid={faltaExcepcion && excepcionMotivo.trim().length < 10 ? true : undefined} value={excepcionMotivo} placeholder="Queda en auditoría" onChange={event => { setExcepcionMotivo(event.target.value); invalidarSimulacion(); }} /><small>Mínimo 10 caracteres. Queda en auditoría. Motivos en ensayo: pendientes de validación tributaria.</small></div>
             </div>}
