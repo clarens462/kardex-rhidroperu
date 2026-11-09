@@ -15,8 +15,9 @@ class EntregaOperacion(Base):
         UniqueConstraint('tenant_id', 'clave_idempotencia', name='uq_entrega_operaciones_clave'),
         UniqueConstraint('movimiento_id', name='uq_entrega_operaciones_movimiento'),
         UniqueConstraint('gre_externa_id', name='uq_entrega_operaciones_gre_externa'),
-        CheckConstraint("modo_documental IN ('GRE','GRE_ENSAYO','EXCEPCION','EXCEPCION_ENSAYO','GRE_EXTERNA','GRE_EXTERNA_ENSAYO')", name='ck_entrega_operaciones_modo'),
-        CheckConstraint("(modo_documental LIKE 'EXCEPCION%') = (excepcion_codigo IS NOT NULL) AND (modo_documental IN ('GRE','GRE_ENSAYO')) = (guia_id IS NOT NULL) AND (modo_documental LIKE 'GRE_EXTERNA%') = (gre_externa_id IS NOT NULL)", name='ck_entrega_operaciones_documento'),
+        UniqueConstraint('gre_simulada_id', name='uq_entrega_operaciones_gre_simulada'),
+        CheckConstraint("modo_documental IN ('GRE','GRE_ENSAYO','EXCEPCION','EXCEPCION_ENSAYO','GRE_EXTERNA','GRE_EXTERNA_ENSAYO','GRE_SIMULADA_ENSAYO')", name='ck_entrega_operaciones_modo'),
+        CheckConstraint("(modo_documental LIKE 'EXCEPCION%') = (excepcion_codigo IS NOT NULL) AND (modo_documental IN ('GRE','GRE_ENSAYO')) = (guia_id IS NOT NULL) AND (modo_documental LIKE 'GRE_EXTERNA%') = (gre_externa_id IS NOT NULL) AND (modo_documental = 'GRE_SIMULADA_ENSAYO') = (gre_simulada_id IS NOT NULL)", name='ck_entrega_operaciones_documento'),
     )
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     tenant_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('tenants.id', ondelete='RESTRICT'), nullable=False, index=True)
@@ -25,6 +26,8 @@ class EntregaOperacion(Base):
     modo_documental: Mapped[str] = mapped_column(String(32), nullable=False)
     guia_id: Mapped[int | None] = mapped_column(ForeignKey('guias_remision.id', ondelete='RESTRICT'), index=True)
     gre_externa_id: Mapped[int | None] = mapped_column(ForeignKey('gre_externas.id', ondelete='RESTRICT'))
+    # UAT-004: GRE simulada; solo sustenta salidas rotuladas de ensayo.
+    gre_simulada_id: Mapped[int | None] = mapped_column(ForeignKey('gre_simuladas.id', ondelete='RESTRICT'))
     excepcion_codigo: Mapped[str | None] = mapped_column(String(40))
     excepcion_motivo: Mapped[str | None] = mapped_column(String(500))
     movimiento_id: Mapped[int | None] = mapped_column(ForeignKey('movimientos.id', ondelete='RESTRICT'))
