@@ -289,3 +289,6 @@ app.include_router(roles_definiciones_router)
 from app.api.gre import router as gre_router
 app.include_router(gre_router)
 app.include_router(gre_externa_router)
+# UAT-004: GRE simulada de ensayo; cada ruta exige en el servidor una instancia sintética autorizada.
+from app.api.gre_simulada import router as gre_simulada_router
+app.include_router(gre_simulada_router)
