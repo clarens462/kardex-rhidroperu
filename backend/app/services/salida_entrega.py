@@ -106,7 +106,11 @@ def registrar_salida(db, datos, usuario):
     from app.services.gre import _guia, autorizar
     if not datos.clave_idempotencia:
         raise HTTPException(422, 'Falta la clave de la operación.')
-    if sum(map(bool, (datos.guia_id, datos.excepcion_gre, datos.gre_externa_id, datos.gre_simulada_id))) != 1:
+    if datos.gre_simulada_id:
+        # UAT-004: la GRE simulada es la única justificación de su salida; nunca se combina con otra.
+        if any((datos.guia_id, datos.excepcion_gre, datos.gre_externa_id)):
+            raise HTTPException(422, 'La salida requiere una GRE o una excepción identificada.')
+    elif sum(map(bool, (datos.guia_id, datos.excepcion_gre, datos.gre_externa_id))) != 1:
         raise HTTPException(422, 'La salida requiere una GRE o una excepción identificada.')
     huella = hash_operacion(datos)
     guia = None

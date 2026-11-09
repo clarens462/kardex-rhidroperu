@@ -130,7 +130,9 @@ def comprobar(s, leer, cambiados, previo):
           and 'fila.emitida_por_id == actor.id' in gs and "resolver_rol_efectivo(db, actor) != 'ADMIN'" in gs, 'SALIDA_SIMULADA_SIN_CONTROL')
     exige('if fila.proyecto_id != datos.proyecto_id or fila.fecha_traslado != datos.fecha or fila.materiales != lineas:' in salida
           and 'EntregaOperacion.gre_simulada_id == fila.id' in salida, 'SALIDA_SIMULADA_NO_CORRESPONDE_O_REUTILIZABLE')
-    exige("modo = 'GRE_SIMULADA_ENSAYO'" in se and 'datos.gre_externa_id, datos.gre_simulada_id))) != 1' in se and "if operacion.modo_documental == 'GRE_SIMULADA_ENSAYO':" in se, 'SALIDA_SIMULADA_FUERA_DE_LA_VIA_UNICA')
+    exige("modo = 'GRE_SIMULADA_ENSAYO'" in se and 'if datos.gre_simulada_id:
+        # UAT-004: la GRE simulada es la única justificación de su salida; nunca se combina con otra.
+        if any((datos.guia_id, datos.excepcion_gre, datos.gre_externa_id)):' in se and "if operacion.modo_documental == 'GRE_SIMULADA_ENSAYO':" in se, 'SALIDA_SIMULADA_FUERA_DE_LA_VIA_UNICA')
     exige("PREFIJO = 'ENSAYO-SIM-'" in gs and "'ACEPTADA'" not in gs and 'if not regla[\'salida\']:' in gs and '_traslado(datos.traslado, empresa.ruc)' in gs, 'NUMERO_ESTADO_O_CATALOGO_OFICIAL')
     exige(all(f"'{l}'" in gp for l in ('DOCUMENTO SIMULADO — SIN VALIDEZ TRIBUTARIA', 'NO EMITIDO POR SUNAT', 'NO AUTORIZA TRASLADO REAL')) and 'onLaterPages=_pagina' in gp and 'invariant=1' in gp, 'PDF_SIN_LEYENDAS')
     exige(all(r in gmi for r in ("origen = 'SIMULADOR_LOCAL'", 'GRE_SIMULADA_RESPUESTA_FINAL', 'GRE_SIMULADA_HISTORIAL_INMUTABLE', 'GRE_SIMULADA_APROBACION_INMUTABLE',
@@ -232,6 +234,7 @@ def controles(s, previo):
                  pdf_sin_leyenda=(GP, b"'NO EMITIDO POR SUNAT'", b"'EMITIDO'"),
                  bd_simulada_convertible=(GMI, b'GRE_SIMULADA_RESPUESTA_FINAL', b'X'),
                  salida_simulada_como_real=(SE, b"modo = 'GRE_SIMULADA_ENSAYO'", b"modo = 'GRE'"),
+                 simulada_con_otro_documento=(SE, b'        if any((datos.guia_id, datos.excepcion_gre, datos.gre_externa_id)):', b'        if False:'),
                  red_sin_bloqueo=(SR, b'if _activo.get():', b'if False:'),
                  ui_sin_rotulo_ensayo=(UIS, 'Ensayo · simulación'.encode(), b'GRE'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
