@@ -11,6 +11,10 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 GE, GI, SE, DE, PS, SY, UI, UL, AS, CI = 'backend/app/services/gre_externa.py', 'backend/app/services/instancia_ensayo.py', 'backend/app/services/salida_entrega.py', 'backend/app/core/dependencies.py', 'backend/app/services/proyecto_scope.py', 'backend/app/services/almacen_operativo.py', 'frontend/src/components/GreExternaSalida.tsx', 'frontend/src/pages/GreExternasPage.tsx', 'frontend/src/components/AppShell.tsx', 'backend/app/services/cierre_inventario.py'
 UC = 'backend/app/api/usuarios.py'
 AE, IT, AN = 'backend/app/api/entregas.py', 'backend/app/services/integridad.py', 'backend/app/services/anulacion_movimiento.py'
+# UAT-004: GRE simulada (ensayo local, nunca oficial).
+GS, GG, GP, GMI, SR, UIS, UIA = ('backend/app/services/gre_simulada.py', 'backend/app/services/gre_simulada_guardia.py', 'backend/app/services/gre_simulada_pdf.py',
+                                 'backend/migrations/versions/b5c6d7e8f9a0_gre_simulada_uat004.py', 'backend/app/services/sin_red.py',
+                                 'frontend/src/components/GreSimuladaPanel.tsx', 'frontend/src/api/greSimulada.ts')
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -109,6 +113,30 @@ def comprobar(s, leer, cambiados, previo):
     exige('db.delete' not in an and 'anular_entrega(db=db, movimiento_id=movimiento.id' in an and 'StockAlmacen.almacen_id == movimiento.almacen_id' in an and '.with_for_update()' in an and '"AJUSTE_POSITIVO",' in an, 'ANULACION_GENERICA_INSEGURA')
     exige("rol IN ('ADMIN','ALMACEN','HSE')" in tx(SY), 'CONSULTA_RECIBE_STOCK'); exige("path === '/almacen/stock' && lecturaStock === false ? false" in tx(AS), 'MENU_SIGUE_EL_ROL')
     exige("detail=motivo_bloqueo_endpoint(db, usuario, endpoint)" in tx(DE) and "'El modulo requiere aislamiento empresarial antes de habilitarse para esta empresa.'" in tx(PS), 'MENSAJE_DE_AISLAMIENTO_PERDIDO')
+    # UAT-004: la GRE simulada es un ensayo local. Solo con el recibo firmado y su alcance; sin red; nunca un estado, número o CDR oficial.
+    gs, gg, gp, gmi, sr = tx(GS), tx(GG), tx(GP), tx(GMI), tx(SR)
+    exige('base = motivo_rechazo(db)' in gg and "hmac.compare_digest(firmar_alcance(recibo, clave), recibo['firma_simulador'])" in gg and "ALCANCE not in recibo['alcance']" in gg
+          and 'not desde <= hoy_peru() <= hasta' in gg and "instancia != recibo.get('instancia')" in gg, 'SIMULADOR_SIN_RECIBO_FIRMADO')
+    exige("os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') != '1'" in gg and 'request' not in gg.lower(), 'SIMULADOR_POR_VARIABLE_O_NAVEGADOR')
+    exige('if not _controles_reales_cerrados():' in gg and 'DESPACHO_REAL_AUTORIZADO is False' in gg and 'MODO_REAL_HABILITABLE is False' in gg, 'SIMULADOR_CON_CONTROL_REAL_ABIERTO')
+    for funcion in ('contexto', 'listar', 'obtener', 'pdf', 'emitir', 'responder', 'aprobar'):
+        cuerpo = gs.split(f'\ndef {funcion}(', 1)[1].split('\ndef ', 1)[0]
+        exige('with sin_red():' in cuerpo and 'exigir_simulador(' in cuerpo, 'OPERACION_SIMULADA_SIN_GUARDIAN_O_CON_RED: ' + funcion)
+    salida = gs.split('\ndef comprobar_para_salida(', 1)[1]
+    exige('with sin_red():' in salida and 'motivo_rechazo_simulador(db)' in salida and 'auditar_rechazo(' in salida, 'SALIDA_SIMULADA_SIN_GUARDIAN')
+    for red in ('requests', 'urllib', 'httpx', 'socket', 'gre5e', 'gre_sunat', 'ClienteSunat', 'usuario_sol', 'clave_sol'):
+        exige(red not in gs + gg + gp, 'SIMULADOR_CONTACTA_SUNAT')
+    exige("if fila.estado != 'SIMULADA_ACEPTADA':" in salida and 'if fila.aprobada_por_id is None:' in salida and 'fila.aprobada_por_id == usuario.id' in salida
+          and 'fila.emitida_por_id == actor.id' in gs and "resolver_rol_efectivo(db, actor) != 'ADMIN'" in gs, 'SALIDA_SIMULADA_SIN_CONTROL')
+    exige('if fila.proyecto_id != datos.proyecto_id or fila.fecha_traslado != datos.fecha or fila.materiales != lineas:' in salida
+          and 'EntregaOperacion.gre_simulada_id == fila.id' in salida, 'SALIDA_SIMULADA_NO_CORRESPONDE_O_REUTILIZABLE')
+    exige("modo = 'GRE_SIMULADA_ENSAYO'" in se and 'datos.gre_externa_id, datos.gre_simulada_id))) != 1' in se and "if operacion.modo_documental == 'GRE_SIMULADA_ENSAYO':" in se, 'SALIDA_SIMULADA_FUERA_DE_LA_VIA_UNICA')
+    exige("PREFIJO = 'ENSAYO-SIM-'" in gs and "'ACEPTADA'" not in gs and 'if not regla[\'salida\']:' in gs and '_traslado(datos.traslado, empresa.ruc)' in gs, 'NUMERO_ESTADO_O_CATALOGO_OFICIAL')
+    exige(all(f"'{l}'" in gp for l in ('DOCUMENTO SIMULADO — SIN VALIDEZ TRIBUTARIA', 'NO EMITIDO POR SUNAT', 'NO AUTORIZA TRASLADO REAL')) and 'onLaterPages=_pagina' in gp and 'invariant=1' in gp, 'PDF_SIN_LEYENDAS')
+    exige(all(r in gmi for r in ("origen = 'SIMULADOR_LOCAL'", 'GRE_SIMULADA_RESPUESTA_FINAL', 'GRE_SIMULADA_HISTORIAL_INMUTABLE', 'GRE_SIMULADA_APROBACION_INMUTABLE',
+                                 "(modo_documental = 'GRE_SIMULADA_ENSAYO') = (gre_simulada_id IS NOT NULL)", 'uq_entrega_operaciones_gre_simulada', 'aprobada_por_id <> emitida_por_id')), 'BD_PERMITE_CONVERTIR_LA_SIMULACION')
+    exige('if _activo.get():' in sr and 'raise ConexionProhibida' in sr and 'if not instalado():' in sr, 'BLOQUEO_DE_RED_INACTIVO')
+    exige('Ensayo · simulación' in tx(UIS) and 'no tiene validez tributaria' in tx(UIA) and 'no se envía a SUNAT' in tx(UIA), 'UI_SIMULACION_SIN_ROTULO')
 
 
 def actual():
@@ -186,6 +214,26 @@ def controles(s, previo):
                  reintegro_epp_reintento_modificado=(retorno,b'anterior.devolucion_id!=d.id or anterior.huella!=huella(datos)',b'False'),
                  reintegro_epp_consumo_oculto=(retorno,b'tabla=ConsumoFIFO.__table__',b'tabla=Movimiento.__table__'),
                  reintegro_epp_anulacion_generica=(AN,b'anular_reincorporacion(db,movimiento,usuario_id,motivo)',b'False'))
+    casos.update(simulador_sin_firma=(GG, b"hmac.compare_digest(firmar_alcance(recibo, clave), recibo['firma_simulador'])", b'True'),
+                 simulador_sin_recibo_base=(GG, b'base = motivo_rechazo(db)', b'base = None'),
+                 simulador_sin_vigencia=(GG, b'not desde <= hoy_peru() <= hasta', b'False'),
+                 simulador_sin_instancia=(GG, b"instancia != recibo.get('instancia')", b'False'),
+                 simulador_por_variable=(GG, b"os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') != '1'", b'False'),
+                 simulador_con_real_abierto=(GG, b'if not _controles_reales_cerrados():', b'if False:'),
+                 simulador_contacta_red=(GS, b'import json\n', b'import json, urllib\n'),
+                 emitir_sin_guardian=(GS, b"exigir_simulador(db, usuario.id, 'emitir')", b'pass'),
+                 salida_simulada_sin_guardian=(GS, b'        motivo = motivo_rechazo_simulador(db)\n', b'        motivo = None\n'),
+                 salida_sin_aceptacion=(GS, b"if fila.estado != 'SIMULADA_ACEPTADA':", b'if False:'),
+                 salida_sin_aprobacion=(GS, b'if fila.aprobada_por_id is None:', b'if False:'),
+                 autoaprobacion=(GS, b'fila.emitida_por_id == actor.id', b'False'),
+                 aprobacion_sin_admin=(GS, b"resolver_rol_efectivo(db, actor) != 'ADMIN'", b'False'),
+                 simulada_reutilizable=(GS, b'EntregaOperacion.gre_simulada_id == fila.id', b'False'),
+                 numeracion_oficial=(GS, b"PREFIJO = 'ENSAYO-SIM-'", b"PREFIJO = 'T001-'"),
+                 pdf_sin_leyenda=(GP, b"'NO EMITIDO POR SUNAT'", b"'EMITIDO'"),
+                 bd_simulada_convertible=(GMI, b'GRE_SIMULADA_RESPUESTA_FINAL', b'X'),
+                 salida_simulada_como_real=(SE, b"modo = 'GRE_SIMULADA_ENSAYO'", b"modo = 'GRE'"),
+                 red_sin_bloqueo=(SR, b'if _activo.get():', b'if False:'),
+                 ui_sin_rotulo_ensayo=(UIS, 'Ensayo · simulación'.encode(), b'GRE'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

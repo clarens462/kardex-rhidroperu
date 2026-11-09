@@ -83,3 +83,14 @@
 /frontend/src/api/devolucionesEpp.ts -text
 /frontend/src/components/EppDevoluciones.tsx text eol=crlf
 /frontend/src/pages/EppPage.tsx text eol=crlf
+/backend/app/api/gre_simulada.py -text
+/backend/app/models/gre_simulada.py -text
+/backend/app/services/gre_simulada.py -text
+/backend/app/services/gre_simulada_guardia.py -text
+/backend/app/services/gre_simulada_pdf.py -text
+/backend/app/services/sin_red.py -text
+/backend/migrations/versions/b5c6d7e8f9a0_gre_simulada_uat004.py -text
+/backend/scripts/recibo_simulador_gre.py -text
+/frontend/src/api/greSimulada.ts -text
+/frontend/src/components/GreSimuladaPanel.css -text
+/frontend/src/components/GreSimuladaPanel.tsx -text
