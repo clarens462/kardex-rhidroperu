@@ -245,9 +245,11 @@
 .ajustes-products {
   display: grid;
   gap: 8px;
-  max-height: 285px;
   margin-top: 12px;
   overflow: auto;
+  /* UAT-003: bounded result list (justified inner region) keeps the adjustment lines below in reach. */
+  max-height: min(285px, 50dvh);
+  overscroll-behavior-y: contain;
 }
 
 .ajustes-product {

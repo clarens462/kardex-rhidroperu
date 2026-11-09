@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { ChevronDown, ChevronUp, House, List, Package, Settings, ShieldCheck, ShoppingCart, Table2, Truck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import '../../styles/kardex-v2.css';
@@ -40,7 +40,8 @@ export function KxShell({ modulos, nombreEmpresa, logoEmpresa, descartarLogo, ma
   modulos: KxModulo[]; nombreEmpresa: string; mainRef: RefObject<HTMLElement | null>; salir: () => void; children: ReactNode;
   logoEmpresa?: string | null; descartarLogo?: () => void;
 }) {
-  const { pathname, search } = useLocation();
+  const { pathname, search, key } = useLocation();
+  const navegacion = useNavigationType();
   const actual = pathname + search;
   const { directos, grupos } = estructura(modulos);
   const dueno = grupos.find(g => g.i.some(e => e.to === actual))?.t ?? null;
@@ -50,6 +51,29 @@ export function KxShell({ modulos, nombreEmpresa, logoEmpresa, descartarLogo, ma
   const [rail, setRail] = useState(leerRail);
   const [mas, setMas] = useState(false);
   useEffect(() => { setAbierto(dueno); setAbiertoMas(dueno); setMas(false); }, [actual, dueno]);
+  // UAT-003: .kx-main (not the window) is the page scroller, so the browser neither resets nor restores it.
+  // A new screen (path or Compras section; filters in the query keep their position) starts at the top;
+  // Back/Forward returns to the position the user left, once the content is long enough again.
+  const pantalla = pathname + '|' + (new URLSearchParams(search).get('seccion') ?? '');
+  const posiciones = useRef(new Map<string, number>()), clave = useRef(key), pantallaPrevia = useRef(pantalla);
+  // Layout effect: the key must change before the browser emits the clamp scroll of a shorter new screen.
+  useLayoutEffect(() => {
+    clave.current = key;
+    const main = mainRef.current;
+    if (!main || pantallaPrevia.current === pantalla) return;
+    pantallaPrevia.current = pantalla;
+    const objetivo = navegacion === 'POP' ? posiciones.current.get(key) ?? 0 : 0;
+    main.scrollTop = objetivo;
+    if (!objetivo || Math.abs(main.scrollTop - objetivo) < 2) return;
+    // The previous screen reloads its data: restore once the content is tall enough (max 6 s), unless the user scrolls first.
+    const observador = new MutationObserver(() => { main.scrollTop = objetivo; if (Math.abs(main.scrollTop - objetivo) < 2) parar(); });
+    const usuario = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const limite = window.setTimeout(() => parar(), 6000);
+    function parar() { observador.disconnect(); window.clearTimeout(limite); usuario.forEach(t => main?.removeEventListener(t, parar)); }
+    observador.observe(main, { childList: true, subtree: true });
+    usuario.forEach(t => main.addEventListener(t, parar, { passive: true }));
+    return parar;
+  }, [pantalla, key, navegacion, mainRef]);
   useEffect(() => {
     if (!mas) return;
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setMas(false); };
@@ -96,7 +120,7 @@ export function KxShell({ modulos, nombreEmpresa, logoEmpresa, descartarLogo, ma
           <div className="mgr"><button type="button" className="mga" onClick={salir}><span>Salir</span></button></div>
         </nav>
       </div>}
-      <main className="kx-main" id="main-content" ref={mainRef} tabIndex={-1} hidden={mas} style={mas ? { display: 'none' } : undefined}>{children}</main>
+      <main className="kx-main" id="main-content" ref={mainRef} tabIndex={-1} hidden={mas} onScroll={e => { posiciones.current.set(clave.current, e.currentTarget.scrollTop); }} style={mas ? { display: 'none' } : undefined}>{children}</main>
       <nav className="mb" aria-label="Principal">
         {directos.map(d => { const on = !mas && d.to === pathname; return <Link key={d.to} to={d.to} className={on ? 'activo' : ''} aria-current={on ? 'page' : undefined} onClick={() => setMas(false)}>{d.t}</Link>; })}
         {compras && <Link to="/almacen/compras" onClick={() => setMas(false)}>Compras</Link>}

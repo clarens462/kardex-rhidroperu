@@ -1,6 +1,10 @@
 /* Componentes compartidos HYBRID V2. Los valores visuales proceden de kardex-v2.css. */
 .kx { --rh-text:var(--txt); --rh-text-soft:var(--txt2); --rh-text-muted:var(--txt2); --rh-border:var(--linea); --rh-border-strong:var(--ctrl); --rh-surface:var(--sup); --rh-surface-alt:var(--mesa); --rh-navy:var(--ink); --rh-blue:var(--pri); --rh-success:var(--ok); --rh-danger:var(--err); }
 .kx .kx-main:not(:has(> .kx-page)) { overflow:auto; }
+/* UAT-003: every scroll region of the shell is a containing block. Visually hidden captions/legends/theads
+   (position:absolute without offsets) otherwise resolve to the document at their static position inside the
+   scrolled content, stretch the document and add a second vertical scrollbar plus empty space below the page. */
+.kx :is(.kx-main, .kx-page, .mas, .erp-table-scroll, .erp-side-panel, .erp-task-body, [role=region]) { position:relative; }
 .kx .emp { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
 .kx .emp img { flex:none; object-fit:contain; }
 .kx .erp-page { width:100%; max-width:none; padding:20px; margin:0; color:var(--txt); background:var(--sup); }

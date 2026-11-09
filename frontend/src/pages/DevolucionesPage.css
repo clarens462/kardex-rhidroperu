@@ -172,8 +172,10 @@
 .devoluciones-products {
   display: grid;
   gap: 8px;
-  max-height: 330px;
   overflow: auto;
+  /* UAT-003: bounded result list (justified inner region) keeps the return lines below in reach. */
+  max-height: min(330px, 50dvh);
+  overscroll-behavior-y: contain;
 }
 
 .devoluciones-product {

@@ -783,7 +783,7 @@ export default function DevolucionesPage() {
         {cargandoProductos ? (
           <ErpState kind="loading" title="Cargando productos…" />
         ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos" description="Prueba otra búsqueda en el catálogo de tu empresa." /> : (
-          <div className="devoluciones-products">
+          <div className="devoluciones-products" role="region" aria-label="Productos encontrados" tabIndex={0}>
             {productos.map(
               (producto) => {
                 const agregado =

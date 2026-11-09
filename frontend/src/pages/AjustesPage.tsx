@@ -870,7 +870,7 @@ export default function AjustesPage() {
         {cargandoProductos ? (
           <ErpState kind="loading" title="Cargando productos…" />
         ) : productos.length === 0 ? <ErpState kind="empty" title="Sin productos disponibles" description="Prueba otra búsqueda. Los ajustes negativos requieren stock disponible." /> : (
-          <div className="ajustes-products">
+          <div className="ajustes-products" role="region" aria-label="Productos encontrados" tabIndex={0}>
             {productos.map(
               (producto) => {
                 const agregado =
