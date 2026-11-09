@@ -22,7 +22,11 @@ export async function obtenerArchivoApi(ruta: string, params?: Record<string, un
   }
 }
 
+/** A downloaded file whose content is not what the endpoint promises; its message is shown as is. */
+export class ArchivoDescargaError extends Error {}
+
 export function mensajeApi(error: unknown, fallback = "No se pudo completar la operación. Intenta nuevamente."): string {
+  if (error instanceof ArchivoDescargaError) return error.message;
   if (!axios.isAxiosError(error)) return fallback;
   const detail: unknown = error.response?.data?.detail;
   if (typeof detail === "string") return detail;

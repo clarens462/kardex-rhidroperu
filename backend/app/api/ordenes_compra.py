@@ -150,22 +150,23 @@ def descargar_pdf_orden_compra(
         usuario_rol=usuario.rol,
     )
 
-    disposicion = (
-        "attachment"
-        if descargar
-        else "inline"
-    )
+    headers = {
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+    }
+
+    # UAT-001: the SPA names the file itself. A Content-Disposition on a
+    # PDF makes endpoint antivirus web filters (Kaspersky) replace the
+    # XHR response with an empty 204, so it is only sent when requested.
+    if descargar:
+        headers["Content-Disposition"] = (
+            f'attachment; filename="{nombre}"'
+        )
 
     return StreamingResponse(
         BytesIO(contenido),
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": (
-                f'{disposicion}; filename="{nombre}"'
-            ),
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, no-store",
-        },
+        headers=headers,
     )
 
 @router.post(
