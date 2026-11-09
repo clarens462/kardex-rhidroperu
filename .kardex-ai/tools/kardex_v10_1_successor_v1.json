@@ -9,7 +9,7 @@
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
   ".gitattributes": {
-   "sha256": "15dc6d6690b6f1ebe9a2670fa98470e24e66a6be8d53e24f350aef3b04a8e6ed",
+   "sha256": "d4ee6bfb7c0ed0aa6916f69d6c52587167722631c2fdc337478cf5a93079d5e8",
    "sha256_base": null
   },
   "backend/app/api/compras.py": {
@@ -28,8 +28,12 @@
    "sha256": "54ccd406f0bf88fe8ea0c1db731cd28bf630a7a3167bc327c4d1fb46fbd33f1d",
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
+  "backend/app/api/gre_simulada.py": {
+   "sha256": "3e9cf1a8333945371426844208b9674c595d6870c3e383dae78ad516df7423da",
+   "sha256_base": null
+  },
   "backend/app/api/ordenes_compra.py": {
-   "sha256": "45133760db55a6bdba4ec949ded00a8f042f8e6c6f3b86e2474912ee24ed9e86",
+   "sha256": "0446bb555943f8bda5b96fc3c3df7e0d3a9c09923046340dae30938d8dae77c9",
    "sha256_base": "9fc95a343038442782a81ceb7d41aff350160a142822daa18c461873f3dd2a35"
   },
   "backend/app/api/requerimientos.py": {
@@ -52,17 +56,29 @@
    "sha256": "442c870fa324f8ece5fb15b3a323c32e9d95b384c39d205ba773b9331deed097",
    "sha256_base": null
   },
+  "backend/app/main.py": {
+   "sha256": "b649b45733ced81d9c47b2fcdea2f724bdb0bce032d19cf0848915af2653202c",
+   "sha256_base": "148647dd38ccc01ed76508c750cd121945baf44587a93540b4c3ebfc56d7982d"
+  },
   "backend/app/models/__init__.py": {
-   "sha256": "2f5d9e5c216e7f4537f34db4e1b5105f63f83bcca390a44eccce29ac9cf5f72c",
+   "sha256": "510e43fb0ea617ad1ae8b9b6ef79a7a28734fa8375db66247de968b6c7523d02",
    "sha256_base": "280c2f0516bddc9ac002c56209c98782c0ae7ae3e6fe031dd02a181fd1159044"
   },
   "backend/app/models/devolucion_epp.py": {
    "sha256": "61ed8f8949285f2abbbf2f8a8864a1c6091f50f5de06324f1a499fd4a5f2fdc8",
    "sha256_base": null
   },
+  "backend/app/models/entrega_operacion.py": {
+   "sha256": "169b7087bf72e437bc6c3725f055db10a686e6e39702980eba1f850d73249608",
+   "sha256_base": "193ab71bc6b2d2e505314f99781953fbe64d98290a1d800a3fcdc05aaf121fba"
+  },
   "backend/app/models/gre_externa.py": {
    "sha256": "0dc931289291ace4e4f0e392a433c3f2e2aa86bbe039bb8063587070f6ee8c4f",
    "sha256_base": "a90caf4847caaf616a09963ec686663a26f9c3d20ab73d35f91ea78c645cb012"
+  },
+  "backend/app/models/gre_simulada.py": {
+   "sha256": "950de8ce757176f45c3fc3976e68781f1bc5ce9d1de73be7511ebe75c97b2c09",
+   "sha256_base": null
   },
   "backend/app/models/orden_compra.py": {
    "sha256": "9f0028812fc24e3ee6024d9267abc4512f7156b8f8541b1dbff6520bc09e685d",
@@ -79,6 +95,10 @@
   "backend/app/schemas/devolucion_epp.py": {
    "sha256": "894979f6a4216731becf92940518f7008b4eebc1dd0faf8e9c1b51d9814cf7a1",
    "sha256_base": null
+  },
+  "backend/app/schemas/entrega.py": {
+   "sha256": "188dca8272e54ccd9667dace063828599d8b0f78a0229ef514e523aa3f0bad3f",
+   "sha256_base": "d8d77954c552a933208d68619cbdd421951a6b5a811284a79e2275cebbc57612"
   },
   "backend/app/schemas/movimiento_financiero.py": {
    "sha256": "f975efe6e165049a7f52f8996f9d6e5ac3924f2744095cdfa5c239efaca4e326",
@@ -125,11 +145,23 @@
    "sha256_base": null
   },
   "backend/app/services/gre_externa_documentos.py": {
-   "sha256": "30171fd4f664648267e25dcc3590f4ecd7ae06e36171ddc3e2dd0b73199a4211",
+   "sha256": "dc5c0323a5391824d16326a0f5d5439f30b12d758eca520705df1eb76147982f",
    "sha256_base": null
   },
   "backend/app/services/gre_externa_habilitacion.py": {
    "sha256": "a8fddbec98f2d038209d2c8e0ad5d877bf5bcecaf5d445cc7026fc8e67a5069e",
+   "sha256_base": null
+  },
+  "backend/app/services/gre_simulada.py": {
+   "sha256": "555bde9ee6972cbfb5f7524d5e5d07df6328f396db5d9b9837ae42a70b059aff",
+   "sha256_base": null
+  },
+  "backend/app/services/gre_simulada_guardia.py": {
+   "sha256": "005dd162df19768dd22ef1433c09d9f6c99a5898d720103af96fda3029632aa4",
+   "sha256_base": null
+  },
+  "backend/app/services/gre_simulada_pdf.py": {
+   "sha256": "add70136265d1b826ec7b5f04dadad1a49d48e7203f790ceb9f873ccdb02c33e",
    "sha256_base": null
   },
   "backend/app/services/instancia_ensayo.py": {
@@ -157,7 +189,7 @@
    "sha256_base": "5ab9a067cbe8f03cb31b9daf349f310ffdf9f18e2fdb483b5d6e5f92f4c2cbc0"
   },
   "backend/app/services/proyecto_scope.py": {
-   "sha256": "f92c52b6be51b92db6c77705349eb9f181347aa826fe6d2ef729c293c5c427f4",
+   "sha256": "d901dee4ad82b9b932528d668179d56121ac0b13e343e1b4d2b89e33877c1f78",
    "sha256_base": "5cfb574971c90c0b997c02943359e58fee83bee688873eb14c64fed8a6e05e65"
   },
   "backend/app/services/recepcion_pago.py": {
@@ -169,11 +201,19 @@
    "sha256_base": "ae14fc5e5420cd80affc2a65c7e85a7aaba14a708ea01603a1f0876c5368f986"
   },
   "backend/app/services/salida_entrega.py": {
-   "sha256": "6c6a2405aae0a8f010a3e2380f0a02a2e9c8e603bfa1d179da7bc83ee0d2efb3",
+   "sha256": "60da302befec77e40d1763398d4c22bfc366248787e56b9a789d3b7c7770e71e",
    "sha256_base": "6e2e3e17f327ea088fa2291afe42b69063bf938aac0b773a1ed3eafdf38a55ae"
+  },
+  "backend/app/services/sin_red.py": {
+   "sha256": "ff6ad9ef7227c837f441d106975b08db4ed971ce631861d3f703a8d4662ce3fe",
+   "sha256_base": null
   },
   "backend/migrations/versions/a0b1c2d3e4f5_gre_externa_catalogo_oficial.py": {
    "sha256": "8d4310dae368b170958adac8bfcd31fd32aba5958ced7b2723190244a1b20cd4",
+   "sha256_base": null
+  },
+  "backend/migrations/versions/b5c6d7e8f9a0_gre_simulada_uat004.py": {
+   "sha256": "f7b142ef9ecc2fdc2066296e694a02671fe42f54dd8ebfbf9c327001f95a3016",
    "sha256_base": null
   },
   "backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py": {
@@ -189,7 +229,7 @@
    "sha256_base": null
   },
   "backend/migrations/versions/f9a0b1c2d3e4_gre_externa_gate2b.py": {
-   "sha256": "613a7c83aeedc8be3057ac0ff1d43f97d63b2eb1760f7be4739c36a14f5be63a",
+   "sha256": "e6c1afc500212d7c9cad3be444f7ca9c60aea91a3f437c3057c4c3d6b24a5ecc",
    "sha256_base": null
   },
   "backend/scripts/habilitacion_gre_externa.py": {
@@ -197,24 +237,36 @@
    "sha256_base": null
   },
   "backend/scripts/install_clean.py": {
-   "sha256": "c8b008f179e09cb776a3f6a77cfcdcd1d9d73426f327742ba9d770dbbab934a1",
+   "sha256": "283f7bccf836619a552fcf52b2cba700ae1b309fa469e110ba8efe336c3a19c3",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
    "sha256": "c05f7dce29c0c0e10a32bee7b038b447b974bff9679ddc2400cde6e7fcc60f47",
    "sha256_base": null
   },
+  "backend/scripts/recibo_simulador_gre.py": {
+   "sha256": "91bec04c3097ad48c6b506a936e1a86f2da18cb2396cb4a174410225c5b0eab5",
+   "sha256_base": null
+  },
   "backend/scripts/verificar_adjuntos.py": {
    "sha256": "c904c6dcb4fb835ae0561d238c4aa3ab485c5b110111dfb199927f79b5523d87",
    "sha256_base": null
   },
+  "frontend/src/api/archivoPrivado.ts": {
+   "sha256": "c347db4a1921c592c2faa0a1f23f14aadd3cdee52a804368a39feaf1377c04ad",
+   "sha256_base": null
+  },
   "frontend/src/api/client.ts": {
-   "sha256": "1f23eb825de9b6ba7618fe8d2e87db43109479e75b29b77adf55adc5520dcaf8",
+   "sha256": "f276b57a1fa07a2045738ffa79515eaecc229851a79157ad8f511b494ff0bdfc",
    "sha256_base": "8532d33b12e39d0761538bbb1930d1170513bec87e08a317bcc7ae12594c435f"
   },
   "frontend/src/api/compras.ts": {
    "sha256": "61788b3cdafc683abac27e76a7503b245320779c45f7b1b1fcdb25b0a20a260d",
    "sha256_base": "5320322e0cd67f80f44b0c7ab82be4dc78c0766c3af22ac4e7eea13fa5ba0e46"
+  },
+  "frontend/src/api/cotizacionArchivos.ts": {
+   "sha256": "806db9935da00a85bfc1ab145f4ca7cfe2b94fc6d322453ca1e42d974e4bbd6a",
+   "sha256_base": "17a01b23f51b14e0dd2bd18e1281f60017f636f5689af98b4fdd2cbceb2a0770"
   },
   "frontend/src/api/devolucionesEpp.ts": {
    "sha256": "014834c1ccf2b8b9acdf1f239af7cf12420f6e67d23f0de16501580237fafc5a",
@@ -224,12 +276,16 @@
    "sha256": "2c42f51b8556edd5c82e4a657d4e894b77301a9a9c22fca73bb17097da2b038c",
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
+  "frontend/src/api/greSimulada.ts": {
+   "sha256": "2d7a96ca8fd4da4d21f917790d9ca0263d25cda1250a9a73d0cde42cbfa00259",
+   "sha256_base": null
+  },
   "frontend/src/api/ordenesCompra.ts": {
-   "sha256": "48cfdb2fda2daa3d2d0883ac50d2c328606d70b86a29eac7f737d24f0878a58a",
+   "sha256": "d5aad5b348862dd82e0b3cd24d25915f2c04b255730fd2a04117f4cdf1e9255b",
    "sha256_base": "504d87cb502bc1dab53c28d1bbe2a1f712103f6fabf41f0b5e325f0764b8ae8d"
   },
   "frontend/src/api/portalProveedor.ts": {
-   "sha256": "643e8011a6a37c4601b0831dda0eaa95417d1412a0bd3c28da7781eb0e84e324",
+   "sha256": "430c839797ad304882f526b09f4fae35c28189a254dff7d573c1f6b06c009abf",
    "sha256_base": "f4019aaea52ea36714afe53907f65a61fdf5936de6d951043434cef4a59d00e3"
   },
   "frontend/src/api/requerimientos.ts": {
@@ -240,16 +296,36 @@
    "sha256": "cc684b47c39555c86dc31c1166847f17d2be456c9df0113de0179d350be8c93c",
    "sha256_base": "7fe1174f6537a9fe97631d8957567332f1689f3ef4be933af8a9e3467d47c090"
   },
+  "frontend/src/components/AdjuntosOperativos.tsx": {
+   "sha256": "e303425ef2c14de2c9a352293ce091d2d3bd481196ab6f5759d64b7b06862a46",
+   "sha256_base": "14e6d179b1b90420c2551e8284796527baf63211ea5a2c906e2e4f87966865dc"
+  },
   "frontend/src/components/AppShell.tsx": {
    "sha256": "a4373ad70379adf7d2a73b45bb5ef6425782bd683b4177a13cb921afb38219ae",
    "sha256_base": "3c391097a99703f4e547dfb82c48e066db1530b4554a19c16a26a675ee6a9a14"
+  },
+  "frontend/src/components/CompraDocumentosPanel.tsx": {
+   "sha256": "fcf46ab0192d913ec2bbb2bf0e43bc5659f3c9aa662c77fc4da0d2077bb8c372",
+   "sha256_base": "ff3e2baa16dbc4726976501ac50bfeee2e05cd3b4e35daf33e1ec9dbc110149a"
   },
   "frontend/src/components/EppDevoluciones.tsx": {
    "sha256": "a4dcce0d5d2623e48fd66fbb599e2af23515762a7396ad510d934f19d1183380",
    "sha256_base": null
   },
+  "frontend/src/components/EvidenciasMaarPanel.tsx": {
+   "sha256": "2ed8f57152d4ac69589b5fad006c859849981af7edc68c476ea1aaaa30f1f1b0",
+   "sha256_base": "44bab69f5a5238d0a638a007b9d507b65cce6e2f40c595f54ec4077de75cb488"
+  },
   "frontend/src/components/GreExternaSalida.tsx": {
    "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
+   "sha256_base": null
+  },
+  "frontend/src/components/GreSimuladaPanel.css": {
+   "sha256": "2dffa97867cf9c71fd4a16f1530eb9b033253773659dcbafaaf98caeefa8e354",
+   "sha256_base": null
+  },
+  "frontend/src/components/GreSimuladaPanel.tsx": {
+   "sha256": "57599ddcd9dbe7a02ac08087644b2b4cb1a4b72927e170038323e2f11426987c",
    "sha256_base": null
   },
   "frontend/src/components/ProductoInventarioField.tsx": {
@@ -264,12 +340,20 @@
    "sha256": "9d15874d614eb35d53c8893fe9a9457f4725fe05fb88df7ac022a82131e506b8",
    "sha256_base": "176528f4c82b8dfad1d9b38d83b46058749ace190559b5d94aaa73949f225580"
   },
+  "frontend/src/components/compras/Cotizaciones.tsx": {
+   "sha256": "f35d32dfa0852f15038162544740587abc5d5f21c4d9dcdef6474984058aa16d",
+   "sha256_base": "9fc12f46b645fe1fa54bab5b835582896d3da559495bba504c0812ea64e9c423"
+  },
+  "frontend/src/components/compras/DetalleCompraHistorial.tsx": {
+   "sha256": "f4cb2901d6d35dddd055f5095e0f67ae6a712136d0be5c6e5260f48b8311a2e6",
+   "sha256_base": "5f4fbbd338903bde24306c23f36bc21f079b037f82eecf7be26a93a66a76558e"
+  },
   "frontend/src/components/compras/NuevoRequerimiento.tsx": {
    "sha256": "4c5dedee25b01bb0c1dcbf2c12953087dcf6f352bf079db5d0630dd0755ce91a",
    "sha256_base": "4d0e8b1aa10115152a81efb4b1ec62b1c955076b9e2d2da11cb18ba3f919a811"
   },
   "frontend/src/components/compras/OrdenesCompra.tsx": {
-   "sha256": "64df41f2d0a1465629773bdb7472ae2c02598d5df91b68b78385fcf1b83ec379",
+   "sha256": "03d0d68fb7acd983ed110cbe95087b7465b04c24076f864ae5652182d68328df",
    "sha256_base": "2aef99f199261e47ce3f131a536bcf35551827c1cb2f8c4d5e2291e3edab0d7d"
   },
   "frontend/src/components/compras/PagosOrden.tsx": {
@@ -284,6 +368,14 @@
    "sha256": "0a6a0a0019d324bd6efe72f520e6f171616eb79d1576aafb9dbc57b326404266",
    "sha256_base": "0a9f3a6e217b4a2b8bed389fe7d53451a32c1a78258775e6c15d30e865d92326"
   },
+  "frontend/src/components/erp/ErpPrivateFilePreview.css": {
+   "sha256": "4b1111eb0a57b913f9e49a236b9f7ed6f12bbc4470004fd882177410ff18ba91",
+   "sha256_base": "5cfa9a47e49e68965208f8346e69898d52ce5dff0309976d494108cd1564c936"
+  },
+  "frontend/src/components/erp/ErpPrivateFilePreview.tsx": {
+   "sha256": "09f0b221d2b6728670056fa23f60630266f65ca28e481e5df1fa51767bd05407",
+   "sha256_base": "02c5f13c178adb179c1e52d1992d6dfd15a7fd00779a3f4f0bc43a76a25f86bd"
+  },
   "frontend/src/components/erp/ErpSidePanel.tsx": {
    "sha256": "702442df71b8f9030da38712a9d38127a139a339ca2ef4802a5c294b3b91d0b4",
    "sha256_base": null
@@ -297,15 +389,19 @@
    "sha256_base": "65a01de4885f3d8c3924ce4f97539cb22e3c3190ae38950506a3a06645a1da23"
   },
   "frontend/src/components/v2/KxShell.tsx": {
-   "sha256": "ca37007c02358a2ecc6124044ce7efdcf76df499aaeb8a91c7da9387dd5ab108",
+   "sha256": "385fd4ea563f8f52e5d1a08c4cceff12aacdc6ac0d7c45df2c8c619f0c359edd",
    "sha256_base": "a0349aa6e149687ad859724bae65047c1d75af922596ffac5cf458d7c4d9c4d3"
   },
   "frontend/src/hooks/useModulosOrganizacion.ts": {
    "sha256": "badcf68bed4715c49689b6dde61cdb63ae69ecd87ba146eed3a6667160665f7f",
    "sha256_base": "c30a4cbd4b6336a3eed2308caa47f891533097cbf7dfab3cff5d2647dffe2be6"
   },
+  "frontend/src/pages/AjustesPage.css": {
+   "sha256": "b072a8a4923fcc94689a987ebd89c0229d6a14a3ebdd152fe2c30de4a162745f",
+   "sha256_base": "11d5dc076f5a429cbff2917dad21b9c6051cb2f60f822f54017ebaab70931324"
+  },
   "frontend/src/pages/AjustesPage.tsx": {
-   "sha256": "34d17bbf4fddd74b24f7c5bbc014a6cc623349c25916b2ed409e0a97273b0293",
+   "sha256": "ffac61f6cb69af3fe41b5218b64d33d7788a7eab3a6913459148823b9634397b",
    "sha256_base": "dd302edfa4b4c90fe6d7b549a9ed808cb56041727e83c23156400c4387008e2d"
   },
   "frontend/src/pages/ComprasPage.tsx": {
@@ -316,12 +412,16 @@
    "sha256": "e0a526b6c7c534c924a372b3b83c17e287d2b512ae3fccfe1e7cc29048392737",
    "sha256_base": "48d795f20869891166d5e528f5874ed13bc0da31bd1c82f33e59723651ae45f0"
   },
+  "frontend/src/pages/DevolucionesPage.css": {
+   "sha256": "40db530586196f125dc4018bb76590fb3a75c89cebd110f98fff707b690bb397",
+   "sha256_base": "d4128ac44f9cbe07ef113c6643912af2ba0bd36fff3746b5bb3e8acb67f945c1"
+  },
   "frontend/src/pages/DevolucionesPage.tsx": {
-   "sha256": "c7c9efc026cf0ddcfee8e50c6a400c99e1ecdaf061f267853e5be7c52fa553d7",
+   "sha256": "a45101c71e28069f4f55bd64df496c5aaacaea4090eaa2ae17cc966284252fd6",
    "sha256_base": "a9c9695f4cc1b9d7b1ad2b65a7c271da9b6b7121cf104ead029cde3b56f60e4a"
   },
   "frontend/src/pages/EntregasPage.tsx": {
-   "sha256": "034cb287c287fb956458564bee22fb804627b09795334e052993e253f52f1c29",
+   "sha256": "99f70a2a4702eababa6ea60e0551a9488dfda13609e6074851af5c919e96d754",
    "sha256_base": "d8fd009fa8f6db161f0ba714e82ff9bf392e31645933a78fe8dc075e97fa3316"
   },
   "frontend/src/pages/EppPage.tsx": {
@@ -329,7 +429,7 @@
    "sha256_base": "51115b2e560be88d2df48183ec9a238e413c5849d1ff8ce87ad2e255939268cb"
   },
   "frontend/src/pages/GreExternasPage.tsx": {
-   "sha256": "dd4ac4fab167ccc016e5905ebf6292585d08cdbcd083f7dcd3b33c0b5f6f138f",
+   "sha256": "13e766a75a78859faf7339fc20cfdbe4a52ff92d808c4289ae754d71be6aae4c",
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
@@ -357,7 +457,7 @@
    "sha256_base": "96071dd3a01f7d26f443d4db938793fb5e32a4dfc98644faff71fa290bfd5da1"
   },
   "frontend/src/pages/PortalProveedor.tsx": {
-   "sha256": "97f937cde100273b027db0f040e3ce5d46b2f2f2d9360f570d4dd6c6e9e361d5",
+   "sha256": "a53b9342e22c03436f9fe90eb2b6f075fa7d5b65342f11b6fd8306727d5604ab",
    "sha256_base": "868f28b30ce4fcf830f638c0f9f6824599fa30f5fb356caf2c3930260bc717e0"
   },
   "frontend/src/pages/RolPermisos.tsx": {
@@ -373,7 +473,7 @@
    "sha256_base": "ae194d8889d855877aaca6be823a6164e101a3774bbe9e3c9b2d68566afd74bb"
   },
   "frontend/src/styles/kardex-v2-erp.css": {
-   "sha256": "40bdb4e1ee3138b1483162ab54ef0cdcfe061fc76e7c4550da5c793d00350b82",
+   "sha256": "611b3d8938b5ed982b856694710036c2b054a989f0041139ae3467db06b2bf71",
    "sha256_base": null
   },
   "frontend/src/styles/kardex-v2.css": {
@@ -381,7 +481,7 @@
    "sha256_base": "e9f4307319548278845383fdcd06e32bf4ac915e859c4ce9a29ca42aaf1ce830"
   },
   "frontend/src/types/entrega.ts": {
-   "sha256": "7dd2f35a5830aed863f03aec653cecdf74da2b7f3f098adffa5ebd6ebe88fd5e",
+   "sha256": "c2d57990c074c527be0c495924132408fbbd1bb16ac4445780a5736e091ac469",
    "sha256_base": "0876b8e83ed3ad31a6e97519dfeec23e028c0a046dfe303778bc75f17c94420b"
   },
   "frontend/src/types/ordenCompra.ts": {
