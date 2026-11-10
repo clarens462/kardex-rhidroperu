@@ -267,6 +267,12 @@ def emitir(db, usuario, datos):
             raise HTTPException(422, 'La empresa emisora no corresponde a la empresa de este proyecto.')
         if datos.fecha_traslado < hoy_peru():
             raise HTTPException(422, 'La fecha de inicio del traslado no puede ser anterior a hoy.')
+        # UAT-008: la condición fiscal del destino se evalúa antes que la validación oficial, para que el rechazo diga el motivo real
+        # (p. ej. 04 hacia una obra de cliente) y no pida un código que ese lugar no puede tener. verificar() la vuelve a aplicar.
+        regla_destino = gre_externa_catalogo.motivo(datos.traslado.motivo)
+        if regla_destino is not None:
+            gre_simulada_autocompletado.exigir_destino(datos.traslado, regla_destino, empresa,
+                                                       gre_simulada_autocompletado._destino(db, actor, datos.traslado, datos.maestros, proyecto))
         columnas = _traslado(datos.traslado, empresa.ruc)  # catálogo 20 oficial: 08, 09 y 19 no se registran
         regla = gre_externa_catalogo.motivo(datos.traslado.motivo)
         if not regla['salida']:
@@ -304,6 +310,22 @@ def emitir(db, usuario, datos):
                             detalle=f'{numero(fila)}; origen=SIMULADOR_LOCAL; motivo={traslado["motivo"]}; proyecto={proyecto.id}; '
                                     f'politica_aprobacion={politica}@v{version_politica}; no enviada a SUNAT; sin validez tributaria')
         return fila, True
+
+
+def vista_previa(db, usuario, datos) -> dict:
+    """UAT-008: la guía tal como se emitiría. Corre la emisión completa (guardián, matriz, destino, maestros y simulación FIFO) dentro de un
+    savepoint que siempre se revierte: no queda guía, número, auditoría ni movimiento. El número definitivo se asigna al emitir."""
+    with sin_red():
+        exigir_simulador(db, usuario.id, 'vista previa')
+        sp = db.begin_nested()
+        try:
+            fila, nueva = emitir(db, usuario, datos)
+            v = vista(db, fila)
+        finally:
+            sp.rollback()
+        if nueva:
+            v.update(id=None, numero=None, numero_previsto=numero(fila), creado_en=None)
+        return dict(v, vista_previa=nueva)  # False: esa clave ya emitió una guía y se devuelve la emitida
 
 
 def responder(db, usuario, id_, escenario, clave):

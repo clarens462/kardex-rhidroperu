@@ -80,6 +80,8 @@ class ProyectoRespuesta(UbicacionRespuesta):
     padre_id: int | None = None
     empresa_id: int | None = None
     codigo_establecimiento_sunat: str | None = None  # UAT-005: only when the location is a registered SUNAT establishment
+    clasificacion_ubicacion: str | None = None  # UAT-008: ESTABLECIMIENTO_PROPIO | OBRA_CLIENTE | PUNTO_OPERATIVO | OTRO; None = not classified
+    punto_recepcion: str | None = None  # UAT-008: internal reception point (tower, front, site store...)
     id: int
     nombre: str
     estado: str

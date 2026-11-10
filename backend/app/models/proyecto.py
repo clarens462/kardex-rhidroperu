@@ -43,6 +43,9 @@ class Proyecto(Base):
     ubigeo: Mapped[str | None] = mapped_column(String(6), nullable=True)
     # UAT-005: SUNAT annex establishment code, only if this location is registered as one. NULL = a work site is not assumed to be one.
     codigo_establecimiento_sunat: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    # UAT-008: fiscal condition of the place (NULL = not classified; legacy rows keep UAT-005 behaviour) and internal reception point.
+    clasificacion_ubicacion: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    punto_recepcion: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     estado: Mapped[str] = mapped_column(
         String(20),

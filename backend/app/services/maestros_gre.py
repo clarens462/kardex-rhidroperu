@@ -12,6 +12,12 @@ from app.models.proyecto import Proyecto
 from app.services.auditoria import registrar_auditoria
 from app.services.proyecto_scope import contexto_operativo_verificado
 
+# UAT-008: condición fiscal del lugar de recepción. Solo un establecimiento propio lleva código SUNAT; una obra de cliente o un punto operativo,
+# no (Kardex no asume que toda obra sea establecimiento anexo y nunca inventa códigos). Clasificación tributaria final: pendiente de especialista.
+PROPIO = 'ESTABLECIMIENTO_PROPIO'
+CLASIFICACIONES = {PROPIO: 'Establecimiento fiscal propio', 'OBRA_CLIENTE': 'Obra o ubicación de cliente', 'PUNTO_OPERATIVO': 'Punto operativo / recepción',
+                   'OTRO': 'Otro punto físico'}
+
 
 def _actor(db, usuario, permiso):
     return contexto_operativo_verificado(db, usuario.id, usuario.rol, permiso_codigo=permiso)
@@ -57,8 +63,29 @@ def guardar_establecimiento(db, usuario, proyecto_id, codigo: str | None):
         raise HTTPException(404, 'Proyecto no encontrado.')
     if codigo is not None and p.ubigeo is None:
         raise HTTPException(422, 'Registra primero la dirección y el distrito propios de esta ubicación; el código de establecimiento corresponde a esa dirección.')
+    if codigo is not None and p.clasificacion_ubicacion not in (None, PROPIO):
+        raise HTTPException(422, f'«{p.nombre}» está clasificado como {CLASIFICACIONES[p.clasificacion_ubicacion].lower()}: no lleva código de establecimiento propio.')
     anterior, p.codigo_establecimiento_sunat = p.codigo_establecimiento_sunat, codigo
     db.flush()
     registrar_auditoria(db=db, usuario_id=actor.id, accion='ACTUALIZAR_ESTABLECIMIENTO_PROYECTO', entidad='PROYECTO', entidad_id=p.id,
                         detalle=f'antes={anterior}; ahora={codigo}; no altera GRE emitidas')
+    return p
+
+
+def guardar_recepcion(db, usuario, proyecto_id, clasificacion: str | None, codigo: str | None, punto: str | None):
+    """UAT-008: condición fiscal, código de establecimiento (solo si es propio) y punto de recepción interno, en una sola operación auditada."""
+    actor = _actor(db, usuario, 'proyectos.editar')
+    p = db.scalar(select(Proyecto).where(Proyecto.id == proyecto_id, Proyecto.tenant_id == actor.tenant_id).with_for_update())
+    if p is None:
+        raise HTTPException(404, 'Proyecto no encontrado.')
+    if codigo is not None and clasificacion != PROPIO:
+        raise HTTPException(422, 'El código de establecimiento SUNAT solo se registra en un establecimiento fiscal propio. Una obra de cliente o un punto operativo no lo lleva.')
+    if codigo is not None and p.ubigeo is None:
+        raise HTTPException(422, 'Registra primero la dirección y el distrito propios de esta ubicación; el código de establecimiento corresponde a esa dirección.')
+    punto = ' '.join((punto or '').split()) or None
+    antes = (p.clasificacion_ubicacion, p.codigo_establecimiento_sunat, p.punto_recepcion)
+    p.clasificacion_ubicacion, p.codigo_establecimiento_sunat, p.punto_recepcion = clasificacion, codigo, punto
+    db.flush()
+    registrar_auditoria(db=db, usuario_id=actor.id, accion='ACTUALIZAR_RECEPCION_PROYECTO', entidad='PROYECTO', entidad_id=p.id,
+                        detalle=f'antes=({antes[0]}, {antes[1]}, {antes[2]}); ahora=({clasificacion}, {codigo}, {punto}); no altera GRE emitidas')
     return p

@@ -103,6 +103,15 @@ def emitir(datos: GreSimuladaEmitir, response: Response, db: Session = Depends(g
     return _tx(db, hacer)
 
 
+@router.post('/vista-previa')
+def vista_previa(datos: GreSimuladaEmitir, db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('movimientos.entregas.crear'))):
+    """UAT-008: misma validación que la emisión, sin guardar nada (savepoint revertido y transacción cerrada sin confirmar)."""
+    try:
+        return servicio.vista_previa(db, usuario, datos)
+    finally:
+        db.rollback()
+
+
 @router.get('/{gre_id}')
 def obtener(gre_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
     return servicio.obtener(db, usuario, gre_id)

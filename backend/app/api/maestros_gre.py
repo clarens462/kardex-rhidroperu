@@ -27,6 +27,14 @@ class EstablecimientoProyecto(BaseModel):
     codigo_establecimiento_sunat: str | None = Field(default=None, pattern=r'^[0-9]{4}$')
 
 
+class RecepcionProyecto(BaseModel):
+    """UAT-008: condición fiscal del lugar y punto de recepción interno. None = sin clasificar (comportamiento de UAT-005)."""
+    model_config = ConfigDict(extra='forbid')
+    clasificacion_ubicacion: Literal['ESTABLECIMIENTO_PROPIO', 'OBRA_CLIENTE', 'PUNTO_OPERATIVO', 'OTRO'] | None = None
+    codigo_establecimiento_sunat: str | None = Field(default=None, pattern=r'^[0-9]{4}$')
+    punto_recepcion: str | None = Field(default=None, max_length=120)
+
+
 def _tx(db, fn):
     try:
         out = fn(); db.commit(); return out
@@ -50,5 +58,14 @@ def guardar_establecimiento(datos: EstablecimientoProyecto, proyecto_id: int = P
                             usuario: Usuario = Depends(requerir_permiso('proyectos.editar'))):
     def hacer():
         p = servicio.guardar_establecimiento(db, usuario, proyecto_id, datos.codigo_establecimiento_sunat)
+        return ProyectoRespuesta.model_validate(p)
+    return _tx(db, hacer)
+
+
+@router.put('/proyectos/{proyecto_id}/recepcion', response_model=ProyectoRespuesta)
+def guardar_recepcion(datos: RecepcionProyecto, proyecto_id: int = Path(gt=0), db: Session = Depends(get_db),
+                      usuario: Usuario = Depends(requerir_permiso('proyectos.editar'))):
+    def hacer():
+        p = servicio.guardar_recepcion(db, usuario, proyecto_id, datos.clasificacion_ubicacion, datos.codigo_establecimiento_sunat, datos.punto_recepcion)
         return ProyectoRespuesta.model_validate(p)
     return _tx(db, hacer)

@@ -19,6 +19,9 @@ from app.models.proveedor import Proveedor, ProveedorCategoriaOferta
 from app.models.proyecto import Proyecto
 
 VERSION = 'GRE_SIM_AUTOCOMPLETADO_V1'
+# UAT-008: las guías emitidas desde aquí se imprimen con la estructura de la vista previa; las anteriores conservan su PDF byte a byte.
+DOCUMENTO = 'GRE_SIM_DOC_V2'
+NO_PROPIAS = ('OBRA_CLIENTE', 'PUNTO_OPERATIVO', 'OTRO')
 FACTOR_KG = {'KGM': Decimal(1), 'TNE': Decimal(1000)}
 MILESIMA = Decimal('0.001')
 ACCESO_TRANSPORTE = ('transporte.ver', 'transporte.gestionar', 'gre.preparar')
@@ -128,10 +131,13 @@ def _punto_proyecto(db, nodo):
     ef = ubicacion_efectiva(db, nodo)
     if ef is None:
         return dict(proyecto_id=nodo.id, nombre=nodo.nombre, tipo=nodo.tipo, direccion=None, ubigeo=None, lugar=None, heredada_de=None,
-                    establecimiento=None, faltantes=['dirección y ubigeo'])
+                    establecimiento=None, clasificacion=nodo.clasificacion_ubicacion, punto_recepcion=nodo.punto_recepcion, faltantes=['dirección y ubigeo'])
     duenio = nodo if ef['origen_proyecto_id'] == nodo.id else db.get(Proyecto, ef['origen_proyecto_id'])
+    # UAT-008: la condición fiscal es la del lugar (el dueño de la ubicación); solo un lugar propio o aún sin clasificar aporta código.
+    clase = duenio.clasificacion_ubicacion
     return dict(proyecto_id=nodo.id, nombre=nodo.nombre, tipo=nodo.tipo, direccion=ef['direccion'], ubigeo=ef['ubigeo'], lugar=_lugar(ef['ubigeo']),
-                heredada_de=duenio.nombre if ef['heredada'] else None, establecimiento=duenio.codigo_establecimiento_sunat, faltantes=[])
+                heredada_de=duenio.nombre if ef['heredada'] else None, establecimiento=duenio.codigo_establecimiento_sunat if clase in (None, 'ESTABLECIMIENTO_PROPIO') else None,
+                clasificacion=clase, punto_recepcion=nodo.punto_recepcion, faltantes=[])
 
 
 def _acceso_transporte(db, actor):
@@ -262,16 +268,52 @@ def _fuente(igual, maestro, ref, valor_maestro):
     return d
 
 
+def _destino(db, actor, t, m, proyecto):
+    """Punto de recepción del proyecto al que va la guía: el elegido del maestro o, si la llegada se escribió, el que tenga esa misma dirección."""
+    if t.llegada is None:
+        return None
+    nodos = _nodos_recepcion(db, actor.tenant_id, proyecto)
+    if m is not None and m.llegada_proyecto_id is not None:
+        nodo = next((n for n in nodos if n.id == m.llegada_proyecto_id), None)
+        return _punto_proyecto(db, nodo) if nodo is not None else None
+    puntos = [_punto_proyecto(db, n) for n in nodos]
+    return next((p for p in puntos if p['ubigeo'] == t.llegada.ubigeo and _texto(p['direccion']) == _texto(t.llegada.direccion)), None)
+
+
+def exigir_destino(t, regla, empresa, p):
+    """UAT-008: la condición fiscal del lugar de llegada. Se evalúa antes de la matriz para dar el motivo real del rechazo.
+    - 04 solo entre establecimientos de la misma empresa: nunca hacia un lugar clasificado como obra de cliente, punto operativo u otro.
+    - Hacia un lugar no propio no se consigna código de establecimiento de llegada (no se inventa ni se asume).
+    - 13 (Otros) no sustituye a 04 entre establecimientos propios de la misma empresa, y exige un sustento real.
+    Sin clasificar (registros anteriores): mismo comportamiento que UAT-005. Conformidad tributaria final: pendiente de especialista."""
+    from app.services.maestros_gre import CLASIFICACIONES, PROPIO
+    if regla['requiere_descripcion'] and len(_texto(t.motivo_descripcion)) < 10:
+        raise HTTPException(422, f'Describe el sustento del motivo {t.motivo} (al menos 10 caracteres). No se generó la GRE simulada.')
+    clase = p['clasificacion'] if p else None
+    if clase in NO_PROPIAS:
+        lugar = f"«{p['nombre']}» está clasificado como {CLASIFICACIONES[clase].lower()}"
+        if regla['establecimientos']:
+            raise HTTPException(422, f'El motivo {t.motivo} solo corresponde a traslados entre establecimientos de la misma empresa y {lugar}. '
+                                     'Usa un motivo compatible con su sustento. No se generó la GRE simulada.')
+        if t.llegada.establecimiento:
+            raise HTTPException(422, f'{lugar}: no se consigna código de establecimiento de llegada. No se generó la GRE simulada.')
+    if clase == PROPIO and t.motivo == '13' and t.destinatario.tipo_documento == '6' and t.destinatario.documento == empresa.ruc:
+        raise HTTPException(422, f'«{p["nombre"]}» es un establecimiento propio y el destinatario es la propia empresa: corresponde el motivo 04, '
+                                 f'no {t.motivo} (Otros). No se generó la GRE simulada.')
+    return clase
+
+
 def verificar(db, actor, datos, empresa, proyecto, regla) -> dict:
     """Origen de cada dato, leído de nuevo de los maestros. Devuelve la instantánea que se guarda con la GRE simulada."""
     from app.services.almacen_operativo import almacen_por_rol
     t, m = datos.traslado, datos.maestros
+    clase = exigir_destino(t, regla, empresa, _destino(db, actor, t, m, proyecto))
     estados = exigir_matriz(t, regla)
     campos = dict(fecha_traslado=dict(fuente='ENTREGA'), materiales=dict(fuente='ENTREGA'))
     principal = almacen_por_rol(db, 'PRINCIPAL')
     if m is None:  # cliente de UAT-004: todo lo escribió el usuario
-        return dict(version=VERSION, campos=dict(campos, partida=dict(fuente='MANUAL'), llegada=dict(fuente='MANUAL'), destinatario=dict(fuente='MANUAL'),
-                                                 transporte=dict(fuente='MANUAL'), peso=dict(fuente='MANUAL')), matriz=estados,
+        return dict(version=VERSION, documento=DOCUMENTO, campos=dict(campos, partida=dict(fuente='MANUAL'), llegada=dict(fuente='MANUAL', clasificacion=clase),
+                                                 destinatario=dict(fuente='MANUAL'), transporte=dict(fuente='MANUAL'), peso=dict(fuente='MANUAL')), matriz=estados,
                     almacen_stock=principal.codigo if principal else None)
     # Partida: el almacén elegido (por defecto el principal, del que sale el stock) u otro punto de despacho elegido expresamente.
     if m.partida_almacen_id is not None:
@@ -300,10 +342,11 @@ def verificar(db, actor, datos, empresa, proyecto, regla) -> dict:
             raise HTTPException(422, f'«{nodo.nombre}» no tiene dirección ni ubigeo. Complétalos en Maestros → Proyectos o escribe la llegada. No se generó la GRE simulada.')
         ref = dict(proyecto_id=nodo.id, nombre=nodo.nombre)
         campos['llegada'] = _fuente((t.llegada.ubigeo, _texto(t.llegada.direccion)) == (p['ubigeo'], _texto(p['direccion'])), 'PROYECTO', ref, dict(ubigeo=p['ubigeo'], direccion=p['direccion']))
+        campos['llegada'].update(clasificacion=clase, punto_recepcion=p['punto_recepcion'])
         if t.llegada.establecimiento:
             campos['llegada_establecimiento'] = _fuente(t.llegada.establecimiento == p['establecimiento'], 'PROYECTO', ref, p['establecimiento'])
     elif t.llegada is not None:
-        campos['llegada'] = dict(fuente='MANUAL')
+        campos['llegada'] = dict(fuente='MANUAL', clasificacion=clase)
         if t.llegada.establecimiento:
             campos['llegada_establecimiento'] = dict(fuente='MANUAL')
     d = t.destinatario
@@ -311,7 +354,7 @@ def verificar(db, actor, datos, empresa, proyecto, regla) -> dict:
     campos['destinatario'] = dict(fuente='EMPRESA' if propio else 'MANUAL')
     campos.update(_transporte_verificado(db, actor, t, m, estados))
     campos['peso'] = _peso_verificado(db, actor, datos, m)
-    return dict(version=VERSION, campos=campos, matriz=estados, almacen_stock=principal.codigo if principal else None)
+    return dict(version=VERSION, documento=DOCUMENTO, campos=campos, matriz=estados, almacen_stock=principal.codigo if principal else None)
 
 
 def _transporte_verificado(db, actor, t, m, estados):
