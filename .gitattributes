@@ -94,3 +94,10 @@
 /frontend/src/api/greSimulada.ts -text
 /frontend/src/components/GreSimuladaPanel.css -text
 /frontend/src/components/GreSimuladaPanel.tsx -text
+/backend/app/api/maestros_gre.py -text
+/backend/app/services/gre_simulada_autocompletado.py -text
+/backend/app/services/maestros_gre.py -text
+/backend/migrations/versions/b6c7d8e9f0a1_gre_autocompletado_uat005.py -text
+/frontend/src/api/maestrosGre.ts -text
+/frontend/src/components/GreSimuladaEmision.tsx -text
+/frontend/src/components/PesoBrutoProducto.tsx -text

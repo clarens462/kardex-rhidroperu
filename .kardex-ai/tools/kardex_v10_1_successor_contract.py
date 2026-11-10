@@ -15,6 +15,9 @@ AE, IT, AN = 'backend/app/api/entregas.py', 'backend/app/services/integridad.py'
 GS, GG, GP, GMI, SR, UIS, UIA = ('backend/app/services/gre_simulada.py', 'backend/app/services/gre_simulada_guardia.py', 'backend/app/services/gre_simulada_pdf.py',
                                  'backend/migrations/versions/b5c6d7e8f9a0_gre_simulada_uat004.py', 'backend/app/services/sin_red.py',
                                  'frontend/src/components/GreSimuladaPanel.tsx', 'frontend/src/api/greSimulada.ts')
+# UAT-005: autocompletado de la GRE simulada desde los maestros (el servidor decide el origen; matriz por motivo y modalidad).
+GA, MG, AMG, GMA, UIE = ('backend/app/services/gre_simulada_autocompletado.py', 'backend/app/services/maestros_gre.py', 'backend/app/api/maestros_gre.py',
+                         'backend/migrations/versions/b6c7d8e9f0a1_gre_autocompletado_uat005.py', 'frontend/src/components/GreSimuladaEmision.tsx')
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -119,7 +122,7 @@ def comprobar(s, leer, cambiados, previo):
           and 'not desde <= hoy_peru() <= hasta' in gg and "instancia != recibo.get('instancia')" in gg, 'SIMULADOR_SIN_RECIBO_FIRMADO')
     exige("os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') != '1'" in gg and 'request' not in gg.lower(), 'SIMULADOR_POR_VARIABLE_O_NAVEGADOR')
     exige('if not _controles_reales_cerrados():' in gg and 'DESPACHO_REAL_AUTORIZADO is False' in gg and 'MODO_REAL_HABILITABLE is False' in gg, 'SIMULADOR_CON_CONTROL_REAL_ABIERTO')
-    for funcion in ('contexto', 'listar', 'obtener', 'pdf', 'emitir', 'responder', 'aprobar'):
+    for funcion in ('contexto', 'listar', 'obtener', 'pdf', 'emitir', 'responder', 'aprobar', 'autocompletar', 'registrar_transporte'):
         cuerpo = gs.split(f'\ndef {funcion}(', 1)[1].split('\ndef ', 1)[0]
         exige('with sin_red():' in cuerpo and 'exigir_simulador(' in cuerpo, 'OPERACION_SIMULADA_SIN_GUARDIAN_O_CON_RED: ' + funcion)
     salida = gs.split('\ndef comprobar_para_salida(', 1)[1]
@@ -139,6 +142,22 @@ def comprobar(s, leer, cambiados, previo):
                                  "(modo_documental = 'GRE_SIMULADA_ENSAYO') = (gre_simulada_id IS NOT NULL)", 'uq_entrega_operaciones_gre_simulada', 'aprobada_por_id <> emitida_por_id')), 'BD_PERMITE_CONVERTIR_LA_SIMULACION')
     exige('if _activo.get():' in sr and 'raise ConexionProhibida' in sr and 'if not instalado():' in sr, 'BLOQUEO_DE_RED_INACTIVO')
     exige('Ensayo · simulación' in tx(UIS) and 'no tiene validez tributaria' in tx(UIA) and 'no se envía a SUNAT' in tx(UIA), 'UI_SIMULACION_SIN_ROTULO')
+    # UAT-005: el autocompletado propone; el servidor relee los maestros, exige la matriz oficial y no confía en el navegador.
+    ga, amg, gma = tx(GA), tx(AMG), tx(GMA)
+    exige('origen_datos = gre_simulada_autocompletado.verificar(db, actor, datos, empresa, proyecto, regla)' in gs
+          and gs.index('origen_datos = gre_simulada_autocompletado.verificar(') < gs.index('_validar_stock(db, actor, datos)\n        traslado'), 'ORIGEN_SIN_VERIFICAR_EN_SERVIDOR')
+    exige('estados = exigir_matriz(t, regla)' in ga and "if estados[campo] == 'OBLIGATORIO' and not presente:" in ga and "if estados[campo] == 'NO_APLICA' and presente:" in ga, 'MATRIZ_NO_SE_EXIGE')
+    exige("partida_establecimiento='OBLIGATORIO' if regla['establecimientos'] else 'OPCIONAL'" in ga and "'0000'" not in ga, 'ESTABLECIMIENTO_GENERALIZADO_O_INVENTADO')
+    exige("vehiculo = 'OBLIGATORIO' if modalidad == '02' and not m1l else 'NO_APLICA'" in ga, 'M1L_GENERALIZADO')
+    exige('if not m.peso_confirmado:' in ga and 'if Decimal(esperado) != t.peso_bruto:' in ga and 'p.peso_bruto_unitario is None' in ga, 'PESO_SIN_RECALCULO_O_SIN_CONFIRMACION')
+    exige("d = dict(fuente=maestro if igual else 'MANUAL', ref=ref)" in ga and "d['valor_maestro'] = valor_maestro" in ga, 'ORIGEN_LO_DECIDE_EL_NAVEGADOR')
+    exige("resolver_rol_efectivo(db, actor) in ('ADMIN', 'ALMACEN')" in ga, 'MAESTRO_DE_TRANSPORTE_ABIERTO')
+    for red in ('requests', 'urllib', 'httpx', 'socket', 'gre5e', 'gre_sunat', 'sunat.gob.pe'):
+        exige(red not in ga + tx(MG), 'AUTOCOMPLETADO_CONTACTA_RED')
+    exige("requerir_permiso('catalogos.productos.crear')" in amg and "requerir_permiso('proyectos.editar')" in amg and 'obtener_usuario_actual' not in amg, 'MAESTRO_GRE_SIN_PERMISO')
+    alta = gma.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
+    exige('nullable=True' in alta and not any(x in alta for x in ('UPDATE', 'INSERT', 'server_default', 'permisos')), 'MIGRACION_CON_VALORES_FICTICIOS')
+    exige('Revisar resumen' in tx(UIE) and 'Confirmar y emitir GRE simulada' in tx(UIE) and "'MANUAL': 'Ingresado manualmente'" in ga, 'UI_SIN_RESUMEN_U_ORIGEN')
 
 
 def actual():
@@ -236,7 +255,19 @@ def controles(s, previo):
                  salida_simulada_como_real=(SE, b"modo = 'GRE_SIMULADA_ENSAYO'", b"modo = 'GRE'"),
                  simulada_con_otro_documento=(SE, b'        if any((datos.guia_id, datos.excepcion_gre, datos.gre_externa_id)):', b'        if False:'),
                  red_sin_bloqueo=(SR, b'if _activo.get():', b'if False:'),
-                 ui_sin_rotulo_ensayo=(UIS, 'Ensayo · simulación'.encode(), b'GRE'))
+                 ui_sin_rotulo_ensayo=(UIS, 'Ensayo · simulación'.encode(), b'GRE'),
+                 autocompletar_sin_guardian=(GS, b"exigir_simulador(db, usuario.id, 'autocompletar')", b'pass'),
+                 origen_sin_verificar=(GS, b'origen_datos = gre_simulada_autocompletado.verificar(db, actor, datos, empresa, proyecto, regla)', b'origen_datos = None'),
+                 matriz_no_exigida=(GA, b'estados = exigir_matriz(t, regla)', b'estados = matriz(regla, t.modalidad, t.vehiculo_m1_l)'),
+                 establecimiento_generalizado=(GA, b"partida_establecimiento='OBLIGATORIO' if regla['establecimientos'] else 'OPCIONAL'", b"partida_establecimiento='OBLIGATORIO'"),
+                 m1l_generalizado=(GA, b"vehiculo = 'OBLIGATORIO' if modalidad == '02' and not m1l else 'NO_APLICA'", b"vehiculo = 'OBLIGATORIO' if modalidad == '02' else 'NO_APLICA'"),
+                 peso_sin_confirmacion=(GA, b'if not m.peso_confirmado:', b'if False:'),
+                 origen_del_navegador=(GA, b"d = dict(fuente=maestro if igual else 'MANUAL', ref=ref)", b'd = dict(fuente=maestro, ref=ref)'),
+                 transporte_abierto=(GA, b"resolver_rol_efectivo(db, actor) in ('ADMIN', 'ALMACEN')", b'True'),
+                 autocompletado_con_red=(GA, b'from decimal import', b'import urllib\nfrom decimal import'),
+                 maestro_gre_sin_permiso=(AMG, b"requerir_permiso('proyectos.editar')", b'obtener_usuario_actual'),
+                 migracion_con_valores=(GMA, b"    op.add_column('proyectos'", b"    op.execute('UPDATE productos SET peso_bruto_unitario=1')\n    op.add_column('proyectos'"),
+                 ui_sin_resumen=(UIE, b'Confirmar y emitir GRE simulada', b'Emitir'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
