@@ -22,6 +22,7 @@ Herramientas de instancia: las de `../v10_uat007/`, con dos cambios:
 | `aceptacion_uat008.py` | 40/40 por API:<br>• maestros;<br>• escenarios A–G;<br>• vista previa (no guarda, número previsto, coincide con la emisión);<br>• PDF V2 nuevo y PDF histórico idéntico;<br>• flujo de aprobación y salida;<br>• red. |
 | `guardia_uat008.py` | 12/12. El guardián de UAT-004/005/007, más la vista previa: falla cerrada con 409 fuera de la instancia autorizada. |
 | `e2e_uat008.cjs` | 25/25 en la interfaz:<br>• maestro de proyectos;<br>• aviso del 04 hacia obra de cliente;<br>• vista previa tipo guía a 1440 y 375 px;<br>• volver a editar y emitir;<br>• visor;<br>• 04 entre propios;<br>• scroll. |
+| `muestras_guia_uat008b.py` | Tres vistas previas por API (obra de cliente con 13 en transporte privado y público, 04 entre propios) y su PDF V2, para comparar el diseño antes y después. No guarda guías; al terminar se restaura la sembrada. |
 | `regresion_*` | UAT-005 API 65/65, UAT-007 API 63/63, UAT-004 E2E 39/39 y UAT-005 E2E 52/52. UAT-007 E2E 37/37 sin cambios. |
 
 ## Ajustes de las regresiones

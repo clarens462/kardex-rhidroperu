@@ -27,7 +27,8 @@ export interface GreSimulada {
   fecha_emision: string; fecha_traslado: string; observacion: string | null;
   traslado: { motivo: string; motivo_nombre: string | null; motivo_descripcion: string | null; modalidad: string; modalidad_nombre: string | null; destinatario: { tipo_documento: string; documento: string; nombre: string };
     partida: PuntoSimulado; llegada: PuntoSimulado | null; peso_bruto: string; unidad_peso: string; transportista: { ruc: string; razon_social: string } | null; vehiculo_placa: string | null;
-    conductor: { nombre: string; licencia: string } | null; vehiculo_m1_l: boolean; comprador?: { tipo_documento: string; documento: string; nombre: string } | null;
+    conductor: { nombre: string; licencia: string; tipo_documento?: string; documento?: string } | null; vehiculo_m1_l: boolean; comprador?: { tipo_documento: string; documento: string; nombre: string } | null;
+    proveedor?: { tipo_documento: string; documento: string; nombre: string } | null;
     origen_datos?: { version: string; campos: Record<string, { fuente: FuenteDato; ref?: Record<string, unknown>; valor_maestro?: unknown; confirmado_por_id?: number }>; almacen_stock?: string | null } | null };
   materiales: [number, string][]; materiales_detalle: { producto_id: number; cantidad: string; codigo: string | null; descripcion: string | null; unidad: string | null }[];
   emitida_por_id: number; emitida_por_nombre: string | null; aprobada_por_id: number | null; aprobada_por_nombre: string | null; aprobada_en: string | null;

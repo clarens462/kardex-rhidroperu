@@ -1,40 +1,74 @@
-/* UAT-008: vista previa con forma de guía. Tokens de HYBRID V2; el rojo del ensayo es el mismo del PDF. Sin altura fija: el único scroll es el del diálogo. */
-.guia-doc { position:relative; display:grid; gap:12px; padding:18px; border:1px solid var(--bd, #d0d5dd); border-radius:6px; background:var(--sup, #fff);
-  color:var(--txt, #101828); overflow:hidden; min-width:0; font-size:13px; }
+/* UAT-008: vista previa con forma de guía impresa, misma distribución que el PDF V2. Tokens de HYBRID V2; el rojo del ensayo y el gris de las
+   cabeceras son los del PDF. Sin altura fija: el único scroll es el del diálogo. */
+.guia-doc { --guia-rojo:#9b1c1c; --guia-linea:#9ca3af; --guia-fondo:#f3f4f6; position:relative; display:grid; gap:10px; padding:16px 18px;
+  border:1px solid var(--bd, #d0d5dd); border-radius:6px; background:var(--sup, #fff); color:var(--txt, #101828); overflow:hidden; min-width:0; font-size:13px; }
 .guia-marca { position:absolute; inset:0; overflow:hidden; display:grid; place-items:center; pointer-events:none; font-weight:700; font-size:clamp(28px, 6vw, 56px);
   color:rgba(155, 28, 28, .07); }
 .guia-marca span { transform:rotate(-28deg); white-space:nowrap; }
-.guia-cab { display:grid; grid-template-columns:minmax(0, 1fr) minmax(220px, 280px); gap:16px; align-items:start; }
-.guia-emisor { display:grid; gap:4px; min-width:0; }
-.guia-emisor strong { font-size:17px; overflow-wrap:anywhere; }
-.guia-emisor span { color:var(--txt2, #475467); font-size:12px; }
-.guia-caja { display:grid; gap:3px; text-align:center; padding:10px; border:2px solid #9b1c1c; border-radius:4px; }
-.guia-caja strong { font-size:13px; letter-spacing:.02em; }
-.guia-ensayo { color:#9b1c1c; font-weight:700; font-size:12px; }
-.guia-numero { font-weight:700; font-size:14px; overflow-wrap:anywhere; }
 /* Más específico que .kx .erp-dialog-body p (texto secundario de los diálogos). */
-.kx .guia-doc p.guia-banda, .guia-doc p.guia-banda { margin:0; padding:6px 10px; background:#9b1c1c; color:#fff; font-weight:600; font-size:12px; text-align:center; border-radius:3px; }
-.guia-doc section { display:grid; gap:6px; min-width:0; position:relative; }
-.guia-doc h4 { margin:0; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#9b1c1c; }
-.guia-rejilla { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); margin:0; border:1px solid var(--bd, #d0d5dd); border-radius:4px; }
-.guia-celda { padding:7px 10px; border-bottom:1px solid var(--bd, #e4e7ec); min-width:0; }
-.guia-celda:nth-child(odd) { border-right:1px solid var(--bd, #e4e7ec); }
-.guia-celda dt { font-size:11px; font-weight:700; color:var(--txt2, #475467); text-transform:uppercase; letter-spacing:.03em; }
-.guia-celda dd { margin:2px 0 0; overflow-wrap:anywhere; }
-.guia-celda small { color:var(--txt2, #475467); }
-.guia-clase { font-weight:600; color:var(--pri, #1d4ed8) !important; }
+.kx .guia-doc p.guia-banda, .guia-doc p.guia-banda { display:grid; gap:1px; margin:0; padding:6px 10px; background:var(--guia-rojo); color:#fff; font-size:11px;
+  text-transform:uppercase; letter-spacing:.03em; text-align:center; border-radius:3px; }
+.guia-doc p.guia-banda strong { font-size:13px; }
+
+/* Cabecera: emisor a la izquierda, recuadro del documento a la derecha. */
+.guia-cab { display:grid; grid-template-columns:minmax(0, 1fr) minmax(230px, 300px); gap:16px; align-items:start; }
+.guia-emisor { display:grid; gap:3px; min-width:0; padding-top:4px; }
+.guia-emisor strong { font-size:18px; line-height:1.25; text-transform:uppercase; overflow-wrap:anywhere; }
+.guia-emisor span { color:var(--txt2, #475467); font-size:12px; }
+.guia-caja { display:grid; gap:2px; text-align:center; padding:10px 12px; border:2px solid var(--txt, #101828); }
+.guia-caja .guia-ruc { font-size:18px; font-weight:700; letter-spacing:.02em; }
+.guia-caja strong { font-size:14px; line-height:1.3; }
+.guia-ensayo { color:var(--guia-rojo); font-weight:700; font-size:12px; }
+.guia-numero { font-weight:700; font-size:15px; overflow-wrap:anywhere; }
+.guia-caja small { color:var(--txt2, #475467); font-size:11px; }
+
+/* Fechas y puntos: «Etiqueta : valor» con línea inferior, como el formulario impreso. */
+.guia-lineas { display:grid; gap:0; margin:0; }
+.guia-fechas { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:24px; }
+.guia-linea { display:grid; grid-template-columns:minmax(120px, 190px) minmax(0, 1fr); gap:8px; padding:5px 0; border-bottom:1px solid var(--guia-linea); min-width:0; }
+.guia-linea dt { font-size:12px; color:var(--txt2, #475467); }
+.guia-linea dt::after { content:' :'; }
+.guia-linea dd { margin:0; overflow-wrap:anywhere; text-transform:uppercase; font-size:12.5px; }
+.guia-linea dd small { color:var(--txt2, #475467); font-size:12px; }
+.guia-doc .guia-clase { font-weight:600; color:var(--pri, #1d4ed8); }
+.guia-relacionado .guia-linea { border:1px solid var(--guia-linea); padding:5px 8px; }
+
+/* Destinatario y empresa de transportes | unidad de transporte y conductor. */
+.guia-partes { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; align-items:start; min-width:0; }
+.guia-columna { display:grid; gap:10px; min-width:0; }
+.guia-caja-datos { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12.5px; }
+.guia-caja-datos caption { padding:4px 8px; background:var(--guia-fondo); border:1px solid var(--guia-linea); border-bottom:0; font-size:12px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.03em; text-align:center; caption-side:top; }
+.guia-caja-datos th, .guia-caja-datos td { padding:4px 8px; border:1px solid var(--guia-linea); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+.guia-caja-datos th { width:42%; font-weight:500; color:var(--txt2, #475467); font-size:12px; }
+
+/* Bienes. */
 .guia-tabla { overflow-x:auto; min-width:0; }
 .guia-tabla table { width:100%; border-collapse:collapse; }
-.guia-tabla th, .guia-tabla td { padding:6px 8px; border-bottom:1px solid var(--bd, #e4e7ec); text-align:left; vertical-align:top; }
-.guia-tabla th { background:var(--mesa, #f2f4f7); font-size:12px; }
+.guia-tabla th, .guia-tabla td { padding:5px 8px; border:1px solid var(--guia-linea); text-align:left; vertical-align:top; }
+.guia-tabla th { background:var(--guia-fondo); font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
 .guia-tabla .n { text-align:right; white-space:nowrap; }
-.guia-doc section > p { margin:0; overflow-wrap:anywhere; }
-.guia-aviso { padding:8px 10px; border:1px solid #9b1c1c; border-radius:4px; color:#7a1414; font-size:12px; position:relative; }
+.guia-tabla .n, .guia-tabla th:last-child { width:1%; }
+.kx .guia-doc p.guia-obs, .guia-doc p.guia-obs { margin:0; font-size:12.5px; color:var(--txt, #101828); overflow-wrap:anywhere; }
+
+/* Pie: motivo a la izquierda; peso, ítems y modalidad a la derecha. */
+.guia-pie { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); border:1px solid var(--guia-linea); min-width:0; }
+.guia-motivo { display:grid; gap:3px; align-content:center; padding:10px 12px; border-right:1px solid var(--guia-linea); min-width:0; overflow-wrap:anywhere; }
+.guia-rotulo { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+.guia-motivo small { color:var(--txt2, #475467); }
+.guia-totales { display:grid; gap:4px; margin:0; padding:10px 12px; }
+.guia-totales div { display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr); gap:8px; }
+.guia-totales dt { font-size:12px; font-weight:700; text-transform:uppercase; }
+.guia-totales dd { margin:0; overflow-wrap:anywhere; }
+.guia-totales small { color:var(--txt2, #475467); }
+.guia-aviso { padding:8px 10px; border:2px solid var(--guia-rojo); color:#7a1414; font-size:12px; position:relative; }
+
 .sim-origenes summary { cursor:pointer; font-weight:600; }
 .sim-origenes[open] summary { margin-bottom:8px; }
 @media (max-width: 640px) {
   .guia-doc { padding:12px; }
-  .guia-cab, .guia-rejilla { grid-template-columns:1fr; }
-  .guia-celda:nth-child(odd) { border-right:0; }
+  .guia-cab, .guia-partes, .guia-fechas, .guia-pie { grid-template-columns:1fr; }
+  .guia-linea { grid-template-columns:1fr; gap:0; }
+  .guia-motivo { border-right:0; border-bottom:1px solid var(--guia-linea); }
   .guia-tabla table { min-width:480px; }
 }

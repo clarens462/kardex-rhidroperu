@@ -63,9 +63,33 @@ Las demás combinaciones siguen el catálogo 20 local y siguen pendientes de dic
 
 ## 4. ¿Reutiliza el visor documental?
 
-La vista previa es una **representación HTML nueva** (`GreSimuladaDocumento`). Muestra la respuesta del servidor y sigue el mismo orden de bloques que el PDF V2: cabecera, datos del traslado, transporte, bienes, observaciones y advertencias.
+La vista previa es una **representación HTML nueva** (`GreSimuladaDocumento`). Muestra la respuesta del servidor con la misma distribución que el PDF V2 (sección 4.1).
 
 No se usa el visor de UAT-002 antes de emitir porque todavía no hay documento. Ese visor sigue mostrando el PDF de la guía emitida («Ver documento»).
+
+### 4.1 Diseño documental (revisión con la imagen de referencia)
+
+Se tomó de la imagen de referencia del usuario **solo la estructura** de una guía impresa. No se copiaron logos, marcas, datos fiscales, resúmenes de firma ni QR. La vista previa y el PDF V2 siguen el mismo orden:
+
+1. Banda roja «DOCUMENTO SIMULADO — SIN VALIDEZ TRIBUTARIA · No emitido por SUNAT · No autoriza traslado real».
+2. Cabecera:
+   - a la izquierda, el emisor de ensayo, el almacén de origen y el proyecto;
+   - a la derecha, un recuadro con el R.U.C., «GUÍA DE REMISIÓN REMITENTE», «ENSAYO · SIMULADA» y el número (en la vista previa, el número previsto, que se confirma al emitir).
+3. Líneas «Etiqueta : valor» para:
+   - la fecha de emisión y la de inicio del traslado;
+   - los puntos de partida y de llegada, con la condición del lugar y el punto de recepción.
+4. Recuadros:
+   - a la izquierda, destinatario (y comprador o proveedor si el motivo los lleva) y empresa de transportes;
+   - a la derecha, unidad de transporte y conductor.
+5. Referencia interna: la entrega del almacén al proyecto.
+6. Tabla de bienes: N.º, código, descripción, cantidad y U.M.
+7. Observaciones.
+8. Pie:
+   - a la izquierda, el motivo del traslado y su sustento;
+   - a la derecha, el peso bruto total, el número de ítems y la modalidad.
+9. Aviso de ensayo con borde rojo **donde una guía real lleva el QR**: sin QR, hash, firma digital ni CDR.
+
+El PDF conserva además, en cada página, la marca diagonal y las leyendas de UAT-004 arriba y abajo, y la tabla de respuestas del simulador. Las guías anteriores a UAT-008 siguen imprimiéndose con el generador V1, byte a byte.
 
 ## 5. Lo que no se hizo
 

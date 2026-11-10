@@ -102,14 +102,16 @@ function externas(vista, urls) {
     const n0 = (await api(a, 'GET', '/api/gre-simulada')).json.length;
     await d.getByRole('button', { name: 'Revisar resumen' }).click(); await d.getByRole('heading', { name: 'Revisa antes de emitir' }).waitFor();
     const guia = d.locator('article.guia-doc'); await guia.waitFor(); const t = await guia.textContent();
-    ok('PREVIA_BLOQUES_DE_GUIA', ['GUÍA DE REMISIÓN REMITENTE', 'ENSAYO · SIMULADA', 'Datos del traslado', 'Datos del transporte', 'Detalle de bienes', 'Observaciones', 'No se envía a SUNAT', 'No autoriza traslado real']
+    ok('PREVIA_BLOQUES_DE_GUIA', ['DOCUMENTO SIMULADO — SIN VALIDEZ TRIBUTARIA', 'GUÍA DE REMISIÓN REMITENTE', 'ENSAYO · SIMULADA', 'Destinatario', 'Empresa de transportes', 'Unidad de transporte y conductor', 'Observaciones:',
+      'Motivo del traslado', 'Peso bruto total', 'N.º de ítems', 'Modalidad de traslado', 'sin QR', 'No se envía a SUNAT', 'No autoriza traslado real']
       .every(x => t.includes(x)), t.slice(0, 160));
-    ok('PREVIA_DATOS_A_VALIDAR', ['RUC', 'Fecha de inicio del traslado', 'Punto de partida', 'Punto de llegada', '13 — ', 'Sustento: Materiales propios', 'ZZZ998', 'Carlos Ficticio Ramos', 'MAT-CEM', 'Obra o ubicación de cliente', 'Número: se asigna al emitir']
+    ok('PREVIA_DATOS_A_VALIDAR', ['RUC', 'Fecha de inicio del traslado', 'Punto de partida', 'Punto de llegada', '13 — ', 'Sustento: Materiales propios', 'ZZZ998', 'Carlos Ficticio Ramos', 'MAT-CEM', 'Obra o ubicación de cliente', 'N.º previsto ENSAYO-SIM-', 'Se confirma al emitir']
       .every(x => t.includes(x)), t.slice(0, 160));
     ok('PREVIA_NO_GUARDA', (await api(a, 'GET', '/api/gre-simulada')).json.length === n0);
     ok('PREVIA_ORIGENES_DISPONIBLES', /Desde almacén/.test(await d.locator('.sim-resumen').textContent()));
     await captura(a, 'DESPUES_1440_03_vista_previa_guia'); await auditar(a, 'PREVIA_1440');
     await guia.locator('.guia-tabla').scrollIntoViewIfNeeded(); await captura(a, 'DESPUES_1440_04_vista_previa_bienes');
+    await guia.locator('.guia-aviso').scrollIntoViewIfNeeded(); await captura(a, 'DESPUES_1440_07_vista_previa_pie');
     await d.getByRole('button', { name: 'Volver a editar' }).click(); await d.getByLabel(/^Observaciones/).fill('Entregar al responsable del espacio asignado.');
     await d.getByRole('button', { name: 'Revisar resumen' }).click(); await d.locator('article.guia-doc').waitFor();
     ok('PREVIA_REFLEJA_EDICION', /Entregar al responsable del espacio asignado/.test(await d.locator('article.guia-doc').textContent()));
@@ -145,8 +147,9 @@ function externas(vista, urls) {
     await d.getByRole('button', { name: 'Revisar resumen' }).click(); const guia = d.locator('article.guia-doc'); await guia.waitFor();
     await captura(m, 'DESPUES_375_01_vista_previa_cabecera'); await auditar(m, 'PREVIA_375');
     ok('MOVIL_PREVIA_SIN_DESBORDE', await guia.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
-    await guia.locator('.guia-rejilla').first().scrollIntoViewIfNeeded(); await captura(m, 'DESPUES_375_02_vista_previa_traslado');
+    await guia.locator('.guia-partes').scrollIntoViewIfNeeded(); await captura(m, 'DESPUES_375_02_vista_previa_traslado');
     await guia.locator('.guia-tabla').scrollIntoViewIfNeeded(); await captura(m, 'DESPUES_375_03_vista_previa_bienes');
+    await guia.locator('.guia-aviso').scrollIntoViewIfNeeded(); await captura(m, 'DESPUES_375_04_vista_previa_pie');
     await d.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(m).locator('.sim-estado').waitFor();
     ok('MOVIL_EMISION', /ENSAYO-SIM-\d{6}/.test(await panel(m).locator('.sim-estado').textContent()));
   }, m);
