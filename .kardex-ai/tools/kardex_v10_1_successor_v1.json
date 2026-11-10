@@ -9,7 +9,7 @@
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
   ".gitattributes": {
-   "sha256": "964a48eefcce4c2a831fc72c7a1febfe2aafe58cc459e2687895bb3fd57a3a46",
+   "sha256": "771b07920122e1562021d3e1b08e0c4127cc397173cf01fb5a089e488f40bd54",
    "sha256_base": null
   },
   "backend/app/api/compras.py": {
@@ -29,11 +29,11 @@
    "sha256_base": "ba64e85f610781644ec238a5e69b8fb91fead1020af04eccbd935eacabdad19d"
   },
   "backend/app/api/gre_simulada.py": {
-   "sha256": "935f25380b6866606a2863802472d029d80c263cd878705fc11af4f5e348af8d",
+   "sha256": "cb1ec0e6fe763163965945f8870f7a4a5121e969ec0e0d0f65e867f45330f27d",
    "sha256_base": null
   },
   "backend/app/api/maestros_gre.py": {
-   "sha256": "432cc79aa1663da8088568acdceab7fe86dc1635ddf437d141f6387ff68859be",
+   "sha256": "bcb3e47dab555c4af71c61c9784e3d3343fa917cbcab35ab53e68d8a1bbd1f8d",
    "sha256_base": null
   },
   "backend/app/api/ordenes_compra.py": {
@@ -101,7 +101,7 @@
    "sha256_base": "5fdae65deef4a2327b29ecbdde5aa2aee83d868c7418ef6b000d7b47452310a4"
   },
   "backend/app/models/proyecto.py": {
-   "sha256": "5e2efd3ef435c0008d39eed91be75edd262acb5fd617d707af82bbf09044acbd",
+   "sha256": "500f39c7aaa9209f050a62ff32f3d6ebfc7d0023cab038ae4fa4eeb130a51a0f",
    "sha256_base": "045721b96b34067900e7eb5ee1ead047a1c9c3a67b3e7aa41991a2e95bec261d"
   },
   "backend/app/models/recepcion_pago.py": {
@@ -133,7 +133,7 @@
    "sha256_base": "d2a98d14b811cf25ab9145189a0fc6013fab534a2c921b0b48396c60c9db5277"
   },
   "backend/app/schemas/proyecto.py": {
-   "sha256": "3a1593f933b3c19d6a32e0e46192af7c5777b181bd24ea02fe50de460fc28d8a",
+   "sha256": "bcaa601300c600ce590cb628071ab9d0af9584606fb287b71b2a99909e6b41f2",
    "sha256_base": "094bbd3b9a063fd874b03acbd57cc83be754f0dae9ec76609c50b704e25cc656"
   },
   "backend/app/services/anulacion_movimiento.py": {
@@ -177,11 +177,11 @@
    "sha256_base": null
   },
   "backend/app/services/gre_simulada.py": {
-   "sha256": "3239c435eae143be97925f4af4aa0a91809efcfd3d325cec0caf43b0f4b4068f",
+   "sha256": "63a1397f4be4776d97b05088f1da7ddb7df7c87ec7d3d0df6efa1dc0345ef302",
    "sha256_base": null
   },
   "backend/app/services/gre_simulada_autocompletado.py": {
-   "sha256": "acf346132be23ae3323e7445bd5192910e09ff3c91908407f57e58d1e6297fcf",
+   "sha256": "56be6d5191f459400c013f0502db911228357c29226b3f84a3ed57a4fcbef8d8",
    "sha256_base": null
   },
   "backend/app/services/gre_simulada_guardia.py": {
@@ -189,7 +189,7 @@
    "sha256_base": null
   },
   "backend/app/services/gre_simulada_pdf.py": {
-   "sha256": "c2360e4ea606ab99a9da8c3bd8e7bf1f8ab465417d78e1a34aada5f1aae48082",
+   "sha256": "608546d622b8bc34bd86282d41815e45e71a8285db1e659bf305110f3b923ccf",
    "sha256_base": null
   },
   "backend/app/services/instancia_ensayo.py": {
@@ -201,7 +201,7 @@
    "sha256_base": "c8469c4992adae952d89e4b58abf0b68418b901bdea052834192015148e559c0"
   },
   "backend/app/services/maestros_gre.py": {
-   "sha256": "a143222c5112452c8eea8ffc736dd8b1be8117a8bb7813f3b5455d920ed675fa",
+   "sha256": "a3612b31431ab9b1307df32c3e988db6e10a056953208da1ac0dc029341fe9d2",
    "sha256_base": null
   },
   "backend/app/services/orden_compra.py": {
@@ -260,6 +260,10 @@
    "sha256": "2266b178a8e2b053b0c8ff72236e17ef3a8ed33d5980c3f503515117672530e1",
    "sha256_base": null
   },
+  "backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat008.py": {
+   "sha256": "aa047337231eab90b503b63ff58a8a808d0e6247d4780e96f64dba4f42ee563d",
+   "sha256_base": null
+  },
   "backend/migrations/versions/c6d7e8f9a0b1_compradora_snapshot_v10.py": {
    "sha256": "a56b2f6348a0644741b268dada288bb96f38781d645e1c8f55e369ea4da98e7a",
    "sha256_base": null
@@ -281,7 +285,7 @@
    "sha256_base": null
   },
   "backend/scripts/install_clean.py": {
-   "sha256": "5d2e417d721bf1083de2b08c2fb93abb150c12f7c7a092bab51f8b0f0ee208d9",
+   "sha256": "dd72662372711fd8f46ee38459245ae6fbbd1ba4208e2bc65cea2a0b6c4df946",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
@@ -325,11 +329,11 @@
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/api/greSimulada.ts": {
-   "sha256": "ab69985e5538b83cb68046dd4e86ffeb6344f209d10367f76e770c3f162e1823",
+   "sha256": "e6ab124f68998599cf238ee5a5f3fdd88f9d961717b4725f3be0b7dd818307ad",
    "sha256_base": null
   },
   "frontend/src/api/maestrosGre.ts": {
-   "sha256": "4667f1cd6efdf4ecb221d15cabb18f2a35f134c2224e20bd9aa403522cf4776b",
+   "sha256": "09c9a763170132c1c159c4186f27cb12fd268b8ea03475034aa6e645b3b0a01c",
    "sha256_base": null
   },
   "frontend/src/api/ordenesCompra.ts": {
@@ -376,8 +380,16 @@
    "sha256": "bfbe52fe961f5fa4a56e3a228a3e0fff41af8b23e2757d14830e795a3be3fcac",
    "sha256_base": null
   },
+  "frontend/src/components/GreSimuladaDocumento.css": {
+   "sha256": "8f2ed21db83c9d0714df9223da2b96006466383b451e96093278c2d82772e755",
+   "sha256_base": null
+  },
+  "frontend/src/components/GreSimuladaDocumento.tsx": {
+   "sha256": "8260f7b9008ceb804af4635a1cbfa3f84f1862c10cca7ee311053cfdd4adea20",
+   "sha256_base": null
+  },
   "frontend/src/components/GreSimuladaEmision.tsx": {
-   "sha256": "33226b550aca3da5fff5fdd07c753b87e2370a0c23bb725daf421eaa42ae0114",
+   "sha256": "84fd4dcaa58d6379c8bc3c40b2699e5f43f8bb4916f661beb5455600dbde592f",
    "sha256_base": null
   },
   "frontend/src/components/GreSimuladaPanel.css": {
@@ -397,7 +409,7 @@
    "sha256_base": "9d5f9f0df44273711e7ead5eb343a7334b636c3e116d2aa2eba70dc1810525e4"
   },
   "frontend/src/components/ProyectosModal.tsx": {
-   "sha256": "49b268a5c598c860ac9d60b86588ff4d17929bbc59038b2e0743ef563923050b",
+   "sha256": "8a4376c9e3ec41e119001f4a982b94f925746f32742e03394cc876b2bdcc1d71",
    "sha256_base": "b2505b02f23d26bbae3f5e9111297de5115020f38e77112523e0dac319516885"
   },
   "frontend/src/components/UsuariosAdministracion.tsx": {
@@ -565,7 +577,7 @@
    "sha256_base": "a3a88e4a040f49694bfd72c0e29b3704bf6370ab0822ea95456c9c88a27a1622"
   },
   "frontend/src/types/proyecto.ts": {
-   "sha256": "efab31de7b2d33c48a91e896573650fc97ace692209b0b1a4539892f07ea94bd",
+   "sha256": "4750e18feecf4cef936d7551937a1ccd109d3784025d3d6c3ca10bf83315873c",
    "sha256_base": "d1d1e86bb561f9adf6c1c1fe172577c72783d4a18bac370816fc64ae38adf96d"
   }
  }
