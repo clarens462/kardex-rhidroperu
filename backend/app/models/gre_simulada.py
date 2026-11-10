@@ -45,6 +45,9 @@ class GreSimulada(Base):
     aprobada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     movimiento_id: Mapped[int | None] = mapped_column(ForeignKey('movimientos.id', ondelete='RESTRICT'))
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    # UAT-007: instantánea inmutable de la política de aprobación interna al emitir. Nula en las anteriores: rige la obligatoria.
+    politica_aprobacion: Mapped[str | None] = mapped_column(String(30))
+    politica_version: Mapped[int | None] = mapped_column(Integer)
 
 
 class GreSimuladaRespuesta(Base):

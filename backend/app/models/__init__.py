@@ -151,6 +151,7 @@ from app.models.gre import Conductor, Vehiculo, SerieGre, GuiaRemision, GuiaRemi
 from app.models.entrega_operacion import EntregaOperacion
 from app.models.gre_externa import GreExterna, GreExternaDocumento, GreExternaEvento, GreExternaHabilitacion
 from app.models.gre_simulada import GreSimulada, GreSimuladaRespuesta
+from app.models.politica_aprobacion import PoliticaAprobacionEntrega  # UAT-007
 
 __all__ += ['Conductor', 'Vehiculo', 'SerieGre', 'GuiaRemision', 'GuiaRemisionIntento']
 

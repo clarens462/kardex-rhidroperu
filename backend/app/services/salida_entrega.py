@@ -124,6 +124,7 @@ def registrar_salida(db, datos, usuario):
         return _repetir(existente, huella)
     excepcion = datos.excepcion_gre
     externa = simulada = None
+    politica = version_politica = None
     if datos.gre_externa_id:
         from app.services.gre_externa import comprobar_para_salida
         from app.services.gre_externa import modo_salida
@@ -131,13 +132,15 @@ def registrar_salida(db, datos, usuario):
     elif datos.gre_simulada_id:
         # UAT-004: solo con aceptación simulada, aprobación de ensayo y la instancia sintética autorizada; siempre rotulada como ensayo.
         from app.services.gre_simulada import comprobar_para_salida as comprobar_simulada
-        simulada = comprobar_simulada(db, usuario, datos.gre_simulada_id, datos); modo = 'GRE_SIMULADA_ENSAYO'
+        # UAT-007: la política de aprobación interna con la que se evaluó queda en la operación (no se reevalúa en la cola).
+        simulada, politica, version_politica = comprobar_simulada(db, usuario, datos.gre_simulada_id, datos); modo = 'GRE_SIMULADA_ENSAYO'
     else:
         modo = _comprobar_guia(db, guia, datos, usuario) if guia else _modo_excepcion(db, excepcion.codigo, usuario)
     operacion = EntregaOperacion(tenant_id=usuario.tenant_id, clave_idempotencia=datos.clave_idempotencia, hash_operacion=huella, modo_documental=modo,
                                  guia_id=guia.id if guia else None, gre_externa_id=externa.id if externa else None,
                                  gre_simulada_id=simulada.id if simulada else None, excepcion_codigo=excepcion.codigo if excepcion else None,
-                                 excepcion_motivo=excepcion.motivo.strip() if excepcion else None, usuario_id=usuario.id, respuesta={})
+                                 excepcion_motivo=excepcion.motivo.strip() if excepcion else None, usuario_id=usuario.id, respuesta={},
+                                 politica_aprobacion=politica, politica_version=version_politica)
     pendiente = intentar_encolar_entrega(db=db, datos=datos, usuario_id=usuario.id)
     if pendiente is not None:
         operacion.operacion_pendiente_id = pendiente.id
@@ -161,7 +164,7 @@ def registrar_salida(db, datos, usuario):
     detalle = f'movimiento={respuesta.movimiento_id}; modo={modo}'
     if simulada:
         from app.services.gre_simulada import numero as numero_simulada
-        detalle += f'; gre_simulada={simulada.id}; {numero_simulada(simulada)}; salida de ensayo, no es despacho real'
+        detalle += f'; gre_simulada={simulada.id}; {numero_simulada(simulada)}; politica_aprobacion={politica}@v{version_politica}; salida de ensayo, no es despacho real'
     else:
         detalle += f'; guia={guia.id}' if guia else f'; gre_externa={externa.id}' if externa else f'; excepcion={excepcion.codigo}; motivo={excepcion.motivo.strip()}'
     registrar_auditoria(db=db, usuario_id=usuario.id, accion='CONFIRMAR_SALIDA_FISICA', entidad='MOVIMIENTO', entidad_id=respuesta.movimiento_id, detalle=detalle)

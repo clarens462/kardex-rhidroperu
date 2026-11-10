@@ -16,6 +16,7 @@ from app.models.almacen import Almacen
 from app.models.empresa_gestionada import EmpresaGestionada
 from app.models.gre_simulada import GreSimulada, GreSimuladaRespuesta
 from app.models.proyecto import Proyecto
+from app.services import politica_aprobacion
 from app.services.auditoria import registrar_auditoria
 from app.services.gre_simulada_guardia import auditar_rechazo, exigir_simulador, motivo_rechazo_simulador, simulador_habilitado
 from app.services.proyecto_scope import contexto_operativo_verificado
@@ -72,8 +73,9 @@ def capacidad(db, usuario) -> dict:
         except HTTPException:
             return dict(habilitado=False, puede_emitir=False, puede_aprobar=False)
         habilitado = simulador_habilitado(db)
+        politica = politica_aprobacion.efectiva(db, usuario.tenant_id)[0] if habilitado else None
         return dict(habilitado=habilitado, puede_emitir=habilitado and _puede(db, usuario, PERMISO), puede_aprobar=habilitado and _es_aprobador(db, usuario),
-                    despacho_real=False, sunat=False)
+                    politica_aprobacion=politica, despacho_real=False, sunat=False)
 
 
 def _puede(db, usuario, permiso):
@@ -125,7 +127,32 @@ def registrar_transporte(db, usuario, tipo, datos) -> dict:
         return auto.registrar_conductor(db, actor, datos) if tipo == 'conductor' else auto.registrar_vehiculo(db, actor, datos)
 
 
-def vista(db, fila) -> dict:
+def _flujo(fila, requiere, en_cola, aprobador) -> dict:
+    """UAT-006/007: una sola etapa, derivada del estado persistido. La pantalla nunca pide un paso que ya consta como hecho."""
+    aceptada, aprobada = fila.estado == 'SIMULADA_ACEPTADA', fila.aprobada_por_id is not None
+    documento = {'SIMULADA_ACEPTADA': 'ACEPTACION_SIMULADA', 'SIMULADA_RECHAZADA': 'RECHAZO_SIMULADO'}.get(fila.estado, 'PENDIENTE')
+    aprobacion = 'APROBADA' if aprobada else 'NO_REQUERIDA' if not requiere else 'PENDIENTE' if aceptada else 'EN_ESPERA'
+    if fila.movimiento_id is not None:
+        etapa = 'SALIDA_REGISTRADA'; texto = f'Salida sintética registrada (movimiento #{fila.movimiento_id}).'
+    elif en_cola:
+        etapa = 'SALIDA_EN_COLA'; texto = 'Salida sintética registrada en la cola de inventario: se aplicará al cerrar el conteo.'
+    elif fila.estado == 'SIMULADA_RECHAZADA':
+        etapa = 'RECHAZADA'; texto = 'GRE rechazada en simulación: no sustenta la salida. No saldrá stock con ella.'
+    elif not aceptada:
+        etapa = 'PENDIENTE_RESPUESTA'
+        texto = ('GRE pendiente de respuesta simulada: el último intento terminó en error técnico simulado. Reintenta la respuesta.'
+                 if fila.estado == 'SIMULADA_ERROR_TECNICO' else 'GRE pendiente de respuesta simulada. Aún no sustenta la salida.')
+    elif requiere and not aprobada:
+        etapa = 'PENDIENTE_APROBACION'; texto = 'GRE aceptada en simulación. Pendiente de aprobación del responsable.'
+    elif aprobada:
+        etapa = 'LISTA_PARA_SALIDA'; texto = f'GRE aceptada en simulación y aprobada internamente por {aprobador or "un responsable"}. Lista para salida de ensayo.'
+    else:
+        etapa = 'LISTA_PARA_SALIDA'; texto = 'Documento validado. Puede confirmar la salida de ensayo si dispone del permiso correspondiente.'
+    return dict(etapa=etapa, texto=texto, documento=documento, aprobacion=aprobacion)
+
+
+def vista(db, fila, actual=None) -> dict:
+    from app.models.entrega_operacion import EntregaOperacion
     from app.models.movimiento import Movimiento
     from app.models.producto import Producto
     from app.models.usuario import Usuario
@@ -143,6 +170,12 @@ def vista(db, fila) -> dict:
         if t.get(p):
             t[p] = dict(t[p], lugar=gre_externa_catalogo.ubigeo(t[p]['ubigeo']))
     aceptada = fila.estado == 'SIMULADA_ACEPTADA'
+    # UAT-007: la política que rige esta GRE es la más estricta entre su instantánea y la efectiva actual de la organización.
+    actual = actual or politica_aprobacion.efectiva(db, fila.tenant_id)[0]
+    requiere = politica_aprobacion.requiere_aprobacion(fila, actual)
+    en_cola = fila.movimiento_id is None and db.scalar(select(EntregaOperacion.id).where(EntregaOperacion.gre_simulada_id == fila.id)) is not None
+    libre = fila.movimiento_id is None and not en_cola
+    instantanea = fila.politica_aprobacion or politica_aprobacion.OBLIGATORIA
     return dict(id=fila.id, numero=numero(fila), simulada=True, origen=fila.origen, validez_tributaria=False, emitida_por_sunat=False, autoriza_traslado_real=False,
                 estado=fila.estado, estado_texto=ESTADOS_TEXTO[fila.estado], proyecto_id=fila.proyecto_id, proyecto_nombre=proyecto.nombre if proyecto else None,
                 almacen_codigo=almacen.codigo if almacen else None, empresa_id=fila.empresa_id, remitente=fila.remitente,
@@ -156,7 +189,11 @@ def vista(db, fila) -> dict:
                 respuestas=[dict(id=x.id, escenario=x.escenario, escenario_texto=ESCENARIOS_TEXTO[x.escenario], estado_resultante=x.estado_resultante, codigo=x.codigo,
                                  mensaje=x.mensaje, origen=x.origen, creado_en=x.creado_en.isoformat()) for x in respuestas],
                 reintentable=fila.estado in ('SIMULADA_PREPARADA', 'SIMULADA_ERROR_TECNICO'),
-                aprobable=aceptada and fila.aprobada_por_id is None, salida_disponible=aceptada and fila.aprobada_por_id is not None and fila.movimiento_id is None,
+                aprobable=aceptada and requiere and fila.aprobada_por_id is None and libre,
+                salida_disponible=aceptada and libre and (fila.aprobada_por_id is not None or not requiere),
+                politica_aprobacion=instantanea, politica_aprobacion_texto=politica_aprobacion.TEXTOS[instantanea], politica_version=fila.politica_version,
+                politica_anterior_a_uat007=fila.politica_aprobacion is None, politica_vigente=actual, requiere_aprobacion=requiere,
+                flujo=_flujo(fila, requiere, en_cola, nombres.get(fila.aprobada_por_id)),
                 leyendas=['DOCUMENTO SIMULADO — SIN VALIDEZ TRIBUTARIA', 'NO EMITIDO POR SUNAT', 'NO AUTORIZA TRASLADO REAL'], creado_en=fila.creado_en.isoformat())
 
 
@@ -165,7 +202,8 @@ def listar(db, usuario) -> list:
         actor = _lectura(db, usuario)
         exigir_simulador(db, actor.id, 'listar')
         filas = db.scalars(select(GreSimulada).where(GreSimulada.tenant_id == actor.tenant_id).order_by(GreSimulada.id.desc()).limit(100)).all()
-        return [vista(db, f) for f in filas]
+        actual = politica_aprobacion.efectiva(db, actor.tenant_id)[0]
+        return [vista(db, f, actual) for f in filas]
 
 
 def obtener(db, usuario, id_) -> dict:
@@ -253,14 +291,18 @@ def emitir(db, usuario, datos):
                                        licencia=columnas['conductor_licencia']) if columnas.get('conductor_documento') else None,
                         documentos_relacionados=columnas['documentos_relacionados'], origen_datos=origen_datos)
         siguiente = (db.scalar(select(func.max(GreSimulada.numero_ensayo)).where(GreSimulada.tenant_id == actor.tenant_id)) or 0) + 1
+        # UAT-007: instantánea de la política de aprobación interna efectiva al emitir (regla 1 de politica_aprobacion).
+        politica, version_politica = politica_aprobacion.efectiva(db, actor.tenant_id)
         fila = GreSimulada(tenant_id=actor.tenant_id, empresa_id=empresa.id, proyecto_id=proyecto.id, almacen_id=almacen.id, numero_ensayo=siguiente,
                            clave_idempotencia=datos.clave_idempotencia, hash_contenido=huella, origen='SIMULADOR_LOCAL', estado='SIMULADA_PREPARADA',
                            fecha_emision=hoy_peru(), fecha_traslado=datos.fecha_traslado, materiales=_lineas([d.model_dump() for d in datos.detalles]),
                            traslado=traslado, remitente=dict(ruc=empresa.ruc, razon_social=empresa.razon_social, nombre=empresa.nombre),
-                           observacion=(datos.observacion or '').strip() or None, emitida_por_id=actor.id)
+                           observacion=(datos.observacion or '').strip() or None, emitida_por_id=actor.id,
+                           politica_aprobacion=politica, politica_version=version_politica)
         db.add(fila); db.flush()
         registrar_auditoria(db=db, usuario_id=actor.id, accion='EMITIR_GRE_SIMULADA', entidad='GRE_SIMULADA', entidad_id=fila.id,
-                            detalle=f'{numero(fila)}; origen=SIMULADOR_LOCAL; motivo={traslado["motivo"]}; proyecto={proyecto.id}; no enviada a SUNAT; sin validez tributaria')
+                            detalle=f'{numero(fila)}; origen=SIMULADOR_LOCAL; motivo={traslado["motivo"]}; proyecto={proyecto.id}; '
+                                    f'politica_aprobacion={politica}@v{version_politica}; no enviada a SUNAT; sin validez tributaria')
         return fila, True
 
 
@@ -288,7 +330,7 @@ def responder(db, usuario, id_, escenario, clave):
 
 
 def aprobar(db, usuario, id_):
-    """Aprobación de ensayo: un administrador distinto de quien emitió. No mueve stock."""
+    """Aprobación interna de ensayo: un administrador distinto de quien emitió. No mueve stock. Solo si la política la exige (UAT-007)."""
     from app.services.permission import resolver_rol_efectivo
     with sin_red():
         exigir_simulador(db, usuario.id, f'aprobar id={id_}')
@@ -302,15 +344,20 @@ def aprobar(db, usuario, id_):
             raise HTTPException(409, 'El ensayo de esta GRE simulada ya fue aprobado.')
         if fila.emitida_por_id == actor.id:
             raise HTTPException(403, 'Quien emitió la GRE simulada no puede aprobar su ensayo: debe hacerlo otra persona.')
+        politica, version_politica = politica_aprobacion.efectiva(db, actor.tenant_id)
+        if not politica_aprobacion.requiere_aprobacion(fila, politica):
+            raise HTTPException(409, 'La política de tu organización no exige aprobación interna para esta GRE simulada. No se registró ninguna aprobación.')
         fila.aprobada_por_id, fila.aprobada_en = actor.id, datetime.now(timezone.utc)
         db.flush()
         registrar_auditoria(db=db, usuario_id=actor.id, accion='APROBAR_ENSAYO_GRE_SIMULADA', entidad='GRE_SIMULADA', entidad_id=fila.id,
-                            detalle=f'{numero(fila)}; emitida_por={fila.emitida_por_id}; origen=SIMULADOR_LOCAL; aprobación de ensayo, no autoriza traslado real')
+                            detalle=f'{numero(fila)}; emitida_por={fila.emitida_por_id}; politica_aprobacion={politica}@v{version_politica}; '
+                                    f'origen=SIMULADOR_LOCAL; aprobación de ensayo, no autoriza traslado real')
         return fila
 
 
 def comprobar_para_salida(db, usuario, id_, datos):
-    """Desde salida_entrega.registrar_salida, con el almacén bloqueado. Devuelve la guía solo si todo cuadra; si no, no sale stock."""
+    """Desde salida_entrega.registrar_salida, con el almacén bloqueado. Devuelve (guía, política aplicada, versión) solo si todo cuadra;
+    si no, no sale stock. La política solo decide si hace falta la aprobación interna: el resto de controles no depende de ella."""
     from app.models.entrega_operacion import EntregaOperacion
     with sin_red():
         motivo = motivo_rechazo_simulador(db)
@@ -320,13 +367,17 @@ def comprobar_para_salida(db, usuario, id_, datos):
         fila = _fila(db, usuario, id_, bloquear=True)
         if fila.estado != 'SIMULADA_ACEPTADA':
             raise HTTPException(409, f'La GRE simulada está en «{ESTADOS_TEXTO[fila.estado].lower()}»: no sustenta la salida. No salió stock.')
-        if fila.aprobada_por_id is None:
-            raise HTTPException(409, 'Falta la aprobación de ensayo de esta GRE simulada. No salió stock.')
-        if fila.aprobada_por_id == usuario.id:
-            raise HTTPException(403, 'Quien aprobó el ensayo no puede ejecutar la salida: debe hacerlo otra persona. No salió stock.')
+        politica, version_politica = politica_aprobacion.efectiva(db, fila.tenant_id)
+        requiere = politica_aprobacion.requiere_aprobacion(fila, politica)
+        if requiere:
+            if fila.aprobada_por_id is None:
+                raise HTTPException(409, 'GRE aceptada en simulación, pero pendiente de aprobación del responsable. No salió stock.')
+            if fila.aprobada_por_id == usuario.id:
+                raise HTTPException(403, 'Quien aprobó el ensayo no puede ejecutar la salida: debe hacerlo otra persona. No salió stock.')
         if fila.movimiento_id is not None or db.scalar(select(EntregaOperacion.id).where(EntregaOperacion.gre_simulada_id == fila.id)) is not None:
             raise HTTPException(409, 'Esta GRE simulada ya tiene una salida registrada o en cola. No se registró otra.')
         lineas = _lineas([d.model_dump() if hasattr(d, 'model_dump') else d for d in datos.detalles])
         if fila.proyecto_id != datos.proyecto_id or fila.fecha_traslado != datos.fecha or fila.materiales != lineas:
             raise HTTPException(409, 'La GRE simulada no corresponde a este proyecto, fecha o materiales. No salió stock.')
-        return fila
+        aplicada = politica_aprobacion.OBLIGATORIA if requiere else politica_aprobacion.SIN_ADICIONAL
+        return fila, aplicada, version_politica

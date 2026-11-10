@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -35,3 +35,6 @@ class EntregaOperacion(Base):
     respuesta: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     usuario_id: Mapped[int] = mapped_column(ForeignKey('usuarios.id', ondelete='RESTRICT'), nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    # UAT-007: política de aprobación interna con la que se evaluó esta salida (solo GRE simulada). Inmutable; nula en las anteriores.
+    politica_aprobacion: Mapped[str | None] = mapped_column(String(30))
+    politica_version: Mapped[int | None] = mapped_column(Integer)

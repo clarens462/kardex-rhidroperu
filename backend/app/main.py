@@ -294,3 +294,6 @@ from app.api.gre_simulada import router as gre_simulada_router
 app.include_router(gre_simulada_router)
 from app.api.maestros_gre import router as maestros_gre_router  # UAT-005: datos GRE en maestros existentes
 app.include_router(maestros_gre_router)
+# UAT-007: política de aprobación interna de entregas, por organización (Administración → Configuración de entregas).
+from app.api.politica_aprobacion import router as politica_aprobacion_router
+app.include_router(politica_aprobacion_router)
