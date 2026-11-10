@@ -15,6 +15,8 @@ export interface Proyecto {
   ubigeo?: string | null;
   ubicacion?: Ubicacion | null;
   codigo_establecimiento_sunat?: string | null;
+  clasificacion_ubicacion?: 'ESTABLECIMIENTO_PROPIO' | 'OBRA_CLIENTE' | 'PUNTO_OPERATIVO' | 'OTRO' | null;  // UAT-008
+  punto_recepcion?: string | null;  // UAT-008
 }
 
 export interface ProyectoCrear {

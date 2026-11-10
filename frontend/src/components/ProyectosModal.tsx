@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dispatch, FormEvent, KeyboardEvent, ReactNode, SetStateAction } from 'react';
 import { cambiarEstadoProyecto, crearProyecto, editarNombreProyecto, listarProyectos } from '../api/proyectos';
-import { guardarEstablecimientoProyecto } from '../api/maestrosGre';
+import { guardarRecepcionProyecto } from '../api/maestrosGre';
+import { CLASIFICACION_TEXTO } from '../api/greSimulada';
 import type { CapacidadesProyectos } from '../api/proyectos';
 import { mensajeApi } from '../api/client';
 import { listarEmpresas } from '../api/empresasGestionadas';
@@ -18,7 +19,7 @@ import { useCapacidadesProyectos } from '../hooks/useCapacidadesProyectos';
 import './ProyectosModal.css';
 
 interface Props { abierto: boolean; onCerrar: () => void; onCambio?: (proyecto?: Proyecto) => void | Promise<void> }
-interface Edicion { tipo: 'crear' | 'editar'; proyecto?: Proyecto; nombre: string; empresa: string; clasificacion: TipoProyecto; padre: string; desdePadre?: boolean; organizar?: boolean; direccion: string; ubigeo: string | null; establecimiento?: string }
+interface Edicion { tipo: 'crear' | 'editar'; proyecto?: Proyecto; nombre: string; empresa: string; clasificacion: TipoProyecto; padre: string; desdePadre?: boolean; organizar?: boolean; direccion: string; ubigeo: string | null; establecimiento?: string; condicion?: string; punto?: string }
 interface Validacion { nombre?: string; empresa?: string; padre?: string; ubicacion?: string; establecimiento?: string }
 const tiposProyecto: TipoProyecto[] = ['PROYECTO', 'TORRE', 'FRENTE', 'ETAPA'];
 export function ProyectosModal(props: Props) { return props.abierto ? <GestorProyectos {...props} /> : null; }
@@ -162,8 +163,13 @@ function EditorProyecto({ datos, empresas, proyectos, busy, error, validacion, c
         {!datos.organizar && <section className="proyectos-ubicacion" aria-label="Ubicación de la obra"><h3>Ubicación de la obra</h3>
           <ErpField label="Dirección física" error={validacion.ubicacion} hint="Opcional. Se reutiliza en entregas y guías de remisión."><input maxLength={250} value={datos.direccion} onChange={event => cambiar({ ...datos, direccion: event.target.value })} /></ErpField>
           <UbigeoSelector value={datos.ubigeo} onChange={ubigeo => cambiar({ ...datos, ubigeo })} />
-          {datos.ubigeo && <ErpField label="Código de establecimiento SUNAT" error={validacion.establecimiento} hint="Solo si esta dirección está registrada como establecimiento anexo en el RUC de la empresa (4 dígitos). Déjalo vacío si la obra no lo es; la GRE lo pide solo en el motivo 04.">
+          {/* UAT-008: una obra de cliente o un punto operativo no es un establecimiento propio y no lleva código SUNAT. */}
+          <ErpField label="Condición fiscal del lugar" hint="Solo un establecimiento fiscal propio lleva código SUNAT; la GRE lo exige únicamente entre establecimientos de la misma empresa (motivo 04).">
+            <select className="erp-select" value={datos.condicion ?? ''} onChange={event => { const condicion = event.target.value; cambiar({ ...datos, condicion, establecimiento: condicion === 'ESTABLECIMIENTO_PROPIO' || (condicion === '' && datos.establecimiento) ? datos.establecimiento : '' }); }}>
+              <option value="">Sin clasificar</option>{Object.entries(CLASIFICACION_TEXTO).map(([codigo, texto]) => <option key={codigo} value={codigo}>{texto}</option>)}</select></ErpField>
+          {datos.ubigeo && (datos.condicion === 'ESTABLECIMIENTO_PROPIO' || (!datos.condicion && !!datos.establecimiento)) && <ErpField label="Código de establecimiento SUNAT" error={validacion.establecimiento} hint="Solo si esta dirección está registrada como establecimiento anexo en el RUC de la empresa (4 dígitos). Kardex no lo deduce ni usa 0000.">
             <input inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={datos.establecimiento ?? ''} onChange={event => cambiar({ ...datos, establecimiento: event.target.value.trim() })} /></ErpField>}
+          <ErpField label="Punto de recepción interno" hint="Opcional: torre, frente, almacén de obra o espacio asignado. Dato operativo, no fiscal."><input maxLength={120} value={datos.punto ?? ''} onChange={event => cambiar({ ...datos, punto: event.target.value })} /></ErpField>
           {datos.clasificacion !== 'PROYECTO' && !datos.ubigeo && (() => { const heredada = ubicacionHeredada(proyectos, Number(datos.padre)); return <p className="proyectos-form-hint">{heredada ? `Sin ubicación propia se usará la del principal: ${heredada.direccion} (${textoUbicacion(heredada.ubicacion)}).` : 'Ni este elemento ni su principal tienen ubicación registrada.'}</p>; })()}
         </section>}
         {datos.desdePadre && <p className="proyectos-form-hint">La empresa se hereda del principal seleccionado. Puedes elegir TORRE, FRENTE o ETAPA.</p>}
@@ -208,13 +214,13 @@ function GestorProyectos({ onCerrar, onCambio, pagina = false }: Props & { pagin
   }, [pagina, capacidades, cargando, errorListado]);
   function abrir(proyecto?: Proyecto, padre?: Proyecto, organizar = false) {
     if (lock.current) return;
-    setForm({ tipo: proyecto ? 'editar' : 'crear', proyecto, nombre: proyecto?.nombre ?? '', empresa: String(padre?.empresa_id ?? proyecto?.empresa_id ?? ''), clasificacion: padre ? 'TORRE' : proyecto?.tipo ?? 'PROYECTO', padre: String(padre?.id ?? proyecto?.padre_id ?? ''), desdePadre: !!padre, organizar, direccion: proyecto?.direccion ?? '', ubigeo: proyecto?.ubigeo ?? null, establecimiento: proyecto?.codigo_establecimiento_sunat ?? '' });
+    setForm({ tipo: proyecto ? 'editar' : 'crear', proyecto, nombre: proyecto?.nombre ?? '', empresa: String(padre?.empresa_id ?? proyecto?.empresa_id ?? ''), clasificacion: padre ? 'TORRE' : proyecto?.tipo ?? 'PROYECTO', padre: String(padre?.id ?? proyecto?.padre_id ?? ''), desdePadre: !!padre, organizar, direccion: proyecto?.direccion ?? '', ubigeo: proyecto?.ubigeo ?? null, establecimiento: proyecto?.codigo_establecimiento_sunat ?? '', condicion: proyecto?.clasificacion_ubicacion ?? '', punto: proyecto?.punto_recepcion ?? '' });
     setValidacion({}); setFormError(''); setError(''); setAviso('');
   }
   async function cerrarFormulario() {
     if (lock.current || !form) return false;
     const originalEmpresa = form.proyecto?.empresa_id ? String(form.proyecto.empresa_id) : '';
-    if (form.nombre !== (form.proyecto?.nombre ?? '') || form.empresa !== originalEmpresa || form.clasificacion !== (form.proyecto?.tipo ?? 'PROYECTO') || form.padre !== String(form.proyecto?.padre_id ?? '') || form.direccion !== (form.proyecto?.direccion ?? '') || form.ubigeo !== (form.proyecto?.ubigeo ?? null) || (form.establecimiento ?? '') !== (form.proyecto?.codigo_establecimiento_sunat ?? '')) {
+    if (form.nombre !== (form.proyecto?.nombre ?? '') || form.empresa !== originalEmpresa || form.clasificacion !== (form.proyecto?.tipo ?? 'PROYECTO') || form.padre !== String(form.proyecto?.padre_id ?? '') || form.direccion !== (form.proyecto?.direccion ?? '') || form.ubigeo !== (form.proyecto?.ubigeo ?? null) || (form.establecimiento ?? '') !== (form.proyecto?.codigo_establecimiento_sunat ?? '') || (form.condicion ?? '') !== (form.proyecto?.clasificacion_ubicacion ?? '') || (form.punto ?? '') !== (form.proyecto?.punto_recepcion ?? '')) {
       lock.current = true; setBusy(true);
       try {
         const acepta = await request({ title: 'Descartar cambios', confirmLabel: 'Descartar cambios', destructive: true, body: <p>Los datos ingresados todavía no se han guardado. Puedes volver al formulario para conservarlos.</p> });
@@ -246,6 +252,7 @@ function GestorProyectos({ onCerrar, onCambio, pagina = false }: Props & { pagin
       if (form && !form.organizar && (form.direccion.trim() !== '') !== (form.ubigeo !== null)) errores.ubicacion = 'Completa la dirección y el distrito, o deja ambos vacíos.';
       if (form && !form.organizar && form.establecimiento && (!/^[0-9]{4}$/.test(form.establecimiento) || form.ubigeo === null)) errores.establecimiento = form.ubigeo === null ? 'Registra primero la dirección y el distrito propios de esta ubicación.' : 'Escribe los 4 dígitos del código, o déjalo vacío.';
       setValidacion(errores);
+      if (form && !form.organizar && form.establecimiento && form.condicion && form.condicion !== 'ESTABLECIMIENTO_PROPIO') errores.establecimiento = 'Solo un establecimiento fiscal propio lleva código SUNAT.';
       if (errores.nombre || errores.empresa || errores.padre || errores.ubicacion || errores.establecimiento) return;
       if (!form || (tipo === 'editar' && form.proyecto?.id !== proyecto?.id)) return;
     }
@@ -262,8 +269,10 @@ function GestorProyectos({ onCerrar, onCambio, pagina = false }: Props & { pagin
       const jerarquia = { tipo: form?.clasificacion ?? 'PROYECTO', padre_id: form?.padre ? Number(form.padre) : null };
       const ubicacion = form && !form.organizar ? { direccion: form.direccion.trim() || null, ubigeo: form.ubigeo } : undefined;
       let actualizado: Proyecto = tipo === 'crear' ? await crearProyecto({ nombre: texto, empresa_id: Number(elegida), ...jerarquia, ...ubicacion }) : tipo === 'editar' ? await editarNombreProyecto(proyecto!.id, texto, elegida ? Number(elegida) : undefined, jerarquia, ubicacion) : await cambiarEstadoProyecto(proyecto!.id, activar);
-      // UAT-005: el código de establecimiento SUNAT se guarda aparte, solo si cambió y la ubicación es propia.
-      if (form && !form.organizar && tipo !== 'estado' && (form.establecimiento ?? '') !== (proyecto?.codigo_establecimiento_sunat ?? '')) actualizado = await guardarEstablecimientoProyecto(actualizado.id, form.establecimiento || null);
+      // UAT-005/008: condición fiscal, código SUNAT (solo si es propio) y punto de recepción se guardan aparte, solo si cambiaron.
+      if (form && !form.organizar && tipo !== 'estado' && ((form.establecimiento ?? '') !== (proyecto?.codigo_establecimiento_sunat ?? '') || (form.condicion ?? '') !== (proyecto?.clasificacion_ubicacion ?? '')
+        || (form.punto ?? '').trim() !== (proyecto?.punto_recepcion ?? ''))) actualizado = await guardarRecepcionProyecto(actualizado.id, { clasificacion_ubicacion: form.condicion || null,
+          codigo_establecimiento_sunat: form.establecimiento || null, punto_recepcion: (form.punto ?? '').trim() || null });
       if (!mounted.current) return;
       setLista(prev => [...prev.filter(p => p.id !== actualizado.id), actualizado].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
       if (form?.organizar && tipo === 'editar') {

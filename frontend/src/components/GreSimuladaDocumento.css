@@ -1,0 +1,40 @@
+/* UAT-008: vista previa con forma de guía. Tokens de HYBRID V2; el rojo del ensayo es el mismo del PDF. Sin altura fija: el único scroll es el del diálogo. */
+.guia-doc { position:relative; display:grid; gap:12px; padding:18px; border:1px solid var(--bd, #d0d5dd); border-radius:6px; background:var(--sup, #fff);
+  color:var(--txt, #101828); overflow:hidden; min-width:0; font-size:13px; }
+.guia-marca { position:absolute; inset:0; overflow:hidden; display:grid; place-items:center; pointer-events:none; font-weight:700; font-size:clamp(28px, 6vw, 56px);
+  color:rgba(155, 28, 28, .07); }
+.guia-marca span { transform:rotate(-28deg); white-space:nowrap; }
+.guia-cab { display:grid; grid-template-columns:minmax(0, 1fr) minmax(220px, 280px); gap:16px; align-items:start; }
+.guia-emisor { display:grid; gap:4px; min-width:0; }
+.guia-emisor strong { font-size:17px; overflow-wrap:anywhere; }
+.guia-emisor span { color:var(--txt2, #475467); font-size:12px; }
+.guia-caja { display:grid; gap:3px; text-align:center; padding:10px; border:2px solid #9b1c1c; border-radius:4px; }
+.guia-caja strong { font-size:13px; letter-spacing:.02em; }
+.guia-ensayo { color:#9b1c1c; font-weight:700; font-size:12px; }
+.guia-numero { font-weight:700; font-size:14px; overflow-wrap:anywhere; }
+/* Más específico que .kx .erp-dialog-body p (texto secundario de los diálogos). */
+.kx .guia-doc p.guia-banda, .guia-doc p.guia-banda { margin:0; padding:6px 10px; background:#9b1c1c; color:#fff; font-weight:600; font-size:12px; text-align:center; border-radius:3px; }
+.guia-doc section { display:grid; gap:6px; min-width:0; position:relative; }
+.guia-doc h4 { margin:0; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#9b1c1c; }
+.guia-rejilla { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); margin:0; border:1px solid var(--bd, #d0d5dd); border-radius:4px; }
+.guia-celda { padding:7px 10px; border-bottom:1px solid var(--bd, #e4e7ec); min-width:0; }
+.guia-celda:nth-child(odd) { border-right:1px solid var(--bd, #e4e7ec); }
+.guia-celda dt { font-size:11px; font-weight:700; color:var(--txt2, #475467); text-transform:uppercase; letter-spacing:.03em; }
+.guia-celda dd { margin:2px 0 0; overflow-wrap:anywhere; }
+.guia-celda small { color:var(--txt2, #475467); }
+.guia-clase { font-weight:600; color:var(--pri, #1d4ed8) !important; }
+.guia-tabla { overflow-x:auto; min-width:0; }
+.guia-tabla table { width:100%; border-collapse:collapse; }
+.guia-tabla th, .guia-tabla td { padding:6px 8px; border-bottom:1px solid var(--bd, #e4e7ec); text-align:left; vertical-align:top; }
+.guia-tabla th { background:var(--mesa, #f2f4f7); font-size:12px; }
+.guia-tabla .n { text-align:right; white-space:nowrap; }
+.guia-doc section > p { margin:0; overflow-wrap:anywhere; }
+.guia-aviso { padding:8px 10px; border:1px solid #9b1c1c; border-radius:4px; color:#7a1414; font-size:12px; position:relative; }
+.sim-origenes summary { cursor:pointer; font-weight:600; }
+.sim-origenes[open] summary { margin-bottom:8px; }
+@media (max-width: 640px) {
+  .guia-doc { padding:12px; }
+  .guia-cab, .guia-rejilla { grid-template-columns:1fr; }
+  .guia-celda:nth-child(odd) { border-right:0; }
+  .guia-tabla table { min-width:480px; }
+}

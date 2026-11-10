@@ -37,12 +37,15 @@ export interface GreSimulada {
   politica_vigente: PoliticaAprobacion; requiere_aprobacion: boolean; flujo: FlujoGreSimulada;
 }
 export type EscenarioSimulado = 'ACEPTACION' | 'RECHAZO' | 'ERROR_TECNICO';
+/** UAT-008: la guía tal como se emitiría (dry-run del servidor, nada se guarda) o una ya emitida. */
+export type VistaGreSimulada = Omit<GreSimulada, 'id' | 'numero'> & { id: number | null; numero: string | null; numero_previsto?: string; vista_previa?: boolean };
 
 export const capacidadGreSimulada = async () => (await api.get<CapacidadGreSimulada>('/api/gre-simulada/capacidad')).data;
 export const contextoGreSimulada = async () => (await api.get<ContextoGreSimulada>('/api/gre-simulada/contexto')).data;
 export const listarGreSimuladas = async () => (await api.get<GreSimulada[]>('/api/gre-simulada')).data;
 export const obtenerGreSimulada = async (id: number) => (await api.get<GreSimulada>(`/api/gre-simulada/${id}`)).data;
 export const emitirGreSimulada = async (datos: Record<string, unknown>) => (await api.post<GreSimulada>('/api/gre-simulada', datos)).data;
+export const vistaPreviaGreSimulada = async (datos: Record<string, unknown>) => (await api.post<VistaGreSimulada>('/api/gre-simulada/vista-previa', datos)).data;
 export const responderGreSimulada = async (id: number, escenario: EscenarioSimulado, clave_idempotencia: string) =>
   (await api.post<GreSimulada>(`/api/gre-simulada/${id}/respuestas`, { escenario, clave_idempotencia })).data;
 export const aprobarGreSimulada = async (id: number) => (await api.post<GreSimulada>(`/api/gre-simulada/${id}/aprobar`)).data;
@@ -56,7 +59,12 @@ export type ClaseCampo = 'OBLIGATORIO' | 'OPCIONAL' | 'NO_APLICA';
 export type CampoMatriz = 'motivo_descripcion' | 'destinatario' | 'comprador' | 'proveedor' | 'partida' | 'partida_establecimiento' | 'llegada' | 'llegada_establecimiento'
   | 'peso_bruto' | 'transportista' | 'vehiculo' | 'conductor';
 export interface PuntoOrigen { almacen_id: number; codigo: string; nombre: string; principal: boolean; direccion: string | null; ubigeo: string | null; lugar: LugarInei | null; establecimiento: string | null; faltantes: string[] }
-export interface PuntoDestino { proyecto_id: number; nombre: string; tipo: string; direccion: string | null; ubigeo: string | null; lugar: LugarInei | null; heredada_de: string | null; establecimiento: string | null; faltantes: string[] }
+/** UAT-008: condición fiscal del lugar de recepción (null = sin clasificar). */
+export type ClasificacionUbicacion = 'ESTABLECIMIENTO_PROPIO' | 'OBRA_CLIENTE' | 'PUNTO_OPERATIVO' | 'OTRO';
+export const CLASIFICACION_TEXTO: Record<ClasificacionUbicacion, string> = { ESTABLECIMIENTO_PROPIO: 'Establecimiento fiscal propio', OBRA_CLIENTE: 'Obra o ubicación de cliente',
+  PUNTO_OPERATIVO: 'Punto operativo / recepción', OTRO: 'Otro punto físico' };
+export interface PuntoDestino { proyecto_id: number; nombre: string; tipo: string; direccion: string | null; ubigeo: string | null; lugar: LugarInei | null; heredada_de: string | null; establecimiento: string | null;
+  clasificacion: ClasificacionUbicacion | null; punto_recepcion: string | null; faltantes: string[] }
 export interface ConductorMaestro { id: number; tipo_documento: string; documento: string; nombre: string; nombres: string; apellidos: string; licencia: string; faltantes: string[] }
 export interface VehiculoMaestro { id: number; placa: string; descripcion: string | null; conductor_habitual_id: number | null; faltantes: string[] }
 export interface TransportistaMaestro { id: number; ruc: string | null; razon_social: string; faltantes: string[] }

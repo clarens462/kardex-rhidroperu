@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { mensajeApi } from '../api/client';
-import { AVISO_ENSAYO, autocompletarGreSimulada, contextoGreSimulada, emitirGreSimulada, registrarConductorMaestro, registrarVehiculoMaestro, ubigeoInei } from '../api/greSimulada';
-import type { Autocompletado, CampoMatriz, ClaseCampo, ContextoGreSimulada, FuenteDato, GreSimulada, LugarInei } from '../api/greSimulada';
+import { AVISO_ENSAYO, autocompletarGreSimulada, contextoGreSimulada, emitirGreSimulada, registrarConductorMaestro, registrarVehiculoMaestro, ubigeoInei, vistaPreviaGreSimulada } from '../api/greSimulada';
+import type { Autocompletado, CampoMatriz, ClaseCampo, ContextoGreSimulada, FuenteDato, GreSimulada, LugarInei, VistaGreSimulada } from '../api/greSimulada';
+import { CLASIFICACION_TEXTO } from '../api/greSimulada';
+import { GreSimuladaDocumento } from './GreSimuladaDocumento';
 import { ErpField, ErpFormActions } from './erp/ErpForm';
 import { ErpTaskDialog } from './erp/ErpTaskDialog';
 import type { DatosEntregaSimulada } from './GreSimuladaPanel';
@@ -47,6 +49,7 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
   const [f, setF] = useState<Form>({ ...VACIO, observacion: datos.observacion ?? '' });
   const [lugares, setLugares] = useState<Record<string, LugarInei | null>>({});
   const [vista, setVista] = useState<'datos' | 'resumen'>('datos');
+  const [previa, setPrevia] = useState<VistaGreSimulada | null>(null);
   const [pendiente, setPendiente] = useState<{ texto: string; reemplazar: () => void; conservar: () => void } | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [aviso, setAviso] = useState(''), [dirty, setDirty] = useState(false);
   const claveEmision = useRef(clave());
@@ -188,11 +191,14 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
     setBusy(true); setError('');
     try { onEmitida(await emitirGreSimulada(carga())); } catch (e) { setError(mensajeApi(e)); setVista('datos'); } finally { setBusy(false); }
   }
-  function revisar(form: HTMLFormElement) {
+  async function revisar(form: HTMLFormElement) {
     if (!matriz || !f.modalidad) { setError('Elige el motivo y la modalidad de transporte.'); return; }
     if (f.peso_modo === 'MANUAL' && !f.peso_confirmado) { setError('Confirma el peso bruto declarado: no proviene del maestro de productos.'); return; }
+    if (destinoNoPropio && motivo?.establecimientos) { setError(`El motivo ${f.motivo} solo corresponde entre establecimientos de la misma empresa y «${d?.nombre}» es ${CLASIFICACION_TEXTO[d!.clasificacion!].toLowerCase()}. Elige un motivo compatible.`); return; }
     if (!form.reportValidity()) return;
-    setError(''); setVista('resumen');
+    // UAT-008: el servidor arma la guía con las mismas comprobaciones que la emisión, sin guardar nada. Lo que se ve es lo que se emitirá.
+    setBusy(true); setError('');
+    try { setPrevia(await vistaPreviaGreSimulada(carga())); setVista('resumen'); } catch (e) { setError(mensajeApi(e)); } finally { setBusy(false); }
   }
 
   const empresa = ctx?.empresas.find(e => String(e.id) === f.empresa_id);
@@ -203,6 +209,7 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
   const opcionesOrigen = auto?.origenes.map(x => <option key={x.almacen_id} value={x.almacen_id}>{x.codigo} · {x.nombre}{x.principal ? ' (sale el stock)' : ''}{x.faltantes.length ? ' — falta dirección' : ''}</option>);
   const opcionesDestino = auto?.destinos.map(x => <option key={x.proyecto_id} value={x.proyecto_id}>{x.nombre}{x.heredada_de ? ` (dirección de ${x.heredada_de})` : ''}{x.faltantes.length ? ' — falta dirección' : ''}</option>);
   const noConsigna = 'No se consigna (solo lo exige el motivo 04)';
+  const destinoNoPropio = !!d?.clasificacion && d.clasificacion !== 'ESTABLECIMIENTO_PROPIO';
 
   type Fila = [string, string, FuenteDato | null, ClaseCampo | null];
   const resumen: Fila[] = !matriz ? [] : [
@@ -226,16 +233,17 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
 
   return <ErpTaskDialog wide title="Emitir GRE simulada" description="Ensayo local: no se envía a SUNAT, no tiene validez tributaria y no autoriza un traslado real." busy={busy} dirty={dirty} onClose={onClose}
     discardDescription="Los datos del traslado se descartarán. No se generó ninguna GRE simulada.">
-    <form className="sim-form" onSubmit={e => { e.preventDefault(); if (vista === 'datos') revisar(e.currentTarget); else void emitir(); }}>
+    <form className="sim-form" onSubmit={e => { e.preventDefault(); if (vista === 'datos') void revisar(e.currentTarget); else void emitir(); }}>
       <div className="msg mi sim-banda" role="note"><p><b>Simulación de ensayo.</b> {AVISO_ENSAYO} Numeración ficticia: {ctx?.numeracion ?? 'ENSAYO-SIM-NNNNNN'}.</p></div>
       {error && <div ref={errorRef} tabIndex={-1} className="msg me" role="alert"><p><b>No se generó la GRE simulada.</b> {error}</p></div>}
       {aviso && <div className="msg mo" role="status"><p>{aviso}</p></div>}
       <ol className="sim-etapas" aria-label="Etapas de la emisión"><li className={vista === 'datos' ? 'actual' : 'hecho'}>Datos del traslado</li><li className={vista === 'resumen' ? 'actual' : ''}>Revisar resumen</li><li>Emitir GRE simulada</li></ol>
       {!auto ? <p role="status">{error ? 'No se pudieron cargar los datos de los maestros.' : 'Cargando los datos que Kardex ya conoce…'}</p> : vista === 'resumen' ? <section aria-labelledby="sim-resumen" className="sim-seccion">
         <h3 id="sim-resumen" ref={resumenRef} tabIndex={-1}>Revisa antes de emitir</h3>
-        <dl className="sim-resumen">{resumen.map(([k, v, fu, cl]) => <div key={k}><dt>{k}{cl && cl !== 'OBLIGATORIO' && <small> · {CLASE_TEXTO[cl]}</small>}</dt><dd>{v || '—'}{fu && <> <Origen fuente={fu} auto={auto} /></>}</dd></div>)}</dl>
-        <table className="mk" aria-label="Bienes de la GRE simulada"><thead><tr><th scope="col">Producto</th><th scope="col">Unidad</th><th scope="col" className="n">Cantidad</th></tr></thead>
-          <tbody>{datos.detalles.map(x => <tr key={x.producto_id}><td>{x.codigo} {x.descripcion}</td><td>{x.unidad}</td><td className="n">{x.cantidad}</td></tr>)}</tbody></table>
+        <p className="sim-nota">Así saldrá la guía simulada, con la misma estructura de su PDF. Si algo no es correcto, usa «Volver a editar».</p>
+        {previa && <GreSimuladaDocumento g={previa} />}
+        <details className="sim-origenes"><summary>Origen de cada dato y campos que exige el motivo</summary>
+          <dl className="sim-resumen">{resumen.map(([k, v, fu, cl]) => <div key={k}><dt>{k}{cl && cl !== 'OBLIGATORIO' && <small> · {CLASE_TEXTO[cl]}</small>}</dt><dd>{v || '—'}{fu && <> <Origen fuente={fu} auto={auto} /></>}</dd></div>)}</dl></details>
         <p className="sim-nota">El stock saldrá del almacén {auto.almacen_stock?.codigo ?? 'principal'} solo al confirmar la salida, después de la respuesta y la aprobación del ensayo. Al emitir, Kardex vuelve a comprobar cada dato contra los maestros.</p>
       </section> : <>
         <section aria-labelledby="sim-entrega" className="sim-seccion"><h3 id="sim-entrega">De la entrega</h3>
@@ -253,7 +261,8 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
               <select className="erp-select" value={f.empresa_id} onChange={e => set({ empresa_id: e.target.value })}><option value="">Elige la empresa</option>{ctx?.empresas.map(e => <option key={e.id} value={e.id}>{e.razon_social ?? e.nombre} · RUC {e.ruc}</option>)}</select></Campo>
             <ErpField label="Motivo de traslado" required hint={motivo ? (motivo.nota_salida ?? `Catálogo 20 de SUNAT · ${ctx?.catalogo.version}. 08, 09 y 19 no están disponibles.`) : 'El formulario muestra solo los datos que exige el motivo elegido.'}>
               <select className="erp-select" value={f.motivo} onChange={e => elegirMotivo(e.target.value)}><option value="">Elige el motivo</option>{(ctx?.catalogo.motivos ?? []).map(m => <option key={m.codigo} value={m.codigo} disabled={!m.registro || !m.salida}>{m.codigo} · {m.descripcion}{!m.registro ? ' (no disponible)' : !m.salida ? ' (no sustenta salida)' : ''}</option>)}</select></ErpField>
-            {clase('motivo_descripcion') === 'OBLIGATORIO' && <ErpField label="Descripción del motivo" required><input required minLength={3} maxLength={100} value={f.motivo_descripcion} onChange={e => set({ motivo_descripcion: e.target.value })} /></ErpField>}
+            {clase('motivo_descripcion') === 'OBLIGATORIO' && <ErpField label="Descripción del motivo" required hint="Sustento del traslado (al menos 10 caracteres). No reemplaza al motivo 04 entre establecimientos propios.">
+              <input required minLength={10} maxLength={100} value={f.motivo_descripcion} onChange={e => set({ motivo_descripcion: e.target.value })} /></ErpField>}
             <ErpField label="Modalidad de transporte" required><select className="erp-select" value={f.modalidad} onChange={e => set({ modalidad: e.target.value })}><option value="">Elige la modalidad</option>{(ctx?.modalidades ?? []).map(m => <option key={m.codigo} value={m.codigo}>{m.codigo} · {m.nombre}</option>)}</select></ErpField>
             <label className="sim-check"><input type="checkbox" checked={f.m1l} onChange={e => set({ m1l: e.target.checked })} /> El traslado se hace en un vehículo de categoría M1 o L (la guía no lleva vehículo ni conductor)</label>
           </Seccion>
@@ -275,9 +284,12 @@ export function EmitirGreSimuladaDialog({ datos, onClose, onEmitida }: { datos: 
                 <select className="erp-select" value={f.llegada_ref} onChange={e => { const r = e.target.value; dependiente(['llegada', 'llegada_est'], { llegada_ref: r }, r === MANUAL ? {} : { ...vLlegada(r), llegada_est: destino(r)?.establecimiento ?? '' }, 'el punto de recepción'); }}>
                   {opcionesDestino}<option value={MANUAL}>Otra dirección de llegada (escribir)</option></select></Campo>
               {d?.faltantes.length ? <Falta que={`${d.faltantes.join(', ')} de «${d.nombre}»`} ruta="/maestros/proyectos" puede={!!conf?.proyectos} /> : null}
+              {d && <p className="sim-nota sim-ancho" data-clasificacion={d.clasificacion ?? 'SIN_CLASIFICAR'}>Condición del lugar: <b>{d.clasificacion ? CLASIFICACION_TEXTO[d.clasificacion] : 'sin clasificar en Maestros → Proyectos'}</b>
+                {d.punto_recepcion ? ` · Recepción: ${d.punto_recepcion}` : ''}{destinoNoPropio ? ' · No es un establecimiento propio: no lleva código de establecimiento de llegada.' : ''}</p>}
+              {destinoNoPropio && motivo?.establecimientos && <p className="msg me sim-ancho" role="alert">El motivo {f.motivo} solo corresponde a traslados entre establecimientos de la misma empresa. «{d!.nombre}» es {CLASIFICACION_TEXTO[d!.clasificacion!].toLowerCase()}: elige un motivo compatible con su sustento.</p>}
               <ErpField label="Ubigeo de llegada" required hint={pista(f.llegada_ubigeo)}><input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={f.llegada_ubigeo} onChange={e => set({ llegada_ubigeo: e.target.value.trim() })} /></ErpField>
               <ErpField label="Dirección de llegada" required><input required minLength={3} maxLength={500} value={f.llegada_direccion} onChange={e => set({ llegada_direccion: e.target.value })} /></ErpField>
-              {clase('llegada_establecimiento') === 'OBLIGATORIO' && <>
+              {clase('llegada_establecimiento') === 'OBLIGATORIO' && !destinoNoPropio && <>
                 <Campo label="Código de establecimiento de llegada" required hint="Solo si la obra está registrada como establecimiento anexo en SUNAT." origen={f.llegada_est ? <Origen fuente={fuente('llegada_est')} auto={auto} /> : undefined}>
                   <input required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={f.llegada_est} onChange={e => set({ llegada_est: e.target.value.trim() })} /></Campo>
                 {d && !d.establecimiento && <Falta que={`código de establecimiento de «${d.nombre}» (no se asume que una obra lo sea)`} ruta="/maestros/proyectos" puede={!!conf?.proyectos} />}
