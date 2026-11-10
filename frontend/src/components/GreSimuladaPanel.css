@@ -45,3 +45,6 @@
 .sim-resumen dt { font-size:13px; color:var(--txt2, #475467); }
 .sim-resumen dd { margin:2px 0 0; overflow-wrap:anywhere; }
 .sim-seccion h3:focus { outline:0; }
+/* UAT-006/007: etapa derivada por el servidor; la aprobación interna pendiente usa el ámbar del ensayo, no un tono fiscal. */
+.sim-flujo p, .sim-politica { margin:0; overflow-wrap:anywhere; }
+.kx .sim-espera, .sim-espera { border-color:var(--av, #b45309); background:var(--avs, #fff7ed); }

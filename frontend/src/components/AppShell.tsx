@@ -240,6 +240,7 @@ const grupos: NavGroup[] = [
     items: [
       { label: 'Roles y permisos', path: '/administracion/roles', icon: IconAdministracion },
       { label: 'Perfil empresarial', path: '/administracion/perfil', icon: IconAdministracion, roles: ['ADMIN','ALMACEN'] },
+      { label: 'Configuración de entregas', path: '/administracion/entregas', icon: IconAdministracion, roles: ['ADMIN'] },
       {
         label: "Documentos",
         path: "/documentos",

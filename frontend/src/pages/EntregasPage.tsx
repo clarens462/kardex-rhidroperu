@@ -689,7 +689,8 @@ export function EntregasPage() {
       const actual = await obtenerGreSimulada(greSimulada.id).catch(() => greSimulada);
       setGreSimuladaEstado(actual);
       if (!actual.salida_disponible) {
-        setError(actual.estado === 'SIMULADA_RECHAZADA' ? `La GRE simulada ${actual.numero} tiene un rechazo simulado: no sustenta la salida.` : `La GRE simulada ${actual.numero} aún necesita aceptación simulada y aprobación de ensayo.`);
+        // UAT-006: la etapa real que deriva el servidor; nunca se pide un paso que ya consta como hecho.
+        setError(`${actual.numero}: ${actual.flujo.texto}`);
         return;
       }
     }
@@ -709,7 +710,7 @@ export function EntregasPage() {
     const continuar = await confirmarOperacion({
       title: greSimulada ? 'Confirmar salida sintética' : greExterna ? 'Confirmar salida de ensayo' : 'Confirmar entrega', confirmLabel: greSimulada ? 'Confirmar salida sintética' : greExterna ? 'Confirmar salida de ensayo' : 'Confirmar y descontar stock', cancelLabel: 'Volver a revisar',
       body: <>{tablaResumen(filas)}
-        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greSimulada ? <><dt>GRE simulada</dt><dd>{greSimulada.numero}: aceptación simulada y ensayo aprobado por {greSimulada.aprobada_por_nombre ?? 'un administrador'}. No es una GRE emitida ni una CDR.</dd><dt>Ensayo</dt><dd>Descuenta el stock sintético de esta instancia de prueba. No es un despacho real.</dd></> : greExterna ? <><dt>GRE</dt><dd>{greExterna.numero}, verificada manualmente por {greExterna.verificado_por_nombre ?? 'otra persona'}. No equivale a una CDR.</dd><dt>Ensayo</dt><dd>Mueve el stock de esta instancia de prueba. No es un despacho real.</dd></> : greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
+        <dl className="dl"><dt>Proyecto</dt><dd>{busquedaProyecto}</dd><dt>Costo total</dt><dd>{formatearDinero(revisada.costo_total)}</dd>{greSimulada ? <><dt>GRE simulada</dt><dd>{greSimulada.numero}: aceptación simulada{greSimulada.requiere_aprobacion ? ` y aprobación interna de ${greSimulada.aprobada_por_nombre ?? 'un administrador'}` : '; la política de tu organización no exige aprobación interna adicional en este ensayo'}. No es una GRE emitida ni una CDR.</dd><dt>Ensayo</dt><dd>Descuenta el stock sintético de esta instancia de prueba. No es un despacho real.</dd></> : greExterna ? <><dt>GRE</dt><dd>{greExterna.numero}, verificada manualmente por {greExterna.verificado_por_nombre ?? 'otra persona'}. No equivale a una CDR.</dd><dt>Ensayo</dt><dd>Mueve el stock de esta instancia de prueba. No es un despacho real.</dd></> : greActiva ? <><dt>GRE</dt><dd>Se prepara primero, sin enviar a SUNAT. Si falla, no sale stock.</dd></> : <><dt>Sin GRE</dt><dd>{EXCEPCIONES.find(([codigo]) => codigo === excepcionCodigo)?.[1]}: {excepcionMotivo.trim()}. Queda en auditoría.</dd></>}</dl>
         <p>Se descontará el stock de {almacen}. Podrás anularla después indicando el motivo.</p></>,
     });
     if (continuar) await confirmarEntrega(revisada);

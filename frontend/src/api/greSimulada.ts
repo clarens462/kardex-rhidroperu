@@ -2,7 +2,14 @@ import { api, obtenerArchivoApi } from './client';
 
 /** UAT-004: GRE simulada de ensayo. El servidor decide si la instancia está autorizada; la pantalla solo refleja esa respuesta. */
 export const AVISO_ENSAYO = 'Instancia de ensayo con datos sintéticos. La GRE simulada no se envía a SUNAT, no tiene validez tributaria y no autoriza un traslado real.';
-export interface CapacidadGreSimulada { habilitado: boolean; puede_emitir: boolean; puede_aprobar: boolean }
+export interface CapacidadGreSimulada { habilitado: boolean; puede_emitir: boolean; puede_aprobar: boolean; politica_aprobacion?: PoliticaAprobacion | null }
+/** UAT-007: aprobación interna de la organización. No es la aceptación de SUNAT. */
+export type PoliticaAprobacion = 'APROBACION_OBLIGATORIA' | 'SIN_APROBACION_ADICIONAL';
+/** UAT-006/007: etapa única derivada por el servidor del estado persistido. */
+export interface FlujoGreSimulada {
+  etapa: 'PENDIENTE_RESPUESTA' | 'RECHAZADA' | 'PENDIENTE_APROBACION' | 'LISTA_PARA_SALIDA' | 'SALIDA_EN_COLA' | 'SALIDA_REGISTRADA';
+  texto: string; documento: 'PENDIENTE' | 'ACEPTACION_SIMULADA' | 'RECHAZO_SIMULADO'; aprobacion: 'EN_ESPERA' | 'PENDIENTE' | 'APROBADA' | 'NO_REQUERIDA';
+}
 export interface MotivoCatalogo { codigo: string; descripcion: string; registro: boolean; salida: boolean; bloqueo: string | null; requiere_descripcion: boolean; destinatario: string; destinatario_ruc: boolean; proveedor: string; comprador: string; establecimientos: boolean; llegada: boolean; nota_salida: string | null }
 export interface LugarInei { ubigeo: string; departamento: string; provincia: string; distrito: string; observacion: string | null }
 export interface ContextoGreSimulada {
@@ -26,6 +33,8 @@ export interface GreSimulada {
   emitida_por_id: number; emitida_por_nombre: string | null; aprobada_por_id: number | null; aprobada_por_nombre: string | null; aprobada_en: string | null;
   movimiento_id: number | null; salida: 'SALIDA_CONFIRMADA' | 'SALIDA_REVERTIDA' | null; respuestas: RespuestaSimulada[];
   reintentable: boolean; aprobable: boolean; salida_disponible: boolean; leyendas: string[]; creado_en: string;
+  politica_aprobacion: PoliticaAprobacion; politica_aprobacion_texto: string; politica_version: number | null; politica_anterior_a_uat007: boolean;
+  politica_vigente: PoliticaAprobacion; requiere_aprobacion: boolean; flujo: FlujoGreSimulada;
 }
 export type EscenarioSimulado = 'ACEPTACION' | 'RECHAZO' | 'ERROR_TECNICO';
 

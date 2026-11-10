@@ -109,6 +109,7 @@ const DocumentosPage = lazy(() =>
 
 const AdministracionPage = lazy(() => import("./pages/AdministracionPage").then(module => ({ default: module.AdministracionPage })));
 const PerfilEmpresaPage = lazy(() => import('./pages/PerfilEmpresaPage').then(module => ({ default: module.PerfilEmpresaPage })));
+const ConfiguracionEntregasPage = lazy(() => import('./pages/ConfiguracionEntregasPage').then(module => ({ default: module.ConfiguracionEntregasPage })));
 const MaestrosEmpresasPage = lazy(() => import('./pages/MaestrosEmpresasPage').then(module => ({ default: module.MaestrosEmpresasPage })));
 const MaestrosAreasRequerimientoPage = lazy(() => import('./pages/MaestrosAreasRequerimientoPage').then(module => ({ default: module.MaestrosAreasRequerimientoPage })));
 const GreExternasPage = lazy(() => import('./pages/GreExternasPage').then(module => ({ default: module.GreExternasPage })));
@@ -455,6 +456,9 @@ function App() {
                     <Suspense fallback={<ErpState kind="loading" title="Cargando auditoría…" />}><AuditoriaPage/></Suspense>
                   }
                 />
+
+                {/* UAT-007: política de aprobación interna de entregas; el servidor vuelve a exigir la autoridad administrativa. */}
+                <Route path="/administracion/entregas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración de entregas…" />}><ConfiguracionEntregasPage /></Suspense>} />
 
                 <Route
                   path="/administracion"

@@ -1,0 +1,48 @@
+/* UAT-007: Configuración de entregas. Misma identidad que Perfil empresarial; una sola columna de scroll (la del armazón). */
+.cfg-entregas { color: #0f172a; max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; min-width: 0; }
+.cfg-encabezado > span { color: #0369a1; font-size: var(--font-xs, 12px); letter-spacing: .1em; }
+.cfg-encabezado h1 { font-size: 28px; margin: 8px 0; }
+.cfg-encabezado p { color: #475569; font-size: 14px; max-width: 720px; margin: 0; }
+.cfg-tarjeta { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; min-width: 0; }
+.cfg-tarjeta h2 { font-size: 18px; margin: 0 0 12px; }
+.cfg-politica { display: grid; gap: 4px; margin: 0 0 16px; padding: 12px 14px; border-left: 4px solid #067647; background: #f0fdf4; border-radius: 4px; }
+.cfg-politica.ensayo { border-left-color: #b45309; background: #fff7ed; }
+.cfg-politica span { color: #475569; font-size: 13px; }
+.cfg-datos { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 0; font-size: 14px; }
+.cfg-datos dt { color: #475569; }
+.cfg-datos dd { margin: 0; overflow-wrap: anywhere; }
+.cfg-nota, .cfg-sunat { margin: 12px 0 0; padding: 8px 10px; border-left: 3px solid #b45309; background: #fff7ed; font-size: 13px; overflow-wrap: anywhere; }
+.cfg-sunat { border-left-color: #0369a1; background: #f0f9ff; }
+.cfg-error { padding: 10px 12px; border: 1px solid #a42d35; background: #fff1f1; color: #7a1f26; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cfg-aviso { margin: 0; padding: 10px 12px; border: 1px solid #067647; background: #f0fdf4; border-radius: 6px; }
+.cfg-tarjeta .erp-form-section-header { padding: 0 0 12px; margin-bottom: 12px; }
+.cfg-tarjeta .erp-form-section-body { padding: 0; display: grid; gap: 16px; }
+.cfg-opciones { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.cfg-opciones legend { font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+.cfg-opcion { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
+.cfg-opcion.elegida { border-color: #0369a1; background: #f0f9ff; }
+.cfg-opcion.bloqueada, .cfg-opcion:has(input:disabled) { cursor: default; background: #f8fafc; color: #475569; }
+.cfg-opcion input { width: 18px; height: 18px; margin: 2px 0 0; }
+.cfg-opcion span { display: grid; gap: 4px; min-width: 0; }
+.cfg-opcion small { color: #475569; font-size: 13px; overflow-wrap: anywhere; }
+.cfg-opcion:focus-within { outline: 3px solid #0369a1; outline-offset: 2px; }
+.cfg-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cfg-campos select, .cfg-campos textarea { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; }
+.cfg-ancho { grid-column: 1 / -1; }
+.cfg-campo-error { color: #a42d35; font-size: 13px; margin: 0; }
+.cfg-acciones { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid #e2e8f0; padding-top: 16px; font-size: 13px; color: #475569; }
+.cfg-acciones > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.cfg-confirmacion dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0 0 12px; }
+.cfg-confirmacion dd { margin: 0; overflow-wrap: anywhere; }
+.cfg-confirmacion ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.cfg-motivo { max-width: 360px; overflow-wrap: anywhere; }
+.cfg-entregas :is(button, select, textarea, a):focus-visible { outline: 3px solid #0369a1; outline-offset: 3px; }
+@media (max-width: 768px) {
+  .cfg-tarjeta { padding: 16px; }
+  .cfg-encabezado h1 { font-size: 24px; }
+  .cfg-campos, .cfg-datos, .cfg-confirmacion dl { grid-template-columns: 1fr; }
+  .cfg-datos dt { margin-top: 6px; }
+  .cfg-campos select, .cfg-campos textarea { font-size: 16px; }
+  .cfg-acciones > div { width: 100%; }
+  .cfg-acciones button { flex: 1 1 auto; min-height: 44px; }
+}
