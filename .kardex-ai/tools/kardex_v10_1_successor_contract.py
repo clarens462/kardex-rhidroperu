@@ -18,6 +18,9 @@ GS, GG, GP, GMI, SR, UIS, UIA = ('backend/app/services/gre_simulada.py', 'backen
 # UAT-005: autocompletado de la GRE simulada desde los maestros (el servidor decide el origen; matriz por motivo y modalidad).
 GA, MG, AMG, GMA, UIE = ('backend/app/services/gre_simulada_autocompletado.py', 'backend/app/services/maestros_gre.py', 'backend/app/api/maestros_gre.py',
                          'backend/migrations/versions/b6c7d8e9f0a1_gre_autocompletado_uat005.py', 'frontend/src/components/GreSimuladaEmision.tsx')
+# UAT-007: aprobación interna configurable por organización (modo B solo en la instancia de ensayo autorizada; nunca la aceptación de SUNAT).
+PA, APA, MPA, UIC, UIP = ('backend/app/services/politica_aprobacion.py', 'backend/app/api/politica_aprobacion.py', 'backend/migrations/versions/b8c9d0e1f2a3_politica_aprobacion_uat007.py',
+                          'frontend/src/pages/ConfiguracionEntregasPage.tsx', 'frontend/src/pages/EntregasPage.tsx')
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -158,6 +161,32 @@ def comprobar(s, leer, cambiados, previo):
     alta = gma.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
     exige('nullable=True' in alta and not any(x in alta for x in ('UPDATE', 'INSERT', 'server_default', 'permisos')), 'MIGRACION_CON_VALORES_FICTICIOS')
     exige('Revisar resumen' in tx(UIE) and 'Confirmar y emitir GRE simulada' in tx(UIE) and "'MANUAL': 'Ingresado manualmente'" in ga, 'UI_SIN_RESUMEN_U_ORIGEN')
+    # UAT-007: la política solo decide la aprobación interna; el resto de controles de la salida no depende de ella.
+    pa, apa, mpa = tx(PA), tx(APA), tx(MPA)
+    exige("if fila.politica == SIN_ADICIONAL and not simulador_habilitado(db):\n        return OBLIGATORIA, fila.version" in pa and 'if fila is None:\n        return OBLIGATORIA, 0' in pa, 'POLITICA_B_FUERA_DE_ENSAYO')
+    exige("return (gre.politica_aprobacion or OBLIGATORIA) == OBLIGATORIA or actual == OBLIGATORIA" in pa, 'POLITICA_NO_APLICA_LA_MAS_ESTRICTA')
+    exige('os.environ' not in pa and 'getenv' not in pa and 'import os' not in pa and 'os.environ' not in apa, 'POLITICA_POR_VARIABLE_DEL_SERVIDOR')
+    exige('if actor.tenant_id is None or not _puede_editar(db, actor):' in pa and "from app.api.tenant_profile import _puede_editar as autoridad_organizacion" in pa
+          and "if actor.tenant_id is None or _rol(db, actor) != 'ADMIN':" in pa, 'POLITICA_SIN_AUTORIDAD_ADMINISTRATIVA')
+    exige('if datos.confirmo is not True:' in pa and 'if datos.version_esperada != version:' in pa
+          and 'PoliticaAprobacionEntrega.clave_idempotencia == datos.clave_idempotencia' in pa, 'POLITICA_SIN_CONFIRMACION_VERSION_O_IDEMPOTENCIA')
+    exige("if datos.politica == SIN_ADICIONAL:" in pa and 'causa = motivo_rechazo_simulador(db)' in pa and 'raise HTTPException(409, SOLO_ENSAYO)' in pa
+          and pa.index('causa = motivo_rechazo_simulador(db)') < pa.index('.with_for_update(key_share=True)'), 'POLITICA_B_REGISTRABLE_FUERA_DE_ENSAYO')
+    exige("_rol(db, responsable) != 'ADMIN'" in pa and 'Usuario.tenant_id == actor.tenant_id' in pa and 'PoliticaAprobacionEntrega.tenant_id == actor.tenant_id' in pa, 'POLITICA_CRUZADA_O_SIN_RESPONSABLE')
+    exige("accion='CAMBIAR_POLITICA_APROBACION_ENTREGA'" in pa and 'anterior={anterior}; nueva={nueva.politica}' in pa, 'POLITICA_SIN_AUDITAR')
+    exige("model_config = ConfigDict(extra='forbid')" in apa and 'tenant_id' not in apa.split('class CambioPolitica', 1)[1], 'POLITICA_ORGANIZACION_DESDE_LA_PETICION')
+    exige("'app.api.politica_aprobacion'}:" in tx(PS) and 'politica_aprobacion' not in tx(DE), 'POLITICA_FUERA_DEL_AISLAMIENTO')
+    exige(all(x in mpa for x in ("RAISE EXCEPTION 'POLITICA_APROBACION_HISTORIAL_INMUTABLE'", "RAISE EXCEPTION 'POLITICA_APROBACION_VERSION_FUERA_DE_ORDEN'", "RAISE EXCEPTION 'POLITICA_APROBACION_ANTERIOR_NO_ES_LA_VIGENTE'",
+                                 "RAISE EXCEPTION 'POLITICA_APROBACION_USUARIO_CRUZADO'", "RAISE EXCEPTION 'POLITICA_APROBACION_INSTANTANEA_INMUTABLE'", "politica = 'APROBACION_OBLIGATORIA' OR ambito = 'ENSAYO_SINTETICO'")), 'BD_POLITICA_MUTABLE')
+    alta7 = mpa.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
+    exige('INSERT INTO' not in alta7 and 'UPDATE gre_simuladas' not in alta7 and 'UPDATE entrega_operaciones' not in alta7 and 'permisos' not in alta7, 'MIGRACION_INVENTA_POLITICA')
+    exige('requiere = politica_aprobacion.requiere_aprobacion(fila, politica)\n        if requiere:\n            if fila.aprobada_por_id is None:' in salida
+          and salida.index('motivo_rechazo_simulador(db)') < salida.index('politica_aprobacion.efectiva(') < salida.index('if fila.movimiento_id is not None or'), 'SALIDA_POLITICA_SIN_CONTROL')
+    exige('if not politica_aprobacion.requiere_aprobacion(fila, politica):' in gs and 'politica_aprobacion=politica, politica_version=version_politica)' in gs, 'POLITICA_SIN_INSTANTANEA_O_APROBACION_LIBRE')
+    exige('politica_aprobacion=politica, politica_version=version_politica)' in se, 'SALIDA_SIN_POLITICA_REGISTRADA')
+    exige("'GRE aceptada en simulación. Pendiente de aprobación del responsable.'" in gs and "'Documento validado. Puede confirmar la salida de ensayo si dispone del permiso correspondiente.'" in gs
+          and 'setError(`${actual.numero}: ${actual.flujo.texto}`);' in tx(UIP) and 'aún necesita aceptación simulada y aprobación' not in tx(UIP), 'UI_MENSAJE_NO_SIGUE_EL_ESTADO')
+    exige('No es la aceptación de SUNAT' in tx(UIS) and 'No es la aceptación de SUNAT' in tx(UIC) and 'Confirmar cambio de política' in tx(UIC), 'UI_POLITICA_CONFUNDIDA_CON_SUNAT')
 
 
 def actual():
@@ -267,7 +296,27 @@ def controles(s, previo):
                  autocompletado_con_red=(GA, b'from decimal import', b'import urllib\nfrom decimal import'),
                  maestro_gre_sin_permiso=(AMG, b"requerir_permiso('proyectos.editar')", b'obtener_usuario_actual'),
                  migracion_con_valores=(GMA, b"    op.add_column('proyectos'", b"    op.execute('UPDATE productos SET peso_bruto_unitario=1')\n    op.add_column('proyectos'"),
-                 ui_sin_resumen=(UIE, b'Confirmar y emitir GRE simulada', b'Emitir'))
+                 ui_sin_resumen=(UIE, b'Confirmar y emitir GRE simulada', b'Emitir'),
+                 politica_b_sin_guardian=(PA, b'if fila.politica == SIN_ADICIONAL and not simulador_habilitado(db):', b'if False:'),
+                 politica_no_estricta=(PA, b'(gre.politica_aprobacion or OBLIGATORIA) == OBLIGATORIA or actual == OBLIGATORIA', b'actual == OBLIGATORIA'),
+                 politica_por_variable=(PA, b'from fastapi import HTTPException', b'import os\nfrom fastapi import HTTPException'),
+                 politica_sin_autoridad=(PA, b'if actor.tenant_id is None or not _puede_editar(db, actor):', b'if actor.tenant_id is None:'),
+                 politica_lectura_abierta=(PA, b"if actor.tenant_id is None or _rol(db, actor) != 'ADMIN':", b'if actor.tenant_id is None:'),
+                 politica_sin_confirmacion=(PA, b'if datos.confirmo is not True:', b'if False:'),
+                 politica_sin_version=(PA, b'if datos.version_esperada != version:', b'if False:'),
+                 politica_b_fuera_de_ensayo=(PA, b'raise HTTPException(409, SOLO_ENSAYO)', b'pass'),
+                 politica_responsable_cualquiera=(PA, b"_rol(db, responsable) != 'ADMIN'", b'False'),
+                 politica_sin_auditoria=(PA, b"accion='CAMBIAR_POLITICA_APROBACION_ENTREGA'", b"accion='OTRA'"),
+                 politica_organizacion_en_peticion=(APA, b'    confirmo: bool\n', b'    confirmo: bool\n    tenant_id: int | None = None\n'),
+                 politica_fuera_de_aislamiento=(PS, b", 'app.api.politica_aprobacion'}:", b'}:'),
+                 bd_politica_mutable=(MPA, b"RAISE EXCEPTION 'POLITICA_APROBACION_HISTORIAL_INMUTABLE'", b"RAISE NOTICE 'X'"),
+                 migracion_inventa_politica=(MPA, b'    op.execute(GUARDA_POLITICA)\n', b'    op.execute(GUARDA_POLITICA)\n    op.execute("INSERT INTO politicas_aprobacion_entrega SELECT 1")\n'),
+                 salida_ignora_politica=(GS, b'        if requiere:\n            if fila.aprobada_por_id is None:', b'        if False:\n            if fila.aprobada_por_id is None:'),
+                 aprobacion_libre=(GS, b'if not politica_aprobacion.requiere_aprobacion(fila, politica):', b'if False:'),
+                 gre_sin_instantanea=(GS, b'politica_aprobacion=politica, politica_version=version_politica)', b')'),
+                 salida_sin_politica=(SE, b'politica_aprobacion=politica, politica_version=version_politica)', b')'),
+                 ui_mensaje_generico=(UIP, b'setError(`${actual.numero}: ${actual.flujo.texto}`);', 'setError(`${actual.numero} aún necesita aceptación simulada y aprobación de ensayo.`);'.encode()),
+                 ui_politica_como_sunat=(UIC, 'Confirmar cambio de política'.encode(), b'Confirmar SUNAT'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

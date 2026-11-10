@@ -101,3 +101,10 @@
 /frontend/src/api/maestrosGre.ts -text
 /frontend/src/components/GreSimuladaEmision.tsx -text
 /frontend/src/components/PesoBrutoProducto.tsx -text
+/backend/app/api/politica_aprobacion.py -text
+/backend/app/models/politica_aprobacion.py -text
+/backend/app/services/politica_aprobacion.py -text
+/backend/migrations/versions/b8c9d0e1f2a3_politica_aprobacion_uat007.py -text
+/frontend/src/api/politicaAprobacion.ts -text
+/frontend/src/pages/ConfiguracionEntregasPage.css -text
+/frontend/src/pages/ConfiguracionEntregasPage.tsx -text
