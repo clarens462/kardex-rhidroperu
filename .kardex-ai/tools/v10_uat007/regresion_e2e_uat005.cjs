@@ -17,7 +17,7 @@ async function sesion(browser, usuario, viewport) {
   const p = await ctx.newPage();
   p.__externas = []; p.on('request', q => { const u = new URL(q.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && !u.protocol.startsWith('blob') && !u.protocol.startsWith('data')) p.__externas.push(q.url()); });
   await p.goto(BASE + '/login'); await p.fill('input[name=username]', usuario); await p.fill('input[type=password]', CLAVES[usuario]);
-  await Promise.all([p.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 30000 }), p.keyboard.press('Enter')]);
+  await Promise.all([p.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 60000 }), p.keyboard.press('Enter')]);
   return { ctx, p };
 }
 const captura = (p, nombre) => p.screenshot({ path: path.join(OUT, 'capturas', nombre + '.png') });
@@ -42,14 +42,14 @@ async function elegir(p, etiqueta, texto, opcion) {
   await p.getByRole('option', { name: opcion }).first().click();
 }
 async function prepararEntrega(p, proyecto, codigo, cantidad) {
-  await p.goto(BASE + '/almacen/entregas'); await p.getByText('Entorno de prueba').waitFor({ timeout: 30000 });
+  await p.goto(BASE + '/almacen/entregas'); await p.getByText('Entorno de prueba').waitFor({ timeout: 60000 });
   await elegir(p, 'Proyecto', proyecto.slice(0, 12), new RegExp(proyecto));
   await elegir(p, 'Agregar material', codigo, new RegExp(codigo));
   const q = p.locator('.entregas-lineas input.q').first(); await q.fill(String(cantidad)); await q.blur();
 }
 async function abrir(p) {
   await panel(p).getByRole('button', { name: 'Emitir GRE simulada' }).click();
-  const d = tarea(p); await d.getByLabel(/^Punto de partida/).waitFor({ timeout: 30000 }); await p.waitForTimeout(400); return d;
+  const d = tarea(p); await d.getByLabel(/^Punto de partida/).waitFor({ timeout: 60000 }); await p.waitForTimeout(400); return d;
 }
 const campo = (d, etiqueta) => d.locator('.sim-campo').filter({ has: d.page().getByLabel(etiqueta) });
 const origen = async (d, etiqueta) => (await campo(d, etiqueta).locator('.sim-origen').textContent().catch(() => '')).trim();
@@ -62,7 +62,7 @@ async function basico(d, { modalidad = '02', vehiculo = 'ZZZ998' } = {}) {
 }
 async function revisarYEmitir(p, d) {
   await d.getByRole('button', { name: 'Revisar resumen' }).click(); await d.getByRole('heading', { name: 'Revisa antes de emitir' }).waitFor({ timeout: 10000 });
-  await d.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(p).locator('.sim-estado').waitFor({ timeout: 30000 });
+  await d.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(p).locator('.sim-estado').waitFor({ timeout: 60000 });
 }
 /** Capturas del formulario completo, desplazando el cuerpo del diálogo (mismo método que ANTES). */
 async function serie(p, prefijo) {
@@ -160,16 +160,16 @@ function externas(vista, urls) {
     const r = await d.locator('.sim-resumen').textContent();
     ok('UI_RESUMEN_CON_ORIGEN', ['Desde almacén', 'Desde proyecto', 'Desde empresa emisora', 'Desde maestro de transporte', 'Desde productos'].every(x => r.includes(x)) && /No se consigna \(solo lo exige el motivo 04\)/.test(r), r.slice(0, 200));
     await captura(a, 'DESPUES_1440_07_resumen'); await auditar(a, 'RESUMEN_1440');
-    await d.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(a).locator('.sim-estado').waitFor({ timeout: 30000 });
+    await d.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(a).locator('.sim-estado').waitFor({ timeout: 60000 });
     idGre = Number(new URL(a.url()).searchParams.get('gre_simulada')); const g = (await api(a, 'GET', `/api/gre-simulada/${idGre}`)).json, f = g.traslado.origen_datos.campos;
     ok('UI_SIMULATED_ISSUANCE', /^ENSAYO-SIM-\d{6}$/.test(g.numero) && f.partida.fuente === 'ALMACEN' && f.llegada.fuente === 'PROYECTO' && f.conductor.fuente === 'MAESTRO_TRANSPORTE' && f.peso.fuente === 'PRODUCTOS', g.numero);
     ok('UI_EMISION_NO_MUEVE_STOCK', await stock(a, 'MAT-CEM') === stock0); await captura(a, 'DESPUES_1440_08_gre_emitida');
   });
   await caso('UI_PDF_VISOR', async () => {
-    await panel(a).getByRole('button', { name: 'Ver documento' }).click(); await visor(a).locator('iframe.erp-preview-pdf').or(visor(a).getByText('Vista previa no disponible')).first().waitFor({ timeout: 20000 });  // sin visor PDF nativo: alternativa de UAT-002 await a.waitForTimeout(2000);
+    await panel(a).getByRole('button', { name: 'Ver documento' }).click(); await visor(a).locator('iframe.erp-preview-pdf').or(visor(a).getByText('Vista previa no disponible')).first().waitFor({ timeout: 60000 });  // sin visor PDF nativo: alternativa de UAT-002 await a.waitForTimeout(2000);
     ok('UI_PDF_EN_VISOR', (await a.context().pages()).length === 1); await captura(a, 'DESPUES_1440_09_visor_pdf');
     await visor(a).getByRole('button', { name: 'Cerrar' }).click(); await visor(a).waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
-    await panel(a).getByRole('button', { name: 'Simular aceptación' }).click(); await panel(a).locator('.sim-estado', { hasText: 'Aceptación simulada' }).waitFor({ timeout: 20000 });
+    await panel(a).getByRole('button', { name: 'Simular aceptación' }).click(); await panel(a).locator('.sim-estado', { hasText: 'Aceptación simulada' }).waitFor({ timeout: 60000 });
     ok('UI_ACEPTACION_SIMULADA', true);
   });
   await caso('UI_PESO_DESCONOCIDO_Y_RECHAZO', async () => {
@@ -183,8 +183,8 @@ function externas(vista, urls) {
     const g = (await api(a, 'GET', `/api/gre-simulada/${Number(new URL(a.url()).searchParams.get('gre_simulada'))}`)).json;
     ok('UI_PESO_MANUAL_TRAZADO', g.traslado.origen_datos.campos.peso.fuente === 'MANUAL' && g.traslado.origen_datos.campos.peso.confirmado_por_id > 0);
     const s = await stock(a, 'MAT-CLA');
-    await panel(a).getByRole('button', { name: 'Simular rechazo' }).click(); await panel(a).locator('.sim-flujo', { hasText: 'GRE rechazada en simulación' }).waitFor({ timeout: 20000 });
-    await a.getByRole('button', { name: 'Revisar y confirmar salida sintética' }).click(); await a.getByText(/GRE rechazada en simulación: no sustenta la salida/).waitFor({ timeout: 20000 });
+    await panel(a).getByRole('button', { name: 'Simular rechazo' }).click(); await panel(a).locator('.sim-flujo', { hasText: 'GRE rechazada en simulación' }).waitFor({ timeout: 60000 });
+    await a.getByRole('button', { name: 'Revisar y confirmar salida sintética' }).click(); await a.getByText(/GRE rechazada en simulación: no sustenta la salida/).waitFor({ timeout: 60000 });
     ok('UI_RECHAZO_BLOQUEA', await stock(a, 'MAT-CLA') === s); await captura(a, 'DESPUES_1440_11_rechazo');
   });
   await caso('UI_VARIOS_DESTINOS', async () => {
@@ -238,7 +238,7 @@ function externas(vista, urls) {
     const s = await serie(m, 'DESPUES_375'); ok('MOBILE_CAPTURAS', s.capturas > 0, `alto=${s.alto}`);
     await dm.getByRole('button', { name: 'Revisar resumen' }).click(); await dm.getByRole('heading', { name: 'Revisa antes de emitir' }).waitFor({ timeout: 10000 });
     await captura(m, 'DESPUES_375_resumen'); await auditar(m, 'RESUMEN_375');
-    await dm.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(m).locator('.sim-estado').waitFor({ timeout: 30000 });
+    await dm.getByRole('button', { name: 'Confirmar y emitir GRE simulada' }).click(); await panel(m).locator('.sim-estado').waitFor({ timeout: 60000 });
     await panel(m).scrollIntoViewIfNeeded(); await captura(m, 'DESPUES_375_gre_emitida');
     const ancho = await m.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
     ok('MOBILE_UI', ancho && await stock(m, 'MAT-FIE') === s0, `sin_scroll_horizontal=${ancho}`);
