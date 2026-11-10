@@ -15,6 +15,7 @@ import { ErpTaskDialog } from '../components/erp/ErpTaskDialog';
 import './MaestrosProductosPage.css';
 import { CatalogoUnidades } from './MaestrosUnidadesPage';
 import { AdjuntosOperativos } from '../components/AdjuntosOperativos';
+import { PesoBrutoProducto } from '../components/PesoBrutoProducto';
 const Asistente = lazy(() => import('./ConfiguracionProductosPage').then(m => ({ default: m.AsistenteProductos })));
 export function MaestrosProductosPage() {
   const { usuario } = useAuth();
@@ -82,6 +83,7 @@ function CatalogoProductos() {
     </section>
     {selected && <ErpSidePanel title={selected.codigo} onClose={() => setSelectedId(null)}>
       <dl><dt>Descripción</dt><dd>{selected.descripcion}</dd><dt>Marca</dt><dd>{selected.marca ?? '—'}</dd><dt>Unidad de medida</dt><dd>{selected.unidad}</dd><dt>Estado</dt><dd><ErpStatusBadge tone="success">Activo</ErpStatusBadge></dd></dl>
+      <PesoBrutoProducto key={selected.id} productoId={selected.id} unidad={selected.unidad} puedeEditar={caps?.['catalogos.productos.crear'] === true} />
       <AdjuntosOperativos entidad="productos" id={selected.id} nombre={`${selected.codigo} · ${selected.descripcion}`} />
     </ErpSidePanel>}</div>
     {mode && <ErpTaskDialog title={mode === 'manual' ? 'Nuevo producto' : 'Importar Excel'} description="Reutiliza el registro M07. El catálogo es compartido; la APERTURA se confirma por separado." busy={status.busy} dirty={status.dirty} onClose={close} wide={mode === 'excel'}>

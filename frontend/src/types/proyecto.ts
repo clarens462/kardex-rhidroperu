@@ -14,6 +14,7 @@ export interface Proyecto {
   direccion?: string | null;
   ubigeo?: string | null;
   ubicacion?: Ubicacion | null;
+  codigo_establecimiento_sunat?: string | null;
 }
 
 export interface ProyectoCrear {

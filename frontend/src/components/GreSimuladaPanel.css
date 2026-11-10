@@ -23,3 +23,25 @@
 .sim-check { display:flex; gap:8px; align-items:center; }
 .sim-check input { width:18px; height:18px; }
 .sim-banda p { margin:0; }
+/* UAT-005: emisión con datos de los maestros. Una sola columna de scroll (la del diálogo); la rejilla baja a una columna en móvil. */
+.sim-seccion { display:grid; gap:10px; min-width:0; }
+.sim-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:12px 16px; align-items:start; min-width:0; }
+.sim-grid > .sim-check, .sim-grid > .sim-falta, .sim-grid > .sim-nota, .sim-grid > .sim-ancho { grid-column:1 / -1; }
+.sim-grid > button { justify-self:start; }
+.sim-campos { border:0; padding:0; margin:0; display:grid; gap:20px; min-width:0; }
+.sim-campo { display:grid; gap:4px; min-width:0; }
+.sim-oculto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sim-origen { justify-self:start; display:inline-block; padding:1px 8px; border:1px solid var(--ok, #067647); border-radius:999px; color:var(--ok, #067647);
+  font-size:12px; line-height:18px; white-space:nowrap; }
+.sim-origen-manual { border-style:dashed; border-color:var(--neu, #667085); color:var(--txt2, #475467); }
+.sim-falta { margin:0; padding:8px 10px; border-left:3px solid var(--av, #b45309); background:var(--avs, #fff7ed); font-size:13px; overflow-wrap:anywhere; }
+.sim-recargar { justify-self:start; }
+.sim-pendiente { border-color:var(--av, #b45309); }
+.sim-pendiente:focus { outline:2px solid var(--av, #b45309); outline-offset:2px; }
+.sim-etapas { list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px; margin:0; padding:0; font-size:13px; color:var(--txt2, #475467); }
+.sim-etapas li.actual { font-weight:600; color:var(--pri, #1d4ed8); }
+.sim-etapas li.hecho::before { content:'✓ '; color:var(--ok, #067647); }
+.sim-resumen { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:10px 16px; margin:0; }
+.sim-resumen dt { font-size:13px; color:var(--txt2, #475467); }
+.sim-resumen dd { margin:2px 0 0; overflow-wrap:anywhere; }
+.sim-seccion h3:focus { outline:0; }

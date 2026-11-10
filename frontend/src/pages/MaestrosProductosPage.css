@@ -15,3 +15,9 @@
  .kx .products-actions { width:100%; }
  .kx .products-actions .erp-button { flex:1; }
 }
+/* UAT-005: peso bruto por unidad para la GRE, en el detalle del producto. */
+.peso-producto { display:grid; gap:8px; margin-top:16px; }
+.peso-producto h3 { margin:0; font-size:15px; }
+.peso-producto p { margin:0; }
+.peso-producto-form { display:grid; gap:12px; }
+.peso-producto-acciones { display:flex; flex-wrap:wrap; gap:8px; }

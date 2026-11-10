@@ -20,7 +20,8 @@ export interface GreSimulada {
   fecha_emision: string; fecha_traslado: string; observacion: string | null;
   traslado: { motivo: string; motivo_nombre: string | null; motivo_descripcion: string | null; modalidad: string; modalidad_nombre: string | null; destinatario: { tipo_documento: string; documento: string; nombre: string };
     partida: PuntoSimulado; llegada: PuntoSimulado | null; peso_bruto: string; unidad_peso: string; transportista: { ruc: string; razon_social: string } | null; vehiculo_placa: string | null;
-    conductor: { nombre: string; licencia: string } | null; vehiculo_m1_l: boolean };
+    conductor: { nombre: string; licencia: string } | null; vehiculo_m1_l: boolean; comprador?: { tipo_documento: string; documento: string; nombre: string } | null;
+    origen_datos?: { version: string; campos: Record<string, { fuente: FuenteDato; ref?: Record<string, unknown>; valor_maestro?: unknown; confirmado_por_id?: number }>; almacen_stock?: string | null } | null };
   materiales: [number, string][]; materiales_detalle: { producto_id: number; cantidad: string; codigo: string | null; descripcion: string | null; unidad: string | null }[];
   emitida_por_id: number; emitida_por_nombre: string | null; aprobada_por_id: number | null; aprobada_por_nombre: string | null; aprobada_en: string | null;
   movimiento_id: number | null; salida: 'SALIDA_CONFIRMADA' | 'SALIDA_REVERTIDA' | null; respuestas: RespuestaSimulada[];
@@ -39,3 +40,30 @@ export const aprobarGreSimulada = async (id: number) => (await api.post<GreSimul
 /** Mismo endpoint para ver y descargar: el visor de UAT-002 descarga exactamente los bytes que mostró. */
 export const pdfGreSimulada = (id: number) => obtenerArchivoApi(`/api/gre-simulada/${id}/pdf`);
 export const ubigeoInei = async (codigo: string) => (await api.get<LugarInei>(`/api/gre-externas/catalogo/ubigeo/${codigo}`)).data;
+
+/** UAT-005: lo que Kardex ya sabe para la entrega. La pantalla lo precarga; al emitir, el servidor relee cada maestro y decide el origen. */
+export type FuenteDato = 'ALMACEN' | 'PROYECTO' | 'EMPRESA' | 'MAESTRO_TRANSPORTE' | 'PROVEEDOR' | 'PRODUCTOS' | 'ENTREGA' | 'MANUAL';
+export type ClaseCampo = 'OBLIGATORIO' | 'OPCIONAL' | 'NO_APLICA';
+export type CampoMatriz = 'motivo_descripcion' | 'destinatario' | 'comprador' | 'proveedor' | 'partida' | 'partida_establecimiento' | 'llegada' | 'llegada_establecimiento'
+  | 'peso_bruto' | 'transportista' | 'vehiculo' | 'conductor';
+export interface PuntoOrigen { almacen_id: number; codigo: string; nombre: string; principal: boolean; direccion: string | null; ubigeo: string | null; lugar: LugarInei | null; establecimiento: string | null; faltantes: string[] }
+export interface PuntoDestino { proyecto_id: number; nombre: string; tipo: string; direccion: string | null; ubigeo: string | null; lugar: LugarInei | null; heredada_de: string | null; establecimiento: string | null; faltantes: string[] }
+export interface ConductorMaestro { id: number; tipo_documento: string; documento: string; nombre: string; nombres: string; apellidos: string; licencia: string; faltantes: string[] }
+export interface VehiculoMaestro { id: number; placa: string; descripcion: string | null; conductor_habitual_id: number | null; faltantes: string[] }
+export interface TransportistaMaestro { id: number; ruc: string | null; razon_social: string; faltantes: string[] }
+export interface PesoCalculado { calculable: boolean; totales: Partial<Record<'KGM' | 'TNE', string>>; lineas: { producto_id: number; codigo: string; unidad: string; cantidad: string; peso_unitario: string; unidad_peso: string; subtotal_kgm: string }[];
+  faltantes: { producto_id: number; codigo: string | null; descripcion: string | null; unidad: string | null }[] }
+export interface Autocompletado {
+  version: string; fuentes: Record<FuenteDato, string>;
+  empresa: { id: number; ruc: string; razon_social: string; fuente: 'PROYECTO' | 'UNICA' } | null;
+  almacen_stock: { codigo: string; nombre: string } | null; origenes: PuntoOrigen[]; destinos: PuntoDestino[];
+  transporte: { acceso: boolean; conductores: ConductorMaestro[]; vehiculos: VehiculoMaestro[]; transportistas: TransportistaMaestro[] };
+  peso: PesoCalculado; configurar: { almacenes: boolean; proyectos: boolean; productos: boolean; transporte: boolean };
+  matrices: Record<string, Record<CampoMatriz, ClaseCampo>>; matriz_general: { campo: string; clase: string; condicion: string }[];
+}
+export const autocompletarGreSimulada = async (proyecto_id: number, detalles: { producto_id: number; cantidad: number }[]) =>
+  (await api.post<Autocompletado>('/api/gre-simulada/autocompletar', { proyecto_id, detalles })).data;
+export const registrarConductorMaestro = async (datos: { tipo_documento: string; numero_documento: string; nombres: string; apellidos: string; licencia: string }) =>
+  (await api.post<ConductorMaestro>('/api/gre-simulada/maestro/conductores', datos)).data;
+export const registrarVehiculoMaestro = async (datos: { placa: string; descripcion: string | null; conductor_habitual_id: number | null }) =>
+  (await api.post<VehiculoMaestro>('/api/gre-simulada/maestro/vehiculos', datos)).data;
