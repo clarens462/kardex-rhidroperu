@@ -292,3 +292,5 @@ app.include_router(gre_externa_router)
 # UAT-004: GRE simulada de ensayo; cada ruta exige en el servidor una instancia sintética autorizada.
 from app.api.gre_simulada import router as gre_simulada_router
 app.include_router(gre_simulada_router)
+from app.api.maestros_gre import router as maestros_gre_router  # UAT-005: datos GRE en maestros existentes
+app.include_router(maestros_gre_router)

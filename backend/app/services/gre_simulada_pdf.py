@@ -101,7 +101,11 @@ def generar(vista: dict) -> bytes:
         c = t['conductor']; transporte.append([_p('Conductor', NEGRITA), _p(f"{c['nombre']} ({c['tipo_documento']}-{c['documento']}) · licencia {c['licencia']}")])
     if t.get('vehiculo_m1_l'):
         transporte.append([_p('Vehículo M1/L', NEGRITA), _p('Sí')])
-    transporte.append([_p('Peso bruto', NEGRITA), _p(f"{t['peso_bruto']} {t['unidad_peso']}")])
+    # UAT-005: trazabilidad del peso declarado (las guías anteriores, sin instantánea de origen, se imprimen igual que antes).
+    pe = ((t.get('origen_datos') or {}).get('campos') or {}).get('peso') or {}
+    origen_peso = (' · calculado desde el peso bruto unitario de los productos' if pe.get('fuente') == 'PRODUCTOS'
+                   else ' · declarado y confirmado por quien emitió' if pe.get('confirmado_por_id') else '')
+    transporte.append([_p('Peso bruto', NEGRITA), _p(f"{t['peso_bruto']} {t['unidad_peso']}{origen_peso}")])
     h += [Paragraph('Transporte', SECCION), _tabla(transporte, [46 * mm, ancho - 46 * mm])]
     bienes = [[_p('Código', NEGRITA), _p('Descripción', NEGRITA), _p('Unidad', NEGRITA), _p('Cantidad', NEGRITA)]]
     bienes += [[_p(m.get('codigo')), _p(m.get('descripcion')), _p(m.get('unidad')), _p(m['cantidad'])] for m in vista['materiales_detalle']]

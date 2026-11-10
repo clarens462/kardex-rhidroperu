@@ -1,12 +1,14 @@
 """UAT-004: GRE simulada desde Entregas. Cada ruta exige en el servidor la instancia de ensayo autorizada (gre_simulada_guardia) y
 corre sin red. La salida no tiene ruta propia: usa POST /api/entregas con gre_simulada_id."""
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.api.gre_externa import Linea, Traslado
+from app.schemas.gre import ConductorDatos, VehiculoDatos
 from app.core.dependencies import obtener_usuario_actual, requerir_permiso
 from app.database.connection import get_db
 from app.models.usuario import Usuario
@@ -14,6 +16,24 @@ from app.services import gre_simulada as servicio
 
 router = APIRouter(prefix='/api/gre-simulada', tags=['GRE simulada (ensayo)'])
 CLAVE = dict(min_length=16, max_length=64, pattern=r'^[A-Za-z0-9-]+$')
+
+
+class Maestros(BaseModel):
+    """UAT-005: qué registro de cada maestro eligió el usuario. El servidor relee cada uno y decide el origen de cada dato."""
+    model_config = ConfigDict(extra='forbid')
+    partida_almacen_id: int | None = Field(default=None, gt=0)
+    llegada_proyecto_id: int | None = Field(default=None, gt=0)
+    vehiculo_id: int | None = Field(default=None, gt=0)
+    conductor_id: int | None = Field(default=None, gt=0)
+    transportista_id: int | None = Field(default=None, gt=0)
+    peso: Literal['PRODUCTOS', 'MANUAL']
+    peso_confirmado: bool = False
+
+
+class Autocompletar(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    proyecto_id: int = Field(gt=0)
+    detalles: list[Linea] = Field(min_length=1, max_length=100)
 
 
 class GreSimuladaEmitir(BaseModel):
@@ -25,6 +45,7 @@ class GreSimuladaEmitir(BaseModel):
     observacion: str | None = Field(default=None, max_length=500)
     detalles: list[Linea] = Field(min_length=1, max_length=100)
     traslado: Traslado
+    maestros: Maestros | None = None  # UAT-005; sin él (cliente de UAT-004) todo queda como ingresado manualmente
 
 
 class RespuestaSimulada(BaseModel):
@@ -48,6 +69,23 @@ def capacidad(db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_
 @router.get('/contexto')
 def contexto(db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('movimientos.entregas.crear'))):
     return servicio.contexto(db, usuario)
+
+
+@router.post('/autocompletar')
+def autocompletar(datos: Autocompletar, db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('movimientos.entregas.crear'))):
+    """UAT-005: lo que Kardex ya sabe para esta entrega (partida, llegada, destinatario, transporte, peso y matriz de campos). Solo lectura."""
+    return servicio.autocompletar(db, usuario, datos.proyecto_id, datos.detalles)
+
+
+@router.post('/maestro/conductores', status_code=201)
+def registrar_conductor(datos: ConductorDatos, db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('movimientos.entregas.crear'))):
+    """UAT-005: registra el conductor una sola vez en el maestro existente, para elegirlo en las siguientes GRE."""
+    return _tx(db, lambda: servicio.registrar_transporte(db, usuario, 'conductor', datos))
+
+
+@router.post('/maestro/vehiculos', status_code=201)
+def registrar_vehiculo(datos: VehiculoDatos, db: Session = Depends(get_db), usuario: Usuario = Depends(requerir_permiso('movimientos.entregas.crear'))):
+    return _tx(db, lambda: servicio.registrar_transporte(db, usuario, 'vehiculo', datos))
 
 
 @router.get('')

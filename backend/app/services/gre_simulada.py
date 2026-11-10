@@ -107,6 +107,24 @@ def contexto(db, usuario) -> dict:
                     unidades_peso=[dict(codigo=k, nombre=v) for k, v in UNIDADES_PESO.items()], numeracion=f'{PREFIJO}NNNNNN')
 
 
+def autocompletar(db, usuario, proyecto_id, detalles) -> dict:
+    """UAT-005: propuesta desde los maestros. No reserva, no emite ni mueve stock; la emisión vuelve a comprobarlo todo."""
+    from app.services import gre_simulada_autocompletado
+    with sin_red():
+        exigir_simulador(db, usuario.id, 'autocompletar')
+        actor = _actor(db, usuario)
+        return gre_simulada_autocompletado.autocompletar(db, actor, proyecto_id, [d.model_dump() for d in detalles])
+
+
+def registrar_transporte(db, usuario, tipo, datos) -> dict:
+    """UAT-005: alta de un conductor o vehículo en el maestro existente desde el formulario de la GRE simulada (instancia de ensayo autorizada)."""
+    from app.services import gre_simulada_autocompletado as auto
+    with sin_red():
+        exigir_simulador(db, usuario.id, f'registrar {tipo}')
+        actor = _actor(db, usuario)
+        return auto.registrar_conductor(db, actor, datos) if tipo == 'conductor' else auto.registrar_vehiculo(db, actor, datos)
+
+
 def vista(db, fila) -> dict:
     from app.models.movimiento import Movimiento
     from app.models.producto import Producto
@@ -186,7 +204,7 @@ def _validar_stock(db, actor, datos):
 
 def emitir(db, usuario, datos):
     """Prepara y «emite» localmente la GRE simulada. Devuelve (fila, nueva). Misma clave y mismos datos: la misma guía, sin duplicar."""
-    from app.services import gre_externa_catalogo
+    from app.services import gre_externa_catalogo, gre_simulada_autocompletado
     from app.services.almacen_operativo import almacen_por_rol
     from app.services.gre_externa import _traslado
     from app.services.hora_peru import hoy_peru
@@ -218,6 +236,8 @@ def emitir(db, usuario, datos):
         almacen = almacen_por_rol(db, 'PRINCIPAL')
         if almacen is None or not almacen.activo:
             raise HTTPException(422, 'Tu empresa no tiene un almacén principal activo.')
+        # UAT-005: matriz por motivo y modalidad, y origen de cada dato releído de los maestros (instantánea inmutable con la guía).
+        origen_datos = gre_simulada_autocompletado.verificar(db, actor, datos, empresa, proyecto, regla)
         _validar_stock(db, actor, datos)
         traslado = dict(motivo=columnas['motivo_traslado'], motivo_descripcion=columnas['motivo_descripcion'], modalidad=columnas['modalidad_traslado'],
                         catalogo_version=columnas['catalogo_version'],
@@ -231,7 +251,7 @@ def emitir(db, usuario, datos):
                         vehiculo_placa=columnas.get('vehiculo_placa'),
                         conductor=dict(tipo_documento=columnas['conductor_tipo_documento'], documento=columnas['conductor_documento'], nombre=columnas['conductor_nombre'],
                                        licencia=columnas['conductor_licencia']) if columnas.get('conductor_documento') else None,
-                        documentos_relacionados=columnas['documentos_relacionados'])
+                        documentos_relacionados=columnas['documentos_relacionados'], origen_datos=origen_datos)
         siguiente = (db.scalar(select(func.max(GreSimulada.numero_ensayo)).where(GreSimulada.tenant_id == actor.tenant_id)) or 0) + 1
         fila = GreSimulada(tenant_id=actor.tenant_id, empresa_id=empresa.id, proyecto_id=proyecto.id, almacen_id=almacen.id, numero_ensayo=siguiente,
                            clave_idempotencia=datos.clave_idempotencia, hash_contenido=huella, origen='SIMULADOR_LOCAL', estado='SIMULADA_PREPARADA',
