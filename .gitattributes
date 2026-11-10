@@ -108,3 +108,6 @@
 /frontend/src/api/politicaAprobacion.ts -text
 /frontend/src/pages/ConfiguracionEntregasPage.css -text
 /frontend/src/pages/ConfiguracionEntregasPage.tsx -text
+/backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat008.py -text
+/frontend/src/components/GreSimuladaDocumento.tsx -text
+/frontend/src/components/GreSimuladaDocumento.css -text

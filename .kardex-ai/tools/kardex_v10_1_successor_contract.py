@@ -15,12 +15,15 @@ AE, IT, AN = 'backend/app/api/entregas.py', 'backend/app/services/integridad.py'
 GS, GG, GP, GMI, SR, UIS, UIA = ('backend/app/services/gre_simulada.py', 'backend/app/services/gre_simulada_guardia.py', 'backend/app/services/gre_simulada_pdf.py',
                                  'backend/migrations/versions/b5c6d7e8f9a0_gre_simulada_uat004.py', 'backend/app/services/sin_red.py',
                                  'frontend/src/components/GreSimuladaPanel.tsx', 'frontend/src/api/greSimulada.ts')
+AGS = 'backend/app/api/gre_simulada.py'
 # UAT-005: autocompletado de la GRE simulada desde los maestros (el servidor decide el origen; matriz por motivo y modalidad).
 GA, MG, AMG, GMA, UIE = ('backend/app/services/gre_simulada_autocompletado.py', 'backend/app/services/maestros_gre.py', 'backend/app/api/maestros_gre.py',
                          'backend/migrations/versions/b6c7d8e9f0a1_gre_autocompletado_uat005.py', 'frontend/src/components/GreSimuladaEmision.tsx')
 # UAT-007: aprobación interna configurable por organización (modo B solo en la instancia de ensayo autorizada; nunca la aceptación de SUNAT).
 PA, APA, MPA, UIC, UIP = ('backend/app/services/politica_aprobacion.py', 'backend/app/api/politica_aprobacion.py', 'backend/migrations/versions/b8c9d0e1f2a3_politica_aprobacion_uat007.py',
                           'frontend/src/pages/ConfiguracionEntregasPage.tsx', 'frontend/src/pages/EntregasPage.tsx')
+# UAT-008: condición fiscal del destino (obra de cliente / punto operativo) y vista previa con forma de guía (dry-run del servidor).
+MG8, UID8 = 'backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat008.py', 'frontend/src/components/GreSimuladaDocumento.tsx'
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -125,7 +128,7 @@ def comprobar(s, leer, cambiados, previo):
           and 'not desde <= hoy_peru() <= hasta' in gg and "instancia != recibo.get('instancia')" in gg, 'SIMULADOR_SIN_RECIBO_FIRMADO')
     exige("os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') != '1'" in gg and 'request' not in gg.lower(), 'SIMULADOR_POR_VARIABLE_O_NAVEGADOR')
     exige('if not _controles_reales_cerrados():' in gg and 'DESPACHO_REAL_AUTORIZADO is False' in gg and 'MODO_REAL_HABILITABLE is False' in gg, 'SIMULADOR_CON_CONTROL_REAL_ABIERTO')
-    for funcion in ('contexto', 'listar', 'obtener', 'pdf', 'emitir', 'responder', 'aprobar', 'autocompletar', 'registrar_transporte'):
+    for funcion in ('contexto', 'listar', 'obtener', 'pdf', 'emitir', 'responder', 'aprobar', 'autocompletar', 'registrar_transporte', 'vista_previa'):
         cuerpo = gs.split(f'\ndef {funcion}(', 1)[1].split('\ndef ', 1)[0]
         exige('with sin_red():' in cuerpo and 'exigir_simulador(' in cuerpo, 'OPERACION_SIMULADA_SIN_GUARDIAN_O_CON_RED: ' + funcion)
     salida = gs.split('\ndef comprobar_para_salida(', 1)[1]
@@ -187,6 +190,23 @@ def comprobar(s, leer, cambiados, previo):
     exige("'GRE aceptada en simulación. Pendiente de aprobación del responsable.'" in gs and "'Documento validado. Puede confirmar la salida de ensayo si dispone del permiso correspondiente.'" in gs
           and 'setError(`${actual.numero}: ${actual.flujo.texto}`);' in tx(UIP) and 'aún necesita aceptación simulada y aprobación' not in tx(UIP), 'UI_MENSAJE_NO_SIGUE_EL_ESTADO')
     exige('No es la aceptación de SUNAT' in tx(UIS) and 'No es la aceptación de SUNAT' in tx(UIC) and 'Confirmar cambio de política' in tx(UIC), 'UI_POLITICA_CONFUNDIDA_CON_SUNAT')
+    # UAT-008: el destino no propio nunca sustenta el 04 ni lleva código; 13 no sustituye al 04; la vista previa no guarda nada; los PDF anteriores no cambian.
+    mg8, mgs = tx(MG8), tx(MG)
+    exige("clase = exigir_destino(t, regla, empresa, _destino(db, actor, t, m, proyecto))\n    estados = exigir_matriz(t, regla)" in ga, 'DESTINO_SIN_EVALUAR_ANTES_DE_LA_MATRIZ')
+    exige('gre_simulada_autocompletado.exigir_destino(' in gs and gs.index('gre_simulada_autocompletado.exigir_destino(') < gs.index('columnas = _traslado(datos.traslado'), 'DESTINO_DESPUES_DE_LA_VALIDACION_OFICIAL')
+    exige("if clase in NO_PROPIAS:" in ga and "if regla['establecimientos']:" in ga and 'if t.llegada.establecimiento:' in ga.split('def exigir_destino(', 1)[1].split('\ndef ', 1)[0], 'DESTINO_NO_PROPIO_CON_04_O_CODIGO')
+    exige("if clase == PROPIO and t.motivo == '13' and t.destinatario.tipo_documento == '6' and t.destinatario.documento == empresa.ruc:" in ga
+          and "len(_texto(t.motivo_descripcion)) < 10" in ga, 'MOTIVO_13_COMO_ATAJO')
+    exige("establecimiento=duenio.codigo_establecimiento_sunat if clase in (None, 'ESTABLECIMIENTO_PROPIO') else None" in ga, 'CODIGO_DE_OBRA_NO_PROPIA_PROPUESTO')
+    exige("if codigo is not None and clasificacion != PROPIO:" in mgs and "if codigo is not None and p.clasificacion_ubicacion not in (None, PROPIO):" in mgs, 'MAESTRO_CODIGO_EN_LUGAR_NO_PROPIO')
+    alta8 = mg8.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
+    exige('nullable=True' in alta8 and not any(x in alta8 for x in ('UPDATE', 'INSERT', 'server_default', 'permisos'))
+          and "codigo_establecimiento_sunat IS NULL OR clasificacion_ubicacion IS NULL OR clasificacion_ubicacion = 'ESTABLECIMIENTO_PROPIO'" in alta8, 'MIGRACION_UAT008_INVENTA_O_SIN_REGLA')
+    previa = gs.split('\ndef vista_previa(', 1)[1].split('\ndef ', 1)[0]
+    exige('sp = db.begin_nested()' in previa and 'finally:\n            sp.rollback()' in previa and 'finally:\n        db.rollback()' in tx(AGS), 'VISTA_PREVIA_GUARDA_DATOS')
+    exige("== 'GRE_SIM_DOC_V2':\n        return _generar_v2(vista)" in gp and gp.count('doc.build(h, onFirstPage=_pagina, onLaterPages=_pagina)') == 2 and gp.count('invariant=1') == 2, 'PDF_ANTERIOR_ALTERADO_O_V2_SIN_LEYENDAS')
+    exige(all(x in tx(UID8) for x in ('No se envía a SUNAT', 'no autoriza un traslado real', 'SIMULACIÓN · SIN VALIDEZ', 'ENSAYO · SIMULADA')) and 'GreSimuladaDocumento g={previa}' in tx(UIE)
+          and 'Revisa antes de emitir' in tx(UIE), 'VISTA_PREVIA_SIN_ROTULO_DE_ENSAYO')
 
 
 def actual():
@@ -316,7 +336,19 @@ def controles(s, previo):
                  gre_sin_instantanea=(GS, b'politica_aprobacion=politica, politica_version=version_politica)', b')'),
                  salida_sin_politica=(SE, b'politica_aprobacion=politica, politica_version=version_politica)', b')'),
                  ui_mensaje_generico=(UIP, b'setError(`${actual.numero}: ${actual.flujo.texto}`);', 'setError(`${actual.numero} aún necesita aceptación simulada y aprobación de ensayo.`);'.encode()),
-                 ui_politica_como_sunat=(UIC, 'Confirmar cambio de política'.encode(), b'Confirmar SUNAT'))
+                 ui_politica_como_sunat=(UIC, 'Confirmar cambio de política'.encode(), b'Confirmar SUNAT'),
+                 destino_despues_de_matriz=(GA, b'    clase = exigir_destino(t, regla, empresa, _destino(db, actor, t, m, proyecto))\n    estados = exigir_matriz(t, regla)\n', b'    estados = exigir_matriz(t, regla)\n    clase = None\n'),
+                 obra_cliente_con_04=(GA, b"        if regla['establecimientos']:\n            raise", b"        if False:\n            raise"),
+                 obra_cliente_con_codigo=(GA, b"        if t.llegada.establecimiento:\n            raise HTTPException(422, f'{lugar}", b"        if False:\n            raise HTTPException(422, f'{lugar}"),
+                 trece_como_atajo=(GA, b"if clase == PROPIO and t.motivo == '13'", b"if False and t.motivo == '13'"),
+                 trece_sin_sustento=(GA, b'len(_texto(t.motivo_descripcion)) < 10', b'len(_texto(t.motivo_descripcion)) < 0'),
+                 codigo_de_obra_propuesto=(GA, b"establecimiento=duenio.codigo_establecimiento_sunat if clase in (None, 'ESTABLECIMIENTO_PROPIO') else None", b'establecimiento=duenio.codigo_establecimiento_sunat'),
+                 maestro_codigo_no_propio=(MG, b'if codigo is not None and clasificacion != PROPIO:', b'if False:'),
+                 migracion_uat008_con_valores=(MG8, b"    op.add_column('proyectos', sa.Column('punto_recepcion'", b"    op.execute(\"UPDATE proyectos SET clasificacion_ubicacion='OBRA_CLIENTE'\")\n    op.add_column('proyectos', sa.Column('punto_recepcion'"),
+                 vista_previa_guarda=(GS, b'        finally:\n            sp.rollback()\n        if nueva:', b'        finally:\n            sp.commit()\n        if nueva:'),
+                 pdf_anterior_alterado=(GP, "== 'GRE_SIM_DOC_V2':\n        return _generar_v2(vista)".encode(), b"!= 'X':\n        return _generar_v2(vista)"),
+                 destino_tras_validacion_oficial=(GS, b'        if regla_destino is not None:\n            gre_simulada_autocompletado.exigir_destino(', b'        if False:\n            ('),
+                 vista_previa_sin_rotulo=(UID8, b'No se env', b'Se env'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
