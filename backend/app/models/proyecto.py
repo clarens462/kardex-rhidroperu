@@ -19,6 +19,7 @@ class Proyecto(Base):
         ForeignKeyConstraint(['empresa_id', 'tenant_id'], ['empresas_gestionadas.id', 'empresas_gestionadas.tenant_id'], name='fk_proyectos_empresa_tenant', ondelete='RESTRICT'),
         CheckConstraint("ubigeo IS NULL OR ubigeo ~ '^[0-9]{6}$'", name='ck_proyectos_ubigeo_formato'),
         CheckConstraint('(direccion IS NULL) = (ubigeo IS NULL)', name='ck_proyectos_ubicacion_completa'),
+        CheckConstraint("codigo_establecimiento_sunat IS NULL OR codigo_establecimiento_sunat ~ '^[0-9]{4}$'", name='ck_proyectos_establecimiento_sunat'),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -40,6 +41,8 @@ class Proyecto(Base):
     # Physical location (optional for legacy rows; a child node without its own inherits from its ancestor). Department/province/district derive from the INEI ubigeo.
     direccion: Mapped[str | None] = mapped_column(String(250), nullable=True)
     ubigeo: Mapped[str | None] = mapped_column(String(6), nullable=True)
+    # UAT-005: SUNAT annex establishment code, only if this location is registered as one. NULL = a work site is not assumed to be one.
+    codigo_establecimiento_sunat: Mapped[str | None] = mapped_column(String(4), nullable=True)
 
     estado: Mapped[str] = mapped_column(
         String(20),

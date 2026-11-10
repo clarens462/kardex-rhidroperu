@@ -79,6 +79,7 @@ class ProyectoRespuesta(UbicacionRespuesta):
     tipo: TipoProyecto = 'PROYECTO'
     padre_id: int | None = None
     empresa_id: int | None = None
+    codigo_establecimiento_sunat: str | None = None  # UAT-005: only when the location is a registered SUNAT establishment
     id: int
     nombre: str
     estado: str
