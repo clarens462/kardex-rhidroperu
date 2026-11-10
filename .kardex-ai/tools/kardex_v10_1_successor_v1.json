@@ -189,7 +189,7 @@
    "sha256_base": null
   },
   "backend/app/services/gre_simulada_pdf.py": {
-   "sha256": "608546d622b8bc34bd86282d41815e45e71a8285db1e659bf305110f3b923ccf",
+   "sha256": "f6eea7680acb56b06f92790e79e63c91d050f8eebfddf83c32bbb7a92eed6d80",
    "sha256_base": null
   },
   "backend/app/services/instancia_ensayo.py": {
@@ -329,7 +329,7 @@
    "sha256_base": "fd9e926cda599749ab8be010715014a7d263fc56e6df86525381a3c757d37a74"
   },
   "frontend/src/api/greSimulada.ts": {
-   "sha256": "e6ab124f68998599cf238ee5a5f3fdd88f9d961717b4725f3be0b7dd818307ad",
+   "sha256": "aee3d4fce0461d0d92a5cbee9a6613bf9c059471c0345e06b2fe91663b1dad05",
    "sha256_base": null
   },
   "frontend/src/api/maestrosGre.ts": {
@@ -381,11 +381,11 @@
    "sha256_base": null
   },
   "frontend/src/components/GreSimuladaDocumento.css": {
-   "sha256": "8f2ed21db83c9d0714df9223da2b96006466383b451e96093278c2d82772e755",
+   "sha256": "0c8832fa04fa30a7dfabc7d92101d328dbd18c6c0b516dd80db66c5915b242d3",
    "sha256_base": null
   },
   "frontend/src/components/GreSimuladaDocumento.tsx": {
-   "sha256": "8260f7b9008ceb804af4635a1cbfa3f84f1862c10cca7ee311053cfdd4adea20",
+   "sha256": "c6d36f5645e6424f459a7509429336f50dd78754ce5b7ce7ab0cc284f9328961",
    "sha256_base": null
   },
   "frontend/src/components/GreSimuladaEmision.tsx": {
