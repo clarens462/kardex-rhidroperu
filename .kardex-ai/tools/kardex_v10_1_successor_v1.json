@@ -9,7 +9,7 @@
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
   ".gitattributes": {
-   "sha256": "771b07920122e1562021d3e1b08e0c4127cc397173cf01fb5a089e488f40bd54",
+   "sha256": "73a1deabcbe6a7a1fc9b6d5480fdf459d9d082078a24a00a94c37035b2156f8e",
    "sha256_base": null
   },
   "backend/app/api/compras.py": {
@@ -43,6 +43,10 @@
   "backend/app/api/politica_aprobacion.py": {
    "sha256": "6a1662fb527d7ae4982c0e7adeaa8a5c51e635c0c6d52b9cc0b00b8fe1a3fb77",
    "sha256_base": null
+  },
+  "backend/app/api/reportes.py": {
+   "sha256": "6653bbbede669d338373fb9eacf0948beed9c69279341f9500e9dcba31e084fb",
+   "sha256_base": "1d6c0d58ba0c188d99820d7aef7043531fafbad441e642e7395477e0dfbe94fe"
   },
   "backend/app/api/requerimientos.py": {
    "sha256": "424e702f3ee8bb72b31bfb5dc0b9e7a9c7fac3535344edd9a9c67ed564d70dab",
@@ -135,6 +139,10 @@
   "backend/app/schemas/proyecto.py": {
    "sha256": "bcaa601300c600ce590cb628071ab9d0af9584606fb287b71b2a99909e6b41f2",
    "sha256_base": "094bbd3b9a063fd874b03acbd57cc83be754f0dae9ec76609c50b704e25cc656"
+  },
+  "backend/app/schemas/reporte.py": {
+   "sha256": "6e4f5a6dfa1778449808fe2e37ab6e05d579de4a76c63b1d8e7d952204c68bcd",
+   "sha256_base": "eb80810006043bbd76cdbf104f3afc8510c9e03b381941ce5accb689d43a5c42"
   },
   "backend/app/services/anulacion_movimiento.py": {
    "sha256": "dad1d8c6d7171cdfdb07490b60af04d863a4a7d5a57787f2360476b2da8a2bb4",
@@ -468,6 +476,10 @@
    "sha256": "60a2b28d6b21764f76ed600da2f1eee117222b33effae0d0fcc046838cec1a0c",
    "sha256_base": "65a01de4885f3d8c3924ce4f97539cb22e3c3190ae38950506a3a06645a1da23"
   },
+  "frontend/src/components/reportes/TendenciaReporte.tsx": {
+   "sha256": "c8141584630bf715ada5c60ff38ce91707b18288fcbc7f46c1a855bc1336f7f4",
+   "sha256_base": null
+  },
   "frontend/src/components/v2/KxShell.tsx": {
    "sha256": "96ab4d7fa9dbab40a1a3884c85bb25d66e259ba31a49d225cf79aa6dabf60213",
    "sha256_base": "a0349aa6e149687ad859724bae65047c1d75af922596ffac5cf458d7c4d9c4d3"
@@ -548,6 +560,14 @@
    "sha256": "a53b9342e22c03436f9fe90eb2b6f075fa7d5b65342f11b6fd8306727d5604ab",
    "sha256_base": "868f28b30ce4fcf830f638c0f9f6824599fa30f5fb356caf2c3930260bc717e0"
   },
+  "frontend/src/pages/ReportesPage.css": {
+   "sha256": "9640a6feb01e324abfddeabe6e8658f5a2ed6547806e0d249b10194d8186fba4",
+   "sha256_base": "6d226a30bb159b1714e4833a0149a48caf48a639572e64874075782d4250100d"
+  },
+  "frontend/src/pages/ReportesPage.tsx": {
+   "sha256": "69966b462a2b7c517286277a3b92507c06147dcc8c1eaeba9d6f7714274ced10",
+   "sha256_base": "2447ef4bff2093ce64f641a838f1a271c45f8450a79007748e6d00bd8abf8997"
+  },
   "frontend/src/pages/RolPermisos.tsx": {
    "sha256": "3148bf01ab371f46d3d9910e5e43a68a994db7a4c153c31660f206ddc481e7d8",
    "sha256_base": "7792f0919f2a95f81e1b028aae3c171a75e4f98b9cc8dfb78fdb4ef1f2830f50"
@@ -579,6 +599,10 @@
   "frontend/src/types/proyecto.ts": {
    "sha256": "4750e18feecf4cef936d7551937a1ccd109d3784025d3d6c3ca10bf83315873c",
    "sha256_base": "d1d1e86bb561f9adf6c1c1fe172577c72783d4a18bac370816fc64ae38adf96d"
+  },
+  "frontend/src/types/reporte.ts": {
+   "sha256": "b5533869c0be7e7a48cdfba3382808e3f73e0767bb2b801d5e07dde1a6b0556d",
+   "sha256_base": "c5f6ba3cb0dce785da53a584c2f1fa9de391f0dafc4c7e759b9a8cc4b1a7f92a"
   }
  }
 }
