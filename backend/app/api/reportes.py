@@ -19,6 +19,7 @@ from app.schemas.reporte import (
     ReporteDistribucionItem,
     ReporteInventarioCatalogos,
     ReporteInventarioKpis,
+    ReporteKpisAnterior,
     ReporteInventarioRespuesta,
     ReportePeriodo,
     ReporteProductoItem,
@@ -913,4 +914,19 @@ def obtener_reporte_inventario(
         top_productos=top_productos,
         top_proveedores=top_proveedores,
         hallazgos=hallazgos,
+        anterior=ReporteKpisAnterior(
+            total_movimientos=int(
+                anterior.total_movimientos or 0
+            ),
+            compras_valor=_decimal(
+                anterior.compras_valor
+            ),
+            entregas_valor=_decimal(
+                anterior.entregas_valor
+            ),
+            devoluciones_valor=_decimal(
+                anterior.devoluciones_valor
+            ),
+            consumo_neto=consumo_anterior,
+        ),
     )

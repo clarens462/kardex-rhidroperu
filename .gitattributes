@@ -111,3 +111,4 @@
 /backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat008.py -text
 /frontend/src/components/GreSimuladaDocumento.tsx -text
 /frontend/src/components/GreSimuladaDocumento.css -text
+/frontend/src/components/reportes/TendenciaReporte.tsx -text

@@ -24,6 +24,15 @@ class ReporteInventarioKpis(BaseModel):
     variacion_consumo_pct: float | None
 
 
+class ReporteKpisAnterior(BaseModel):
+    """UAT-009: los mismos totales para el periodo anterior de igual duración (ya calculados para la variación del consumo)."""
+    total_movimientos: int
+    compras_valor: Decimal
+    entregas_valor: Decimal
+    devoluciones_valor: Decimal
+    consumo_neto: Decimal
+
+
 class ReporteTendenciaItem(BaseModel):
     periodo: str
     compras: Decimal
@@ -70,6 +79,7 @@ class ReporteInventarioRespuesta(BaseModel):
     top_productos: list[ReporteProductoItem]
     top_proveedores: list[ReporteProveedorItem]
     hallazgos: list[str]
+    anterior: ReporteKpisAnterior | None = None
 
 
 class ReporteCatalogoItem(BaseModel):

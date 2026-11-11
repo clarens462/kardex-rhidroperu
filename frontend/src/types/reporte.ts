@@ -26,6 +26,15 @@ export interface ReporteInventarioKpis {
   variacion_consumo_pct: number | null;
 }
 
+/** UAT-009: totales del periodo anterior de igual duración (opcional: un servidor anterior no lo envía). */
+export interface ReporteKpisAnterior {
+  total_movimientos: number;
+  compras_valor: number | string;
+  entregas_valor: number | string;
+  devoluciones_valor: number | string;
+  consumo_neto: number | string;
+}
+
 export interface ReporteTendenciaItem {
   periodo: string;
   compras: number | string;
@@ -72,6 +81,7 @@ export interface ReporteInventario {
   top_productos: ReporteProductoItem[];
   top_proveedores: ReporteProveedorItem[];
   hallazgos: string[];
+  anterior?: ReporteKpisAnterior | null;
 }
 
 export interface ReporteCatalogoItem {
