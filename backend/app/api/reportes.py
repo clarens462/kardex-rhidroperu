@@ -15,6 +15,10 @@ from app.models.proveedor import Proveedor
 from app.models.proyecto import Proyecto
 from app.models.usuario import Usuario
 from app.schemas.reporte import (
+    ReporteAnalitica,
+    ReporteAnaliticaProducto,
+    ReporteAnaliticaProyecto,
+    ReporteMovimientoTipo,
     ReporteCatalogoItem,
     ReporteDistribucionItem,
     ReporteInventarioCatalogos,
@@ -241,6 +245,179 @@ def _meses_entre(
             month = 1
         else:
             month += 1
+
+
+LIMITE_ANALITICA = 500
+
+
+def _obtener_analitica(
+    db: Session,
+    filtros_actuales: list,
+) -> ReporteAnalitica:
+    """UAT-009B: listas completas para rankings inversos, Pareto, devoluciones y movimientos por tipo.
+
+    Mismas condiciones que el resto del reporte (CONFIRMADO, periodo y filtros); solo lectura."""
+    costo = func.coalesce(
+        MovimientoDetalle.costo_total,
+        0,
+    )
+    cantidad = func.coalesce(
+        MovimientoDetalle.cantidad,
+        0,
+    )
+    es_consumo = Movimiento.tipo.in_(TIPOS_CONSUMO)
+    es_devolucion = Movimiento.tipo.in_(TIPOS_DEVOLUCION)
+
+    def suma(condicion, valor):
+        return func.coalesce(
+            func.sum(case((condicion, valor), else_=0)),
+            0,
+        )
+
+    entregas = suma(es_consumo, costo)
+    devoluciones = suma(es_devolucion, costo)
+    consumo = entregas - devoluciones
+    base = (
+        select()
+        .select_from(Movimiento)
+        .join(
+            MovimientoDetalle,
+            MovimientoDetalle.movimiento_id
+            == Movimiento.id,
+        )
+    )
+    filtro_consumo = (
+        *filtros_actuales,
+        Movimiento.tipo.in_(
+            TIPOS_CONSUMO
+            + TIPOS_DEVOLUCION
+        ),
+    )
+
+    proyectos = db.execute(
+        base.add_columns(
+            Proyecto.id,
+            Proyecto.nombre,
+            entregas.label("entregas"),
+            devoluciones.label("devoluciones"),
+        )
+        .join(Proyecto, Proyecto.id == Movimiento.proyecto_id)
+        .where(*filtro_consumo)
+        .group_by(Proyecto.id, Proyecto.nombre)
+        .order_by(consumo.desc(), Proyecto.nombre)
+        .limit(LIMITE_ANALITICA + 1)
+    ).all()
+
+    productos = db.execute(
+        base.add_columns(
+            Producto.id,
+            Producto.codigo,
+            Producto.descripcion,
+            Producto.unidad,
+            (
+                suma(es_consumo, cantidad)
+                - suma(es_devolucion, cantidad)
+            ).label("cantidad_neta"),
+            suma(es_devolucion, cantidad).label(
+                "cantidad_devuelta"
+            ),
+            entregas.label("entregas"),
+            devoluciones.label("devoluciones"),
+        )
+        .join(Producto, Producto.id == MovimientoDetalle.producto_id)
+        .where(*filtro_consumo)
+        .group_by(
+            Producto.id,
+            Producto.codigo,
+            Producto.descripcion,
+            Producto.unidad,
+        )
+        .order_by(consumo.desc(), Producto.codigo)
+        .limit(LIMITE_ANALITICA + 1)
+    ).all()
+
+    proveedores = db.execute(
+        base.add_columns(
+            Proveedor.id,
+            Proveedor.razon_social,
+            func.count(func.distinct(Movimiento.id)).label("compras"),
+            func.coalesce(func.sum(costo), 0).label("valor"),
+        )
+        .join(Proveedor, Proveedor.id == Movimiento.proveedor_id)
+        .where(
+            *filtros_actuales,
+            Movimiento.tipo.in_(TIPOS_COMPRA),
+        )
+        .group_by(Proveedor.id, Proveedor.razon_social)
+        .order_by(func.sum(costo).desc(), Proveedor.razon_social)
+        .limit(LIMITE_ANALITICA + 1)
+    ).all()
+
+    movimientos_tipo = db.execute(
+        base.add_columns(
+            Movimiento.tipo,
+            func.count(func.distinct(Movimiento.id)).label("movimientos"),
+            func.coalesce(func.sum(costo), 0).label("valor"),
+        )
+        .where(*filtros_actuales)
+        .group_by(Movimiento.tipo)
+        .order_by(Movimiento.tipo)
+    ).all()
+
+    return ReporteAnalitica(
+        limite=LIMITE_ANALITICA,
+        truncado=any(
+            len(filas) > LIMITE_ANALITICA
+            for filas in (proyectos, productos, proveedores)
+        ),
+        proyectos=[
+            ReporteAnaliticaProyecto(
+                proyecto_id=item.id,
+                nombre=item.nombre,
+                valor_entregas=_decimal(item.entregas),
+                valor_devoluciones=_decimal(item.devoluciones),
+                valor_consumo=(
+                    _decimal(item.entregas)
+                    - _decimal(item.devoluciones)
+                ),
+            )
+            for item in proyectos[:LIMITE_ANALITICA]
+        ],
+        productos=[
+            ReporteAnaliticaProducto(
+                producto_id=item.id,
+                codigo=item.codigo,
+                descripcion=item.descripcion,
+                unidad=item.unidad,
+                cantidad_neta=_decimal(item.cantidad_neta),
+                cantidad_devuelta=_decimal(item.cantidad_devuelta),
+                valor_entregas=_decimal(item.entregas),
+                valor_devoluciones=_decimal(item.devoluciones),
+                valor_consumo=(
+                    _decimal(item.entregas)
+                    - _decimal(item.devoluciones)
+                ),
+            )
+            for item in productos[:LIMITE_ANALITICA]
+        ],
+        proveedores=[
+            ReporteProveedorItem(
+                proveedor_id=item.id,
+                razon_social=item.razon_social,
+                compras=int(item.compras or 0),
+                valor_compras=_decimal(item.valor),
+            )
+            for item in proveedores[:LIMITE_ANALITICA]
+        ],
+        movimientos_tipo=[
+            ReporteMovimientoTipo(
+                tipo=item.tipo,
+                movimientos=int(item.movimientos or 0),
+                valor=_decimal(item.valor),
+            )
+            for item in movimientos_tipo
+        ],
+    )
 
 
 @router.get(
@@ -928,5 +1105,9 @@ def obtener_reporte_inventario(
                 anterior.devoluciones_valor
             ),
             consumo_neto=consumo_anterior,
+        ),
+        analitica=_obtener_analitica(
+            db,
+            filtros_actuales,
         ),
     )
