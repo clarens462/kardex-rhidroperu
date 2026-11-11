@@ -45,7 +45,7 @@
    "sha256_base": null
   },
   "backend/app/api/reportes.py": {
-   "sha256": "6653bbbede669d338373fb9eacf0948beed9c69279341f9500e9dcba31e084fb",
+   "sha256": "715bf455b703135b449971fea882cf4a84fc3e0a275c9cfc73f92dfe3f3ee302",
    "sha256_base": "1d6c0d58ba0c188d99820d7aef7043531fafbad441e642e7395477e0dfbe94fe"
   },
   "backend/app/api/requerimientos.py": {
@@ -141,7 +141,7 @@
    "sha256_base": "094bbd3b9a063fd874b03acbd57cc83be754f0dae9ec76609c50b704e25cc656"
   },
   "backend/app/schemas/reporte.py": {
-   "sha256": "6e4f5a6dfa1778449808fe2e37ab6e05d579de4a76c63b1d8e7d952204c68bcd",
+   "sha256": "cabed3eac527f7311bdd4f6f25fba0b336e1d02a3339801e14fa029fdcf5c595",
    "sha256_base": "eb80810006043bbd76cdbf104f3afc8510c9e03b381941ce5accb689d43a5c42"
   },
   "backend/app/services/anulacion_movimiento.py": {
@@ -476,6 +476,10 @@
    "sha256": "60a2b28d6b21764f76ed600da2f1eee117222b33effae0d0fcc046838cec1a0c",
    "sha256_base": "65a01de4885f3d8c3924ce4f97539cb22e3c3190ae38950506a3a06645a1da23"
   },
+  "frontend/src/components/reportes/ParetoReporte.tsx": {
+   "sha256": "c0200127ef574eed2b0c8c40eedf570e923abf0eb1a382aeb99464abd1b9f2ec",
+   "sha256_base": null
+  },
   "frontend/src/components/reportes/TendenciaReporte.tsx": {
    "sha256": "c8141584630bf715ada5c60ff38ce91707b18288fcbc7f46c1a855bc1336f7f4",
    "sha256_base": null
@@ -561,11 +565,11 @@
    "sha256_base": "868f28b30ce4fcf830f638c0f9f6824599fa30f5fb356caf2c3930260bc717e0"
   },
   "frontend/src/pages/ReportesPage.css": {
-   "sha256": "9640a6feb01e324abfddeabe6e8658f5a2ed6547806e0d249b10194d8186fba4",
+   "sha256": "4cee42afe78041524616fd19918d56ab13c93c071b0c79b1e13e8f2dd08b0a24",
    "sha256_base": "6d226a30bb159b1714e4833a0149a48caf48a639572e64874075782d4250100d"
   },
   "frontend/src/pages/ReportesPage.tsx": {
-   "sha256": "69966b462a2b7c517286277a3b92507c06147dcc8c1eaeba9d6f7714274ced10",
+   "sha256": "9f075adc00e0ecbfd822a6faddd7eaa32a1a893201bb2e390af2b48b56edeaf9",
    "sha256_base": "2447ef4bff2093ce64f641a838f1a271c45f8450a79007748e6d00bd8abf8997"
   },
   "frontend/src/pages/RolPermisos.tsx": {
@@ -601,7 +605,7 @@
    "sha256_base": "d1d1e86bb561f9adf6c1c1fe172577c72783d4a18bac370816fc64ae38adf96d"
   },
   "frontend/src/types/reporte.ts": {
-   "sha256": "b5533869c0be7e7a48cdfba3382808e3f73e0767bb2b801d5e07dde1a6b0556d",
+   "sha256": "43b1c7f95078d8fc273f4ec2a97be682871ca974b8f08de0fdb37a9a5b698b4a",
    "sha256_base": "c5f6ba3cb0dce785da53a584c2f1fa9de391f0dafc4c7e759b9a8cc4b1a7f92a"
   }
  }
