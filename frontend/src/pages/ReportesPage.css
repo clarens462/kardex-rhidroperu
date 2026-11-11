@@ -2,7 +2,8 @@
    marca (navy #282C73). Sin alturas fijas al viewport: el único scroll vertical es el del contenido principal de Kardex. */
 .reportes-page { --rp-compras:var(--pri, #0A5C6B); --rp-consumo:#282C73; --rp-fondo:var(--mesa, #F2F4F6); --rp-borde:var(--linea, #D9DEE3);
   --rp-txt:var(--txt, #15202B); --rp-txt2:var(--txt2, #4A5866); --rp-sup:var(--sup, #fff); --rp-radio:8px;
-  display:grid; gap:16px; min-width:0; background:var(--rp-fondo); }
+  --rp-devolucion:#2F6E9C; --rp-acum:var(--txt, #15202B);  /* UAT-009B: azul de devoluciones y tinta del acumulado */
+  display:grid; gap:14px; min-width:0; background:var(--rp-fondo); }
 .reportes-page > * { min-width:0; }
 .kx .reportes-page.erp-page { flex:1 0 auto; background:var(--rp-fondo); }  /* crece hasta el alto disponible sin encogerse bajo el contenido */
 .kx .reportes-page .erp-page-header { margin:0; }
@@ -28,12 +29,16 @@
 
 /* KPI: 6 en una fila en pantallas anchas, 3 × 2 en laptop, 2 × 3 en tableta y 1 columna en móvil; misma altura por fila. */
 .rp-kpis { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
-.rp-kpi { display:grid; grid-template-rows:auto auto 1fr; gap:6px; min-width:0; padding:14px 16px; border:1px solid var(--rp-borde); border-top:3px solid var(--rp-compras);
+.rp-kpi { display:grid; grid-template-rows:auto auto 1fr; gap:4px; min-width:0; padding:12px 14px; border:1px solid var(--rp-borde); border-top:3px solid var(--rp-compras);
   border-radius:var(--rp-radio); background:var(--rp-sup); }
 .rp-kpi:nth-child(2) { border-top-color:var(--rp-consumo); }
 .rp-kpi header { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; min-height:30px; }
 .kx .reportes-page .rp-kpi h3 { color:var(--rp-txt2); font-size:12.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; line-height:1.3; }
-.rp-kpi-valor { color:var(--rp-txt); font-size:clamp(20px, 1.6vw, 26px); font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.rp-kpi-valor { color:var(--rp-txt); font-size:clamp(19px, 1.4vw, 23px); font-weight:700; line-height:1.15; font-variant-numeric:proportional-nums; overflow-wrap:anywhere; }
+/* UAT-009B: compras y consumo neto son los KPI principales: cifra mayor y fondo teñido. */
+.rp-kpi-principal .rp-kpi-valor { font-size:clamp(22px, 1.8vw, 29px); }
+.rp-kpi-compras { background:linear-gradient(180deg, var(--pris, #E3F0F2) 0, var(--rp-sup) 70%); }
+.rp-kpi-consumo { background:linear-gradient(180deg, #E8E9F4 0, var(--rp-sup) 70%); }
 .rp-kpi-valor.rp-tono-pos { color:var(--ok, #1C6B48); } .rp-kpi-valor.rp-tono-neg { color:var(--err, #A8261F); }
 .rp-kpi-pie { display:grid; gap:4px; align-content:start; color:var(--rp-txt2); font-size:12.5px; }
 .rp-kpi-pie small { font-size:12.5px; }
@@ -52,6 +57,15 @@
 .rp-panel-cab { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .kx .reportes-page .rp-panel-cab h2 { color:var(--rp-txt); font-size:16px; font-weight:650; line-height:1.3; }
 .kx .reportes-page .rp-panel-cab p { margin-top:2px; color:var(--rp-txt2); font-size:13px; }
+.rp-panel-cab > div { min-width:0; }
+/* UAT-009B: títulos de sección entre bloques, para leer el tablero de lo general a lo particular. */
+.kx .reportes-page h2.rp-seccion { display:flex; align-items:center; gap:10px; margin:6px 0 -4px; color:var(--rp-txt2); font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.kx .reportes-page h2.rp-seccion::after { content:""; flex:1; height:1px; background:var(--rp-borde); }
+/* Selector de vista en la cabecera del panel (Mayor/Menor, Por proyecto/Por producto). */
+.rp-vista { display:inline-flex; flex:none; padding:2px; border:1px solid var(--rp-borde); border-radius:6px; background:var(--rp-fondo); }
+.rp-vista button { min-height:30px; padding:0 10px; border:0; border-radius:4px; background:transparent; color:var(--rp-txt2); font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.rp-vista button[aria-pressed="true"] { background:var(--rp-sup); color:var(--rp-txt); box-shadow:0 1px 2px rgba(21, 32, 43, .12); }
+.rp-vista button:disabled { cursor:not-allowed; opacity:.5; }
 .kx .reportes-page p.rp-nota { margin-top:auto; padding-top:10px; border-top:1px solid var(--rp-borde); color:var(--rp-txt2); font-size:12.5px; }
 .kx .reportes-page p.rp-vacio { padding:18px 0; color:var(--rp-txt2); text-align:center; }
 
@@ -65,7 +79,7 @@
 .rp-muestra-compras { background:var(--rp-compras); }
 .rp-muestra-consumo { height:3px; border-radius:2px; background:var(--rp-consumo); }
 .rp-muestra-parcial { background:repeating-linear-gradient(45deg, var(--rp-compras) 0 2px, transparent 2px 4px); border:1px solid var(--rp-compras); }
-.rp-rejilla { stroke:var(--rp-borde); stroke-dasharray:3 4; }
+.rp-rejilla { stroke:#E7EAEE; }  /* rejilla sólida y recesiva */
 .rp-eje { stroke:var(--rp-txt2); }
 .rp-eje-texto, .rp-mes { fill:var(--rp-txt2); font-size:11.5px; font-variant-numeric:tabular-nums; }
 .rp-mes { fill:var(--rp-txt); font-weight:600; }
@@ -89,14 +103,37 @@
 .rp-tooltip .rp-tooltip-sub dd { font-weight:400; }
 .rp-vacio-grafico { display:grid; place-items:center; gap:4px; min-height:220px; padding:16px; border:1px dashed var(--rp-borde); border-radius:6px; color:var(--rp-txt2); text-align:center; }
 .rp-vacio-grafico strong { color:var(--rp-txt); }
-.rp-insights ul { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
-.rp-insights li { display:grid; grid-template-columns:auto 1fr; gap:10px; align-items:start; padding:10px 12px; border-left:3px solid var(--rp-compras); border-radius:0 6px 6px 0; background:var(--rp-fondo); }
-.rp-insights li svg { margin-top:2px; color:var(--rp-compras); }
-.kx .reportes-page .rp-insights li p { color:var(--rp-txt); font-size:13.5px; line-height:1.45; }
+/* Lectura ejecutiva compacta: titular de cobertura y hallazgos numerados con separadores finos. */
+.kx .reportes-page p.rp-titular { padding:10px 12px; border-radius:6px; background:var(--oks, #E6F3EC); color:var(--ok, #1C6B48); font-size:14px; font-weight:600; line-height:1.4; }
+.kx .reportes-page p.rp-titular.rp-titular-alerta { background:var(--avs, #FCF0DD); color:var(--av, #8A4B08); }
+.rp-hallazgos { display:grid; margin:0; padding:0; list-style:none; counter-reset:hallazgo; }
+.rp-hallazgos li { position:relative; padding:8px 0 8px 30px; border-bottom:1px solid var(--rp-borde); color:var(--rp-txt); font-size:13.5px; line-height:1.45; counter-increment:hallazgo; }
+.rp-hallazgos li:last-child { border-bottom:0; }
+.rp-hallazgos li::before { content:counter(hallazgo); position:absolute; left:0; top:8px; display:grid; place-items:center; width:20px; height:20px; border-radius:50%;
+  background:var(--rp-consumo); color:#fff; font-size:11px; font-weight:700; }
+.rp-enlace { align-self:flex-start; min-height:32px; padding:0; border:0; background:none; color:var(--rp-compras); font-weight:600; cursor:pointer; }
+.rp-enlace:hover { text-decoration:underline; }
+
+/* Periodo de un solo mes: aviso contextual y comparativo con el periodo anterior. */
+.rp-comparativo { display:grid; gap:14px; }
+.rp-aviso { display:grid; grid-template-columns:auto 1fr; gap:10px; padding:10px 12px; border:1px solid #C9DCE8; border-radius:6px; background:#EEF5FA; color:var(--rp-txt); }
+.rp-aviso svg { margin-top:2px; color:var(--rp-devolucion); }
+.kx .reportes-page .rp-aviso p { font-size:13.5px; line-height:1.45; }
+.rp-aviso-acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.rp-aviso-acciones button { min-height:32px; padding:0 12px; border:1px solid var(--rp-compras); border-radius:999px; background:var(--rp-sup); color:var(--rp-compras); font-size:13px; font-weight:600; cursor:pointer; }
+.rp-aviso-acciones button:hover { background:var(--pris, #E3F0F2); }
+.rp-comp-grupo { display:grid; gap:6px; }
+.rp-comp-titulo { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; color:var(--rp-txt); font-size:13.5px; font-weight:650; }
+.rp-comp-fila { display:grid; grid-template-columns:64px minmax(0, 1fr) minmax(110px, auto); gap:10px; align-items:center; color:var(--rp-txt2); font-size:12.5px; }
+.rp-comp-fila > b { justify-self:end; color:var(--rp-txt); font-variant-numeric:tabular-nums; }
+.rp-comp-barra { height:14px; border-radius:4px; background:var(--rp-fondo); overflow:hidden; }
+.rp-comp-barra i { display:block; height:100%; border-radius:0 4px 4px 0; }
+.rp-comp-anterior .rp-comp-barra i { opacity:.4; }
+.rp-comp-barra i.rp-c-compras { background:var(--rp-compras); } .rp-comp-barra i.rp-c-consumo { background:var(--rp-consumo); }
 
 /* Rankings: tres paneles de igual altura con pie alineado. */
 .rp-rankings { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; align-items:stretch; }
-.rp-lista { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+.rp-lista { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .rp-fila { display:grid; grid-template-columns:24px minmax(0, 1fr) auto; grid-template-areas:"pos texto valor" ". barra barra"; gap:4px 10px; align-items:center; }
 .rp-pos { grid-area:pos; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--rp-fondo); color:var(--rp-txt2); font-size:12px; font-weight:700; }
 .rp-fila-texto { grid-area:texto; display:grid; min-width:0; }
@@ -104,29 +141,59 @@
 .rp-fila-texto small { overflow:hidden; color:var(--rp-txt2); font-size:12px; white-space:nowrap; text-overflow:ellipsis; }
 .rp-fila-valor { grid-area:valor; display:grid; justify-items:end; font-variant-numeric:tabular-nums; }
 .rp-fila-valor b { color:var(--rp-txt); font-size:13.5px; font-weight:650; white-space:nowrap; }
-.rp-share { color:var(--rp-txt2); font-size:12px; }
+.rp-share { min-width:46px; margin-top:2px; padding:0 6px; border-radius:999px; background:var(--rp-fondo); color:var(--rp-txt); font-size:12px; font-weight:600; text-align:center; }
 .rp-barra { grid-area:barra; height:8px; border-radius:4px; background:var(--rp-fondo); overflow:hidden; }
 .rp-barra i { display:block; height:100%; border-radius:4px; background:var(--rp-compras); }
-.rp-ranking:nth-child(1) .rp-barra i { background:var(--rp-consumo); }
-.rp-ranking:nth-child(3) .rp-barra i { background:#58A4CE; }
+/* Un color por panel según lo que mide (no por puesto): consumo navy, compras verde azulado, devoluciones azul. */
+.rp-c-consumo .rp-barra i { background:var(--rp-consumo); }
+.rp-c-compras .rp-barra i { background:var(--rp-compras); }
+.rp-c-devolucion .rp-barra i { background:var(--rp-devolucion); }
 .rp-panel-pie { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; margin-top:auto; padding-top:10px; border-top:1px solid var(--rp-borde); color:var(--rp-txt2); font-size:12.5px; }
 .rp-panel-pie b { color:var(--rp-txt); font-variant-numeric:tabular-nums; }
 .rp-panel-pie small { flex-basis:100%; }
-.rp-mas { justify-self:center; min-height:36px; padding:0 14px; border:1px solid var(--rp-borde); border-radius:999px; background:var(--rp-sup); color:var(--rp-compras); font-weight:600; cursor:pointer; }
+.rp-mas { align-self:center; justify-self:center; min-height:36px; padding:0 14px; border:1px solid var(--rp-borde); border-radius:999px; background:var(--rp-sup); color:var(--rp-compras); font-weight:600; cursor:pointer; }
 .rp-mas:hover { background:var(--pris, #E3F0F2); }
 
-/* Flujo valorizado. */
-.rp-flujo-fila { display:grid; grid-template-columns:80px minmax(0, 1fr) minmax(110px, auto); gap:12px; align-items:center; }
-.rp-flujo-titulo { color:var(--rp-txt); font-size:13px; font-weight:600; }
-.rp-flujo-fila > b { justify-self:end; color:var(--rp-txt); font-variant-numeric:tabular-nums; }
-.rp-flujo-barra { display:flex; height:18px; border-radius:4px; background:var(--rp-fondo); overflow:hidden; }
-.rp-flujo-barra i { display:block; height:100%; }
-.rp-seg-apertura { background:#9FB4C7; } .rp-seg-compras { background:var(--rp-compras); } .rp-seg-devoluciones { background:#58A4CE; }
-.rp-seg-ajustes-pos { background:#7BB89A; } .rp-seg-entregas { background:var(--rp-consumo); } .rp-seg-ajustes-neg { background:#C9785F; }
-.rp-flujo-leyenda { display:flex; flex-wrap:wrap; gap:6px 18px; margin:0; padding:0; list-style:none; color:var(--rp-txt2); font-size:12.5px; }
-.rp-flujo-leyenda li { display:inline-flex; align-items:center; gap:6px; }
-.rp-flujo-leyenda i { display:inline-block; width:10px; height:10px; border-radius:2px; }
-.rp-flujo-leyenda b { color:var(--rp-txt); font-weight:600; font-variant-numeric:tabular-nums; }
+/* UAT-009B: Pareto, devoluciones y movimientos en filas de dos paneles. */
+.rp-dos { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; align-items:stretch; }
+
+/* Pareto: un solo eje en %, participación en barras y acumulado en línea, con la referencia del 80 %. */
+.rp-pareto-grafico { position:relative; min-width:0; }
+.rp-pareto-grafico svg { display:block; overflow:visible; }
+.kx .reportes-page p.rp-pareto-resumen { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; color:var(--rp-txt); font-size:14px; }
+.rp-pareto-resumen b { font-size:18px; font-weight:700; }
+.rp-pareto-resumen small { color:var(--rp-txt2); font-size:12.5px; }
+.rp-pbar { fill:var(--rp-consumo); }
+.rp-c-compras .rp-pbar { fill:var(--rp-compras); }
+.rp-pbar-cola { opacity:.35; }
+.rp-acum { fill:none; stroke:var(--rp-acum); stroke-width:2; stroke-linejoin:round; }
+.rp-acum-punto { fill:var(--rp-sup); stroke:var(--rp-acum); stroke-width:2; }
+.rp-ref80 { stroke:var(--av, #8A4B08); stroke-width:1.5; stroke-dasharray:5 4; }
+.rp-muestra-pareto { background:var(--rp-consumo); }
+.rp-c-compras .rp-muestra-pareto { background:var(--rp-compras); }
+.rp-muestra-acumulado { height:3px; border-radius:2px; background:var(--rp-acum); }
+.rp-muestra-ref { height:0; border-top:2px dashed var(--av, #8A4B08); border-radius:0; }
+.rp-tooltip .rp-tooltip-nombre { max-width:240px; overflow-wrap:anywhere; text-transform:none; }
+
+/* Movimientos por tipo: entradas en verde azulado y salidas en navy, con etiqueta y conteo en cada fila. */
+.rp-flujo-resumen { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin:0; }
+.rp-flujo-resumen div { display:grid; gap:2px; min-width:0; padding:8px 10px; border-radius:6px; background:var(--rp-fondo); }
+.rp-flujo-resumen dt { color:var(--rp-txt2); font-size:12px; font-weight:600; }
+.rp-flujo-resumen dd { margin:0; color:var(--rp-txt); font-size:15px; font-weight:700; overflow-wrap:anywhere; }
+.rp-flujo-resumen div:nth-child(1) { box-shadow:inset 3px 0 0 var(--rp-compras); }
+.rp-flujo-resumen div:nth-child(2) { box-shadow:inset 3px 0 0 var(--rp-consumo); }
+.rp-dev-resumen div:nth-child(n) { box-shadow:none; }
+.rp-dev-resumen div:first-child { box-shadow:inset 3px 0 0 var(--rp-devolucion); }
+.rp-tipos { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.rp-tipo { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; align-items:center; }
+.rp-tipo-nombre { display:grid; min-width:0; }
+.rp-tipo-nombre strong { color:var(--rp-txt); font-size:13.5px; font-weight:600; }
+.rp-tipo-nombre small { color:var(--rp-txt2); font-size:12px; }
+.rp-tipo > b { color:var(--rp-txt); font-size:13.5px; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.rp-tipo .rp-barra { grid-column:1 / -1; }
+.rp-tipo-entrada .rp-barra i { background:var(--rp-compras); }
+.rp-tipo-salida .rp-barra i { background:var(--rp-consumo); }
+.kx .reportes-page p.rp-aviso-linea { padding:8px 12px; border-radius:6px; background:var(--avs, #FCF0DD); color:var(--av, #8A4B08); font-size:13px; }
 
 /* Datos accesibles del gráfico. */
 .reportes-datos { min-width:0; display:grid; gap:16px; padding:0 18px; border:1px solid var(--rp-borde); border-radius:var(--rp-radio); background:var(--rp-sup); }
@@ -139,7 +206,7 @@
 @keyframes reportes-spin { to { transform:rotate(360deg); } }
 
 @media (min-width: 1600px) {
-  .rp-kpis { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+  .rp-kpis { grid-template-columns:repeat(2, minmax(0, 1.25fr)) repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 1280px) {
   .rp-campos { grid-template-columns:repeat(3, minmax(0, 1fr)); }
@@ -148,6 +215,7 @@
 @media (max-width: 1100px) {
   .rp-fila-principal { grid-template-columns:minmax(0, 1fr); }
   .rp-rankings { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .rp-rankings > :last-child { grid-column:1 / -1; }
   .rp-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -158,7 +226,13 @@
   .rp-campos { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .rp-campos label:nth-child(n+3), .reportes-filter-actions { grid-column:1 / -1; }
   .reportes-filter-actions .erp-button { flex:1; }
-  .rp-kpis, .rp-rankings { grid-template-columns:minmax(0, 1fr); }
+  .rp-kpis, .rp-rankings, .rp-dos { grid-template-columns:minmax(0, 1fr); }
+  .rp-rankings > :last-child { grid-column:auto; }
+  .rp-panel-cab { flex-wrap:wrap; }
+  .rp-flujo-resumen { grid-template-columns:minmax(0, 1fr); }
+  .rp-flujo-resumen div { grid-template-columns:1fr auto; align-items:baseline; }
+  .rp-comp-fila { grid-template-columns:56px minmax(0, 1fr); }
+  .rp-comp-fila > b { grid-column:2; justify-self:start; }
   .rp-kpi { grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto auto; padding:12px 14px; border-top-width:1px; border-left:3px solid var(--rp-compras); }
   .rp-kpi:nth-child(2) { border-left-color:var(--rp-consumo); }
   .rp-kpi header { grid-column:1; min-height:0; }
@@ -166,8 +240,6 @@
   .rp-kpi-valor { grid-column:2; grid-row:1; justify-self:end; font-size:19px; }
   .rp-kpi-pie { grid-column:1 / -1; }
   .rp-panel { padding:14px; }
-  .rp-flujo-fila { grid-template-columns:62px minmax(0, 1fr); }
-  .rp-flujo-fila > b { grid-column:2; justify-self:start; font-size:13px; }
 }
 
 /* Impresión o PDF del navegador: solo mientras el reporte está montado. */
@@ -178,4 +250,5 @@
   }
   .reportes-page { background:#fff; }
   .reportes-page :is(.rp-panel, .rp-kpi, .reportes-datos) { break-inside:avoid; }
+  .reportes-page :is(.rp-vista, .rp-enlace, .rp-aviso-acciones) { display:none !important; }
 }

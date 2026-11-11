@@ -72,6 +72,42 @@ export interface ReporteProveedorItem {
   valor_compras: number | string;
 }
 
+/** UAT-009B: listas completas (hasta `limite`) para rankings inversos, Pareto, devoluciones y movimientos por tipo. */
+export interface ReporteAnaliticaProyecto {
+  proyecto_id: number;
+  nombre: string;
+  valor_entregas: number | string;
+  valor_devoluciones: number | string;
+  valor_consumo: number | string;
+}
+
+export interface ReporteAnaliticaProducto {
+  producto_id: number;
+  codigo: string;
+  descripcion: string;
+  unidad: string;
+  cantidad_neta: number | string;
+  cantidad_devuelta: number | string;
+  valor_entregas: number | string;
+  valor_devoluciones: number | string;
+  valor_consumo: number | string;
+}
+
+export interface ReporteMovimientoTipo {
+  tipo: string;
+  movimientos: number;
+  valor: number | string;
+}
+
+export interface ReporteAnalitica {
+  limite: number;
+  truncado: boolean;
+  proyectos: ReporteAnaliticaProyecto[];
+  productos: ReporteAnaliticaProducto[];
+  proveedores: ReporteProveedorItem[];
+  movimientos_tipo: ReporteMovimientoTipo[];
+}
+
 export interface ReporteInventario {
   periodo: ReportePeriodo;
   kpis: ReporteInventarioKpis;
@@ -82,6 +118,7 @@ export interface ReporteInventario {
   top_proveedores: ReporteProveedorItem[];
   hallazgos: string[];
   anterior?: ReporteKpisAnterior | null;
+  analitica?: ReporteAnalitica | null;
 }
 
 export interface ReporteCatalogoItem {
