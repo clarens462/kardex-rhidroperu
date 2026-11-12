@@ -86,7 +86,7 @@ const grupos: NavGroup[] = [
   {
     label: "Maestros",
     roles: ['ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA'],
-    items: [{ label: 'Proyectos y obras', path: '/maestros/proyectos', icon: IconAdministracion }, { label: 'Empresas gestionadas', path: '/maestros/empresas', icon: IconAdministracion }, { label: 'Almacenes', path: '/maestros/almacenes', icon: IconStock },{ label: 'Áreas de requerimiento', path: '/maestros/areas-requerimiento', icon: IconStock },{label:'Productos',path:'/maestros/productos',icon:IconStock},{label:'Proveedores',path:'/maestros/proveedores',icon:IconAdministracion},{label:'Trabajadores',path:'/maestros/trabajadores',icon:IconTrabajadores},{label:'Cargos',path:'/maestros/cargos',icon:IconAdministracion},{label:'Transporte',path:'/maestros/transporte',icon:IconAdministracion}],
+    items: [{ label: 'Proyectos y obras', path: '/maestros/proyectos', icon: IconAdministracion }, { label: 'Empresas gestionadas', path: '/maestros/empresas', icon: IconAdministracion }, { label: 'Almacenes', path: '/maestros/almacenes', icon: IconStock },{ label: 'Áreas de la empresa', path: '/maestros/areas', icon: IconAdministracion },{label:'Productos',path:'/maestros/productos',icon:IconStock},{label:'Proveedores',path:'/maestros/proveedores',icon:IconAdministracion},{label:'Trabajadores',path:'/maestros/trabajadores',icon:IconTrabajadores},{label:'Cargos',path:'/maestros/cargos',icon:IconAdministracion},{label:'Transporte',path:'/maestros/transporte',icon:IconAdministracion}],
   },
   {
     label: "Almacén",
@@ -300,7 +300,7 @@ export function AppShell() {
     : path.endsWith('/inventario-fisico') ? (!modulosContratados || modulosContratados.inventario_fisico) && puedeInventario(inventarioCaps, 'inventarios_fisicos.ver') : true;
   const maestrosPermitidos: Record<string, boolean | undefined> = {
     '/maestros/proyectos': proyectosAcceso.capacidades?.ver, '/maestros/empresas': proyectosAcceso.capacidades?.ver,
-    '/maestros/almacenes': almacenesDisponible, '/maestros/areas-requerimiento': areasDisponible, '/maestros/transporte': greCaps?.['transporte.ver'] || greCaps?.['transporte.gestionar'], '/maestros/productos': configuracionCaps?.['compras.catalogos.productos.ver'],
+    '/maestros/almacenes': almacenesDisponible, '/maestros/areas': areasDisponible, '/maestros/transporte': greCaps?.['transporte.ver'] || greCaps?.['transporte.gestionar'], '/maestros/productos': configuracionCaps?.['compras.catalogos.productos.ver'],
     '/maestros/unidades': onboardingDisponible, '/maestros/proveedores': configuracionCaps?.['cotizaciones.catalogos.proveedores.ver'], '/maestros/trabajadores': configuracionCaps?.['trabajadores.ver'], '/maestros/cargos': configuracionCaps?.['cargos.ver'],
   };
   const {

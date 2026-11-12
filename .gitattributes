@@ -112,3 +112,10 @@
 /frontend/src/components/GreSimuladaDocumento.tsx -text
 /frontend/src/components/GreSimuladaDocumento.css -text
 /frontend/src/components/reportes/TendenciaReporte.tsx -text
+/backend/app/api/areas_organizacionales.py -text
+/backend/app/services/areas_organizacionales.py -text
+/backend/migrations/versions/c0d1e2f3a4b5_areas_organizacionales_uat010.py -text
+/frontend/src/api/areas.ts -text
+/frontend/src/components/areas/AreasDialogos.tsx -text
+/frontend/src/pages/MaestrosAreasPage.css -text
+/frontend/src/pages/MaestrosAreasPage.tsx -text

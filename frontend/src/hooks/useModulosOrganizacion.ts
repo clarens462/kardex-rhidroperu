@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { capacidadesAreas } from '../api/areas';
 import { puedeGestionarAreas } from '../api/areasRequerimiento';
 import { useAuth } from '../auth/AuthContext';
 
@@ -34,7 +35,9 @@ export function useGestionAreas() {
   const [puede, setPuede] = useState(false);
   useEffect(() => {
     let active = true;
-    if (usuario) void puedeGestionarAreas().then(ok => { if (active) setPuede(ok); }).catch(() => {});
+    // UAT-010: «Áreas de la empresa» se muestra con areas.ver (o areas.gestionar); también a quien ya configuraba requerimientos.
+    if (usuario) void Promise.all([capacidadesAreas().then(c => c.ver).catch(() => false), puedeGestionarAreas().catch(() => false)])
+      .then(([ver, configurar]) => { if (active) setPuede(ver || configurar); });
     return () => { active = false; };
   }, [usuario]);
   return puede;
