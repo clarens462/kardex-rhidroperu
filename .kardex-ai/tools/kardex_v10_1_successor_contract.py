@@ -1,7 +1,7 @@
 """KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1: contrato sucesor CANDIDATO de la salida con GRE externa en ensayo y de la corrección de CONSULTA, sobre 0223e2e. NO es un gate activo.
 El contrato anterior (KARDEX_V10_INTEGRATION_SUCCESSOR_V1) y el gate V6 no se modifican: ambos deben fallar sobre esta rama, y este declara por qué. Los invariantes de V9 y V10 siguen vigentes.
 Uso: kardex_v10_1_successor_contract.py sellar | validar [--negative-controls]"""
-import hashlib, json, subprocess, sys
+import hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]; TOOLS = ROOT / '.kardex-ai/tools'; SELLO = TOOLS / 'kardex_v10_1_successor_v1.json'; PREVIO = TOOLS / 'kardex_v10_successor_v1.json'; GATE = '.kardex-ai/CURRENT_AUTHORIZATION_GATE.json'
@@ -24,6 +24,9 @@ PA, APA, MPA, UIC, UIP = ('backend/app/services/politica_aprobacion.py', 'backen
                           'frontend/src/pages/ConfiguracionEntregasPage.tsx', 'frontend/src/pages/EntregasPage.tsx')
 # UAT-008: condición fiscal del destino (obra de cliente / punto operativo) y vista previa con forma de guía (dry-run del servidor).
 MG8, UID8 = 'backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat008.py', 'frontend/src/components/GreSimuladaDocumento.tsx'
+# UAT-010: áreas de la empresa sobre areas_organizacionales (areas.ver / ADMIN + areas.gestionar; el área nunca otorga permisos).
+AO, AAO, MAO, ARQ, IC, UIAR = ('backend/app/services/areas_organizacionales.py', 'backend/app/api/areas_organizacionales.py', 'backend/migrations/versions/c0d1e2f3a4b5_areas_organizacionales_uat010.py',
+                              'backend/app/services/areas_requerimiento.py', 'backend/scripts/install_clean.py', 'frontend/src/pages/MaestrosAreasPage.tsx')
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -207,6 +210,27 @@ def comprobar(s, leer, cambiados, previo):
     exige("== 'GRE_SIM_DOC_V2':\n        return _generar_v2(vista)" in gp and gp.count('doc.build(h, onFirstPage=_pagina, onLaterPages=_pagina)') == 2 and gp.count('invariant=1') == 2, 'PDF_ANTERIOR_ALTERADO_O_V2_SIN_LEYENDAS')
     exige(all(x in tx(UID8) for x in ('No se envía a SUNAT', 'no autoriza un traslado real', 'SIMULACIÓN · SIN VALIDEZ', 'ENSAYO · SIMULADA')) and 'GreSimuladaDocumento g={previa}' in tx(UIE)
           and 'Revisa antes de emitir' in tx(UIE), 'VISTA_PREVIA_SIN_ROTULO_DE_ENSAYO')
+    # UAT-010: autoridad sin escalada, el área no otorga permisos, nada por coincidencia de texto, desactivación segura y aislamiento.
+    ao, aao, mao = tx(AO), tx(AAO), tx(MAO); alta10 = mao.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
+    exige("gestionar = rol == 'ADMIN' and _permitido(db, actor, 'areas.gestionar')" in ao, 'AREAS_GESTION_SIN_ADMIN_O_PERMISO')
+    exige("if rol == 'PROVEEDOR' or not modulo_empresarial_habilitado(db, actor.tenant_id):" in ao and "ver=gestionar or _permitido(db, actor, 'areas.ver')" in ao, 'AREAS_LECTURA_ABIERTA')
+    exige('tenant_id' not in aao and aao.count("model_config = ConfigDict(extra='forbid')") == 7, 'AREAS_ORGANIZACION_DESDE_LA_PETICION')
+    exige(not any(x in ao for x in ('INSERT INTO asignaciones', 'AsignacionPermiso', 'alcances_permiso(', 'UPDATE asignaciones')) and 'permisos_por_area=0' in ao, 'AREA_OTORGA_PERMISOS')
+    exige(re.search(r'Trabajador\.area\b(?!_)', ao) is None and 'texto_anterior=_texto(t.area, 100)' in ao
+          and re.search(r'UPDATE\s+(public\.)?(trabajadores|areas_requerimiento|usuarios|areas_organizacionales)\b', alta10) is None, 'AREA_ASIGNADA_POR_TEXTO')
+    estado = ao.split('\ndef cambiar_estado(', 1)[1].split('\ndef ', 1)[0]
+    exige("a = _area(db, actor, area_id, 'update')" in estado and "resultado = comprobar(db, actor, a)" in estado and "if not resultado['puede']:" in estado
+          and estado.index("if not resultado['puede']:") < estado.index('a.activo = False') and "item('trabajadores', trabajadores > 0," in ao
+          and "item('usuarios', usuarios > 0," in ao and "item('pendientes', pendientes > 0," in ao, 'DESACTIVACION_SIN_COMPROBAR')
+    exige('        config.habilitada = False' in estado and "'El área de la empresa vinculada está inactiva" in tx(ARQ), 'AREA_INACTIVA_SIGUE_PIDIENDO')
+    exige('    if objetivo_id == actor.id:' in ao and "    if (u.rol or '').upper() == 'PROVEEDOR':" in ao, 'CAMBIO_DE_AREA_PROPIO_O_PROVEEDOR')
+    exige(ao.count('_autorizar(db, usuario_id, gestionar=True); _exigir_configurador(db, actor)') == 2, 'CONFIGURACION_SIN_PERMISO_DE_ALMACENES')
+    exige("{'p': ids['areas.ver']}).scalars().all()" in alta10 and "p.codigo = 'almacenes.editar'" in alta10 and "VALUES(:p,:u,'RESTRICTED',true)" in alta10
+          and 'AREA_JERARQUIA_CICLICA' in mao and 'TRABAJADOR_AREA_NO_ASIGNABLE' in mao and 'CONCESION_INICIAL_AREAS' in alta10, 'MIGRACION_UAT010_ESCALA_O_SIN_GUARDAS')
+    exige("ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)" in tx(IC) and "'areas.gestionar')  # UAT-010" in tx(IC), 'INSTALACION_AREAS_FUERA_DE_LO_APROBADO')
+    exige("'app.api.areas_organizacionales', 'app.api.politica_aprobacion'}:" in tx(PS), 'AREAS_FUERA_DEL_AISLAMIENTO')
+    ui = tx(UIAR)
+    exige('<input type="radio" name="ar-quien" disabled aria-describedby="ar-fase3" />' in ui and '>Trabajadores</th>' in ui and '>Usuarios</th>' in ui, 'UI_AREAS_FUERA_DE_LO_APROBADO')
 
 
 def actual():
@@ -349,6 +373,30 @@ def controles(s, previo):
                  pdf_anterior_alterado=(GP, "== 'GRE_SIM_DOC_V2':\n        return _generar_v2(vista)".encode(), b"!= 'X':\n        return _generar_v2(vista)"),
                  destino_tras_validacion_oficial=(GS, b'        if regla_destino is not None:\n            gre_simulada_autocompletado.exigir_destino(', b'        if False:\n            ('),
                  vista_previa_sin_rotulo=(UID8, b'No se env', b'Se env'))
+    casos.update(areas_gestion_sin_admin=(AO, b"gestionar = rol == 'ADMIN' and _permitido(db, actor, 'areas.gestionar')", b"gestionar = _permitido(db, actor, 'areas.gestionar')"),
+                 areas_gestion_con_ver=(AO, b"_permitido(db, actor, 'areas.gestionar')", b"_permitido(db, actor, 'areas.ver')"),
+                 areas_lectura_proveedor=(AO, b"if rol == 'PROVEEDOR' or not modulo_empresarial_habilitado(db, actor.tenant_id):", b'if False:'),
+                 areas_organizacion_en_peticion=(AAO, b'    activo: bool\n', b'    activo: bool\n    tenant_id: int | None = None\n'),
+                 area_otorga_permisos=(AO, b'from fastapi import HTTPException', b'from app.models.authorization import AsignacionPermiso\nfrom fastapi import HTTPException'),
+                 area_por_texto=(AO, b"q = q.where(Trabajador.area_organizacional_id.is_(None))", b"q = q.where(Trabajador.area_organizacional_id.is_(None) | Trabajador.area.ilike('%x%'))"),
+                 migracion_asigna_por_texto=(MAO, b'    ids = {}\n', b"    op.execute('UPDATE trabajadores SET area_organizacional_id=1')\n    ids = {}\n"),
+                 desactivar_sin_comprobar=(AO, b"    if not resultado['puede']:\n        motivos", b"    if False:\n        motivos"),
+                 desactivar_ignora_trabajadores=(AO, b"item('trabajadores', trabajadores > 0,", b"item('trabajadores', False,"),
+                 desactivar_ignora_pendientes=(AO, b"item('pendientes', pendientes > 0,", b"item('pendientes', False,"),
+                 desactivar_sin_bloqueo=(AO, "    a = _area(db, actor, area_id, 'update')\n    if SISTEMA.get(a.codigo) == TECNICA:\n        raise HTTPException(409, 'El área técnica de proveedores no se puede activar".encode(),
+                                         "    a = _area(db, actor, area_id)\n    if SISTEMA.get(a.codigo) == TECNICA:\n        raise HTTPException(409, 'El área técnica de proveedores no se puede activar".encode()),
+                 area_inactiva_sigue_pidiendo=(AO, b'        config.habilitada = False\n', b'        pass\n'),
+                 configuracion_rehabilitada=(ARQ, b'    if habilitada and fila.area_organizacional_id is not None', b'    if False and fila.area_organizacional_id is not None'),
+                 autocambio_de_area=(AO, b'    if objetivo_id == actor.id:', b'    if False:'),
+                 proveedor_cambia_de_area=(AO, b"    if (u.rol or '').upper() == 'PROVEEDOR':", b'    if False:'),
+                 configuracion_sin_almacenes=(AO, b'_autorizar(db, usuario_id, gestionar=True); _exigir_configurador(db, actor)', b'_autorizar(db, usuario_id, gestionar=True)'),
+                 migracion_gestion_al_rol=(MAO, b"{'p': ids['areas.ver']}).scalars().all()", b"{'p': ids['areas.gestionar']}).scalars().all()"),
+                 migracion_gestor_sin_almacenes=(MAO, b"p.codigo = 'almacenes.editar'", b"p.codigo LIKE '%'"),
+                 migracion_sin_guarda_ciclos=(MAO, b"RAISE EXCEPTION 'AREA_JERARQUIA_CICLICA'", b"RAISE NOTICE 'X'"),
+                 instalacion_gestion_al_rol=(IC, b"ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)", b"ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'), ('ADMIN', 'areas.gestionar'))"),
+                 areas_fuera_de_aislamiento=(PS, b", 'app.api.areas_organizacionales', 'app.api.politica_aprobacion'}:", b", 'app.api.politica_aprobacion'}:"),
+                 ui_solo_area_habilitada=(UIAR, b'<input type="radio" name="ar-quien" disabled aria-describedby="ar-fase3" />', b'<input type="radio" name="ar-quien" aria-describedby="ar-fase3" />'),
+                 ui_personas_sumadas=(UIAR, b'>Usuarios</th>', b'>Personas</th>'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
