@@ -36,8 +36,14 @@ Se reutilizan las de UAT-010, copiadas a la carpeta de la instancia y adaptadas 
 5. `carrera_antes_despues_uat010b.py`, luego `restaurar_sembrada.py`.
 6. `instalacion_limpia_uat010b.py`.
 7. `correr_e2e.py e2e_uat010b.cjs <salida>`, luego `restaurar_sembrada.py`.
-8. Regresión de UAT-010: `aceptacion_uat010.py` y `e2e_uat010.cjs`, de la carpeta `v10_uat010`, adaptadas a esta instancia.
-9. `restaurar_sembrada.py` para entregar la instancia limpia.
+8. Regresión de UAT-010:
+   - `regresion_uat010.py`: API, 90 casos. Solo cambia la cabeza esperada.
+   - `restaurar_sembrada.py`, luego `regresion_e2e_uat010.py <salida>`: navegador, 53 casos. Única sustitución: la aserción de la corrección B.
+9. `restaurar_sembrada.py`, luego `riesgos_uat010b.py`: riesgos A (asociación almacén–área) y B (catálogo), con la API temporal de 5bd889d en 8132.
+10. `pytest_uat010b.py` y `pytest_uat010b.py --base`. Con `--solo-mt` corren solo las dos suites multiempresa, que necesitan el arnés MT-10.
+11. `restaurar_sembrada.py` para entregar la instancia limpia.
+
+El E2E necesita `CHROMIUM_EXE=<ms-playwright>/chromium-1248/chrome-win64/chrome.exe` y al menos 5 GB de RAM libre. Ejecutar un paso a la vez.
 
 ## Plan de reversión
 

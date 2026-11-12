@@ -1,6 +1,6 @@
 # UAT-010B: Estabilización de Áreas y Requerimientos
 
-Estado: **CANDIDATO en rama aislada** `feat/uat-010b-areas-requerimientos`, worktree `D:/KardexFixUAT010B`.
+Estado: **CERTIFICACIÓN PARCIAL en rama aislada** (ver la sección 3: `pytest` multiempresa sin entorno) `feat/uat-010b-areas-requerimientos`, worktree `D:/KardexFixUAT010B`.
 - Base: `5bd889d`, HEAD certificado de UAT-010, verificado limpio antes de empezar.
 - Commits locales, sin push ni merge. No integrado en el Kardex personal ni en OWNER_UAT 5230, que no se tocaron.
 
@@ -77,34 +77,24 @@ Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maes
 |---|---|
 | Migración sobre históricos, `migracion_historica_uat010b.py` | **15/15**. Copia de la base aprobada de UAT-010 en `c0d1e2f3a4b5`.<br>Ninguna fila cambia, ni siquiera la auditoría. Política apagada en todas y catálogo de 142 permisos. **Permisos efectivos de todos los usuarios idénticos** con el motor real.<br>La base rechaza la política sin área. La reversión **se detiene** con la política encendida o una excepción activa; con todo apagado vuelve exacta, y el nuevo `upgrade` también |
 | Carrera antes y después, `carrera_antes_despues_uat010b.py` | **Se reproduce en 5bd889d:** 201 y un pendiente en la configuración cerrada. **Corregida en la rama:** espera, 422 y 0 pendientes. La API de la base se lanzó en 8132 solo durante la prueba y se detuvo.<br>Nota: en 5bd889d la creación también espera, pero solo por el bloqueo de la clave foránea, y después inserta igual. El criterio `reproduce_en_5bd889d` se corrigió tras la ejecución; los valores medidos no cambiaron |
-| Aceptación API, `aceptacion_uat010b.py` | **69/69**: ver el desglose debajo |
-| Instalación limpia, `instalacion_limpia_uat010b.py` | **PENDIENTE: no se ejecutó.** Script listo |
-| E2E en navegador, `e2e_uat010b.cjs` | **INCOMPLETA.** Claude Code detuvo la ejecución por falta de memoria del equipo. Ver el detalle debajo |
-| Regresión de UAT-010 (API de 90 casos y E2E de 53 casos) | **PENDIENTE: no se ejecutó.** `regresion_uat010.py` está listo y corre la suite de UAT-010 sin cambios, salvo la cabeza esperada |
-| `pytest` del backend | **PENDIENTE: no se ejecutó.** `tsc` y `py_compile` dan OK |
-| Contrato sucesor | **PASS**: 164 archivos y 189/189 controles. Ver la sección 4 |
-| Gate V6 | FAIL `OFFICIAL_SUCCESSOR_SOURCE_CHANGED: gre5e/outbox_pg.py`, **idéntico en 5bd889d**. Es el mismo estado documentado en UAT-010; UAT-010B no lo cambia |
+| Aceptación API, `aceptacion_uat010b.py` | **69/69** con el código final. Ver el desglose debajo |
+| E2E en navegador, `e2e_uat010b.cjs` | **31/31**, con 10 auditorías de calidad y 3 de scroll a 1440, 1024 y 390 px.<br>Intento 1 incompleto: Claude Code lo detuvo por falta de memoria y dos casos usaban un usuario sin Compras en la interfaz. Se conserva en `resultados/e2e_uat010b_intento1` |
+| Instalación limpia, `instalacion_limpia_uat010b.py` | **11/11**. Concesiones de rol y personales **idénticas** a una instalación con 5bd889d (mismo instalador y clúster); el catálogo solo suma el permiso nuevo, sin asignar.<br>Intento 1: 8/9, porque el ejecutor esperaba 18 concesiones de otro fixture. Se conserva como `*_intento1` |
+| Riesgos adicionales, `riesgos_uat010b.py` | **16/16**. Ver la sección 6.<br>Intento 1: 15/16, porque el ejecutor exigía 200 en existencias a una concesión limitada a un almacén HSE; no había exposición |
+| Regresión de UAT-010, API, `regresion_uat010.py` | **90/90**. Suite de UAT-010 sin cambios, salvo la cabeza esperada |
+| Regresión de UAT-010, navegador, `regresion_e2e_uat010.py` | **53/53**.<br>Intento 1: 48/49 (4 sin ejecutar) por `FLUJO3_SOLO_AREA_DESHABILITADA`, la aserción de la corrección B que UAT-010B cambia por decisión del propietario. Única sustitución documentada en el ejecutor |
+| `pytest`, `pytest_uat010b.py` (rama y `--base` 5bd889d) | **PARCIAL**.<br>`test_commercial_bootstrap` y `test_permission_route_batch_v1` (21/21) pasan; `organizacion_fase_a` y `clean_install` se omiten solos sin su entorno.<br>4 suites fallan por entorno, **idénticas por identificador en 5bd889d** (111 pruebas). Ver el detalle debajo |
+| `tsc` y `py_compile` | OK |
+| Contrato sucesor | **PASS**: 164 archivos y 191/191 controles |
+| Gate V6 | FAIL `OFFICIAL_SUCCESSOR_SOURCE_CHANGED: gre5e/outbox_pg.py`, **idéntico en 5bd889d** y preexistente |
 
-**Detalle del E2E incompleto:**
-- **Lo que se alcanzó a ver:** capturas en `D:/KardexDevUAT010B/resultados/e2e_uat010b/capturas`.
-  - **Escritorio:**
-    - radio habilitado y apagado;
-    - diálogo con motivo obligatorio;
-    - área restringida;
-    - diálogo de excepción;
-    - excepción listada con «Revocar».
-  - **Solo lectura.**
-  - **1024 px.**
-  - **Móvil:** pestaña, diálogo de excepción y diálogo para abrir el área.
-- **Dos casos fallaron por un error del guion, no del producto.** `contabilidad.uat` no tiene Compras en la interfaz y fue redirigida al inicio al abrir «Nuevo requerimiento».
-  - El guion ya usa `jefe.uat` (rol ALMACEN, área Operaciones) y `correr_e2e.py` le pasa `PW_JEFE`.
-  - Hay que volver a ejecutarlo.
-- **Limpieza tras la interrupción:**
-  - se detuvieron los procesos huérfanos de Node y Chromium y se borró su perfil temporal;
-  - la excepción que quedó activa se revocó por la API, con auditoría.
-  - La instancia quedó con 0 políticas encendidas y 0 excepciones activas.
+**Suites `pytest` que fallan por entorno (sin ejecutar de forma útil aquí):**
 
-**Cómo completar:** `restaurar_sembrada.py`, luego `correr_e2e.py e2e_uat010b.cjs <salida> CHROMIUM_EXE=<ms-playwright>/chromium-1248/chrome-win64/chrome.exe`; después `instalacion_limpia_uat010b.py` y `regresion_uat010.py`.
+| Suite | Causa |
+|---|---|
+| `test_authorization_architecture` | `NoResultFound`: espera datos de la instalación principal |
+| `test_permission_resolver` | Espera usuarios de la instalación principal |
+| `test_multi_tenant_requisition` y `test_multi_tenant_warehouse` | El intento 2 corrigió `WinError 5` con `--basetemp`. Siguen en `TEST_EGRESS_DENIED: unregistered_local_destination`: necesitan el arnés MT-10 de dos clústeres, que no se creó porque está prohibido levantar clústeres simultáneos.<br>El aislamiento entre organizaciones lo cubren la aceptación API (UAT-010 y UAT-010B) y los riesgos |
 
 **Desglose de la aceptación API (69/69):**
 - **Comportamiento histórico por defecto.**
@@ -130,7 +120,7 @@ Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maes
 
 ## 4. Contrato sucesor
 
-`kardex_v10_1_successor_contract.py` sigue `CANDIDATO`, inactivo y sin gate. **Resellado: 164 archivos, invariantes V10 PASS y controles propios 189/189** (174 anteriores y 15 nuevos).
+`kardex_v10_1_successor_contract.py` sigue `CANDIDATO`, inactivo y sin gate. **Resellado: 164 archivos, invariantes V10 PASS y controles propios 191/191** (174 anteriores y 17 nuevos).
 
 **Antes de sellar se corrigió el fin de línea del worktree nuevo.** Con `core.autocrlf=true`, `git worktree add` había dejado en CRLF 788 archivos que el índice guarda en LF, y el contrato los marcaba como alterados.
 - Se normalizaron y los 22 archivos fijados como `eol=crlf` en `.gitattributes` se dejaron en CRLF.
@@ -151,19 +141,53 @@ Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maes
 - `EXCEPCION_AMPLIA`
 - `MIGRACION_UAT010B_CONCEDE_O_SIN_GUARDAS`
 - `UAT010B_INSTALACION_O_UI`
+- `ASOCIACION_LEIDA_SIN_BLOQUEO` (riesgo A)
+- `SELECCION_SIN_ALCANCE` (riesgo B)
 
-Se agregan 15 controles negativos.
+Se agregan 17 controles negativos.
 
 ## 5. Reversión
 
 Ver la sección «Plan de reversión» de `.kardex-ai/tools/v10_uat010b/README.md`.
 
-## 6. Fuera de alcance y riesgos residuales
+## 6. Riesgos adicionales: comprobados y resueltos
 
-- **Asociación almacén–área:** `areas_requerimiento.asociar` puede desactivar una asociación en paralelo a una creación sin bloquear la fila de la asociación.
-  - El efecto es el mismo que el riesgo anterior, pero acotado a un almacén.
-  - No se pidió y se deja documentado.
-- **Catálogo de productos:** `listar_productos_catalogo_requerimiento` sigue mostrando los productos de un área restringida a quien no pertenece. Es solo lectura y la creación lo rechaza.
-- **Solicitante HSE en almacenes generales:** su visibilidad histórica (solo almacenes HSE) hace que el alta en un almacén general devuelva 404 y se revierta.
+### A. Carrera «desactivar la asociación almacén–área / crear requerimiento»: DEFECTO REAL, CORREGIDO
+
+**Causa:**
+- `crear_requerimiento` leía `areas_requerimiento_almacenes.activo` en `_obtener_area_almacen` **antes** de tomar el bloqueo de la configuración.
+- `areas_requerimiento.asociar`, el único escritor de la asociación, bloquea la configuración con `FOR UPDATE`.
+- Así, la creación esperaba al cambio y seguía con el valor viejo: un requerimiento entraba por una asociación ya cerrada.
+- El catálogo abierto o restringido y la lista de productos ya se leían después del bloqueo y no estaban afectados.
+
+**Corrección mínima:** `bloquear_y_exigir` recibe el almacén y relee la asociación **después** del bloqueo. Si está inactiva, responde 422.
+
+**Pruebas (`riesgos_uat010b.py`):**
+- **Determinista:**
+  - con 5bd889d: 201 y 1 requerimiento en la asociación cerrada;
+  - con la rama: espera, 422 y 0.
+- **8 rondas reales** de 5 altas y 1 desactivación: siempre «todo o nada» (5 aceptadas o 0) y filas iguales a altas aceptadas. Toda alta posterior al cierre recibe 422 y no hay errores 500.
+
+**Variante «desactivar el almacén»:** no es alcanzable. `almacen.referencias` impide inactivar un almacén con cualquier fila en `areas_requerimiento_almacenes` (409, «áreas asignadas»), y un requerimiento siempre la necesita. Comprobado (`almacen_asociado_no_se_desactiva`).
+
+**Contrato:** invariante `ASOCIACION_LEIDA_SIN_BLOQUEO` y control negativo `asociacion_sin_releer`.
+
+### B. Autorización del catálogo: política documentada y comprobada
+
+| Capacidad | Permiso o regla | Comportamiento comprobado |
+|---|---|---|
+| Consultar el catálogo general de productos | `catalogos.productos.ver` (sin cambios) | Mismas respuestas con o sin la política de áreas; **no se bloquea** |
+| Seleccionar productos para un requerimiento (`/api/requerimientos/catalogos/productos?area_codigo=…`) | Mismo criterio que crear | **Área abierta:** igual que antes.<br>**Área restringida:** miembro o excepción, 200; ajeno, 403, también ADMIN.<br>**Antes de la corrección:** un ajeno veía la lista restringida del área. Corrección mínima: `alcance_requerimientos.exigir_seleccion` |
+| Consultar existencias (`/api/stock`, `/api/stock/almacenes`) | `stock.ver` (sin cambios) | Solo reciben datos quienes tienen `stock.ver`; sin él, 403.<br>Una concesión limitada a un almacén HSE no abre el listado general: restricción previa más estricta, no una exposición |
+| Costos | Fuera del catálogo de selección | La respuesta de selección solo trae `id`, `codigo`, `descripcion`, `marca` y `unidad`: **sin existencias ni costos** |
+
+Encender la política y otorgar una excepción no cambian los permisos efectivos de nadie (motor real, `politica_y_excepcion_no_cambian_permisos`). Una excepción no da existencias.
+
+**Contrato:** invariante `SELECCION_SIN_ALCANCE` y control negativo `seleccion_sin_alcance`.
+
+## 7. Riesgos residuales
+
+- **Solicitante HSE en almacenes generales:** su visibilidad histórica hace que el alta en ALM-GEN devuelva 404 y se revierta.
   - Es comportamiento previo, ajeno a UAT-010B.
-  - Por eso las pruebas usan `contabilidad.uat` como solicitante de otra área.
+  - Las pruebas usan otro solicitante.
+- **Sin ejecutar aquí:** las suites `pytest` que necesitan el arnés MT-10 o los datos de la instalación principal. Ver la sección 3.
