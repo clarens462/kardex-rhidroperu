@@ -59,6 +59,15 @@ class AreaRequerimiento(Base):
         nullable=True,
     )
 
+    # UAT-010B: «Solo usuarios de esta área». Apagada por defecto (comportamiento histórico); encendida exige el vínculo con un área
+    # (CHECK ck_areas_req_solo_area_vinculada, d1e2f3a4b5c6). La aplica crear_requerimiento con la fila bloqueada.
+    solo_usuarios_area: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

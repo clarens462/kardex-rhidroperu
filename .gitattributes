@@ -119,3 +119,5 @@
 /frontend/src/components/areas/AreasDialogos.tsx -text
 /frontend/src/pages/MaestrosAreasPage.css -text
 /frontend/src/pages/MaestrosAreasPage.tsx -text
+/backend/app/services/alcance_requerimientos.py -text
+/backend/migrations/versions/d1e2f3a4b5c6_alcance_requerimientos_uat010b.py -text
