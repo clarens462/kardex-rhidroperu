@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { crearAreaEmpresa, detalleArea, editarAreaEmpresa, cambiarEstadoArea, candidatosTrabajadores, listarAreasEmpresa, quitarTrabajador } from '../api/areas';
-import type { AreaDetalle, AreaFila, Candidato, ListadoAreas, UsuarioArea } from '../api/areas';
+import { crearAreaEmpresa, detalleArea, editarAreaEmpresa, cambiarEstadoArea, candidatosTrabajadores, fijarAlcanceRequerimientos, listarAreasEmpresa, quitarTrabajador, revocarExcepcion } from '../api/areas';
+import type { AreaDetalle, AreaFila, Candidato, ExcepcionArea, ListadoAreas, UsuarioArea } from '../api/areas';
 import { asociarAlmacenArea, editarArea, listarAreas as listarConfiguraciones } from '../api/areasRequerimiento';
 import { mensajeApi } from '../api/client';
 import {
-  DlgAlmacen, DlgAsignarTrabajadores, DlgConfigsSinArea, DlgConfirmar, DlgDesactivar, DlgHabilitar, DlgPermisosEfectivos, DlgProductos, DlgReasignar, DlgSinArea,
+  DlgAlmacen, DlgAsignarTrabajadores, DlgConfigsSinArea, DlgConfirmar, DlgDesactivar, DlgExcepcion, DlgHabilitar, DlgMotivo, DlgPermisosEfectivos, DlgProductos, DlgReasignar, DlgSinArea,
   DlgUsuarioArea, DlgVincular, iniciales,
 } from '../components/areas/AreasDialogos';
 import './MaestrosAreasPage.css';
@@ -15,7 +15,7 @@ type Tab = 'general' | 'personas' | 'req' | 'alm';
 type Dialogo = { tipo: 'asignar' | 'reasignar' | 'desactivar' | 'reactivar' | 'habilitar' | 'vincular' | 'almacen' | 'sinArea' | 'configs' }
   | { tipo: 'usuario' | 'efectivos'; usuario: UsuarioArea } | { tipo: 'quitar'; trabajador: { id: number; nombre: string } }
   | { tipo: 'productos'; almacen: { id: number; codigo: string }; ids: number[] } | { tipo: 'catalogo' | 'asociacion'; almacenId: number; codigo: string; activo: boolean; abierto: boolean }
-  | { tipo: 'requerimientos'; habilitar: boolean };
+  | { tipo: 'requerimientos'; habilitar: boolean } | { tipo: 'alcance'; solo: boolean } | { tipo: 'excepcion' } | { tipo: 'revocar'; excepcion: ExcepcionArea };
 interface Formulario { codigo: string; nombre: string; descripcion: string; superior: string; responsable: string }
 const TABS_ORG: [Tab, string][] = [['general', 'Información general'], ['personas', 'Personas']], TABS_ABS: [Tab, string][] = [['req', 'Requerimientos'], ['alm', 'Almacenes y productos']];
 const ROLES: Record<string, string> = { ADMIN: 'Administrador', ALMACEN: 'Almacén', HSE: 'HSE', CONTABILIDAD: 'Contabilidad', CONSULTA: 'Consulta', PROVEEDOR: 'Proveedor' };
@@ -224,8 +224,15 @@ function TabRequerimientos({ a, ro, cfgRo, onTab, onDialogo }: { a: AreaDetalle;
     <section className="ar-sec" aria-labelledby="ar-sol"><h3 id="ar-sol">Solicitud de materiales</h3><div className="ar-ctrlfila"><div><strong id="ar-sw-req">Puede registrar requerimientos</strong><p>Si se apaga, el área deja de aparecer al crear un requerimiento. Los registrados y su historial se conservan.{!a.activo ? ' El área está inactiva: reactívala antes de habilitarlos.' : ''}</p></div>
       <button type="button" className="ar-sw" role="switch" aria-checked={c.habilitada} aria-labelledby="ar-sw-req" disabled={!puede || (!c.habilitada && !a.activo)} onClick={() => onDialogo({ tipo: 'requerimientos', habilitar: !c.habilitada })} /></div></section>
     <section className="ar-sec" aria-labelledby="ar-quien"><h3 id="ar-quien">¿Quién puede pedir a nombre de esta área?</h3>
-      <label className="ar-radio on"><input type="radio" name="ar-quien" checked readOnly disabled={!puede} /><div><strong>Cualquier usuario con permiso para crear requerimientos</strong><p>Funcionamiento actual de Kardex. No cambia nada.</p></div></label>
-      <label className="ar-radio off"><input type="radio" name="ar-quien" disabled aria-describedby="ar-fase3" /><div><strong>Solo usuarios de esta área</strong><p id="ar-fase3">No disponible todavía: se activará en una fase posterior, cuando el servidor aplique y pruebe esta autorización.</p></div></label></section>
+      <div role="radiogroup" aria-labelledby="ar-quien">
+        <label className={`ar-radio ${c.solo_usuarios_area ? '' : 'on'}`}><input type="radio" name="ar-quien" checked={!c.solo_usuarios_area} disabled={!puede} onChange={() => onDialogo({ tipo: 'alcance', solo: false })} /><div><strong>Cualquier usuario con permiso para crear requerimientos</strong><p>Funcionamiento habitual de Kardex.</p></div></label>
+        <label className={`ar-radio ${c.solo_usuarios_area ? 'on' : ''}`}><input type="radio" name="ar-quien" checked={c.solo_usuarios_area} disabled={!puede || (!c.solo_usuarios_area && !a.activo)} aria-describedby="ar-solo" onChange={() => onDialogo({ tipo: 'alcance', solo: true })} />
+          <div><strong>Solo usuarios de esta área</strong><p id="ar-solo">{plural(a.personas_usuarios.filter(u => u.activo).length, 'usuario activo', 'usuarios activos')} del área y quienes tengan una excepción. Lo aplica el servidor al registrar; también necesitan permiso para crear requerimientos.</p></div></label></div></section>
+    <section className="ar-sec" aria-labelledby="ar-exc"><h3 id="ar-exc">Excepciones <span className="ar-badge b-neu">{c.excepciones?.length ?? 0}</span>{puede && a.activo && <button type="button" className="btn peq" onClick={() => onDialogo({ tipo: 'excepcion' })}>Agregar excepción</button>}</h3>
+      {c.excepciones?.length ? <ul className="ar-personas">{c.excepciones.map(x => <li key={`${x.usuario_id}-${x.alcance}`}><span className="ar-av" aria-hidden="true">{iniciales(x.nombre)}</span>
+        <div className="q"><strong>{x.nombre}</strong><small>{x.username} · {x.alcance === 'EMPRESA' ? 'todas las áreas restringidas' : 'solo esta área'}{x.activo ? '' : ' · cuenta inactiva'}</small></div>
+        {puede && <span className="acc"><button type="button" className="btn lnk peq" aria-label={`Revocar la excepción de ${x.nombre}`} onClick={() => onDialogo({ tipo: 'revocar', excepcion: x })}>Revocar</button></span>}</li>)}</ul>
+        : <p className="mut peq-t">Ninguna. {c.solo_usuarios_area ? 'Solo piden los usuarios del área.' : 'Solo se aplican cuando el área está restringida a sus usuarios.'}</p>}</section>
     <p className="ar-nota">Los almacenes y productos que se pueden pedir están en <button type="button" className="btn lnk peq" onClick={() => onTab('alm')}>Almacenes y productos</button>.</p></>;
 }
 
@@ -267,6 +274,14 @@ function Dialogos({ d, a, areas, cerrar, hecho, reasignar, ro }: { d: Dialogo; a
     case 'requerimientos': return c ? <DlgConfirmar titulo={d.habilitar ? 'Habilitar requerimientos' : 'Deshabilitar requerimientos'} etiqueta={d.habilitar ? 'Habilitar' : 'Deshabilitar'} peligro={!d.habilitar}
       cuerpo={<p>{d.habilitar ? 'El área volverá a aparecer al crear un requerimiento (si tiene almacenes asociados).' : 'El área deja de aparecer al crear un requerimiento. Los registrados y su historial se conservan.'}</p>}
       accion={() => editarArea(c.id, c.nombre, d.habilitar)} onClose={cerrar} onHecho={() => hecho(d.habilitar ? 'Requerimientos habilitados.' : 'Requerimientos deshabilitados.')} /> : null;
+    case 'alcance': return c ? <DlgMotivo titulo={d.solo ? `Restringir ${a.nombre} a sus usuarios` : `Abrir ${a.nombre} a cualquier usuario`} etiqueta={d.solo ? 'Restringir' : 'Abrir'} peligro={d.solo}
+      cuerpo={<p>{d.solo ? `Desde ahora solo registrarán requerimientos a nombre de ${a.nombre} sus usuarios y quienes tengan una excepción. Los requerimientos ya registrados no cambian y siguen su trámite.`
+        : `Cualquier usuario con permiso para crear requerimientos podrá pedir a nombre de ${a.nombre}. Las excepciones se conservan sin efecto hasta volver a restringir.`}</p>}
+      accion={motivo => fijarAlcanceRequerimientos(a.id, d.solo, motivo)} onClose={cerrar} onHecho={() => hecho(d.solo ? 'Área restringida a sus usuarios.' : 'Área abierta a cualquier usuario con permiso.')} /> : null;
+    case 'excepcion': return <DlgExcepcion area={a} onClose={cerrar} onHecho={hecho} />;
+    case 'revocar': return <DlgMotivo titulo={`Revocar la excepción de ${d.excepcion.nombre}`} etiqueta="Revocar" peligro
+      cuerpo={<p>{d.excepcion.alcance === 'EMPRESA' ? 'Dejará de poder pedir a nombre de todas las áreas restringidas a las que no pertenece.' : `Dejará de poder pedir a nombre de ${a.nombre}.`} Sus requerimientos ya registrados no cambian.</p>}
+      accion={motivo => revocarExcepcion(a.id, d.excepcion.usuario_id, d.excepcion.alcance === 'EMPRESA', motivo)} onClose={cerrar} onHecho={() => hecho('Excepción revocada.')} />;
     case 'catalogo': return c ? <DlgConfirmar titulo={d.abierto ? `Restringir ${d.codigo} a una lista` : `Abrir el catálogo de ${d.codigo}`} etiqueta={d.abierto ? 'Restringir a lista' : 'Abrir catálogo'} peligro={!d.abierto}
       cuerpo={<p>{d.abierto ? 'Solo se podrán pedir los productos de la lista. La lista se conserva.' : `${a.nombre} podrá pedir todos los productos activos de ${d.codigo}, no solo los de la lista. La lista se conserva.`}</p>}
       accion={() => asociarAlmacenArea(c.id, d.almacenId, true, !d.abierto)} onClose={cerrar} onHecho={() => hecho(d.abierto ? 'Catálogo restringido a la lista.' : 'Catálogo abierto.')} /> : null;

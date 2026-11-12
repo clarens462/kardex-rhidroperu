@@ -13,7 +13,7 @@ import { CompraCombobox } from './CompraCombobox';
 import './NuevoRequerimiento.css';
 
 interface Almacen { codigo: string; nombre: string; total_productos: number }
-interface Area { codigo: string; nombre: string; almacenes: Almacen[] }
+interface Area { codigo: string; nombre: string; almacenes: Almacen[]; puede_pedir?: boolean }
 interface Producto { id: number; codigo: string; descripcion: string; unidad: string; marca: string | null }
 interface Detalle extends Producto { cantidad: string }
 interface Revision { area: string; almacen: string; proyecto: string; fecha: string; observacion: string; detalles: Detalle[] }
@@ -34,7 +34,7 @@ export function NuevoRequerimiento({ onGuardado, onVolver }: Props) {
   const { request, dialog } = useErpConfirmation();
   useEffect(() => {
     let vigente = true;
-    Promise.all([obtenerCatalogosRequerimiento(), listarProyectos({ soloActivos: true })]).then(([datos, lista]) => { if (vigente) { setCatalogos(datos.areas ?? []); setProyectos(lista); } })
+    Promise.all([obtenerCatalogosRequerimiento(), listarProyectos({ soloActivos: true })]).then(([datos, lista]) => { if (vigente) { setCatalogos(((datos.areas ?? []) as Area[]).filter(a => a.puede_pedir !== false)); setProyectos(lista); } })
       .catch(e => { if (vigente) setErrorCatalogos(mensajeApi(e, 'No se pudieron cargar áreas, almacenes y proyectos.')); }).finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
   }, [version]);

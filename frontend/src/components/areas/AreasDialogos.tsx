@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  asignarTrabajadores, cambiarAreaUsuario, cambiarEstadoArea, candidatosTrabajadores, comprobarDesactivacion, configuracionesSinArea, crearConfiguracion,
-  permisosEfectivos, vincularConfiguracion,
+  asignarTrabajadores, cambiarAreaUsuario, cambiarEstadoArea, candidatosExcepcion, candidatosTrabajadores, comprobarDesactivacion, configuracionesSinArea, crearConfiguracion,
+  otorgarExcepcion, permisosEfectivos, vincularConfiguracion,
 } from '../../api/areas';
-import type { AreaFila, Candidato, ConfigSinArea, PermisosEfectivos, ResultadoComprobacion, TrabajadorArea, UsuarioArea } from '../../api/areas';
+import type { AreaFila, Candidato, CandidatoExcepcion, ConfigSinArea, PermisosEfectivos, ResultadoComprobacion, TrabajadorArea, UsuarioArea } from '../../api/areas';
 import { asociarAlmacenArea, fijarProductosArea } from '../../api/areasRequerimiento';
 import { listarAlmacenes } from '../../api/almacenes';
 import type { Almacen } from '../../api/almacenes';
@@ -263,7 +263,7 @@ export function DlgPermisosEfectivos({ usuarioId, onClose }: { usuarioId: number
       <section className="ar-sec" aria-labelledby="pe-d"><h3 id="pe-d">Sobre qué datos</h3><ul className="ar-efect">
         <li><span>Proyectos y obras</span><span>{d.proyectos.length ? d.proyectos.join(' · ') : 'Ninguno asignado'}</span></li>
         {restringidos.slice(0, 6).map(p => <li key={p.codigo}><span>{CATALOGO.get(p.codigo)?.nombre ?? p.codigo}</span><span>Solo {p.alcances.join(', ')}</span></li>)}
-        <li><span>Requerimientos a nombre de áreas</span><span>Cualquier área habilitada (como hoy)</span></li></ul></section>
+        <li><span>Requerimientos a nombre de áreas</span><span>Las áreas abiertas; en las de «solo usuarios de esta área», la propia o con excepción</span></li></ul></section>
       <section className="ar-sec" aria-labelledby="pe-a"><h3 id="pe-a">Qué puede aprobar</h3><ul className="ar-efect">
         {d.aprobaciones.length ? d.aprobaciones.map(c => <li key={c}><span>{CATALOGO.get(c)?.nombre ?? c}</span><span>Sí</span></li>) : <li><span>Órdenes de compra y pagos</span><span>No</span></li>}
         <li><span>Salidas según la política de aprobación</span><span>Quien prepara no aprueba</span></li></ul></section>
@@ -304,6 +304,43 @@ export function DlgConfirmar({ titulo, cuerpo, etiqueta, peligro = false, accion
   return <Dialogo variante="ang" titulo={titulo} ocupado={ocupado} onClose={onClose}
     pie={<><button type="button" className="btn" disabled={ocupado} data-foco onClick={onClose}>Cancelar</button><button type="button" className={`btn ${peligro ? 'btd' : 'btp'}`} disabled={ocupado} onClick={() => void enviar(accion).then(r => { if (r !== undefined) onHecho(); })}>{ocupado ? 'Procesando…' : etiqueta}</button></>}>
     {cuerpo}<Error texto={error} />
+  </Dialogo>;
+}
+
+// ---------------------------------------------------------------- UAT-010B: cambios con motivo obligatorio (queda en auditoría)
+export function DlgMotivo({ titulo, cuerpo, etiqueta, peligro = false, accion, onClose, onHecho }: { titulo: string; cuerpo: ReactNode; etiqueta: string; peligro?: boolean; accion: (motivo: string) => Promise<unknown>; onClose: () => void; onHecho: () => void }) {
+  const [motivo, setMotivo] = useState(''); const { ocupado, error, enviar } = useEnvio(), valido = motivo.trim().length >= 5;
+  return <Dialogo variante="ang" titulo={titulo} ocupado={ocupado} onClose={onClose}
+    pie={<><button type="button" className="btn" disabled={ocupado} onClick={onClose}>Cancelar</button><button type="button" className={`btn ${peligro ? 'btd' : 'btp'}`} disabled={ocupado || !valido} onClick={() => void enviar(() => accion(motivo.trim())).then(r => { if (r !== undefined) onHecho(); })}>{ocupado ? 'Procesando…' : etiqueta}</button></>}>
+    {cuerpo}
+    <div className="ar-campo"><label htmlFor="ar-mot">Motivo *</label><input id="ar-mot" className="ar-ctl" maxLength={300} value={motivo} onChange={e => setMotivo(e.target.value)} aria-describedby="ar-mot-a" /><small id="ar-mot-a">Al menos 5 caracteres. Queda en auditoría.</small></div>
+    <Error texto={error} />
+  </Dialogo>;
+}
+
+// Excepción explícita: una persona de otra área podrá pedir a nombre de esta (o de todas). Sigue necesitando permiso para crear requerimientos.
+export function DlgExcepcion({ area, onClose, onHecho }: { area: AreaFila; onClose: () => void; onHecho: (texto: string) => void }) {
+  const [lista, setLista] = useState<CandidatoExcepcion[]>(), [buscar, setBuscar] = useState(''), [elegido, setElegido] = useState<number>(), [empresa, setEmpresa] = useState(false), [motivo, setMotivo] = useState('');
+  const { ocupado, error, setError, enviar } = useEnvio();
+  useEffect(() => { let a = true; void candidatosExcepcion(area.id).then(x => { if (a) setLista(x); }).catch(e => { if (a) setError(mensajeApi(e)); }); return () => { a = false; }; }, [area.id, setError]);
+  const termino = buscar.trim().toLowerCase(), visibles = (lista ?? []).filter(u => !termino || `${u.nombre} ${u.username}`.toLowerCase().includes(termino));
+  const persona = lista?.find(u => u.id === elegido);
+  async function confirmar() { if (elegido && await enviar(() => otorgarExcepcion(area.id, elegido, empresa, motivo.trim()))) onHecho(`${persona?.nombre} podrá pedir a nombre de ${empresa ? 'cualquier área restringida' : area.nombre}.`); }
+  return <Dialogo variante="ang" titulo={`Excepción para pedir a nombre de ${area.nombre}`} descripcion="Para personas de otras áreas. Quienes pertenecen al área no la necesitan." ocupado={ocupado} onClose={onClose}
+    pie={<><button type="button" className="btn" disabled={ocupado} onClick={onClose}>Cancelar</button><button type="button" className="btn btp" disabled={ocupado || !elegido || motivo.trim().length < 5} onClick={() => void confirmar()}>{ocupado ? 'Otorgando…' : 'Otorgar excepción'}</button></>}>
+    <Error texto={error} />
+    <input className="ar-ctl ar-busq" type="search" maxLength={100} placeholder="Buscar por nombre o usuario" aria-label="Buscar usuario" value={buscar} onChange={e => setBuscar(e.target.value)} />
+    {!lista && !error && <p className="mut" role="status">Cargando usuarios…</p>}
+    {lista && <div role="radiogroup" aria-label="Usuario" className="ar-productos">{visibles.map(u => <label key={u.id} className={`ar-radio ${elegido === u.id ? 'on' : ''}`}>
+      <input type="radio" name="ar-exc" checked={elegido === u.id} onChange={() => setElegido(u.id)} />
+      <div><strong>{u.nombre}</strong><p>{u.username} · Rol {ROLES[u.rol] ?? u.rol} · {u.area ?? 'sin área'}{u.excepcion ? ` · ya tiene excepción ${u.excepcion === 'EMPRESA' ? 'para toda la empresa' : 'para esta área'}` : ''}</p></div></label>)}
+      {!visibles.length && <p className="mut">Sin usuarios que coincidan.</p>}</div>}
+    <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="lb" style={{ fontWeight: 600, fontSize: 14 }}>Alcance</legend>
+      <label className={`ar-radio ${!empresa ? 'on' : ''}`}><input type="radio" name="ar-exc-al" checked={!empresa} onChange={() => setEmpresa(false)} /><div><strong>Solo esta área</strong><p>Recomendado.</p></div></label>
+      <label className={`ar-radio ${empresa ? 'on' : ''}`}><input type="radio" name="ar-exc-al" checked={empresa} onChange={() => setEmpresa(true)} /><div><strong>Todas las áreas restringidas de la empresa</strong><p>Para quien compra o pide en nombre de varias áreas.</p></div></label></fieldset>
+    <div className="ar-campo"><label htmlFor="ar-exc-m">Motivo *</label><input id="ar-exc-m" className="ar-ctl" maxLength={300} value={motivo} onChange={e => setMotivo(e.target.value)} aria-describedby="ar-exc-ma" /><small id="ar-exc-ma">Al menos 5 caracteres. Queda en auditoría.</small></div>
+    <Efectos filas={[['Rol y proyectos', 'Sin cambios'], ['Crear requerimientos', 'Sigue exigiendo su permiso actual'], ['Área de la persona', 'Sin cambios'], ['Auditoría', 'Se registra quién, cuándo y por qué']]} />
+    <p className="ar-nota">No puedes otorgarte una excepción a ti mismo. Se revoca desde la misma pestaña.</p>
   </Dialogo>;
 }
 

@@ -4,7 +4,13 @@ import { api } from './client';
 export interface CapacidadesAreas { ver: boolean; gestionar: boolean; configurar_requerimientos: boolean }
 export type SistemaArea = 'INICIAL' | 'TECNICA' | null;
 export interface AlmacenConfig { almacen_id: number; codigo: string; nombre: string; activo: boolean; almacen_activo: boolean; catalogo_abierto: boolean; productos: number }
-export interface ConfiguracionArea { id: number; codigo: string; nombre: string; habilitada: boolean; area_organizacional_id: number | null; almacenes: number; total: number; pendientes: number; detalle_almacenes?: AlmacenConfig[]; quien_puede_pedir?: string }
+// UAT-010B: «Solo usuarios de esta área» y sus excepciones explícitas. El servidor las aplica al crear el requerimiento.
+export interface ExcepcionArea { usuario_id: number; username: string; nombre: string; activo: boolean; alcance: 'AREA' | 'EMPRESA' }
+export interface CandidatoExcepcion { id: number; username: string; nombre: string; rol: string; area: string | null; excepcion: 'AREA' | 'EMPRESA' | null }
+export interface ConfiguracionArea {
+  id: number; codigo: string; nombre: string; habilitada: boolean; area_organizacional_id: number | null; almacenes: number; total: number; pendientes: number;
+  solo_usuarios_area: boolean; detalle_almacenes?: AlmacenConfig[]; quien_puede_pedir?: 'TODOS_CON_PERMISO' | 'SOLO_USUARIOS_AREA'; excepciones?: ExcepcionArea[];
+}
 export interface Referencia { id: number; nombre: string | null }
 export interface AreaFila {
   id: number; codigo: string; nombre: string; descripcion: string | null; activo: boolean; sistema: SistemaArea; nivel: number;
@@ -43,3 +49,7 @@ export const permisosEfectivos = async (usuarioId: number) => (await api.get<Per
 export const configuracionesSinArea = async () => (await api.get<ConfigSinArea[]>(`${base}/configuraciones-sin-area`)).data;
 export const crearConfiguracion = async (id: number, codigo: string) => (await api.post(`${base}/${id}/configuracion`, { codigo })).data;
 export const vincularConfiguracion = async (id: number, configuracion_id: number) => (await api.post(`${base}/${id}/configuracion/vincular`, { configuracion_id })).data;
+export const fijarAlcanceRequerimientos = async (id: number, solo_usuarios_area: boolean, motivo: string) => (await api.put(`${base}/${id}/configuracion/alcance`, { solo_usuarios_area, motivo })).data;
+export const candidatosExcepcion = async (id: number) => (await api.get<CandidatoExcepcion[]>(`${base}/${id}/excepciones/candidatos`)).data;
+export const otorgarExcepcion = async (id: number, usuario_id: number, toda_la_empresa: boolean, motivo: string) => (await api.post(`${base}/${id}/excepciones`, { usuario_id, toda_la_empresa, motivo })).data;
+export const revocarExcepcion = async (id: number, usuario_id: number, toda_la_empresa: boolean, motivo: string) => (await api.post(`${base}/${id}/excepciones/revocar`, { usuario_id, toda_la_empresa, motivo })).data;
