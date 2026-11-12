@@ -148,6 +148,10 @@ class AreaOrganizacional(Base):
             "ix_areas_organizacionales_tenant_id",
             "tenant_id",
         ),
+        # UAT-010: las FK compuestas con la organización (superior y responsable) y la guarda de ciclos viven en la base
+        # (c0d1e2f3a4b5). No se declaran aquí para no alterar el grafo de fronteras de proyecto_scope.
+        CheckConstraint("area_superior_id IS NULL OR area_superior_id <> id", name="ck_areas_org_superior_distinta"),
+        Index("ix_areas_org_area_superior_id", "area_superior_id"),
     )
 
     id: Mapped[int] = mapped_column(
@@ -181,6 +185,11 @@ class AreaOrganizacional(Base):
         default=True,
         server_default=text("true"),
     )
+
+    # UAT-010: datos organizacionales opcionales. Ninguno otorga permisos.
+    descripcion: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    area_superior_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    responsable_trabajador_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

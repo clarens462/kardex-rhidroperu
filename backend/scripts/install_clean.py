@@ -23,7 +23,10 @@ TENANT_CODE_PATTERN = re.compile(r'^[A-Z][A-Z0-9_]{1,49}$')
 # installation's only tenant; company administration stays GLOBAL as on the principal. Stock remains per warehouse.
 ADMIN_TENANT_SCOPED = ('almacenes.crear','almacenes.editar','almacenes.estado.editar','almacenes.ver','gre.preparar','gre.ver',
                        'transporte.gestionar','transporte.ver','roles.ver','roles.crear','roles.editar',
-                       'catalogos.unidades.gestionar','onboarding.ver','tenant.perfil.editar')
+                       'catalogos.unidades.gestionar','onboarding.ver','tenant.perfil.editar',
+                       'areas.gestionar')  # UAT-010: gestionar áreas, como hoy almacenes.editar (nunca concedido al rol)
+# UAT-010: areas.ver se agrega al rol ADMIN (hoy ve las áreas por usuarios.crear). La matriz aprobada del bootstrap no se toca.
+ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)
 ADMIN_GLOBAL = ('empresas.crear','empresas.editar','empresas.estado.editar')
 
 
@@ -36,7 +39,8 @@ def provision_installation(conn, *, codigo, nombre):
     """
     from sqlalchemy.orm import Session
     from app.models.authorization import Tenant, AreaOrganizacional, Rol, TenantModulo
-    from scripts.bootstrap_authorization_rhidroperu_core_v1 import ROLE_PERMISSION_PAIRS, CANONICAL_ROLES, CORE_AREAS
+    from scripts.bootstrap_authorization_rhidroperu_core_v1 import ROLE_PERMISSION_PAIRS as BOOTSTRAP_PAIRS, CANONICAL_ROLES, CORE_AREAS
+    ROLE_PERMISSION_PAIRS = BOOTSTRAP_PAIRS + ROLE_PERMISSION_PAIRS_UAT010
     codigo = (codigo or '').strip().upper(); nombre = (nombre or '').strip()
     if not TENANT_CODE_PATTERN.fullmatch(codigo) or not 2 <= len(nombre) <= 150:
         raise RuntimeError('Organization code (A-Z, 0-9, _) and name (2-150 characters) are required')
@@ -189,7 +193,8 @@ CATALOGUE_BY_HEAD = {'d9a4fb62c837': 131, 'e0b5ac73d948': 131, 'f1c6bd84ea59': 1
                      'b5c6d7e8f9a0': 139,  # UAT-004 (GRE simulada): two tables and one column, no permission rows
                      'b6c7d8e9f0a1': 139,  # UAT-005 (autocompletado GRE): three nullable master columns, no permission rows
                      'b8c9d0e1f2a3': 139,  # UAT-007 (aprobación interna configurable): policy table without rows, no permission rows
-                     'b9d0e1f2a3b4': 139}  # UAT-008 (condición fiscal del destino): two nullable project columns, no permission rows
+                     'b9d0e1f2a3b4': 139,  # UAT-008 (condición fiscal del destino): two nullable project columns, no permission rows
+                     'c0d1e2f3a4b5': 141}  # UAT-010 (áreas de la empresa): nullable columns + areas.ver / areas.gestionar
 # Role per Alembic stage (the rehearsed pilot procedure): GRE ownership revisions need the GRE roles pre-step and a
 # superuser; everything else is owned by kardex_app. The connection must be a superuser session.
 STAGES = (('kardex_app', 'f6b2a0c1d2e3'), ('superuser', 'b9c4d2e5f6a7'), ('kardex_app', 'c8f4e2a6d1b3'),

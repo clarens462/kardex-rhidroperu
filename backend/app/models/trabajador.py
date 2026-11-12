@@ -52,6 +52,14 @@ class Trabajador(Base):
         nullable=True,
     )
 
+    # UAT-010: área de la empresa. FK compuesta con la organización en la base (c0d1e2f3a4b5); el texto libre «area» se conserva
+    # como referencia histórica y nunca se convierte en área por coincidencia de nombres.
+    area_organizacional_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+        index=True,
+    )
+
     telefono: Mapped[str | None] = mapped_column(
         String(30),
         nullable=True,

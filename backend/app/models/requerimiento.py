@@ -52,6 +52,13 @@ class AreaRequerimiento(Base):
         index=True,
     )
 
+    # UAT-010: vínculo manual 1:1 con el área de la empresa (FK compuesta con la organización e índice único parcial en la base,
+    # c0d1e2f3a4b5). Nulo en las configuraciones anteriores hasta que un administrador las vincule.
+    area_organizacional_id: Mapped[int | None] = mapped_column(
+        BigInteger,
+        nullable=True,
+    )
+
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

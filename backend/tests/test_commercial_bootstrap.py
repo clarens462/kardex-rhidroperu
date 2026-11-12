@@ -75,7 +75,7 @@ def installation():
 def test_bootstrap_is_complete_minimal_and_idempotent(installation):
     i=installation
     assert i.first['admin_created'] and sorted(i.first['roles'])==['ADMIN','ALMACEN','CONSULTA','CONTABILIDAD','HSE','PROVEEDOR']
-    assert i.first['grants']=={'ADMIN':120,'ALMACEN':58,'CONSULTA':18,'CONTABILIDAD':26,'HSE':84,'PROVEEDOR':0}
+    assert i.first['grants']=={'ADMIN':121,'ALMACEN':58,'CONSULTA':18,'CONTABILIDAD':26,'HSE':84,'PROVEEDOR':0}
     assert not i.again['admin_created'] and i.again['admin_grants_added']==[] and i.before==i.after
     with i.su.connect() as c:
         assert c.exec_driver_sql('SELECT codigo,nombre FROM tenants').all()==[(CODE,NAME)]
@@ -84,7 +84,7 @@ def test_bootstrap_is_complete_minimal_and_idempotent(installation):
             FROM asignaciones_permiso a JOIN usuarios u ON u.id=a.usuario_id JOIN permisos p ON p.id=a.permiso_id
             LEFT JOIN alcances_permiso s ON s.asignacion_permiso_id=a.id GROUP BY 1,2,3 ORDER BY 2""").all()
         tenant=str(c.exec_driver_sql('SELECT id FROM tenants').scalar_one())
-        assert {r[0] for r in personal}=={'admin_inicial'} and len(personal)==17
+        assert {r[0] for r in personal}=={'admin_inicial'} and len(personal)==18  # UAT-010: + areas.gestionar
         assert all(r[3]==('tenant:'+tenant if r[2]=='RESTRICTED' else '') for r in personal)
         assert {r[1] for r in personal if r[2]=='GLOBAL'}=={'empresas.crear','empresas.editar','empresas.estado.editar'}
         assert not any(r[1].startswith('stock.') for r in personal)
