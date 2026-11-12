@@ -149,7 +149,7 @@ def _configuraciones(db, actor):
     for c in db.scalars(select(AreaRequerimiento).where(AreaRequerimiento.tenant_id == actor.tenant_id).order_by(AreaRequerimiento.codigo)).all():
         total, pend = totales.get(c.id, (0, 0))
         salida[c.id] = dict(id=c.id, codigo=c.codigo, nombre=c.nombre, habilitada=c.habilitada, area_organizacional_id=c.area_organizacional_id,
-                            almacenes=int(almacenes.get(c.id, 0)), total=total, pendientes=pend)
+                            almacenes=int(almacenes.get(c.id, 0)), total=total, pendientes=pend, solo_usuarios_area=c.solo_usuarios_area)
     return salida
 
 
@@ -232,8 +232,11 @@ def detalle(db, usuario_id, area_id):
             .group_by(CatalogoRequerimientoProducto.almacen_id)).all())
         config['detalle_almacenes'] = [dict(almacen_id=alm.id, codigo=alm.codigo, nombre=alm.nombre, activo=x.activo, almacen_activo=alm.activo,
                                             catalogo_abierto=x.catalogo_abierto, productos=int(conteo.get(alm.id, 0))) for x, alm in filas]
-        # Hoy cualquier usuario con requerimientos.crear puede pedir a nombre de cualquier área habilitada (sin cambios en UAT-010).
-        config['quien_puede_pedir'] = 'TODOS_CON_PERMISO'
+        # UAT-010B: por defecto, cualquier usuario con requerimientos.crear (comportamiento histórico). «Solo usuarios de esta área» lo
+        # decide y lo aplica alcance_requerimientos; este módulo solo lo muestra y nunca escribe concesiones.
+        from app.services import alcance_requerimientos
+        config['quien_puede_pedir'] = 'SOLO_USUARIOS_AREA' if config['solo_usuarios_area'] else 'TODOS_CON_PERMISO'
+        config['excepciones'] = alcance_requerimientos.excepciones(db, actor, a.id)
     salida['comprobacion'] = comprobar(db, actor, a) if a.activo else None
     salida['capacidades'] = caps
     return salida

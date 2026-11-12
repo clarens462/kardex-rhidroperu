@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import obtener_usuario_actual
 from app.database.connection import get_db
 from app.models.usuario import Usuario
+from app.services import alcance_requerimientos as alcance
 from app.services import areas_organizacionales as servicio
 
 router = APIRouter(prefix='/api/areas', tags=['Áreas de la empresa'])
@@ -56,6 +57,21 @@ class ConfiguracionNueva(BaseModel):
 class ConfiguracionExistente(BaseModel):
     model_config = ConfigDict(extra='forbid')
     configuracion_id: int = Field(gt=0)
+
+
+class AlcanceRequerimientos(BaseModel):
+    """UAT-010B: «Solo usuarios de esta área». El motivo es obligatorio y va a auditoría."""
+    model_config = ConfigDict(extra='forbid')
+    solo_usuarios_area: bool
+    motivo: str = Field(min_length=5, max_length=300)
+
+
+class Excepcion(BaseModel):
+    """UAT-010B: excepción para pedir a nombre de esta área (o de toda la empresa) sin pertenecer a ella."""
+    model_config = ConfigDict(extra='forbid')
+    usuario_id: int = Field(gt=0)
+    toda_la_empresa: bool = False
+    motivo: str = Field(min_length=5, max_length=300)
 
 
 def _escribir(db, fn, *args):
@@ -139,3 +155,24 @@ def crear_configuracion(area_id: int, datos: ConfiguracionNueva, db: Session = D
 @router.post('/{area_id}/configuracion/vincular')
 def vincular_configuracion(area_id: int, datos: ConfiguracionExistente, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
     return _escribir(db, servicio.vincular_configuracion, usuario.id, area_id, datos.configuracion_id)
+
+
+# UAT-010B: quién puede pedir a nombre del área. Autoriza alcance_requerimientos (ADMIN, areas.gestionar y almacenes.editar).
+@router.put('/{area_id}/configuracion/alcance')
+def fijar_alcance(area_id: int, datos: AlcanceRequerimientos, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    return _escribir(db, alcance.fijar_politica, usuario.id, area_id, datos.solo_usuarios_area, datos.motivo)
+
+
+@router.get('/{area_id}/excepciones/candidatos')
+def candidatos_excepcion(area_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    return alcance.candidatos(db, usuario.id, area_id)
+
+
+@router.post('/{area_id}/excepciones')
+def otorgar_excepcion(area_id: int, datos: Excepcion, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    return _escribir(db, alcance.otorgar_excepcion, usuario.id, area_id, datos.usuario_id, datos.toda_la_empresa, datos.motivo)
+
+
+@router.post('/{area_id}/excepciones/revocar')
+def revocar_excepcion(area_id: int, datos: Excepcion, db: Session = Depends(get_db), usuario: Usuario = Depends(obtener_usuario_actual)):
+    return _escribir(db, alcance.revocar_excepcion, usuario.id, area_id, datos.usuario_id, datos.toda_la_empresa, datos.motivo)

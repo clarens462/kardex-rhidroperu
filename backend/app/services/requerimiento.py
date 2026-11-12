@@ -30,6 +30,7 @@ from app.schemas.requerimiento import (
     RequerimientoResumen,
     RequerimientosListadoRespuesta,
 )
+from app.services import alcance_requerimientos
 from app.services.auditoria import registrar_auditoria
 from app.services.cantidades import validar_cantidad_por_unidad
 from app.services.proyecto_scope import contexto_sesion_verificado,contexto_operativo_verificado
@@ -255,7 +256,7 @@ def _catalogo_restringido(db, area_id, almacen_id):
 def listar_catalogos_requerimiento(
     db: Session,
 ) -> RequerimientoCatalogosRespuesta:
-    contexto_sesion_verificado(db,permiso_codigo='catalogos.ver')
+    actor = contexto_sesion_verificado(db,permiso_codigo='catalogos.ver')
     filas = db.execute(
         select(
             AreaRequerimiento,
@@ -312,6 +313,12 @@ def listar_catalogos_requerimiento(
         RequerimientoAreaCatalogoItem,
     ] = {}
 
+    puede_pedir = alcance_requerimientos.puede_pedir_por_config(
+        db,
+        actor,
+        {area.id: area for area, _almacen, _total in filas}.values(),
+    )
+
     for area, almacen, total_productos in filas:
         if area.id not in por_area:
             por_area[area.id] = (
@@ -320,6 +327,8 @@ def listar_catalogos_requerimiento(
                     codigo=area.codigo,
                     nombre=area.nombre,
                     almacenes=[],
+                    solo_usuarios_area=area.solo_usuarios_area,
+                    puede_pedir=puede_pedir[area.id],
                 )
             )
 
@@ -424,13 +433,21 @@ def crear_requerimiento(
     usuario_id: int,
     usuario_rol: str,
 ) -> RequerimientoRespuesta:
-    contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.crear')
+    actor = contexto_operativo_verificado(db,usuario_id,usuario_rol,permiso_codigo='requerimientos.crear')
     _validar_rol(usuario_rol)
 
     area, almacen = _obtener_area_almacen(
         db,
         area_codigo=datos.area_codigo,
         almacen_codigo=datos.almacen_codigo,
+    )
+
+    # UAT-010B: la configuracion queda bloqueada (FOR SHARE) hasta confirmar. Una desactivacion del area simultanea termina
+    # antes y aqui se ve, o espera a este requerimiento y lo cuenta como pendiente. Tambien aplica «Solo usuarios de esta area».
+    alcance_requerimientos.bloquear_y_exigir(
+        db,
+        actor,
+        area.id,
     )
 
     proyecto = None

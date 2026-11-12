@@ -66,6 +66,9 @@ class RequerimientoAreaCatalogoItem(BaseModel):
     codigo: str
     nombre: str
     almacenes: list[RequerimientoAlmacenCatalogoItem]
+    # UAT-010B: el servidor decide si la sesion puede pedir a nombre del area (lo vuelve a comprobar al crear).
+    solo_usuarios_area: bool = False
+    puede_pedir: bool = True
 
 
 class RequerimientoCatalogosRespuesta(BaseModel):
