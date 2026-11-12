@@ -165,7 +165,7 @@
    "sha256_base": "fa19982f8053804b629b12217e58f3cd77977d73d528d4748fb9cbda525ac04d"
   },
   "backend/app/services/alcance_requerimientos.py": {
-   "sha256": "6480ae450a4cd1bfd92f9073ef46ac37d20491c9d2159f0e8563ef63bc1ae053",
+   "sha256": "b61d6ca46625f4e5daed6bc83b679d419fe21a088241b3591fcce0d140cab6e3",
    "sha256_base": null
   },
   "backend/app/services/anulacion_movimiento.py": {
@@ -273,7 +273,7 @@
    "sha256_base": null
   },
   "backend/app/services/requerimiento.py": {
-   "sha256": "8558c4dc967dc901d68efaff977aae42579da0fc974bf987d834aebd79478072",
+   "sha256": "98468d0662f4c2eb5f98fe49754e746cdc79b521aa10c73c37335759a6919f81",
    "sha256_base": "ae14fc5e5420cd80affc2a65c7e85a7aaba14a708ea01603a1f0876c5368f986"
   },
   "backend/app/services/salida_entrega.py": {

@@ -368,6 +368,14 @@ def listar_productos_catalogo_requerimiento(
         almacen_codigo=almacen_codigo,
     )
 
+    # UAT-010B: este es el catalogo para SELECCIONAR productos de un requerimiento, no el catalogo general (que sigue con
+    # catalogos.productos.ver). En un area restringida a sus usuarios solo lo ve quien puede pedir a su nombre.
+    alcance_requerimientos.exigir_seleccion(
+        db,
+        actor,
+        area,
+    )
+
     stmt = select(Producto).where(Producto.activo.is_(True))
     if _catalogo_restringido(db, area.id, almacen.id):
         stmt = (
@@ -448,6 +456,7 @@ def crear_requerimiento(
         db,
         actor,
         area.id,
+        almacen.id,
     )
 
     proyecto = None

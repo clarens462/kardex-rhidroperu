@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, func, or_, select
 
 from app.models.authorization import AlcancePermiso, AreaOrganizacional, AsignacionPermiso, Permiso
-from app.models.requerimiento import AreaRequerimiento
+from app.models.requerimiento import AreaRequerimiento, AreaRequerimientoAlmacen
 from app.models.usuario import Usuario
 from app.services import areas_organizacionales as areas
 from app.services.auditoria import registrar_auditoria
@@ -52,17 +52,28 @@ def permite(db, usuario, solo_usuarios_area, area_id, area_del_usuario):
     return area_del_usuario == area_id or tiene_excepcion(db, usuario, area_id)
 
 
-def bloquear_y_exigir(db, actor, config_id):
+def bloquear_y_exigir(db, actor, config_id, almacen_id):
     """Desde crear_requerimiento, antes de insertar. Relee las filas con bloqueo compartido (no usa objetos ya cargados):
     - una desactivación del área o un cambio de política en curso (FOR UPDATE) termina antes y esta lectura ve su resultado;
-    - mientras este requerimiento no confirme, ninguna desactivación puede contar los pendientes ni cambiar la política o la pertenencia."""
+    - mientras este requerimiento no confirme, ninguna desactivación puede contar los pendientes ni cambiar la política o la pertenencia;
+    - la asociación almacén–área se relee bajo el mismo bloqueo: quien la cambia (areas_requerimiento.asociar) bloquea antes la
+      configuración (FOR UPDATE), así que una desactivación simultánea de la asociación también se ve aquí."""
     area_del_usuario = db.scalar(select(Usuario.area_organizacional_id).where(Usuario.id == actor.id, Usuario.tenant_id == actor.tenant_id)
                                  .with_for_update(read=True))
     fila = db.execute(select(AreaRequerimiento.habilitada, AreaRequerimiento.solo_usuarios_area, AreaRequerimiento.area_organizacional_id)
                       .where(AreaRequerimiento.id == config_id, AreaRequerimiento.tenant_id == actor.tenant_id).with_for_update(read=True)).one_or_none()
     if fila is None or not fila.habilitada:
         raise HTTPException(422, NO_HABILITADA)
+    if db.scalar(select(AreaRequerimientoAlmacen.activo).where(AreaRequerimientoAlmacen.area_requerimiento_id == config_id,
+                                                              AreaRequerimientoAlmacen.almacen_id == almacen_id)) is not True:
+        raise HTTPException(422, NO_HABILITADA)
     if not permite(db, actor, fila.solo_usuarios_area, fila.area_organizacional_id, area_del_usuario):
+        raise HTTPException(403, NEGADO)
+
+
+def exigir_seleccion(db, actor, config):
+    """Catálogo de selección de productos de un área (no el general): mismo criterio que crear, sin bloquear filas porque no escribe."""
+    if not permite(db, actor, config.solo_usuarios_area, config.area_organizacional_id, actor.area_organizacional_id):
         raise HTTPException(403, NEGADO)
 
 

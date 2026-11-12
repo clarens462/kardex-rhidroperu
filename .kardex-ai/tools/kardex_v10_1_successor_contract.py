@@ -242,6 +242,14 @@ def comprobar(s, leer, cambiados, previo):
     exige('alcance_requerimientos.bloquear_y_exigir(' in crear and crear.index('alcance_requerimientos.bloquear_y_exigir(') < crear.index('_generar_codigo('), 'CREACION_SIN_BLOQUEO')
     exige(bloqueo.count('.with_for_update(read=True)') == 2 and bloqueo.index('select(Usuario.area_organizacional_id)') < bloqueo.index('select(AreaRequerimiento.habilitada')
           and 'if fila is None or not fila.habilitada:' in bloqueo and 'raise HTTPException(403, NEGADO)' in bloqueo, 'CREACION_SIN_BLOQUEO')
+    # UAT-010B (riesgo A): la asociación almacén–área se relee bajo el bloqueo de la configuración, después de tomarlo.
+    exige('AreaRequerimientoAlmacen.almacen_id == almacen_id)) is not True:' in bloqueo
+          and bloqueo.index('.with_for_update(read=True)).one_or_none()') < bloqueo.index('select(AreaRequerimientoAlmacen.activo)')
+          and 'area.id,\n        almacen.id,\n    )' in crear, 'ASOCIACION_LEIDA_SIN_BLOQUEO')
+    # UAT-010B (riesgo B): el catálogo de selección de un área aplica el mismo alcance que la creación; el catálogo general no cambia.
+    seleccion = rqs.split('\ndef listar_productos_catalogo_requerimiento(', 1)[1].split('\ndef ', 1)[0]
+    exige('alcance_requerimientos.exigir_seleccion(' in seleccion and "if not permite(db, actor, config.solo_usuarios_area, config.area_organizacional_id, actor.area_organizacional_id):" in alc,
+          'SELECCION_SIN_ALCANCE')
     exige('    if not solo_usuarios_area:\n        return True\n    if area_id is None:\n        return False' in alc
           and 'return area_del_usuario == area_id or tiene_excepcion(db, usuario, area_id)' in alc, 'ALCANCE_NO_APLICADO')
     exige("if not (caps['gestionar'] and caps['configurar_requerimientos']):" in alc and '    if objetivo_id == actor.id:' in alc
@@ -433,7 +441,9 @@ def controles(s, previo):
                  migracion_uat010b_concede=(MRQ, b"    for tipo in ('area', 'tenant'):", b"    conn.execute(sa.text('INSERT INTO asignaciones_permiso SELECT 1'))\n    for tipo in ('area', 'tenant'):"),
                  migracion_uat010b_encendida=(MRQ, b"server_default=sa.text('false')", b"server_default=sa.text('true')"),
                  reversion_sin_guarda=(MRQ, b'    if encendidas or activas:', b'    if False:'),
-                 nuevo_requerimiento_ofrece_todo=(UINR, b'.filter(a => a.puede_pedir !== false)', b''))
+                 nuevo_requerimiento_ofrece_todo=(UINR, b'.filter(a => a.puede_pedir !== false)', b''),
+                 asociacion_sin_releer=(ALC, b'AreaRequerimientoAlmacen.almacen_id == almacen_id)) is not True:', b'AreaRequerimientoAlmacen.almacen_id == almacen_id)) is None:'),
+                 seleccion_sin_alcance=(RQS, b'    alcance_requerimientos.exigir_seleccion(\r\n', b'    (lambda *a: None)(\r\n'))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
