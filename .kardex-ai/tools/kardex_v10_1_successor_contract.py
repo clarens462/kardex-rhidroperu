@@ -27,6 +27,9 @@ MG8, UID8 = 'backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat0
 # UAT-010: áreas de la empresa sobre areas_organizacionales (areas.ver / ADMIN + areas.gestionar; el área nunca otorga permisos).
 AO, AAO, MAO, ARQ, IC, UIAR = ('backend/app/services/areas_organizacionales.py', 'backend/app/api/areas_organizacionales.py', 'backend/migrations/versions/c0d1e2f3a4b5_areas_organizacionales_uat010.py',
                               'backend/app/services/areas_requerimiento.py', 'backend/scripts/install_clean.py', 'frontend/src/pages/MaestrosAreasPage.tsx')
+# UAT-010B: «Solo usuarios de esta área» (apagada por defecto), excepciones explícitas y la creación con la configuración bloqueada.
+ALC, RQS, MRQ, UINR = ('backend/app/services/alcance_requerimientos.py', 'backend/app/services/requerimiento.py',
+                       'backend/migrations/versions/d1e2f3a4b5c6_alcance_requerimientos_uat010b.py', 'frontend/src/components/compras/NuevoRequerimiento.tsx')
 
 
 def git(*a): return subprocess.run(['git', '-C', str(ROOT), '-c', 'core.autocrlf=false', '-c', 'core.quotepath=false', *a], capture_output=True, stdin=subprocess.DEVNULL, timeout=120, check=True).stdout
@@ -214,7 +217,7 @@ def comprobar(s, leer, cambiados, previo):
     ao, aao, mao = tx(AO), tx(AAO), tx(MAO); alta10 = mao.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
     exige("gestionar = rol == 'ADMIN' and _permitido(db, actor, 'areas.gestionar')" in ao, 'AREAS_GESTION_SIN_ADMIN_O_PERMISO')
     exige("if rol == 'PROVEEDOR' or not modulo_empresarial_habilitado(db, actor.tenant_id):" in ao and "ver=gestionar or _permitido(db, actor, 'areas.ver')" in ao, 'AREAS_LECTURA_ABIERTA')
-    exige('tenant_id' not in aao and aao.count("model_config = ConfigDict(extra='forbid')") == 7, 'AREAS_ORGANIZACION_DESDE_LA_PETICION')
+    exige('tenant_id' not in aao and aao.count("model_config = ConfigDict(extra='forbid')") == 9, 'AREAS_ORGANIZACION_DESDE_LA_PETICION')  # UAT-010B: +2 modelos
     exige(not any(x in ao for x in ('INSERT INTO asignaciones', 'AsignacionPermiso', 'alcances_permiso(', 'UPDATE asignaciones')) and 'permisos_por_area=0' in ao, 'AREA_OTORGA_PERMISOS')
     exige(re.search(r'Trabajador\.area\b(?!_)', ao) is None and 'texto_anterior=_texto(t.area, 100)' in ao
           and re.search(r'UPDATE\s+(public\.)?(trabajadores|areas_requerimiento|usuarios|areas_organizacionales)\b', alta10) is None, 'AREA_ASIGNADA_POR_TEXTO')
@@ -230,7 +233,23 @@ def comprobar(s, leer, cambiados, previo):
     exige("ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)" in tx(IC) and "'areas.gestionar')  # UAT-010" in tx(IC), 'INSTALACION_AREAS_FUERA_DE_LO_APROBADO')
     exige("'app.api.areas_organizacionales', 'app.api.politica_aprobacion'}:" in tx(PS), 'AREAS_FUERA_DEL_AISLAMIENTO')
     ui = tx(UIAR)
-    exige('<input type="radio" name="ar-quien" disabled aria-describedby="ar-fase3" />' in ui and '>Trabajadores</th>' in ui and '>Usuarios</th>' in ui, 'UI_AREAS_FUERA_DE_LO_APROBADO')
+    # UAT-010B (decisión del propietario): «Solo usuarios de esta área» deja de estar deshabilitada; la aplica el servidor (invariantes abajo).
+    exige("checked={c.solo_usuarios_area} disabled={!puede || (!c.solo_usuarios_area && !a.activo)}" in ui and 'fijarAlcanceRequerimientos(a.id, d.solo, motivo)' in ui
+          and '>Trabajadores</th>' in ui and '>Usuarios</th>' in ui, 'UI_AREAS_FUERA_DE_LO_APROBADO')
+    # UAT-010B: carrera crear/desactivar cerrada, política aplicada en el servidor, excepciones solo explícitas y sin escalada.
+    alc, rqs, mrq = tx(ALC), tx(RQS), tx(MRQ); alta10b = mrq.split('def upgrade():', 1)[1].split('def downgrade():', 1)[0]
+    crear = rqs.split('\ndef crear_requerimiento(', 1)[1].split('\ndef ', 1)[0]; bloqueo = alc.split('\ndef bloquear_y_exigir(', 1)[1].split('\ndef ', 1)[0]
+    exige('alcance_requerimientos.bloquear_y_exigir(' in crear and crear.index('alcance_requerimientos.bloquear_y_exigir(') < crear.index('_generar_codigo('), 'CREACION_SIN_BLOQUEO')
+    exige(bloqueo.count('.with_for_update(read=True)') == 2 and bloqueo.index('select(Usuario.area_organizacional_id)') < bloqueo.index('select(AreaRequerimiento.habilitada')
+          and 'if fila is None or not fila.habilitada:' in bloqueo and 'raise HTTPException(403, NEGADO)' in bloqueo, 'CREACION_SIN_BLOQUEO')
+    exige('    if not solo_usuarios_area:\n        return True\n    if area_id is None:\n        return False' in alc
+          and 'return area_del_usuario == area_id or tiene_excepcion(db, usuario, area_id)' in alc, 'ALCANCE_NO_APLICADO')
+    exige("if not (caps['gestionar'] and caps['configurar_requerimientos']):" in alc and '    if objetivo_id == actor.id:' in alc
+          and alc.count('_autorizar(db, usuario_id); motivo = _motivo(motivo)') == 3, 'EXCEPCION_SIN_AUTORIDAD')
+    exige("scope_mode='RESTRICTED'" in alc and 'rol_id' not in alc and "u.proveedor_id is not None" in alc, 'EXCEPCION_AMPLIA')
+    exige(not any(x in alta10b for x in ('asignaciones_permiso', 'alcances_permiso(', 'UPDATE ')) and "server_default=sa.text('false')" in alta10b
+          and 'NOT solo_usuarios_area OR area_organizacional_id IS NOT NULL' in alta10b and 'if encendidas or activas:' in mrq, 'MIGRACION_UAT010B_CONCEDE_O_SIN_GUARDAS')
+    exige("'d1e2f3a4b5c6': 142}" in tx(IC) and 'a.puede_pedir !== false' in tx(UINR), 'UAT010B_INSTALACION_O_UI')
 
 
 def actual():
@@ -395,8 +414,26 @@ def controles(s, previo):
                  migracion_sin_guarda_ciclos=(MAO, b"RAISE EXCEPTION 'AREA_JERARQUIA_CICLICA'", b"RAISE NOTICE 'X'"),
                  instalacion_gestion_al_rol=(IC, b"ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)", b"ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'), ('ADMIN', 'areas.gestionar'))"),
                  areas_fuera_de_aislamiento=(PS, b", 'app.api.areas_organizacionales', 'app.api.politica_aprobacion'}:", b", 'app.api.politica_aprobacion'}:"),
-                 ui_solo_area_habilitada=(UIAR, b'<input type="radio" name="ar-quien" disabled aria-describedby="ar-fase3" />', b'<input type="radio" name="ar-quien" aria-describedby="ar-fase3" />'),
-                 ui_personas_sumadas=(UIAR, b'>Usuarios</th>', b'>Personas</th>'))
+                 ui_solo_area_sin_servidor=(UIAR, b'fijarAlcanceRequerimientos(a.id, d.solo, motivo)', b'Promise.resolve(motivo)'),
+                 ui_personas_sumadas=(UIAR, b'>Usuarios</th>', b'>Personas</th>'),
+                 # UAT-010B
+                 crear_sin_bloqueo=(RQS, b'    alcance_requerimientos.bloquear_y_exigir(\r\n', b'    (lambda *a: None)(\r\n'),
+                 bloqueo_sin_for_share=(ALC, b".where(AreaRequerimiento.id == config_id, AreaRequerimiento.tenant_id == actor.tenant_id).with_for_update(read=True)",
+                                        b".where(AreaRequerimiento.id == config_id, AreaRequerimiento.tenant_id == actor.tenant_id)"),
+                 bloqueo_no_relee_habilitada=(ALC, b'    if fila is None or not fila.habilitada:', b'    if fila is None:'),
+                 politica_ignorada=(ALC, b'    if not solo_usuarios_area:\n        return True', b'    if True:\n        return True'),
+                 area_otorga_en_toda_area=(ALC, b'return area_del_usuario == area_id or tiene_excepcion', b'return area_del_usuario is not None or tiene_excepcion'),
+                 config_sin_area_permitida=(ALC, b'    if area_id is None:\n        return False', b'    if area_id is None:\n        return True'),
+                 excepcion_sin_almacenes=(ALC, b"if not (caps['gestionar'] and caps['configurar_requerimientos']):", b"if not caps['gestionar']:"),
+                 autoexcepcion=(ALC, b'    if objetivo_id == actor.id:', b'    if False:'),
+                 excepcion_global=(ALC, b"scope_mode='RESTRICTED'", b"scope_mode='GLOBAL'"),
+                 excepcion_al_rol=(ALC, b'usuario_id=u.id, scope_mode', b'rol_id=u.rol_id, scope_mode'),
+                 excepcion_sin_motivo=(ALC, b'actor = _autorizar(db, usuario_id); motivo = _motivo(motivo)\n    u = _objetivo(db, actor, objetivo_id, otorgar=True)',
+                                       b'actor = _autorizar(db, usuario_id)\n    u = _objetivo(db, actor, objetivo_id, otorgar=True)'),
+                 migracion_uat010b_concede=(MRQ, b"    for tipo in ('area', 'tenant'):", b"    conn.execute(sa.text('INSERT INTO asignaciones_permiso SELECT 1'))\n    for tipo in ('area', 'tenant'):"),
+                 migracion_uat010b_encendida=(MRQ, b"server_default=sa.text('false')", b"server_default=sa.text('true')"),
+                 reversion_sin_guarda=(MRQ, b'    if encendidas or activas:', b'    if False:'),
+                 nuevo_requerimiento_ofrece_todo=(UINR, b'.filter(a => a.puede_pedir !== false)', b''))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))

@@ -9,11 +9,11 @@
  "sello_previo": "efce5dfe7f01bb087ef955e5847634b3d5d62028ce7a2d00bb8a1b3c9466adf0",
  "archivos": {
   ".gitattributes": {
-   "sha256": "8e626354873fa4f9e7d524f635e86bd6fd92c6b7b759528b876cbd24d2d0dc61",
+   "sha256": "5e66d93fb484e9060f6f259379e378f1dd25b939c11096de7241caec4fa06483",
    "sha256_base": null
   },
   "backend/app/api/areas_organizacionales.py": {
-   "sha256": "c77b635999f0824e758b86ffc7d484bc5aaf46f07b76e4105c360f94f01de30d",
+   "sha256": "79afe316e6d00e9847cd891d993705ff2e203546c56893c5059095428fc8d40b",
    "sha256_base": null
   },
   "backend/app/api/compras.py": {
@@ -121,7 +121,7 @@
    "sha256_base": null
   },
   "backend/app/models/requerimiento.py": {
-   "sha256": "515138d67d2dc32e73640631b50f37f1d936efef7718d46c290211a5b6204974",
+   "sha256": "7e76ab446ad8749a0419ada31f4724aeea750b80b874e73b5d07bde648ad4c8a",
    "sha256_base": "81ec116719f65e273de147d116b31888c5f1ff25ccb3ad8394359766b75056a8"
   },
   "backend/app/models/trabajador.py": {
@@ -160,12 +160,20 @@
    "sha256": "cabed3eac527f7311bdd4f6f25fba0b336e1d02a3339801e14fa029fdcf5c595",
    "sha256_base": "eb80810006043bbd76cdbf104f3afc8510c9e03b381941ce5accb689d43a5c42"
   },
+  "backend/app/schemas/requerimiento.py": {
+   "sha256": "3b9ab41266bc626f1e3fa169053b1d62c3946cae9fff0f03cd6da69c15f7f6a9",
+   "sha256_base": "fa19982f8053804b629b12217e58f3cd77977d73d528d4748fb9cbda525ac04d"
+  },
+  "backend/app/services/alcance_requerimientos.py": {
+   "sha256": "6480ae450a4cd1bfd92f9073ef46ac37d20491c9d2159f0e8563ef63bc1ae053",
+   "sha256_base": null
+  },
   "backend/app/services/anulacion_movimiento.py": {
    "sha256": "dad1d8c6d7171cdfdb07490b60af04d863a4a7d5a57787f2360476b2da8a2bb4",
    "sha256_base": "68f5daecd80460f562d222897d40d53014c36d39cfb8e107a16525ff394e41e2"
   },
   "backend/app/services/areas_organizacionales.py": {
-   "sha256": "97dca1bc25b32a17040d3c2ce230d6c3ee06ed20cde16a0107a3fe0aeb948f2c",
+   "sha256": "96aaee5ca71b2535aac2b2bb2bbbbcdc2bed52ca9c5a1a9fec8dc346223568c3",
    "sha256_base": null
   },
   "backend/app/services/areas_requerimiento.py": {
@@ -265,7 +273,7 @@
    "sha256_base": null
   },
   "backend/app/services/requerimiento.py": {
-   "sha256": "58a77b169ad2c09764d6a9d4a7ef5a2e0254f50cf35106cae8219655cc338275",
+   "sha256": "8558c4dc967dc901d68efaff977aae42579da0fc974bf987d834aebd79478072",
    "sha256_base": "ae14fc5e5420cd80affc2a65c7e85a7aaba14a708ea01603a1f0876c5368f986"
   },
   "backend/app/services/salida_entrega.py": {
@@ -304,6 +312,10 @@
    "sha256": "a56b2f6348a0644741b268dada288bb96f38781d645e1c8f55e369ea4da98e7a",
    "sha256_base": null
   },
+  "backend/migrations/versions/d1e2f3a4b5c6_alcance_requerimientos_uat010b.py": {
+   "sha256": "81e74a1847506d5de5b5858a62d9ce7d2a81c145191c0aa75ff9765abfe39922",
+   "sha256_base": null
+  },
   "backend/migrations/versions/d7e8f9a0b1c2_recepciones_parciales_pago.py": {
    "sha256": "ea185d292f4dc087bca51d5e5dc58a3b034c5fdcf13c682b100e5c8c981793e1",
    "sha256_base": null
@@ -321,7 +333,7 @@
    "sha256_base": null
   },
   "backend/scripts/install_clean.py": {
-   "sha256": "24ca109c6650cf04e9d940ba481058b31cdadfb818892475a9ddaf60fe0c3acb",
+   "sha256": "b7e8e2ee1cbfc7f8b24f0720237504a6450bd50178c0e2bcba734efcc3608519",
    "sha256_base": "80c91b47a1954b0f335d6057329a7afeac0823f45d8fec438ee9869f399d721a"
   },
   "backend/scripts/recibo_ensayo.py": {
@@ -345,7 +357,7 @@
    "sha256_base": null
   },
   "frontend/src/api/areas.ts": {
-   "sha256": "b5d7c725f12e93b64b76307ee1d8537da58947820f83d7bde27ae86ab9476b83",
+   "sha256": "881e42384d49d9dc7b36df4b543bb8ec99619411d2a2e4405037c6941130f8c4",
    "sha256_base": null
   },
   "frontend/src/api/client.ts": {
@@ -457,7 +469,7 @@
    "sha256_base": "2f74718a21c64bc526c140e12fd03340058280f0a0840623134af408e727996b"
   },
   "frontend/src/components/areas/AreasDialogos.tsx": {
-   "sha256": "8ea94fb6bb1259b1e197a82823c94c4b21dbf30efb7679459edb4d3c7e390877",
+   "sha256": "e1388072e2d5eba5bc89959b67dd607bfbc1e7a83a03dbfa8d9ca0bc218d93ea",
    "sha256_base": null
   },
   "frontend/src/components/compras/CompraCombobox.tsx": {
@@ -473,7 +485,7 @@
    "sha256_base": "5f4fbbd338903bde24306c23f36bc21f079b037f82eecf7be26a93a66a76558e"
   },
   "frontend/src/components/compras/NuevoRequerimiento.tsx": {
-   "sha256": "4c5dedee25b01bb0c1dcbf2c12953087dcf6f352bf079db5d0630dd0755ce91a",
+   "sha256": "40b4139896f9a4a0c2c9108672d40a68ee02f3124b4d45da67f46591ca503d66",
    "sha256_base": "4d0e8b1aa10115152a81efb4b1ec62b1c955076b9e2d2da11cb18ba3f919a811"
   },
   "frontend/src/components/compras/OrdenesCompra.tsx": {
@@ -577,7 +589,7 @@
    "sha256_base": null
   },
   "frontend/src/pages/MaestrosAreasPage.tsx": {
-   "sha256": "14e75d18a51f6978e63ff87bdb9365bc0363e7ccba78c26470b568c77212b45f",
+   "sha256": "8bf849aa007d683f4bcaa4b51f22f67fa7caa4180723de7c16e78639a4281d91",
    "sha256_base": null
   },
   "frontend/src/pages/MaestrosAreasRequerimientoPage.tsx": {
