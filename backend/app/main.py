@@ -297,3 +297,6 @@ app.include_router(maestros_gre_router)
 # UAT-007: política de aprobación interna de entregas, por organización (Administración → Configuración de entregas).
 from app.api.politica_aprobacion import router as politica_aprobacion_router
 app.include_router(politica_aprobacion_router)
+# UAT-010: Maestros → Áreas de la empresa (maestro areas_organizacionales; areas.ver / areas.gestionar).
+from app.api.areas_organizacionales import router as areas_organizacionales_router
+app.include_router(areas_organizacionales_router)

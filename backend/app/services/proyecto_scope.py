@@ -400,8 +400,8 @@ def endpoint_empresarial_habilitado(db, usuario, endpoint):
     if propio:
         # La ruta o su servicio comprueban después el permiso exacto y la pertenencia del recurso.
         return modulo_habilitado(db, usuario.tenant_id, propio)
-    if getattr(endpoint, '__module__', '') in {'app.api.almacenes', 'app.api.configuracion_integrada', 'app.api.gre_externa', 'app.api.gre_simulada', 'app.api.maestros_gre', 'app.api.politica_aprobacion'}:
-        # Each handler independently checks the exact capability and resource (UAT-004 also requires the authorized trial instance; UAT-005 master data uses existing master permissions; UAT-007 policy requires ADMIN + tenant.perfil.editar).
+    if getattr(endpoint, '__module__', '') in {'app.api.almacenes', 'app.api.configuracion_integrada', 'app.api.gre_externa', 'app.api.gre_simulada', 'app.api.maestros_gre', 'app.api.areas_organizacionales', 'app.api.politica_aprobacion'}:
+        # Each handler independently checks the exact capability and resource (UAT-004 also requires the authorized trial instance; UAT-005 master data uses existing master permissions; UAT-007 policy requires ADMIN + tenant.perfil.editar; UAT-010 areas require areas.ver, or ADMIN + areas.gestionar to write).
         return modulo_empresarial_habilitado(db, usuario.tenant_id)
     if getattr(endpoint, '__module__', '') == 'app.api.onboarding_productos':
         from app.services.onboarding_autorizacion import permitido

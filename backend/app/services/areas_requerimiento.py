@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.models.almacen import Almacen
+from app.models.authorization import AreaOrganizacional
 from app.models.producto import Producto
 from app.models.requerimiento import AreaRequerimiento, AreaRequerimientoAlmacen, CatalogoRequerimientoProducto
 from app.services.almacen import permitido
@@ -51,7 +52,8 @@ def listar(db, usuario_id):
         for asoc, alm in filas:
             productos = db.scalars(select(CatalogoRequerimientoProducto.producto_id).where(CatalogoRequerimientoProducto.area_requerimiento_id == area.id, CatalogoRequerimientoProducto.almacen_id == alm.id, CatalogoRequerimientoProducto.activo.is_(True))).all()
             almacenes.append(dict(almacen_id=alm.id, codigo=alm.codigo, nombre=alm.nombre, activo=asoc.activo, catalogo_abierto=asoc.catalogo_abierto, producto_ids=sorted(productos)))
-        salida.append(dict(id=area.id, codigo=area.codigo, nombre=area.nombre, habilitada=area.habilitada, almacenes=almacenes))
+        salida.append(dict(id=area.id, codigo=area.codigo, nombre=area.nombre, habilitada=area.habilitada, almacenes=almacenes,
+                           area_organizacional_id=area.area_organizacional_id))
     return salida
 
 
@@ -68,6 +70,10 @@ def crear(db, usuario_id, codigo, nombre):
 
 def editar(db, usuario_id, area_id, nombre, habilitada):
     actor = _autorizar(db, usuario_id); fila = _area(db, actor, area_id, bloquear=True)
+    if habilitada and fila.area_organizacional_id is not None and db.scalar(select(AreaOrganizacional.activo).where(
+            AreaOrganizacional.id == fila.area_organizacional_id, AreaOrganizacional.tenant_id == actor.tenant_id).with_for_update(read=True)) is not True:
+        # UAT-010: un área de la empresa inactiva no vuelve a pedir materiales hasta reactivarla.
+        raise HTTPException(409, 'El área de la empresa vinculada está inactiva: reactívala antes de habilitar sus requerimientos.')
     fila.nombre = nombre.strip(); fila.habilitada = habilitada; db.flush()
     _auditar(db, actor, 'EDITAR_AREA_REQUERIMIENTO', area_id, f'{fila.nombre}; habilitada={habilitada}')
 
