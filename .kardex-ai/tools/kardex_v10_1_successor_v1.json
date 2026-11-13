@@ -469,7 +469,7 @@
    "sha256_base": "2f74718a21c64bc526c140e12fd03340058280f0a0840623134af408e727996b"
   },
   "frontend/src/components/areas/AreasDialogos.tsx": {
-   "sha256": "e1388072e2d5eba5bc89959b67dd607bfbc1e7a83a03dbfa8d9ca0bc218d93ea",
+   "sha256": "1703831b71d38fe43868f5f339aea978445751909965dbd6f9c1659674be8481",
    "sha256_base": null
   },
   "frontend/src/components/compras/CompraCombobox.tsx": {
@@ -585,7 +585,7 @@
    "sha256_base": "798a1c0ebca0460da1d90aedac4a49c4877201214fa551ace75cce70bc781de7"
   },
   "frontend/src/pages/MaestrosAreasPage.css": {
-   "sha256": "62961bd726fac4c6eb1db814b82eeb51c803dbb38cb4c84a31f0eb0f64dc700a",
+   "sha256": "f1303bdc1eb5f1c3b48666d3ba035ab5d70802647bb994ad58e9117d8acffff2",
    "sha256_base": null
   },
   "frontend/src/pages/MaestrosAreasPage.tsx": {

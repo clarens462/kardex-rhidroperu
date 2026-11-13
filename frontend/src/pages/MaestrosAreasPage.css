@@ -109,6 +109,10 @@ textarea.ar-ctl { height:auto; padding:8px 10px; resize:vertical; } .ar-ctl[aria
 .ar-acciones { display:flex; flex-wrap:wrap; gap:4px; } .ar-acc { padding:1px 7px; border-radius:3px; background:var(--oks); color:var(--ok); font-size:13px; font-weight:600; } .ar-acc.per { background:var(--avs); color:var(--av); }
 .ar-tef td { padding:7px 10px; font-size:14px; } .ar-tef tr.grupo td { background:var(--mesa); color:var(--txt2); font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 .ar-productos { display:grid; gap:4px; max-height:320px; overflow:auto; } .ar-productos label { display:flex; align-items:center; gap:8px; padding:4px 0; }
+/* UAT-010B-UI-01: candidatos de una excepción. Sin flex-shrink:0, el cuerpo flex del diálogo la reducía a una franja (overflow:auto anula su altura mínima). */
+.ar-candidatos { display:grid; gap:6px; flex-shrink:0; max-height:min(320px,45dvh); overflow-y:auto; overscroll-behavior:contain; }
+.ar-candidatos .ar-radio + .ar-radio { margin-top:0; } .ar-candidatos .ar-radio p { overflow-wrap:anywhere; }
+.ar-candidatos .ar-radio:has(input:focus-visible) { outline:2px solid var(--abs); outline-offset:1px; }
 .ar-filtros.dlg { padding:0; }
 
 /* Pantallas medianas: un solo scroll (el de la página) y pestañas que se ajustan al ancho del panel. */

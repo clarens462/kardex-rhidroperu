@@ -331,10 +331,11 @@ export function DlgExcepcion({ area, onClose, onHecho }: { area: AreaFila; onClo
     <Error texto={error} />
     <input className="ar-ctl ar-busq" type="search" maxLength={100} placeholder="Buscar por nombre o usuario" aria-label="Buscar usuario" value={buscar} onChange={e => setBuscar(e.target.value)} />
     {!lista && !error && <p className="mut" role="status">Cargando usuarios…</p>}
-    {lista && <div role="radiogroup" aria-label="Usuario" className="ar-productos">{visibles.map(u => <label key={u.id} className={`ar-radio ${elegido === u.id ? 'on' : ''}`}>
+    {lista && <div role="radiogroup" aria-label="Usuario" className="ar-candidatos">{visibles.map(u => <label key={u.id} className={`ar-radio ${elegido === u.id ? 'on' : ''}`}>
       <input type="radio" name="ar-exc" checked={elegido === u.id} onChange={() => setElegido(u.id)} />
       <div><strong>{u.nombre}</strong><p>{u.username} · Rol {ROLES[u.rol] ?? u.rol} · {u.area ?? 'sin área'}{u.excepcion ? ` · ya tiene excepción ${u.excepcion === 'EMPRESA' ? 'para toda la empresa' : 'para esta área'}` : ''}</p></div></label>)}
-      {!visibles.length && <p className="mut">Sin usuarios que coincidan.</p>}</div>}
+      {!visibles.length && <p className="mut" role="status">Sin usuarios que coincidan.</p>}</div>}
+    {persona && !visibles.some(u => u.id === persona.id) && <p className="ar-nota" role="status">Seleccionado: <strong>{persona.nombre}</strong> ({persona.username}). Borra la búsqueda para verlo en la lista.</p>}
     <fieldset style={{ border: 0, padding: 0, margin: 0 }}><legend className="lb" style={{ fontWeight: 600, fontSize: 14 }}>Alcance</legend>
       <label className={`ar-radio ${!empresa ? 'on' : ''}`}><input type="radio" name="ar-exc-al" checked={!empresa} onChange={() => setEmpresa(false)} /><div><strong>Solo esta área</strong><p>Recomendado.</p></div></label>
       <label className={`ar-radio ${empresa ? 'on' : ''}`}><input type="radio" name="ar-exc-al" checked={empresa} onChange={() => setEmpresa(true)} /><div><strong>Todas las áreas restringidas de la empresa</strong><p>Para quien compra o pide en nombre de varias áreas.</p></div></label></fieldset>
