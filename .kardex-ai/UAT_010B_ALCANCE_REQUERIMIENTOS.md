@@ -215,6 +215,7 @@ Encender la política y otorgar una excepción no cambian los permisos efectivos
   - Antes de volver a usarla requiere una comprobación independiente de PostgreSQL y de su respaldo.
 - **Índice de Git del worktree:** `git status` marca 765 archivos (`.M`), pero `git diff` no encuentra diferencias de contenido y los objetos de HEAD e índice coinciden.
   - No se normalizó ni se reinició nada.
+- **UI-02: corregido después del cierre en la rama `fix/pre-integracion-ui02`** (ver `.kardex-ai/PRE_INTEGRACION_UI02.md`). Hallazgo original, que se conserva:
 - **Hallazgo UAT-010B-UI-02, sin corregir: «Elegir productos» (`DlgProductos`)** tiene el mismo mecanismo que UI-01. Su lista `.ar-productos` lleva `overflow:auto` dentro del cuerpo flex del diálogo y cede la altura que falta.
   - **Evidencia:** catálogo mostrado como «Solo una lista» solo en el navegador de la sonda, sin escrituras.
     - Lista de 320 px con 18 productos a 1440×900, 1366×640, 1280×720, 1024×768 y 390×844.
