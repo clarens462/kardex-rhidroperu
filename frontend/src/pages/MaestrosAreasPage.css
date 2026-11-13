@@ -108,7 +108,9 @@ textarea.ar-ctl { height:auto; padding:8px 10px; resize:vertical; } .ar-ctl[aria
 .ar-origen { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px 12px; padding:10px 12px; border:1px solid var(--linea); border-radius:4px; font-size:14px; } .ar-origen .x { color:var(--txt2); }
 .ar-acciones { display:flex; flex-wrap:wrap; gap:4px; } .ar-acc { padding:1px 7px; border-radius:3px; background:var(--oks); color:var(--ok); font-size:13px; font-weight:600; } .ar-acc.per { background:var(--avs); color:var(--av); }
 .ar-tef td { padding:7px 10px; font-size:14px; } .ar-tef tr.grupo td { background:var(--mesa); color:var(--txt2); font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
-.ar-productos { display:grid; gap:4px; max-height:320px; overflow:auto; } .ar-productos label { display:flex; align-items:center; gap:8px; padding:4px 0; }
+/* UAT-010B-UI-02: «Elegir productos». Igual que UI-01, sin flex-shrink:0 el cuerpo flex del diálogo la reducía (101 px a 844×390); sin
+   overscroll-behavior:contain para que, al llegar al final de la lista, el desplazamiento siga en el cuerpo del diálogo. */
+.ar-productos { display:grid; gap:4px; flex-shrink:0; max-height:min(320px,45dvh); overflow:auto; } .ar-productos label { display:flex; align-items:center; gap:8px; padding:4px 0; }
 /* UAT-010B-UI-01: candidatos de una excepción. Sin flex-shrink:0, el cuerpo flex del diálogo la reducía a una franja (overflow:auto anula su altura mínima). */
 .ar-candidatos { display:grid; gap:6px; flex-shrink:0; max-height:min(320px,45dvh); overflow-y:auto; overscroll-behavior:contain; }
 .ar-candidatos .ar-radio + .ar-radio { margin-top:0; } .ar-candidatos .ar-radio p { overflow-wrap:anywhere; }
