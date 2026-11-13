@@ -12,6 +12,10 @@
    "sha256": "5e66d93fb484e9060f6f259379e378f1dd25b939c11096de7241caec4fa06483",
    "sha256_base": null
   },
+  "backend/app/api/almacenes.py": {
+   "sha256": "38e164cdb4aa281fde18c06b7d681a2a618a2f245aa719570933b8b9660e7d1a",
+   "sha256_base": "67ee18f12fa63eacb759e5ef8d727d0cdf1317eb26731f4a000d48dc0ee98861"
+  },
   "backend/app/api/areas_organizacionales.py": {
    "sha256": "79afe316e6d00e9847cd891d993705ff2e203546c56893c5059095428fc8d40b",
    "sha256_base": null

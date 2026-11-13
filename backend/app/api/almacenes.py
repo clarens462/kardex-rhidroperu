@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,7 @@ from app.models.usuario import Usuario
 from app.schemas.almacen import AlmacenCrear, AlmacenEditar, AlmacenEstado, AlmacenRespuesta
 from app.services.almacen import autorizar, guardar_almacen, permitido
 from app.services.lecturas_peticion import reutilizar_lecturas
+from app.services.permission import resolver_rol_efectivo
 
 from pydantic import BaseModel, ConfigDict, Field
 from app.services.almacen_operativo import ROLES, almacen_por_rol, rol_almacen
@@ -24,14 +25,25 @@ def respuesta(db, actor, row):
     return data
 
 
+def usuario_interno(db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)) -> Usuario:
+    """Configuración interna de la organización: la identidad externa del proveedor no la consulta; su portal tiene rutas propias."""
+    try:
+        rol = resolver_rol_efectivo(db, actor)
+    except ValueError:
+        raise HTTPException(status_code=403, detail='Identidad organizacional invalida.')
+    if rol == 'PROVEEDOR':
+        raise HTTPException(status_code=403, detail='No tiene permisos para realizar esta operación.')
+    return actor
+
+
 @router.get('/operativos')
-def almacenes_operativos(db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
+def almacenes_operativos(db: Session = Depends(get_db), actor: Usuario = Depends(usuario_interno)):
     """Solo la organización del usuario: qué almacén cumple cada función, para que las pantallas no fijen códigos."""
     return {rol: (dict(id=a.id, codigo=a.codigo, nombre=a.nombre) if (a := almacen_por_rol(db, rol)) is not None and a.activo else None) for rol in ROLES}
 
 
 @router.get('/modulos')
-def modulos_organizacion(db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
+def modulos_organizacion(db: Session = Depends(get_db), actor: Usuario = Depends(usuario_interno)):
     """Solo su organización: qué secciones contrató, para que el menú no ofrezca lo que la API rechazará."""
     from app.services.proyecto_scope import modulo_contratado
     return {m: bool(modulo_contratado(db, actor.tenant_id, m)) for m in ('gre', 'adjuntos', 'inventario_fisico', 'hse', 'portal_proveedores')}

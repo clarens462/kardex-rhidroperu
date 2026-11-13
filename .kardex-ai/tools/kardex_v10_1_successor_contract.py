@@ -28,6 +28,7 @@ MG8, UID8 = 'backend/migrations/versions/b9d0e1f2a3b4_clasificacion_destino_uat0
 AO, AAO, MAO, ARQ, IC, UIAR = ('backend/app/services/areas_organizacionales.py', 'backend/app/api/areas_organizacionales.py', 'backend/migrations/versions/c0d1e2f3a4b5_areas_organizacionales_uat010.py',
                               'backend/app/services/areas_requerimiento.py', 'backend/scripts/install_clean.py', 'frontend/src/pages/MaestrosAreasPage.tsx')
 # UAT-010B: «Solo usuarios de esta área» (apagada por defecto), excepciones explícitas y la creación con la configuración bloqueada.
+ALO = 'backend/app/api/almacenes.py'  # pre-integración: proveedor fuera de la configuración interna
 ALC, RQS, MRQ, UINR = ('backend/app/services/alcance_requerimientos.py', 'backend/app/services/requerimiento.py',
                        'backend/migrations/versions/d1e2f3a4b5c6_alcance_requerimientos_uat010b.py', 'frontend/src/components/compras/NuevoRequerimiento.tsx')
 
@@ -258,6 +259,11 @@ def comprobar(s, leer, cambiados, previo):
     exige(not any(x in alta10b for x in ('asignaciones_permiso', 'alcances_permiso(', 'UPDATE ')) and "server_default=sa.text('false')" in alta10b
           and 'NOT solo_usuarios_area OR area_organizacional_id IS NOT NULL' in alta10b and 'if encendidas or activas:' in mrq, 'MIGRACION_UAT010B_CONCEDE_O_SIN_GUARDAS')
     exige("'d1e2f3a4b5c6': 142}" in tx(IC) and 'a.puede_pedir !== false' in tx(UINR), 'UAT010B_INSTALACION_O_UI')
+    # Pre-integración: la configuración interna de la organización (almacenes operativos y módulos) no es del portal del proveedor.
+    alo = tx(ALO); interno = alo.split('\ndef usuario_interno(', 1)[1].split('\n\n\n', 1)[0] if '\ndef usuario_interno(' in alo else ''
+    exige("    if rol == 'PROVEEDOR':\n        raise HTTPException(status_code=403" in interno and 'except ValueError:\n        raise HTTPException(status_code=403' in interno
+          and 'def almacenes_operativos(db: Session = Depends(get_db), actor: Usuario = Depends(usuario_interno)):' in alo
+          and 'def modulos_organizacion(db: Session = Depends(get_db), actor: Usuario = Depends(usuario_interno)):' in alo, 'PROVEEDOR_LEE_CONFIGURACION_INTERNA')
 
 
 def actual():
@@ -443,7 +449,11 @@ def controles(s, previo):
                  reversion_sin_guarda=(MRQ, b'    if encendidas or activas:', b'    if False:'),
                  nuevo_requerimiento_ofrece_todo=(UINR, b'.filter(a => a.puede_pedir !== false)', b''),
                  asociacion_sin_releer=(ALC, b'AreaRequerimientoAlmacen.almacen_id == almacen_id)) is not True:', b'AreaRequerimientoAlmacen.almacen_id == almacen_id)) is None:'),
-                 seleccion_sin_alcance=(RQS, b'    alcance_requerimientos.exigir_seleccion(\r\n', b'    (lambda *a: None)(\r\n'))
+                 seleccion_sin_alcance=(RQS, b'    alcance_requerimientos.exigir_seleccion(\r\n', b'    (lambda *a: None)(\r\n'),
+                 # Pre-integración
+                 proveedor_lee_operativos=(ALO, b'def almacenes_operativos(db: Session = Depends(get_db), actor: Usuario = Depends(usuario_interno)):',
+                                           b'def almacenes_operativos(db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):'),
+                 proveedor_no_excluido=(ALO, b"    if rol == 'PROVEEDOR':", b"    if rol == 'NINGUNO':"))
     for n, (r, v, w) in casos.items(): caso(n, st=libre(r), lee=mod(r, v, w))
     uno = next(iter(s['archivos'])); caso('archivo_alterado', lee=lambda p: leer(p) + b' ' if p == uno else leer(p)); caso('cambio_no_declarado', ca=camb + ['backend/app/services/sin_declarar.py'])
     otro = next(p for p in previo['reemplaza'] if p not in s['archivos']); caso('archivo_v10_alterado', lee=lambda p: leer(p) + b' ' if p == otro else leer(p))
