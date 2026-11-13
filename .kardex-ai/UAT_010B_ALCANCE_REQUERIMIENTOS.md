@@ -3,6 +3,7 @@
 Estado: **CERTIFICACIÓN PARCIAL en rama aislada** (ver la sección 3: `pytest` multiempresa sin entorno) `feat/uat-010b-areas-requerimientos`, worktree `D:/KardexFixUAT010B`.
 - Base: `5bd889d`, HEAD certificado de UAT-010, verificado limpio antes de empezar.
 - Commits locales, sin push ni merge. No integrado en el Kardex personal ni en OWNER_UAT 5230, que no se tocaron.
+- **Aceptación funcional del propietario: PASS 7/7** (2026-11-13), con la corrección visual UAT-010B-UI-01 aprobada. Ver la sección 8. La regresión global del backend sigue sin certificar.
 
 Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maestros/areas (API 8131, PG 55711), datos 100 % ficticios.
 - Se creó restaurando `sembrada_uat010.dump`, la base aprobada en UAT-010; después se aplicó la migración de UAT-010B.
@@ -85,7 +86,7 @@ Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maes
 | Regresión de UAT-010, navegador, `regresion_e2e_uat010.py` | **53/53**.<br>Intento 1: 48/49 (4 sin ejecutar) por `FLUJO3_SOLO_AREA_DESHABILITADA`, la aserción de la corrección B que UAT-010B cambia por decisión del propietario. Única sustitución documentada en el ejecutor |
 | `pytest`, `pytest_uat010b.py` (rama y `--base` 5bd889d) | **PARCIAL**.<br>`test_commercial_bootstrap` y `test_permission_route_batch_v1` (21/21) pasan; `organizacion_fase_a` y `clean_install` se omiten solos sin su entorno.<br>4 suites fallan por entorno, **idénticas por identificador en 5bd889d** (111 pruebas). Ver el detalle debajo |
 | `tsc` y `py_compile` | OK |
-| Contrato sucesor | **PASS**: 164 archivos y 191/191 controles |
+| Contrato sucesor | **PASS**: 164 archivos y 191/191 controles.<br>Validación final sobre `b6fda83` el 2026-11-13: código 0, ver la sección 4 |
 | Gate V6 | FAIL `OFFICIAL_SUCCESSOR_SOURCE_CHANGED: gre5e/outbox_pg.py`, **idéntico en 5bd889d** y preexistente |
 
 **Suites `pytest` que fallan por entorno (sin ejecutar de forma útil aquí):**
@@ -146,6 +147,24 @@ Instancia de revisión: `DEV_UAT010B_REQUERIMIENTOS`, http://127.0.0.1:5311/maes
 
 Se agregan 17 controles negativos.
 
+**Validación final (2026-11-13, HEAD `b6fda83`).** El checkpoint del 2026-11-12 registraba el inicio del paso `6_contrato` sin resultado; se cerró con una sola ejecución de `validar --negative-controls`.
+- Código de salida 0, sin salida de error.
+- 164 archivos, invariantes V10 PASS, controles propios **191/191**, ninguna mutación sin detectar.
+- `CANDIDATO`, `activo: false`, `gate_activo: false`: sin activación ni promoción.
+- Es estática: solo lee archivos y usa `git` de lectura. No se escribió ningún archivo del worktree.
+- Evidencia: `D:/KardexDevUAT010B/resultados/CONTRATO_SUCESOR_UAT010B_FINAL.json`, con una línea nueva en `CHECKPOINT_UAT010B.jsonl`. Las líneas anteriores se conservan.
+
+**Resellado por UAT-010B-UI-01 (2026-11-13).** La corrección visual cambia 2 de los 164 archivos sellados.
+
+| Archivo | sha256 anterior | sha256 nuevo |
+|---|---|---|
+| `frontend/src/components/areas/AreasDialogos.tsx` | `e1388072…218d93ea` | `1703831b…74be8481` |
+| `frontend/src/pages/MaestrosAreasPage.css` | `62961bd7…c803dbb3` | `f1303bdc…acffff2` |
+
+- **Antes de sellar,** ensayo en memoria con los hashes nuevos: ningún cambio sin declarar, invariantes V10 y propias PASS, controles negativos **191/191**. Ninguna invariante depende de este diálogo.
+- **Sellado** con `sellar`: 164 archivos, solo esos 2 hashes cambian en `kardex_v10_1_successor_v1.json`.
+- **Validación posterior** (`validar --negative-controls`): código 0, invariantes V10 PASS, controles propios **191/191**, `CANDIDATO`, `activo: false`, `gate_activo: false`.
+
 ## 5. Reversión
 
 Ver la sección «Plan de reversión» de `.kardex-ai/tools/v10_uat010b/README.md`.
@@ -191,3 +210,71 @@ Encender la política y otorgar una excepción no cambian los permisos efectivos
   - Es comportamiento previo, ajeno a UAT-010B.
   - Las pruebas usan otro solicitante.
 - **Sin ejecutar aquí:** las suites `pytest` que necesitan el arnés MT-10 o los datos de la instalación principal. Ver la sección 3.
+- **OWNER_UAT 5230 apagada tras una salida inesperada de PostgreSQL** (`unexpected postmaster exit`, 2026-11-10 00:05).
+  - No se reparó ni se reinició.
+  - Antes de volver a usarla requiere una comprobación independiente de PostgreSQL y de su respaldo.
+- **Índice de Git del worktree:** `git status` marca 765 archivos (`.M`), pero `git diff` no encuentra diferencias de contenido y los objetos de HEAD e índice coinciden.
+  - No se normalizó ni se reinició nada.
+- **Hallazgo UAT-010B-UI-02, sin corregir: «Elegir productos» (`DlgProductos`)** tiene el mismo mecanismo que UI-01. Su lista `.ar-productos` lleva `overflow:auto` dentro del cuerpo flex del diálogo y cede la altura que falta.
+  - **Evidencia:** catálogo mostrado como «Solo una lista» solo en el navegador de la sonda, sin escrituras.
+    - Lista de 320 px con 18 productos a 1440×900, 1366×640, 1280×720, 1024×768 y 390×844.
+    - 311 px a 1024×600.
+    - **101 px (unas 3 filas) a 844×390**, móvil horizontal.
+  - **Alcance:** solo alturas de ventana bajas. Sigue usable con su propio desplazamiento; no oculta datos ni afecta permisos.
+  - **Corrección propuesta, no aplicada:** `flex-shrink:0` y `max-height:min(320px,45dvh)` en la lista de `DlgProductos`, con la misma sonda en esos 7 tamaños.
+  - **Evidencia en disco:** `D:/KardexDevUAT010B/resultados/ui01_selector_excepciones/productos_hallazgo/`.
+
+## 8. Aceptación del propietario y corrección UAT-010B-UI-01
+
+### Aceptación funcional (2026-11-13)
+
+**Recorrido** en DEV_UAT010B (http://127.0.0.1:5311), encendida con su `control_dev.py` sin reinstalar, migrar ni restaurar.
+- Al arrancar, PostgreSQL hizo su recuperación automática tras un apagado no limpio el 12-11: rehízo un registro WAL, sin errores.
+
+**Resultados observados y comunicados por el propietario** durante la revisión. No se repitieron operaciones sobre los datos de prueba.
+
+| Indicador | Resultado |
+|---|---|
+| `OWNER_FUNCTIONAL_ACCEPTANCE` | PASS |
+| `MANUAL_TESTS` | 7/7 |
+| `EXCEPTION_REVOKED` | YES |
+| `RESTRICTION_POLICY_RESTORED` | YES |
+| `HISTORICAL_REQUIREMENT_PRESERVED` | YES |
+
+- **Coherencia con la base, solo lectura:**
+  - LOGISTICA vuelve a «Cualquier usuario con permiso» con 0 excepciones;
+  - la auditoría registra la política (10:25) y la excepción de jefe.uat (16:34), ambas de admin.uat con motivo.
+- **Sin cambio:** `GLOBAL_BACKEND_REGRESSION` sigue sin certificar. Ver las secciones 3 y 7.
+
+### UAT-010B-UI-01: selector de usuarios en «Agregar excepción»
+
+**Defecto:** al buscar `je`, el resultado quedaba recortado en una franja con barra de desplazamiento.
+
+**Causa:**
+- La lista reutilizaba `.ar-productos` (`overflow:auto`, `max-height:320px`) dentro de `.ar-dlg .cu`, un cuerpo flex en columna limitado por `max-height:calc(100dvh - 32px)`.
+- Con `overflow` distinto de `visible`, su altura mínima automática es 0, así que cedía todo el espacio que faltaba.
+- Además, `.ar-productos label` anulaba el relleno de las tarjetas `.ar-radio`.
+
+**Corrección**, solo en este selector y sin cambios de backend, permisos ni datos:
+- `AreasDialogos.tsx`, en `DlgExcepcion`:
+  - la lista usa la clase propia `ar-candidatos`;
+  - el estado vacío se anuncia con `role="status"`;
+  - si la búsqueda oculta a la persona elegida, se indica cuál está seleccionada.
+- `MaestrosAreasPage.css`:
+  - `.ar-candidatos` con `flex-shrink:0` y `max-height:min(320px,45dvh)`: si el diálogo no cabe, se desplaza su cuerpo;
+  - tarjetas sin el relleno anulado;
+  - foco visible al navegar con teclado.
+- `.ar-productos` y `CompraCombobox` no cambian.
+
+**Pruebas,** sobre el frontend compilado del código final: fuentes 16:43, compilación 16:44, sondas después. Ambas sondas solo leen y cierran con Cancelar o Escape.
+
+| Prueba | Resultado |
+|---|---|
+| `tsc` y codificación de textos | OK |
+| `sonda_excepcion.cjs` a 1440, 1280, 1024 y 390 px | ANTES 30/32; DESPUÉS **32/32**.<br>Lista completa (a 390: de 18/72 px a 84/84), búsqueda por nombre y por usuario, «Otorgar excepción» solo con persona y motivo, estado vacío, sin errores JS |
+| `regresion_ui01.cjs` a 1440, 1024 y 390 px | **21/21**.<br>Teclado, foco visible, selección oculta indicada, calidad y scroll con los auditores existentes, Escape devuelve el foco, estilos de `.ar-productos` sin cambios |
+
+- **E2E de UAT-010B (31 casos) no repetido:** restaura un respaldo y otorga excepciones, y habría borrado los datos de la aceptación manual.
+- **Evidencia y capturas ANTES/DESPUÉS:** `D:/KardexDevUAT010B/resultados/ui01_selector_excepciones/`.
+- **Scripts:** en `.kardex-ai/tools/v10_uat010b/`.
+- **Frontend:** el compilado certificado anterior se conserva en `D:/KardexDevUAT010B/frontend-dist-b6fda83`.

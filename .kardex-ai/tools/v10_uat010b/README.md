@@ -26,6 +26,9 @@ Se reutilizan las de UAT-010, copiadas a la carpeta de la instancia y adaptadas 
 | `carrera_antes_despues_uat010b.py` | La misma carrera contra 5bd889d (API temporal en 8132) y contra la rama. Es destructiva |
 | `instalacion_limpia_uat010b.py` | Instalador normal sobre una base vacía: 142 permisos, el permiso nuevo sin concesiones y la política apagada |
 | `e2e_uat010b.cjs` | Navegador: política, excepciones, nuevo requerimiento filtrado, solo lectura, teclado y anchos de escritorio y móvil |
+| `sonda_excepcion.cjs` | UI-01, solo lectura: lista completa del selector de «Agregar excepción», búsqueda, requisitos de «Otorgar excepción» y estado vacío a 1440, 1280, 1024 y 390 px (`FASE=ANTES\|DESPUES`). Cierra con Cancelar |
+| `regresion_ui01.cjs` | UI-01, solo lectura: teclado, foco, Escape, calidad y scroll del diálogo, y estilos de `.ar-productos` sin cambios |
+| `sonda_productos.cjs` | Hallazgo UI-02, solo lectura: mide «Elegir productos» en 7 tamaños. Solo en su navegador muestra el catálogo como «Solo una lista»; no envía escrituras |
 
 ## Orden
 
