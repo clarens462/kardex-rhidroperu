@@ -8,6 +8,10 @@
 .kx .emp { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; }
 .kx .emp img { flex:none; object-fit:contain; }
 .kx .erp-page { width:100%; max-width:none; padding:20px; margin:0; color:var(--txt); background:var(--sup); }
+/* Páginas montadas directamente en .kx-main sin .erp-page (también las centradas con max-width): mismo margen interior, sin heredar el resto de .erp-page. Requerimientos ya va dentro de Compras. */
+.kx .kx-main > :is(.page-stack,.compras-page,.documentos-page,.auditoria-page,.cfg-entregas,.tenant-profile) { padding:20px; }
+.kx .kx-main > .compras-page .erp-page { padding:0; }
+.kx .kx-main > .compras-page.compras-registro { padding-bottom:0; } /* su barra fija de resumen ya cierra la página */
 .kx .erp-page-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:16px; margin:0 0 16px; padding:0; border:0; }
 .kx .erp-page-header :is(h1,h2),.kx .stock-heading h1 { color:var(--txt); font-size:var(--kx-font-title); font-weight:600; line-height:1.25; margin:0 0 8px; }
 .kx .erp-page-header h2,.kx .erp-side-panel h2 { font-size:var(--kx-font-section); font-weight:600; }
@@ -50,7 +54,7 @@
 .kx .erp-task-dialog > .erp-dialog-header { display:flex; justify-content:space-between; }
 .kx .erp-task-dialog > .erp-dialog-header .erp-button { display:inline-flex; flex:none; }
 @media(max-width:768px) {
-  .kx .erp-page { padding:16px; }
+  .kx .erp-page,.kx .kx-main > :is(.page-stack,.compras-page,.documentos-page,.auditoria-page,.cfg-entregas,.tenant-profile) { padding:16px; }
   .kx .erp-page :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,.erp-button) { min-height:44px; font-size:var(--kx-font-mobile); }
   .kx .erp-page .erp-table :is(table,tbody,tr,td) { min-width:0; }
   .kx .erp-page .erp-table,.kx .erp-page .erp-table tbody { display:block; width:100%; }

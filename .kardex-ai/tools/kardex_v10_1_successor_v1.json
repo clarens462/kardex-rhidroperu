@@ -645,7 +645,7 @@
    "sha256_base": "ae194d8889d855877aaca6be823a6164e101a3774bbe9e3c9b2d68566afd74bb"
   },
   "frontend/src/styles/kardex-v2-erp.css": {
-   "sha256": "611b3d8938b5ed982b856694710036c2b054a989f0041139ae3467db06b2bf71",
+   "sha256": "4d684a06066cdbdd5b20e5ec397fc443d3ca1e5afc6a760ebca7110feacabdb5",
    "sha256_base": null
   },
   "frontend/src/styles/kardex-v2.css": {
