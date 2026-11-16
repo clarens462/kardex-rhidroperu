@@ -204,6 +204,26 @@
    "sha256": "c664a5290515204b6104c4bc78377e8c6f7b814b50a78c2a9f90ee5b0a32f8a8",
    "sha256_base": "353ef9bdd956ae94b7cd15b0a565df121ce5bc4ee5db07aa556b3aea87d6d08e"
   },
+  "backend/app/services/gre5e/custodia_clave_dpapi.py": {
+   "sha256": "2ab38be9282e8cf64c9184eb028d6cb4255231473bae32ddc0dce6f1fe17b30b",
+   "sha256_base": null
+  },
+  "backend/app/services/gre5e/secretos_errores.py": {
+   "sha256": "7ea4b3aa71a165576e70e728a5ce88dedf0f98365ec5e5c28ec3612abe10cc48",
+   "sha256_base": null
+  },
+  "backend/app/services/gre5e/secretos_proveedor.py": {
+   "sha256": "bee00b6723bd01bd50dfa8e02ea8a93725458dd56c0df80a01e1d0182b877adc",
+   "sha256_base": "4a7180c1616b02659a0e3ded631f4628110a9ab888f822efce82a44ec4699043"
+  },
+  "backend/app/services/gre5e/secretos_proveedor_v2.py": {
+   "sha256": "fa5ce829ea7aebc234cc80ec9b9fcd69c09b46714ab6ba40ee69d318af601537",
+   "sha256_base": null
+  },
+  "backend/app/services/gre5e/secretos_respaldo.py": {
+   "sha256": "e852a9f85740560268bf4973e12a78389172a456b889298ff81bd36f53803c5e",
+   "sha256_base": null
+  },
   "backend/app/services/gre_externa.py": {
    "sha256": "bfc196908a3349db170788a101e857f9cad8954654da4a362e714d64c5575bb0",
    "sha256_base": "bb99efd527485bcb1015af90816f7fffd33570698f5d6fffba262e0fb5f78a33"
@@ -346,6 +366,14 @@
   },
   "backend/scripts/recibo_simulador_gre.py": {
    "sha256": "91bec04c3097ad48c6b506a936e1a86f2da18cb2396cb4a174410225c5b0eab5",
+   "sha256_base": null
+  },
+  "backend/scripts/secretos_emisor.py": {
+   "sha256": "020befe0bd57458a17298c7679feaea8a09b1fefdb3ae06fe8299a71ff670c19",
+   "sha256_base": "a8a302b417e60be44d09443987eaeea8d4c34cac338bb8a12fafa50a9aaeafda"
+  },
+  "backend/scripts/secretos_emisor_v2.py": {
+   "sha256": "79be05cab05b52948910ca6d32ba355234172c465bbe5493bbab2d4ab8e20766",
    "sha256_base": null
   },
   "backend/scripts/verificar_adjuntos.py": {
