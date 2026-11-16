@@ -59,6 +59,19 @@ def validar_separacion(raiz, directorio_claves, otros=()):
         raise ConfiguracionInsegura('CLAVE_EN_EL_DIRECTORIO_DE_SECRETOS')
 
 
+TOKEN = re.compile(r'(?i:bearer\s+).+|[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}')
+
+
+def _validar_credencial(credencial):
+    """Formato de credenciales._valida y, además, ningún token (JWT o 'Bearer ...') guardado como secreto permanente."""
+    try:
+        _valida(credencial)
+    except ErrorConector:
+        raise FormatoInvalido() from None
+    if any(TOKEN.fullmatch(v) for v in (credencial.client_secret, credencial.clave_sol)):
+        raise FormatoInvalido('UN_TOKEN_NO_ES_UNA_CREDENCIAL_PERMANENTE')
+
+
 def _validar_ref(ref):
     if type(ref) is not Referencia or any(type(v) is not int or v <= 0 for v in (ref.tenant_id, ref.empresa_id)):
         raise FormatoInvalido()
@@ -174,10 +187,7 @@ class ProveedorArchivoCifradoV2:
         _validar_ref(ref)
         if type(credencial) is not CredencialesMemoria or (certificado is not None and type(certificado) is not CertificadoMemoria):
             raise FormatoInvalido()
-        try:
-            _valida(credencial)
-        except ErrorConector:
-            raise FormatoInvalido() from None
+        _validar_credencial(credencial)
         if valido_hasta is not None and (valido_hasta.tzinfo is None or valido_hasta <= self._reloj()):
             raise FormatoInvalido()
         ambito = (ref.tenant_id, ref.empresa_id, ref.ruc)

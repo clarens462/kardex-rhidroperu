@@ -303,6 +303,10 @@ def test_14_rechazo_de_sobrescritura_y_formatos(tmp_path):
             prov.guardar_revision(Referencia(1, 1, RUC_A, 'r9'), mala)
     with pytest.raises(FormatoInvalido):
         prov.guardar_revision(Referencia(1, 1, RUC_A, 'r9'), CRED, valido_hasta=NOW - timedelta(days=1))
+    for token in ('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmaWN0aWNpbyJ9.ZmljdGljaW9maXJtYQ', 'Bearer ficticio-token-123'):
+        for mala in (CredencialesMemoria('id', token, USR, CLAVE), CredencialesMemoria('id', SECRET, USR, token)):
+            with pytest.raises(FormatoInvalido, match='UN_TOKEN_NO_ES_UNA_CREDENCIAL_PERMANENTE|FORMATO_DE_SECRETO_INVALIDO'):
+                prov.guardar_revision(Referencia(1, 1, RUC_A, 'r9'), mala)
     with pytest.raises(FormatoInvalido):
         prov.vigente(1, 1, '../../x')
 
