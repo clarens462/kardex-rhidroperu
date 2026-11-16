@@ -87,3 +87,16 @@ graphify-out/.graphify_python
 # Catalogos estaticos que el codigo necesita: la regla data/ es para datos de ejecucion.
 !backend/app/data/
 !backend/app/services/gre5c/data/
+# H4 GRE credentials V2: secret stores, master keys, secret backups and sensitive temporaries never enter Git
+**/secretos/
+**/claves-gre/
+**/secretos-respaldo/
+clave_maestra*
+**/clave_maestra*
+*.enc
+*.kxs2
+*.kxbk
+*.dpapi
+*.pem
+*.p8
+**/secretos_entrada*.json

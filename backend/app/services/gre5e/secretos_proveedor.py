@@ -111,6 +111,8 @@ class ProveedorArchivoCifrado:
         try:
             datos = _ruta_segura(self._raiz, ref, tipo).read_bytes()
             return self._aes().decrypt(datos[:12], datos[12:], _aad(ref, tipo))
+        except ErrorConector:
+            raise  # H5: CLAVE_MAESTRA_* keeps its own code (ErrorConector is a ValueError)
         except (OSError, InvalidTag, ValueError):
             raise ErrorConector('SECRETO_NO_DISPONIBLE') from None
 
