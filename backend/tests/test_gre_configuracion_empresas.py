@@ -16,12 +16,35 @@ from cryptography.x509.oid import NameOID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from test_gre_e2e_v10 import RUC, RUCS, database   # noqa: F401  (same synthetic seed; run this module in its own cluster)
+from test_gre_e2e_v10 import RUC, RUCS, database   # noqa: F401  (same synthetic seed; the clone is restored afterwards)
 from test_gre_local_e2e import asgi
 from test_gre_configuracion_unidad import simulador_local   # noqa: F401
 
 pytestmark = pytest.mark.skipif(not os.environ.get('KARDEX_OFFICIAL_CLONE_URL'), reason='Use .kardex-ai/tools/gre_e2e/run_e2e_gre.py')
 ADMIN_A, ALMACEN_A, PROVEEDOR_A, ADMIN_B = 1, 2, 6, 7
+
+
+@pytest.fixture(scope='module', autouse=True)
+def clon_restaurable():
+    """The shared seed uses fixed ids and creates a cluster role, so it can run once per database. Snapshot the fresh clone before
+    seeding (autouse: runs before `database`) and restore it afterwards, so the next module of a full suite seeds the same state."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.pool import NullPool
+    url = __import__('sqlalchemy').engine.make_url(os.environ['KARDEX_OFFICIAL_CLONE_URL'])
+    assert url.database == 'gre_official_clone'
+    admin = create_engine(url.set(database='postgres'), poolclass=NullPool, isolation_level='AUTOCOMMIT')
+    with admin.connect() as c:
+        assert c.exec_driver_sql('SELECT system_identifier::text FROM pg_control_system()').scalar_one() == os.environ['KARDEX_OFFICIAL_CLONE_ID']
+        c.exec_driver_sql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='gre_official_clone' AND pid<>pg_backend_pid()")
+        c.exec_driver_sql('DROP DATABASE IF EXISTS gre_onboarding_fresco')
+        c.exec_driver_sql('CREATE DATABASE gre_onboarding_fresco TEMPLATE gre_official_clone')
+    yield
+    with admin.connect() as c:
+        c.exec_driver_sql('DROP DATABASE gre_official_clone WITH (FORCE)')
+        c.exec_driver_sql('CREATE DATABASE gre_official_clone TEMPLATE gre_onboarding_fresco')
+        c.exec_driver_sql('DROP DATABASE gre_onboarding_fresco')
+        c.exec_driver_sql('DROP ROLE IF EXISTS gre_official_worker')   # created by the seed; the next seed creates it again
+    admin.dispose()
 SECRETOS = {}
 
 
