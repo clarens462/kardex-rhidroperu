@@ -19,7 +19,8 @@ export interface GuiaGre {
   partida: PuntoGre; llegada: PuntoGre; destinatario: { nombre: string; numero_documento?: string; fuente: string; remitente?: { empresa_id: number; nombre: string; ruc: string | null } };
   entrega?: { detalles: { producto_id: number; cantidad: number | string }[] };
   transporte: { modalidad: string; vehiculo?: { placa: string }; conductor?: { nombres: string; apellidos: string; licencia: string }; transportista?: { ruc: string; razon_social: string } };
-  motivo: string; modalidad: string; movimiento_id: number | null; bloqueos_emision: string[]; fecha_inicio_traslado?: string; traslado?: { documento: string; salida: string; revision: 'HISTORICA' | 'ENVIO' | null; envio_retenido: boolean } | null;
+  motivo: string; modalidad: string; movimiento_id: number | null; bloqueos_emision: string[]; fecha_inicio_traslado?: string;
+  descripcion_motivo?: string | null; peso_bruto?: number | string | null; unidad_peso?: string | null; traslado?: { documento: string; salida: string; revision: 'HISTORICA' | 'ENVIO' | null; envio_retenido: boolean } | null;
 }
 export interface GrePreparar {
   clave_idempotencia: string; empresa_id: number; destino_tipo: DestinoGre; destino_almacen_id?: number | null;

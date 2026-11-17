@@ -161,7 +161,7 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
       <button type="button" className="erp-button erp-button-primary" disabled={busy} onClick={() => void preparar()}>{busy ? 'Preparando…' : 'Preparar envío (sin transmitir)'}</button>
     </div> : envio && <>
       <dl className="gre-envio-datos">
-        <dt>Estado</dt><dd>{ESTADO[estado] ?? estado}</dd>
+        <dt>Estado</dt><dd>{envio.simulado && resultado && VEREDICTO.has(resultado.etapa) ? 'Simulación terminada (CDR sintética)' : (ESTADO[estado] ?? estado)}</dd>
         <dt>Registrado</dt><dd>{fecha(envio.creado_en)}</dd>
         <dt>Hash XML</dt><dd><code>{envio.hash_xml}</code></dd>
         <dt>Hash ZIP</dt><dd><code>{envio.hash_zip}</code></dd>

@@ -146,7 +146,11 @@ export function GreEntregaSection({ activa, onActivaChange, proyectoId, proyecto
       <div className="sc"><details className="fif"><summary>Datos de la GRE {guia.numero ?? '(sin correlativo)'}</summary>
         <dl className="dl" style={{ marginTop: 8 }}><dt>Estado</dt><dd>{guia.estado.replaceAll('_', ' ')}</dd><dt>Partida</dt><dd>{punto(guia.partida)}</dd><dt>Llegada</dt><dd>{punto(guia.llegada)}{guia.llegada.heredada_de ? ' · heredada del proyecto principal' : ''}</dd>
           <dt>Destinatario</dt><dd>{guia.destinatario.nombre}{guia.destinatario.numero_documento ? ` · ${guia.destinatario.numero_documento}` : ''}</dd>
-          <dt>Transporte</dt><dd>{guia.transporte.vehiculo ? `${guia.transporte.vehiculo.placa} · ${guia.transporte.conductor?.nombres} ${guia.transporte.conductor?.apellidos}` : `${guia.transporte.transportista?.razon_social} · RUC ${guia.transporte.transportista?.ruc}`}</dd></dl>
+          <dt>Transporte</dt><dd>{guia.transporte.vehiculo ? `${guia.transporte.vehiculo.placa} · ${guia.transporte.conductor?.nombres} ${guia.transporte.conductor?.apellidos}` : `${guia.transporte.transportista?.razon_social} · RUC ${guia.transporte.transportista?.ruc}`}</dd>
+          <dt>Motivo</dt><dd>{cat?.motivos.find(m => m.codigo === guia.motivo)?.nombre ?? guia.motivo}{guia.descripcion_motivo ? ` · ${guia.descripcion_motivo}` : ''}</dd>
+          <dt>Inicio del traslado</dt><dd>{guia.fecha_inicio_traslado ?? '—'}</dd>
+          <dt>Peso bruto</dt><dd>{guia.peso_bruto != null ? `${guia.peso_bruto} ${guia.unidad_peso ?? ''}` : '—'}</dd>
+          <dt>Bienes</dt><dd>{guia.entrega?.detalles.length ? `${guia.entrega.detalles.length} ${guia.entrega.detalles.length === 1 ? 'línea' : 'líneas'} de la entrega` : '—'}</dd></dl>
         {guia.bloqueos_emision.length > 0 && <div style={{ marginTop: 8 }}><strong>Antes de emitir:</strong><ul>{guia.bloqueos_emision.map(b => <li key={b}>{b}</li>)}</ul></div>}
       </details></div>
     </section>;
