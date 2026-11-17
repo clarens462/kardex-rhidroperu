@@ -241,6 +241,7 @@ const grupos: NavGroup[] = [
       { label: 'Roles y permisos', path: '/administracion/roles', icon: IconAdministracion },
       { label: 'Perfil empresarial', path: '/administracion/perfil', icon: IconAdministracion, roles: ['ADMIN','ALMACEN'] },
       { label: 'Configuración de entregas', path: '/administracion/entregas', icon: IconAdministracion, roles: ['ADMIN'] },
+      { label: 'Conexión SUNAT GRE', path: '/administracion/empresas/sunat-gre', icon: IconAdministracion, roles: ['ADMIN', 'ALMACEN'] },
       {
         label: "Documentos",
         path: "/documentos",

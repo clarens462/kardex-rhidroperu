@@ -333,7 +333,7 @@ CORE_SERVICE_CAPABILITIES = {'empresas.crear', 'empresas.editar', 'empresas.esta
 # Datos anteriores a los módulos por organización: la migración lo habilita una vez a la organización histórica.
 MODULO_OPERACION_HISTORICA = 'operacion_historica'
 # Cada módulo es independiente: habilitar uno no abre otro. Los permisos y el objeto se siguen comprobando en cada ruta.
-MODULOS_POR_API = {'app.api.gre': 'gre', 'app.api.adjuntos_operativos': 'adjuntos'}
+MODULOS_POR_API = {'app.api.gre': 'gre', 'app.api.gre_configuracion': 'gre', 'app.api.adjuntos_operativos': 'adjuntos'}
 MODULOS_POR_ENDPOINT = {('app.api.inventarios_fisicos', 'capacidades_inventario'): 'inventario_fisico'}
 MODULO_POR_PERMISO = (('gre.', 'gre'), ('transporte.', 'gre'))
 

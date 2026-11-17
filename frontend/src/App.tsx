@@ -110,6 +110,7 @@ const DocumentosPage = lazy(() =>
 const AdministracionPage = lazy(() => import("./pages/AdministracionPage").then(module => ({ default: module.AdministracionPage })));
 const PerfilEmpresaPage = lazy(() => import('./pages/PerfilEmpresaPage').then(module => ({ default: module.PerfilEmpresaPage })));
 const ConfiguracionEntregasPage = lazy(() => import('./pages/ConfiguracionEntregasPage').then(module => ({ default: module.ConfiguracionEntregasPage })));
+const GreConfiguracionPage = lazy(() => import('./pages/GreConfiguracionPage').then(module => ({ default: module.GreConfiguracionPage })));
 const MaestrosEmpresasPage = lazy(() => import('./pages/MaestrosEmpresasPage').then(module => ({ default: module.MaestrosEmpresasPage })));
 // UAT-010: Áreas de la empresa reemplaza a «Áreas de requerimiento» (la configuración de requerimientos vive en sus pestañas de Abastecimiento).
 const MaestrosAreasPage = lazy(() => import('./pages/MaestrosAreasPage').then(module => ({ default: module.MaestrosAreasPage })));
@@ -461,6 +462,8 @@ function App() {
 
                 {/* UAT-007: política de aprobación interna de entregas; el servidor vuelve a exigir la autoridad administrativa. */}
                 <Route path="/administracion/entregas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración de entregas…" />}><ConfiguracionEntregasPage /></Suspense>} />
+                {/* Alta SUNAT GRE por empresa; el servidor autoriza (ADMIN configura, operadores GRE consultan) y nunca devuelve secretos. */}
+                <Route path="/administracion/empresas/sunat-gre" element={<Suspense fallback={<ErpState kind="loading" title="Cargando conexión SUNAT GRE…" />}><GreConfiguracionPage /></Suspense>} />
 
                 <Route
                   path="/administracion"

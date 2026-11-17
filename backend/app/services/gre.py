@@ -142,7 +142,8 @@ def resolver(db, actor, datos):
     """Partida/llegada/destinatario/transporte resolved from the masters; never typed twice."""
     from app.services.proyecto import ubicacion_efectiva
     empresa = _empresa(db, actor, datos.empresa_id)
-    remitente = dict(empresa_id=empresa.id, nombre=empresa.nombre, ruc=empresa.ruc)
+    # The XML issuer name must be the taxpayer's legal name (razón social), not a commercial name.
+    remitente = dict(empresa_id=empresa.id, nombre=(empresa.razon_social or '').strip() or empresa.nombre, ruc=empresa.ruc)
     origen = db.scalar(select(Almacen).where(Almacen.tenant_id == actor.tenant_id, filtro_roles("PRINCIPAL")))
     if origen is None or not origen.activo:
         raise HTTPException(422, 'Tu empresa no tiene un almacén principal activo. Asígnalo en Maestros > Almacenes.')

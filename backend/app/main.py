@@ -288,6 +288,8 @@ app.include_router(roles_definiciones_router)
 # GRE inside Entregas (phase 4): preparation and transport masters; no SUNAT emission.
 from app.api.gre import router as gre_router
 app.include_router(gre_router)
+from app.api.gre_configuracion import router as gre_configuracion_router  # alta SUNAT GRE por empresa (módulo gre)
+app.include_router(gre_configuracion_router)
 app.include_router(gre_externa_router)
 # UAT-004: GRE simulada de ensayo; cada ruta exige en el servidor una instancia sintética autorizada.
 from app.api.gre_simulada import router as gre_simulada_router
