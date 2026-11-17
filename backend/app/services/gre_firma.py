@@ -32,6 +32,14 @@ N={**NS,'ds':DS,'ext':EXT}
 
 class ErrorFirma(ValueError): pass
 
+def vinculado_al_ruc(serial,ruc):
+    """Subject serialNumber of the signer: the RUC itself ('10710792157', 'RUC 10710792157', 'RUC:...') or, for a natural
+    person's RUC (10 + DNI + check digit), exactly that DNI ('DNI 71079215', 'PNOPE-71079215'). Whole digit runs only."""
+    if not isinstance(serial,str):return False
+    if serial==ruc:return True
+    grupos=re.findall(r'[0-9]+',serial)
+    return len(grupos)==1 and (grupos[0]==ruc or (ruc.startswith('10') and grupos[0]==ruc[2:10]))
+
 def leer_xml(xml):
     if not isinstance(xml,bytes) or len(xml)>5_000_000:
         raise ErrorFirma('XML inválido o demasiado grande')
@@ -52,7 +60,7 @@ def validar_certificado(cert,ruc,ahora):
     if not cert.not_valid_before_utc<=ahora<=cert.not_valid_after_utc:
         raise ErrorFirma('Certificado fuera de vigencia')
     serials=cert.subject.get_attributes_for_oid(NameOID.SERIAL_NUMBER)
-    if len(serials)!=1 or serials[0].value!=ruc:
+    if len(serials)!=1 or not vinculado_al_ruc(serials[0].value,ruc):
         raise ErrorFirma('Certificado no vinculado al RUC esperado')
     pub=cert.public_key()
     if not isinstance(pub,rsa.RSAPublicKey) or pub.key_size<2048:
