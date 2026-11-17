@@ -80,7 +80,8 @@ def main(argv=None):
         assert receipt['stopped_verified'], 'Owned cluster retained: stop not verified'
         # Only this run's own new directory; no reparse points are created inside it.
         if any(p.is_symlink() or p.is_junction() for p in work.rglob('*')):receipt['removed'] = False
-        else:shutil.rmtree(work); receipt['removed'] = True
+        else:   # some tests create git repositories with read-only object files
+            shutil.rmtree(work, onexc=lambda f, p, e: (os.chmod(p, 0o700), f(p))); receipt['removed'] = True
         save()
     print(json.dumps({k: v for k, v in receipt.items() if k != 'directory'}))
     return receipt.get('tests_exit', 1)
