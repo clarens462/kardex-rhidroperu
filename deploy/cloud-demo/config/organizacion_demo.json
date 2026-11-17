@@ -1,0 +1,25 @@
+{
+ "operador": "ganvexa-cloud-demo",
+ "organizacion": {"codigo": "GANVEXA_DEMO", "nombre": "Constructora Demo Andina (ficticia)", "razon_social": "CONSTRUCTORA DEMO ANDINA S.A.C. (FICTICIA)", "ruc": "20999990003", "domicilio_fiscal": "Av. Demo Ficticia 100, Lima (dirección inexistente)", "direccion_documentos": "Av. Demo Ficticia 102, Lima (dirección inexistente)"},
+ "administrador": {"usuario": "admin.demo", "nombre": "Administrador DEMO (ficticio)"},
+ "almacenes": [
+  {"codigo": "ALM-GEN", "nombre": "Almacén General (ficticio)", "direccion": "Av. Demo Ficticia 110", "ubigeo": "150101", "rol_operativo": "PRINCIPAL"},
+  {"codigo": "ALM-EPP", "nombre": "Almacén EPP (ficticio)", "direccion": "Av. Demo Ficticia 120", "ubigeo": "150101", "rol_operativo": "EPP"}
+ ],
+ "proyectos": [
+  {"nombre": "Obra Ficticia Río Claro", "direccion": "Jr. Ficticio 200", "ubigeo": "150132"},
+  {"nombre": "Obra Ficticia Cerro Azul", "direccion": "Jr. Ficticio 300", "ubigeo": "150101"}
+ ],
+ "areas_requerimiento": [
+  {"codigo": "ALMACEN", "nombre": "Almacén", "almacenes": ["ALM-GEN"], "catalogo": "TODOS_ACTIVOS"},
+  {"codigo": "SEGURIDAD", "nombre": "Seguridad", "almacenes": ["ALM-EPP"], "catalogo": "RESTRINGIDO"}
+ ],
+ "modulos": ["gre", "hse", "inventario_fisico", "portal_proveedores", "adjuntos"],
+ "demo": {
+  "empresa_b": {"nombre": "Inversiones Demo Pacífico (ficticia)", "codigo": "DEMO_PACIFICO", "ruc": "20999990011", "razon_social": "INVERSIONES DEMO PACIFICO S.A.C. (FICTICIA)", "domicilio_fiscal": "Av. Demo Ficticia 500, Lima (dirección inexistente)", "direccion_documentos": "Av. Demo Ficticia 502, Lima (dirección inexistente)",
+                "proyecto": {"nombre": "Obra Ficticia Puerto Sur", "direccion": "Jr. Ficticio 400", "ubigeo": "150101"}},
+  "proveedores": [["Suministros Ficticios del Valle (prueba)", "20999990020"], ["Ferretería Ficticia Horizonte (prueba)", "20999990038"]],
+  "conductor": {"tipo_documento": "1", "numero_documento": "99000901", "nombres": "Carlos", "apellidos": "Conductor Ficticio", "licencia": "Q99000901"},
+  "vehiculo": {"placa": "ENS100", "descripcion": "Camión ficticio de ensayo"}
+ }
+}

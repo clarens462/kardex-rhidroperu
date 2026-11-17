@@ -121,3 +121,10 @@
 /frontend/src/pages/MaestrosAreasPage.tsx -text
 /backend/app/services/alcance_requerimientos.py -text
 /backend/migrations/versions/d1e2f3a4b5c6_alcance_requerimientos_uat010b.py -text
+# Kardex V10 DEMO en la nube: bytes exactos (scripts de Linux con LF en cualquier checkout).
+/deploy/cloud-demo/** -text
+/backend/app/services/gre5e/custodia_clave_demo.py -text
+/backend/tests/test_gre_custodia_demo.py -text
+/frontend/src/components/DemoBanner.tsx -text
+/frontend/src/components/DemoBanner.css -text
+/backend/tests/test_gre_demo_workers.py -text

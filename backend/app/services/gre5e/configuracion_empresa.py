@@ -49,11 +49,18 @@ def proveedor():
     identidad = os.environ.get(ENV_IDENTIDAD, '').strip() or None
     if entorno == 'PRODUCCION' and identidad is None:
         raise HTTPException(409, 'La custodia de producción exige una identidad de servicio configurada por el operador.')
+    # Linux/containers: DPAPI does not exist; only a DEMO + ENSAYO installation may wrap its key with the operator's DEMO file.
+    from .custodia_clave_demo import envoltura_demo
+    from .secretos_errores import ConfiguracionInsegura
+    try:
+        envoltura = envoltura_demo(modo(), entorno)
+    except ConfiguracionInsegura:
+        raise HTTPException(409, 'La custodia DEMO de esta instalación está mal configurada. Lo resuelve el operador de la plataforma.') from None
     clave_cache = (raiz, claves, entorno)
     with _lock:
         prov = _proveedores.get(clave_cache)
         if prov is None:
-            clave = ClaveMaestraDpapi(claves, entorno, identidad_servicio=identidad)
+            clave = ClaveMaestraDpapi(claves, entorno, dpapi=envoltura, identidad_servicio=identidad)
             prov = ProveedorArchivoCifradoV2(raiz, clave, otros_directorios=[os.environ.get(v) for v in SOLAPES_PROHIBIDOS])
             if not clave.existe():
                 if entorno != 'ENSAYO':

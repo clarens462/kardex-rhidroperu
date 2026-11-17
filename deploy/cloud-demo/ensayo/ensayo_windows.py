@@ -1,0 +1,183 @@
+"""Ensayo LOCAL de la DEMO sin Docker (Windows): los mismos scripts de init, siembra y salud que usan los contenedores, contra un clúster
+PostgreSQL 18 desechable, la API con el entorno de compose.yaml y la web DEMO detrás de un proxy /api. No sustituye la prueba en Linux.
+
+  python ensayo_windows.py --trabajo DIR --bundle D:/KardexGreE2E/material/bundle --pwc <playwright-core> --chromium <chrome.exe>
+
+Pasos: secretos sintéticos -> initdb (scram, 127.0.0.1, puerto propio) -> init base -> API -> siembra -> init gre -> web -> E2E del
+navegador (recorrido, alta SUNAT DEMO de 2 empresas, GRE DEMO de cada empresa) -> reinicio de API y PostgreSQL con verificación de
+persistencia -> respaldo y restauración real en una base nueva con conteos -> parada verificada y borrado del clúster, datos y secretos.
+Evidencia sin secretos en DIR (RESULTADO.json, logs redactados, capturas).
+"""
+from pathlib import Path
+import argparse, base64, json, os, secrets, shutil, socket, subprocess, sys, time, urllib.error, urllib.request
+
+AQUI = Path(__file__).resolve().parent; DEMO = AQUI.parent; REPO = DEMO.parents[1]; BACKEND = REPO / 'backend'; FRONT = REPO / 'frontend'
+PG = Path('C:/Program Files/PostgreSQL/18/bin'); PY = sys.executable
+TABLAS = ('tenants', 'usuarios', 'empresas_gestionadas', 'productos', 'almacenes', 'proyectos', 'stock_almacen', 'lotes', 'consumos_fifo', 'movimientos',
+          'movimiento_detalles', 'requerimientos', 'ordenes_compra', 'guias_remision', 'gre_outbox_5e', 'gre_externas', 'auditoria')
+R = {}
+
+
+def puerto():
+    with socket.socket() as s: s.bind(('127.0.0.1', 0)); return s.getsockname()[1]
+
+
+def main():
+    a = argparse.ArgumentParser(); a.add_argument('--trabajo', required=True); a.add_argument('--bundle', required=True)
+    a.add_argument('--pwc', required=True); a.add_argument('--chromium', required=True); args = a.parse_args()
+    W = Path(args.trabajo).resolve(); assert not W.exists(), 'TRABAJO_YA_EXISTE'
+    for d in ('logs', 'e2e'): (W / d).mkdir(parents=True)
+    SEC, DAT, PGD = W / 'secrets', W / 'datos', W / 'pgdata'
+    PPG, PAPI, PWEB = puerto(), puerto(), puerto()
+    recibo = dict(proposito='Ensayo local de deploy/cloud-demo (datos sintéticos)', pgdata=str(PGD), puerto_pg=PPG, puerto_api=PAPI, puerto_web=PWEB, borrado=False)
+    def guardar(): (W / 'RECIBO.json').write_text(json.dumps(dict(recibo, resultados=R), indent=1, ensure_ascii=False), encoding='utf-8')
+    def paso(n, ok, info=''): R[n] = dict(ok=bool(ok), info=str(info)[:500]); print('PASS' if ok else 'FAIL', n, str(info)[:200], flush=True); guardar()
+    guardar()
+    # Secretos sintéticos, con el mismo formato que instalar.sh.
+    SEC.mkdir(); (SEC / 'generados').mkdir()
+    for n in ('postgres_superuser', 'kardex_app_db', 'gre_worker_db', 'jwt_secret'): (SEC / n).write_text(secrets.token_hex(32))
+    (SEC / 'gre_envoltura').write_text(base64.b64encode(os.urandom(32)).decode()); (SEC / 'admin_demo').write_text(secrets.token_hex(12))
+    leer = lambda n: (SEC / n).read_text().strip()
+    def ocultar(t):
+        for n in ('postgres_superuser', 'kardex_app_db', 'gre_worker_db', 'jwt_secret', 'gre_envoltura', 'admin_demo'): t = t.replace(leer(n), '[secreto]')
+        return t
+    base_env = {k: v for k, v in os.environ.items() if not k.startswith('KARDEX_') and k not in ('DATABASE_URL', 'JWT_SECRET_KEY')}
+    comun = dict(base_env, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8', TZ='America/Lima', KARDEX_DEMO_SECRETS=str(SEC), KARDEX_DEMO_DATA=str(DAT),
+                 KARDEX_DEMO_PG_HOST='127.0.0.1', KARDEX_DEMO_PG_PORT=str(PPG), KARDEX_DEMO_BACKEND=str(BACKEND), KARDEX_DEMO_DEPLOY=str(REPO / 'deploy'),
+                 # = x-entorno-api de compose.yaml, con las rutas del volumen kardex-data en DAT
+                 KARDEX_STORAGE_ROOT=str(DAT / 'storage'), KARDEX_SECRETOS_DIR=str(DAT / 'secretos'), KARDEX_ENTREGA_LEGADO='0', KARDEX_GRE_ENSAYO_SALIDA='1',
+                 KARDEX_GRE_EXTERNA_ENSAYO='1', KARDEX_ENSAYO_RECIBO=str(DAT / 'recibo_ensayo.json'), KARDEX_GRE_MODO='DEMO', KARDEX_GRE_DEMO_DIR=str(DAT / 'gre-demo'),
+                 KARDEX_GRE_PREPARACION_DIR=str(DAT / 'gre-material'), KARDEX_GRE_ENTORNO='ENSAYO', KARDEX_GRE_SECRETOS_DIR=str(DAT / 'gre-custodia' / 'registros'),
+                 KARDEX_GRE_CLAVES_DIR=str(DAT / 'gre-custodia' / 'claves'), KARDEX_GRE_DEMO_CLAVE_ENVOLTURA=str(SEC / 'gre_envoltura'),
+                 KARDEX_GRE_DEMO_WORKERS=str(DAT / 'gre-workers' / 'workers.json'), KARDEX_DEMO_API_PUERTO=str(PAPI))
+    # Lo mismo que docker/api-entrypoint.sh
+    api_env = dict(comun, DATABASE_URL=f"postgresql+psycopg://kardex_app:{leer('kardex_app_db')}@127.0.0.1:{PPG}/kardex_demo",
+                   KARDEX_GRE_WORKER_URL=f"postgresql+psycopg://gre_official_worker:{leer('gre_worker_db')}@127.0.0.1:{PPG}/kardex_demo", JWT_SECRET_KEY=leer('jwt_secret'))
+    def correr(nombre, cmd, env, cwd=BACKEND, timeout=900):
+        r = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL, timeout=timeout)
+        (W / 'logs' / f'{nombre}.log').write_text(ocultar(r.stdout + r.stderr), encoding='utf-8'); return r
+    def pgtool(*a, timeout=300):
+        with (W / 'logs' / 'pg_tools.log').open('ab') as f:
+            return subprocess.run([str(PG / a[0]), *a[1:]], stdout=f, stderr=subprocess.STDOUT, timeout=timeout, check=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    def psql(sql, db='kardex_demo'):
+        import psycopg
+        with psycopg.connect(host='127.0.0.1', port=PPG, user='postgres', password=leer('postgres_superuser'), dbname=db, autocommit=True) as c:
+            cur = c.execute(sql); return cur.fetchall() if cur.description else []
+    def conteos(db): return {t: psql(f'SELECT count(*) FROM {t}', db)[0][0] for t in TABLAS}
+    procesos = {}
+    def lanzar(nombre, cmd, env, cwd):
+        f = (W / 'logs' / f'{nombre}.proceso.log').open('ab')
+        procesos[nombre] = subprocess.Popen(cmd, cwd=str(cwd), env=env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+    def esperar(p, t=120):
+        fin = time.monotonic() + t
+        while time.monotonic() < fin:
+            with socket.socket() as s:
+                if s.connect_ex(('127.0.0.1', p)) == 0: return True
+            time.sleep(.5)
+        return False
+    def parar(nombre):
+        pr = procesos.pop(nombre, None)
+        if pr and pr.poll() is None:
+            subprocess.run(['taskkill', '/PID', str(pr.pid), '/T', '/F'], capture_output=True); pr.wait(30)
+    def iniciar_api():
+        lanzar('api', [PY, '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', str(PAPI), '--workers', '1', '--no-server-header'], api_env, BACKEND)
+        return esperar(PAPI, 180)
+    def salud():
+        r = correr('salud', [PY, '-B', str(DEMO / 'init' / 'salud.py')], dict(comun, KARDEX_DEMO_PG_HOST='127.0.0.1'))
+        return r.returncode == 0, (r.stdout + r.stderr).strip()[-200:]
+    def api(m, ruta, cuerpo=None, token=None):
+        q = urllib.request.Request(f'http://127.0.0.1:{PAPI}{ruta}', method=m, data=json.dumps(cuerpo).encode() if cuerpo is not None else None,
+                                   headers={'Content-Type': 'application/json', **({'Authorization': 'Bearer ' + token} if token else {})})
+        try:
+            with urllib.request.urlopen(q, timeout=60) as x: return x.status, x.read()
+        except urllib.error.HTTPError as e: return e.code, e.read()
+    try:
+        # 1. PostgreSQL 18 desechable, autenticación scram (como POSTGRES_INITDB_ARGS de compose.yaml)
+        pw = W / 'pw.tmp'; pw.write_text(leer('postgres_superuser'))
+        try: pgtool('initdb.exe', '-D', str(PGD), '-U', 'postgres', '--auth-local=scram-sha-256', '--auth-host=scram-sha-256', '--pwfile', str(pw), '-E', 'UTF8', '--locale=C', '--no-instructions')
+        finally: pw.unlink()
+        pgtool('pg_ctl.exe', '-D', str(PGD), '-l', str(W / 'logs' / 'postgres.log'), '-o', f'-h 127.0.0.1 -p {PPG} -c shared_buffers=256MB -c max_connections=60', '-w', 'start')
+        recibo['system_identifier'] = psql('SELECT system_identifier::text FROM pg_control_system()', 'postgres')[0][0]; paso('postgresql_18_desechable', True, recibo['system_identifier'])
+        # 2. init base (job init de compose: sin recibo de ensayo todavía)
+        r = correr('init_base', [PY, '-B', str(DEMO / 'init' / 'init_demo.py'), 'base'], dict(comun, KARDEX_ENSAYO_RECIBO=''))
+        paso('init_base', r.returncode == 0 and 'BASE_INSTALADA' in r.stdout, ocultar(r.stdout.strip()[-300:] + r.stderr[-300:]))
+        r = correr('init_base_repetido', [PY, '-B', str(DEMO / 'init' / 'init_demo.py'), 'base'], dict(comun, KARDEX_ENSAYO_RECIBO=''))
+        paso('init_base_idempotente', r.returncode == 0 and 'BASE_YA_INSTALADA' in r.stdout, r.stdout.strip()[-120:])
+        # 3. API con el entorno de compose
+        paso('api_inicia', iniciar_api()); paso('salud_api_y_base', *salud())
+        # 4. Siembra por la API
+        r = correr('siembra', [PY, '-B', str(DEMO / 'init' / 'sembrar_demo.py')], dict(comun, KARDEX_DEMO_API=f'http://127.0.0.1:{PAPI}', KARDEX_DEMO_SALIDA=str(SEC / 'generados')), timeout=1800)
+        paso('siembra', r.returncode == 0, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:])
+        # 5. Material GRE DEMO
+        r = correr('init_gre', [PY, '-B', str(DEMO / 'init' / 'init_demo.py'), 'gre', '--bundle', args.bundle], dict(comun, KARDEX_ENSAYO_RECIBO=''))
+        paso('init_gre', r.returncode == 0 and 'MATERIAL_GRE_DEMO' in r.stdout, r.stdout.strip()[-300:] + r.stderr[-300:])
+        # 6. Web DEMO (build con VITE_KARDEX_DEMO=1) y proxy /api, como Caddy
+        cfg = W / 'vite.ensayo.mjs'
+        cfg.write_text("export default { root: %s, build: { outDir: 'dist' }, preview: { host: '127.0.0.1', port: %d, strictPort: true, proxy: { '/api': { target: 'http://127.0.0.1:%d', changeOrigin: true } } } };\n"
+                       % (json.dumps(FRONT.as_posix()), PWEB, PAPI), encoding='utf-8')
+        lanzar('web', ['node', 'node_modules/vite/bin/vite.js', 'preview', '--config', str(cfg), '--configLoader', 'native'], base_env, FRONT); paso('web_inicia', esperar(PWEB, 60))
+        # 7. E2E desde el navegador
+        usuarios = json.loads((SEC / 'generados' / 'usuarios_demo.json').read_text(encoding='utf-8'))
+        empresas = psql('SELECT id, ruc, razon_social, tenant_id FROM empresas_gestionadas WHERE activo ORDER BY id')
+        (ea, ruc_a, razon_a, tenant), (eb, ruc_b, razon_b, _) = empresas[0], empresas[1]
+        certs = W / 'certs'; certs.mkdir()
+        sys.path.insert(0, str(DEMO / 'init')); os.environ.update(KARDEX_DEMO_SECRETS=str(SEC))
+        from init_demo import certificado_sintetico
+        claves_cert = {}
+        for i, ruc in ((1, ruc_a), (2, ruc_b)):
+            p12, clave = certificado_sintetico(ruc); (certs / f'cert{i}.p12').write_bytes(p12); claves_cert[i] = clave.decode()
+        e2e = dict(base_env, PWC=args.pwc, CHROMIUM_EXE=args.chromium, BASE=f'http://127.0.0.1:{PWEB}', U_ADMIN='admin.demo', PW_ADMIN=leer('admin_demo'))
+        def nodo(nombre, script, **extra):
+            r = correr(f'e2e_{nombre}', ['node', str(DEMO / 'e2e' / script)], dict(e2e, OUT=str(W / 'e2e' / nombre), **extra), cwd=W, timeout=1200)
+            lineas = [l for l in r.stdout.splitlines() if l.startswith(('PASS', 'FAIL'))]
+            paso(f'navegador_{nombre}', r.returncode == 0, f"{sum(l.startswith('PASS') for l in lineas)}/{len(lineas)} PASS; " + '; '.join(l for l in lineas if l.startswith('FAIL'))[:300] + r.stderr[-200:])
+        nodo('recorrido', 'e2e_navegacion.cjs')
+        nodo('sunat_dos_empresas', 'e2e_sunat_empresas.cjs', TENANT=str(tenant), EMP_A=str(ea), EMP_B=str(eb), RUC_A=ruc_a, RUC_B=ruc_b, RAZON_A=razon_a,
+             CERT_1=str(certs / 'cert1.p12'), CERT_2=str(certs / 'cert2.p12'), PW_CERT_1=claves_cert[1], PW_CERT_2=claves_cert[2],
+             U_ALMACEN='almacen.demo', PW_ALMACEN=usuarios['almacen.demo']['clave'], U_PROVEEDOR='proveedor.demo', PW_PROVEEDOR=usuarios['proveedor.demo']['clave'])
+        series = json.loads((W / 'e2e' / 'sunat_dos_empresas' / 'series.json').read_text())
+        nodo('gre_empresa_a', 'e2e_gre_demo.cjs', OBRA='Río Claro', LLEGADA='Ficticio 200', SERIE=series['A'], RAZON=razon_a, ESCENARIO='ACEPTADA')
+        nodo('gre_empresa_b', 'e2e_gre_demo.cjs', OBRA='Puerto Sur', LLEGADA='Ficticio 400', SERIE=series['B'], RAZON=razon_b, ESCENARIO='OBSERVADA')
+        guias = psql("SELECT g.empresa_id, e.ruc, s.serie, g.correlativo FROM guias_remision g JOIN empresas_gestionadas e ON e.id=g.empresa_id JOIN series_gre s ON s.id=g.serie_id ORDER BY g.id")
+        paso('dos_empresas_separadas', {(g[0], g[1]) for g in guias} == {(ea, ruc_a), (eb, ruc_b)} and all(g[2] == (series['A'] if g[0] == ea else series['B']) for g in guias), guias)
+        total, oficiales = psql("SELECT count(*), count(*) FILTER (WHERE NOT simulado OR aceptacion_sunat OR cdr_confiable) FROM gre_outbox_5e")[0]
+        paso('sin_envios_oficiales', total == 2 and oficiales == 0, f'cola GRE: {total} filas, {oficiales} oficiales/aceptadas por SUNAT')
+        # 8. Reinicio de servicios y persistencia
+        antes = conteos('kardex_demo'); parar('api'); pgtool('pg_ctl.exe', '-D', str(PGD), '-m', 'fast', '-w', 'stop')
+        pgtool('pg_ctl.exe', '-D', str(PGD), '-l', str(W / 'logs' / 'postgres.log'), '-o', f'-h 127.0.0.1 -p {PPG} -c shared_buffers=256MB -c max_connections=60', '-w', 'start')
+        paso('reinicio_api', iniciar_api()); paso('salud_tras_reinicio', *salud())
+        s, b = api('POST', '/api/auth/login', dict(username='admin.demo', password=leer('admin_demo'))); token = json.loads(b)['access_token'] if s == 200 else None
+        s1, b1 = api('GET', f'/api/gre/configuracion/empresas/{ea}', token=token); s2, b2 = api('GET', '/api/gre/guias', token=token)
+        g = json.loads(b2)['items'] if s2 == 200 else []
+        cdr = [api('GET', f"/api/gre/guias/{x['id']}/envio/cdr", token=token)[0] for x in g]
+        paso('persistencia_tras_reinicio', conteos('kardex_demo') == {**antes, 'auditoria': conteos('kardex_demo')['auditoria']} and s1 == 200 and len(g) == 2 and cdr == [200, 200],
+             f'config_empresa={s1} guias={len(g)} cdr={cdr}')
+        # 9. Respaldo y restauración real en una base nueva
+        dump = W / 'db.dump'
+        env_pg = dict(base_env, PGPASSWORD=leer('postgres_superuser'))
+        subprocess.run([str(PG / 'pg_dump.exe'), '-h', '127.0.0.1', '-p', str(PPG), '-U', 'postgres', '-d', 'kardex_demo', '-Fc', '-f', str(dump)], env=env_pg, check=True, capture_output=True)
+        origen = conteos('kardex_demo')
+        psql('CREATE DATABASE kardex_demo_prueba OWNER kardex_app', 'postgres')
+        r = subprocess.run([str(PG / 'pg_restore.exe'), '-h', '127.0.0.1', '-p', str(PPG), '-U', 'postgres', '-d', 'kardex_demo_prueba', '--exit-on-error', str(dump)], env=env_pg, capture_output=True, text=True)
+        restaurada = conteos('kardex_demo_prueba') if r.returncode == 0 else {}
+        version = psql('SELECT version_num FROM alembic_version')[0][0] == psql('SELECT version_num FROM alembic_version', 'kardex_demo_prueba')[0][0]
+        paso('restauracion_real', r.returncode == 0 and restaurada == origen and version, f'{len(TABLAS)} tablas; pg_restore={r.returncode} {r.stderr[-200:]}')
+        psql('DROP DATABASE kardex_demo_prueba', 'postgres')
+        recibo['conteos'] = origen
+    finally:
+        for n in list(procesos): parar(n)
+        (W / 'db.dump').unlink(missing_ok=True)
+        if PGD.exists():
+            if subprocess.run([str(PG / 'pg_ctl.exe'), '-D', str(PGD), 'status'], capture_output=True).returncode == 0:
+                pgtool('pg_ctl.exe', '-D', str(PGD), '-m', 'fast', '-w', 'stop')
+            recibo['detenido_verificado'] = subprocess.run([str(PG / 'pg_ctl.exe'), '-D', str(PGD), 'status'], capture_output=True).returncode == 3
+            if recibo['detenido_verificado']:
+                for d in (PGD, DAT, SEC, W / 'certs'): shutil.rmtree(d, ignore_errors=True)
+                recibo['borrado'] = not PGD.exists() and not SEC.exists() and not DAT.exists()
+        guardar()
+    fallos = [k for k, v in R.items() if not v['ok']]
+    print('RESULTADO', 'PASS' if not fallos else 'FAIL', fallos); return 1 if fallos else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

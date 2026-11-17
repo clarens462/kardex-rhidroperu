@@ -13,8 +13,11 @@ from fastapi import HTTPException
 from .contracts import ErrorConector
 
 ENV_MODO, ENV_DIR, ENV_WORKER = 'KARDEX_GRE_MODO', 'KARDEX_GRE_DEMO_DIR', 'KARDEX_GRE_WORKER_URL'
+# Optional, DEMO only: JSON file {"<tenant>:<empresa>": {"rol": ..., "clave": <file next to it>}}. gre5e_worker_scope binds ONE
+# company per worker login, so a multi-company DEMO uses one scoped login per company; without the file, the single URL as before.
+ENV_WORKERS = 'KARDEX_GRE_DEMO_WORKERS'
 ESCENARIOS = ('ACEPTADA', 'OBSERVADA', 'RECHAZADA', 'ERROR_SIN_CDR', 'PENDIENTE:2')
-_lock = threading.Lock(); _simuladores = {}; _clientes = {}; _motor = None
+_lock = threading.Lock(); _simuladores = {}; _clientes = {}; _motores = {}
 
 
 def activo():
@@ -60,28 +63,54 @@ def ancla_demo():
     return cargar_pki(_directorio() / 'pki')['ancla_cdr_pem']
 
 
-def _worker_engine():
-    global _motor
+def _login_de_empresa(ambito):
+    """(rol, clave) of the company's own worker login from the DEMO map, or None to use the single KARDEX_GRE_WORKER_URL."""
+    import json
+    archivo = os.environ.get(ENV_WORKERS, '').strip()
+    if not archivo or not activo():
+        return None
+    base = Path(archivo).resolve().parent
+    try:
+        entrada = json.loads(Path(archivo).read_text(encoding='utf-8')).get(f'{ambito[0]}:{ambito[1]}')
+        if entrada is None:
+            raise ErrorConector('WORKER_DEMO_SIN_LOGIN_PARA_LA_EMPRESA')
+        clave = (base / entrada['clave']).resolve()
+        if not clave.is_relative_to(base):
+            raise ValueError
+        return entrada['rol'], clave.read_text(encoding='utf-8').strip()
+    except ErrorConector:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise ErrorConector('WORKERS_DEMO_MAL_CONFIGURADOS') from None
+
+
+def _worker_engine(ambito):
     from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
     from sqlalchemy.pool import NullPool
+    url = os.environ.get(ENV_WORKER, '').strip()
+    if not url:
+        raise ErrorConector('KARDEX_GRE_WORKER_URL_NO_CONFIGURADA')
+    login = _login_de_empresa(ambito)
+    if login is not None:
+        url = make_url(url).set(username=login[0], password=login[1])
+    clave = login[0] if login else ''
     with _lock:
-        if _motor is None:
-            url = os.environ.get(ENV_WORKER, '').strip()
-            if not url:
-                raise ErrorConector('KARDEX_GRE_WORKER_URL_NO_CONFIGURADA')
-            _motor = create_engine(url, poolclass=NullPool, connect_args={'options': '-c lock_timeout=5000 -c statement_timeout=15000'})
-        return _motor
+        motor = _motores.get(clave)
+        if motor is None:
+            motor = _motores[clave] = create_engine(url, poolclass=NullPool, connect_args={'options': '-c lock_timeout=5000 -c statement_timeout=15000'})
+        return motor
 
 
 def cerrar():
-    """Stops this process's simulators and disposes the worker engine (shutdown and tests)."""
-    global _motor
+    """Stops this process's simulators and disposes the worker engines (shutdown and tests)."""
     with _lock:
         for s in _simuladores.values():
             s.__exit__(None, None, None)
         _simuladores.clear(); _clientes.clear()
-        if _motor is not None:
-            _motor.dispose(); _motor = None
+        for motor in _motores.values():
+            motor.dispose()
+        _motores.clear()
 
 
 def verificar(row, identidad):
@@ -121,7 +150,7 @@ def procesar(db, usuario_id, guia_id, escenario):
         sim = simulador(i.ruc)
         if envio['estado'] == 'PENDIENTE_ENVIO':
             sim.escenarios[i.documento] = escenario
-        WorkerEnsayo(OutboxTrabajadorPostgres(_worker_engine()), _clientes[i.ruc], AutorizadorAmbito(i.ambito), i).procesar(str(envio['id']))
+        WorkerEnsayo(OutboxTrabajadorPostgres(_worker_engine(i.ambito)), _clientes[i.ruc], AutorizadorAmbito(i.ambito), i).procesar(str(envio['id']))
     except ErrorConector as e:
         raise HTTPException(409, f'Simulación no disponible ({e}).') from None
     return preparacion.estado_envio(db, usuario_id, guia_id)

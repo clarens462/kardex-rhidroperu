@@ -1,0 +1,15 @@
+**
+!backend/app/**
+!backend/migrations/**
+!backend/scripts/**
+!backend/alembic.ini
+!backend/requirements.txt
+!deploy/sql/**
+!deploy/migrations/**
+!deploy/cloud-demo/init/**
+!deploy/cloud-demo/config/**
+!deploy/cloud-demo/docker/requirements-linux.lock
+!deploy/cloud-demo/docker/api-entrypoint.sh
+**/__pycache__
+**/*.pyc
+**/.env

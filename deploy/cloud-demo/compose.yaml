@@ -1,0 +1,176 @@
+# Kardex V10 — DEMO en la nube (datos ficticios, GRE solo DEMO). Uso: scripts/instalar.sh (ver README.md).
+#
+# Redes: `interna` no tiene salida a Internet (db, api, web): la API no puede llegar a SUNAT ni a ningún otro host.
+#        `borde` solo la usan web y cloudflared (túnel saliente hacia Cloudflare). Ningún puerto se publica fuera de 127.0.0.1.
+# Secretos: archivos en ./secrets (fuera de Git, permisos 0400/0440), montados en /run/secrets; nunca variables de entorno.
+name: kardex-demo
+
+x-endurecido: &endurecido
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "20m", max-file: "5"}
+
+x-entorno-api: &entorno-api
+  TZ: America/Lima
+  KARDEX_DEMO_PG_HOST: db
+  KARDEX_STORAGE_ROOT: /var/lib/kardex/storage
+  KARDEX_SECRETOS_DIR: /var/lib/kardex/secretos
+  KARDEX_ENTREGA_LEGADO: "0"
+  # Instancia rotulada de ensayo (recibo firmado por esta instalación): nunca un despacho real.
+  KARDEX_GRE_ENSAYO_SALIDA: "1"
+  KARDEX_GRE_EXTERNA_ENSAYO: "1"
+  KARDEX_ENSAYO_RECIBO: /var/lib/kardex/recibo_ensayo.json
+  # GRE solo DEMO: simulador SUNAT local, certificados sintéticos, adaptador y configuración oficiales deshabilitados por el servidor.
+  KARDEX_GRE_MODO: DEMO
+  KARDEX_GRE_DEMO_DIR: /var/lib/kardex/gre-demo
+  KARDEX_GRE_PREPARACION_DIR: /var/lib/kardex/gre-material
+  KARDEX_GRE_ENTORNO: ENSAYO
+  KARDEX_GRE_SECRETOS_DIR: /var/lib/kardex/gre-custodia/registros
+  KARDEX_GRE_CLAVES_DIR: /var/lib/kardex/gre-custodia/claves
+  KARDEX_GRE_DEMO_CLAVE_ENVOLTURA: /run/secrets/gre_envoltura
+  # Un login de worker por empresa (gre5e_worker_scope admite una empresa por login); lo crea `init gre`.
+  KARDEX_GRE_DEMO_WORKERS: /var/lib/kardex/gre-workers/workers.json
+
+x-imagen-api: &imagen-api
+  image: kardex-demo-api:${KARDEX_DEMO_VERSION:?definir KARDEX_DEMO_VERSION en .env}
+  build:
+    context: ../..
+    dockerfile: deploy/cloud-demo/docker/api.Dockerfile
+
+services:
+  db:
+    image: postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_superuser
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256 --encoding=UTF8 --locale=C"
+      TZ: America/Lima
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60", "-c", "password_encryption=scram-sha-256", "-c", "log_min_duration_statement=2000"]
+    secrets: [postgres_superuser]
+    volumes: ["pgdata:/var/lib/postgresql"]
+    networks: [interna]
+    shm_size: 256mb
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]   # el entrypoint oficial ajusta permisos y baja a usuario postgres
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1g}
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+  api:
+    <<: [*imagen-api, *endurecido]
+    environment: *entorno-api
+    secrets: [kardex_app_db, gre_worker_db, jwt_secret, gre_envoltura]
+    volumes:
+      - kardex-data:/var/lib/kardex
+      - kardex-branding:/opt/kardex/backend/.private_uploads
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    networks: [interna]
+    depends_on:
+      db: {condition: service_healthy}
+    deploy:
+      resources:
+        limits: {cpus: "1.5", memory: 1g}
+
+  web:
+    <<: *endurecido
+    image: kardex-demo-web:${KARDEX_DEMO_VERSION:?definir KARDEX_DEMO_VERSION en .env}
+    build:
+      context: ../..
+      dockerfile: deploy/cloud-demo/docker/web.Dockerfile
+    tmpfs: ["/tmp:size=16m", "/config:size=8m,uid=10002,gid=10002", "/data:size=8m,uid=10002,gid=10002"]
+    networks: [interna, borde]
+    ports: ["127.0.0.1:${KARDEX_DEMO_PUERTO_LOCAL:-8080}:8080"]   # solo para comprobar desde el propio VPS (ssh -L)
+    depends_on:
+      api: {condition: service_healthy}
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256m}
+
+  # Túnel saliente a Cloudflare (sin puertos entrantes). Se activa con --profile tunel cuando exista secrets/cloudflared.env.
+  cloudflared:
+    <<: *endurecido
+    image: cloudflare/cloudflared:2026.10.2@sha256:0e56c13c7058fcef9c4f0e7d83372f82330548dbf8f8b366f3d8b506526d93b2
+    profiles: [tunel]
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    env_file:                            # TUNNEL_TOKEN=... (fuera de Git, 0600); sin él el túnel no arranca
+      - {path: secrets/cloudflared.env, required: false}
+    networks: [borde]
+    depends_on:
+      web: {condition: service_healthy}
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256m}
+
+  # --- Trabajos de un solo uso (perfil init): instalación, siembra y material GRE DEMO ---
+  init:
+    <<: *imagen-api
+    profiles: [init]
+    network_mode: "service:db"     # el instalador de Kardex solo acepta loopback: comparte la red de db (sin Internet)
+    environment:
+      <<: *entorno-api
+      KARDEX_DEMO_PG_HOST: 127.0.0.1
+      KARDEX_ENSAYO_RECIBO: ""
+    entrypoint: ["/usr/local/bin/kardex-entrypoint", "python", "/opt/kardex/cloud-demo/init/init_demo.py"]
+    command: ["base"]
+    secrets: [postgres_superuser, kardex_app_db, gre_worker_db, jwt_secret, admin_demo]
+    volumes: ["kardex-data:/var/lib/kardex"]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+
+  seed:
+    <<: *imagen-api
+    profiles: [init]
+    environment:
+      <<: *entorno-api
+      KARDEX_DEMO_API: http://api:8020
+      KARDEX_DEMO_SALIDA: /salida
+    entrypoint: ["/usr/local/bin/kardex-entrypoint", "python", "/opt/kardex/cloud-demo/init/sembrar_demo.py"]
+    command: []
+    secrets: [kardex_app_db, gre_worker_db, jwt_secret, admin_demo]
+    volumes: ["kardex-data:/var/lib/kardex", "./secrets/generados:/salida"]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    networks: [interna]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+    depends_on:
+      api: {condition: service_healthy}
+
+networks:
+  interna:
+    internal: true
+  borde: {}
+
+volumes:
+  pgdata: {}
+  kardex-data: {}
+  kardex-branding: {}
+
+secrets:
+  postgres_superuser: {file: ./secrets/postgres_superuser}
+  kardex_app_db: {file: ./secrets/kardex_app_db}
+  gre_worker_db: {file: ./secrets/gre_worker_db}
+  jwt_secret: {file: ./secrets/jwt_secret}
+  gre_envoltura: {file: ./secrets/gre_envoltura}
+  admin_demo: {file: ./secrets/admin_demo}

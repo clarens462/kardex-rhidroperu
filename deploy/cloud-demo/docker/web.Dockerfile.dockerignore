@@ -1,0 +1,8 @@
+**
+!frontend/**
+frontend/node_modules
+frontend/dist
+frontend/*.ps1
+!deploy/cloud-demo/docker/Caddyfile
+**/.env
+**/.env.*
