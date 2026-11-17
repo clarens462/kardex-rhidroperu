@@ -175,6 +175,8 @@ function App() {
                 <Route path="/maestros/unidades" element={<Suspense fallback={<ErpState kind="loading" title="Cargando unidades…" />}><MaestrosUnidadesPage /></Suspense>} />
                 <Route path="/configuracion-inicial/productos" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración inicial…" />}><ConfiguracionProductosPage /></Suspense>} />
                 <Route path="/administracion/perfil" element={<Suspense fallback={<ErpState kind="loading" title="Cargando perfil empresarial…" />}><PerfilEmpresaPage /></Suspense>} />
+                {/* Alta SUNAT GRE por empresa; el servidor autoriza (ADMIN configura, operadores GRE consultan) y nunca devuelve secretos. */}
+                <Route path="/administracion/empresas/sunat-gre" element={<Suspense fallback={<ErpState kind="loading" title="Cargando conexión SUNAT GRE…" />}><GreConfiguracionPage /></Suspense>} />
                 <Route path="/configuracion-inicial" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración…" />}><ConfiguracionAlmacenesPage /></Suspense>} />
               </Route>
               <Route element={<ProtectedRoute roles={['ADMIN', 'ALMACEN', 'HSE', 'CONTABILIDAD', 'CONSULTA']} />}>
@@ -462,8 +464,6 @@ function App() {
 
                 {/* UAT-007: política de aprobación interna de entregas; el servidor vuelve a exigir la autoridad administrativa. */}
                 <Route path="/administracion/entregas" element={<Suspense fallback={<ErpState kind="loading" title="Cargando configuración de entregas…" />}><ConfiguracionEntregasPage /></Suspense>} />
-                {/* Alta SUNAT GRE por empresa; el servidor autoriza (ADMIN configura, operadores GRE consultan) y nunca devuelve secretos. */}
-                <Route path="/administracion/empresas/sunat-gre" element={<Suspense fallback={<ErpState kind="loading" title="Cargando conexión SUNAT GRE…" />}><GreConfiguracionPage /></Suspense>} />
 
                 <Route
                   path="/administracion"

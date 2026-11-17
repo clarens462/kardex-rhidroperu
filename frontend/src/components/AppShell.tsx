@@ -297,7 +297,7 @@ export function AppShell() {
   const modulosContratados = useModulosOrganizacion();
   const areasDisponible = useGestionAreas();
   const lecturaStock = useLecturaStock();
-  const operacionPermitida = (path: string) => path === '/almacen/stock' && lecturaStock === false ? false : (path.startsWith('/hse/') || path === '/maar') && modulosContratados && !modulosContratados.hse ? false : path === '/almacen/guias' && modulosContratados && !modulosContratados.gre ? false : path === '/almacen/gre-externas' && (!modulosContratados || modulosContratados.gre) ? false : path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
+  const operacionPermitida = (path: string) => path === '/almacen/stock' && lecturaStock === false ? false : (path.startsWith('/hse/') || path === '/maar') && modulosContratados && !modulosContratados.hse ? false : path === '/almacen/guias' && modulosContratados && !modulosContratados.gre ? false : path === '/almacen/gre-externas' && (!modulosContratados || modulosContratados.gre) ? false : path === '/administracion/empresas/sunat-gre' ? !!(greCaps?.['gre.ver'] || greCaps?.['gre.preparar']) : path === '/almacen/ajustes' ? puedeInventario(inventarioCaps, 'positivos.crear') || puedeInventario(inventarioCaps, 'negativos.crear')
     : path.endsWith('/inventario-fisico') ? (!modulosContratados || modulosContratados.inventario_fisico) && puedeInventario(inventarioCaps, 'inventarios_fisicos.ver') : true;
   const maestrosPermitidos: Record<string, boolean | undefined> = {
     '/maestros/proyectos': proyectosAcceso.capacidades?.ver, '/maestros/empresas': proyectosAcceso.capacidades?.ver,
