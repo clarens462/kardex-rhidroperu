@@ -9,7 +9,8 @@ plugin kardex_test_network denies non-loopback sockets).
 from pathlib import Path
 import argparse, json, os, secrets, shutil, socket, subprocess, sys, tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(os.environ.get('KARDEX_E2E_RAIZ') or Path(__file__).resolve().parents[3])   # another checkout (A/B base) when set
+TIEMPO = int(os.environ.get('KARDEX_E2E_TIEMPO', '1500'))
 PG = Path('C:/Program Files/PostgreSQL/18/bin')
 
 
@@ -61,7 +62,7 @@ def main(argv=None):
                    KARDEX_TEST_ALLOWED_TCP=json.dumps([['127.0.0.1', port]]), KARDEX_E2E_BUNDLE_SOURCE=str(bundle))
         r = subprocess.run([sys.executable, 'run_isolated_tests.py', *a.pruebas, '-q', '--tb=short', '-p', 'no:cacheprovider',
                             '--basetemp=' + str(work / 'pytest'), '--junitxml=' + str(out / 'PRUEBAS.xml')], cwd=ROOT / 'backend', env=env,
-                           capture_output=True, text=True, timeout=1500)
+                           capture_output=True, text=True, timeout=TIEMPO)
         (out / 'PRUEBAS.log').write_text((r.stdout + r.stderr).replace(password, '[redacted]'), encoding='utf-8')
         if (out / 'PRUEBAS.xml').exists():
             (out / 'PRUEBAS.xml').write_text((out / 'PRUEBAS.xml').read_text(encoding='utf-8').replace(password, '[redacted]'), encoding='utf-8')

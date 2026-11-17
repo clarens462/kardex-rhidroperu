@@ -45,6 +45,24 @@ def test_en_demo_sin_configuracion_oficial_ni_custodia(en_demo, monkeypatch, tmp
         proveedor_de_instalacion_v2()
 
 
+@pytest.mark.parametrize('variable,valor', [('KARDEX_ENSAYO_RECIBO', 'C:/cualquier/recibo.json'), ('KARDEX_GRE_ENSAYO_SALIDA', '1')])
+def test_recibo_de_ensayo_nunca_habilita_despacho_real(monkeypatch, tmp_path, variable, valor):
+    """Even outside DEMO and with an official configuration present, a test receipt keeps every official entry point closed."""
+    from app.services.gre5e.secretos_proveedor_v2 import proveedor_de_instalacion_v2
+    monkeypatch.delenv('KARDEX_GRE_MODO', raising=False); monkeypatch.setenv(variable, valor)
+    monkeypatch.setenv('KARDEX_GRE_OFICIAL_CONFIG', str(tmp_path / 'oficial.json'))
+    with pytest.raises(ErrorConector, match='CONFIGURACION_OFICIAL_DESHABILITADO_EN_INSTANCIA_DE_ENSAYO'):
+        operacion_oficial.cargar()
+    with pytest.raises(ErrorConector, match='CUSTODIA_DESHABILITADO_EN_INSTANCIA_DE_ENSAYO'):
+        operacion_oficial._custodia()
+    with pytest.raises(ErrorConector, match='ADAPTADOR_OFICIAL_DESHABILITADO_EN_INSTANCIA_DE_ENSAYO'):
+        TransporteHttpsSunat()
+    monkeypatch.setenv('KARDEX_GRE_ENTORNO', 'PRODUCCION'); monkeypatch.setenv('KARDEX_GRE_SECRETOS_DIR', str(tmp_path / 's'))
+    monkeypatch.setenv('KARDEX_GRE_CLAVES_DIR', str(tmp_path / 'c')); monkeypatch.setenv('KARDEX_GRE_IDENTIDAD_SERVICIO', 'x')
+    with pytest.raises(Exception):
+        proveedor_de_instalacion_v2()
+
+
 def test_pki_ficticia_persistente(en_demo):
     a = cargar_pki(en_demo / 'pki'); b = cargar_pki(en_demo / 'pki')
     assert a == b and b'SIMULADOR' not in a['srv_key']

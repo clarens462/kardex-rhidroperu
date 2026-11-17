@@ -21,10 +21,17 @@ def activo():
     return os.environ.get(ENV_MODO, '').strip() == 'DEMO'
 
 
+def instancia_de_ensayo():
+    """A signed test receipt or the test-exit switch marks a synthetic instance: it can never host a real dispatch."""
+    return bool(os.environ.get('KARDEX_ENSAYO_RECIBO', '').strip()) or os.environ.get('KARDEX_GRE_ENSAYO_SALIDA') == '1'
+
+
 def exigir_no_demo(motivo):
-    """Called by every official entry point: in DEMO the official adapter does not exist."""
+    """Called by every official entry point: in DEMO, or in any instance with a test receipt, the official adapter does not exist."""
     if activo():
         raise ErrorConector(f'{motivo}_DESHABILITADO_EN_DEMO')
+    if instancia_de_ensayo():
+        raise ErrorConector(f'{motivo}_DESHABILITADO_EN_INSTANCIA_DE_ENSAYO')
 
 
 def _directorio():
