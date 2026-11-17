@@ -5,7 +5,7 @@ from types import MappingProxyType
 import hashlib,json,re,unicodedata
 from app.services.gre_xml import CatalogosXml
 
-BUNDLE_SHA256='02db30d7508a67adfdc64cf1b0e3c871ea05e6d93fd2537e92c532a549ab8e8a'
+BUNDLE_SHA256='1f0947632d6bfff409480e3c64977acb6995c3a99244a6a5857e6659e096a903'
 class ErrorCatalogo(ValueError):pass
 def freeze(value):
  if isinstance(value,dict):return MappingProxyType({k:freeze(v) for k,v in value.items()})

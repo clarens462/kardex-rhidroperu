@@ -1,9 +1,11 @@
 {
  "aliases_directos": {
+  "BLS": "BG",
   "GRM": "GRM",
   "KG": "KGM",
   "KGM": "KGM",
   "LTR": "LTR",
+  "M3": "MTQ",
   "MTR": "MTR",
   "NIU": "NIU",
   "PAR": "PR",
