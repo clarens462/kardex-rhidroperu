@@ -1,4 +1,4 @@
-"""GRE DEMO de extremo a extremo con cuatro materiales en una misma guía (cemento BLS, arena M3, clavos KG, guantes PAR).
+"""GRE DEMO de extremo a extremo con cinco materiales en una misma guía (cemento BLS, arena M3, clavos KG, guantes PAR, cable M).
 
 Mismo clúster PostgreSQL desechable y fixtures sintéticos que test_gre_e2e_v10.py (run_e2e_gre.py). API real: guía con la entrega a un
 proyecto -> validar (FIFO simulado en savepoint revertido) -> correlativo -> preparar-envio (XML firmado de ensayo, XSD, 5C) -> worker
@@ -24,7 +24,8 @@ pytestmark = pytest.mark.skipif(not (os.environ.get('KARDEX_OFFICIAL_CLONE_URL')
 MATERIALES = [('CEM-E2E', 'Cemento ficticio 42.5 kg', 'BLS', 'BG', '2', '10', '3'),
               ('ARE-E2E', 'Arena gruesa ficticia', 'M3', 'MTQ', '1.000', '5.000', '1.500'),
               ('CLA-E2E', 'Clavos ficticios 3 pulgadas', 'KG', 'KGM', '4.000', '6.000', '2.250'),
-              ('GUA-E2E', 'Guantes ficticios de cuero', 'PAR', 'PR', '5', '5', '4')]
+              ('GUA-E2E', 'Guantes ficticios de cuero', 'PAR', 'PR', '5', '5', '4'),
+              ('CAB-E2E', 'Cable ficticio N.° 12', 'M', 'MTR', '20.00', '100.00', '25.50')]
 CAC, CBC = '{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}', '{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
 
 
@@ -78,7 +79,7 @@ def test_plan_fifo_esperado_en_transaccion_revertida(database, obra):
     assert inventario(database, obra['productos']) == antes
 
 
-def test_guia_demo_con_bls_m3_kg_par(app, database, obra):
+def test_guia_demo_con_bls_m3_kg_par_m(app, database, obra):
     antes = inventario(database, obra['productos'])
     payload = dict(clave_idempotencia='E2E-UNI-' + uuid.uuid4().hex[:16], empresa_id=1,
                    entrega=dict(fecha=date.today().isoformat(), proyecto_id=obra['proyecto_id'], detalles=detalles(obra)),
@@ -114,3 +115,28 @@ def test_guia_demo_con_bls_m3_kg_par(app, database, obra):
     with Session(database.su) as db:
         assert db.scalar(text('SELECT movimiento_id FROM guias_remision WHERE id=:g'), dict(g=guia)) is None
     assert inventario(database, obra['productos']) == antes                                                    # stock y lotes intactos
+
+
+def test_galon_sin_confirmar_se_detiene_sin_tocar_stock(app, database, obra):
+    """GLN no tiene equivalencia (galón US o imperial sin confirmar): la preparación se detiene en 422 y el inventario no cambia."""
+    from app.models.lote import Lote
+    from app.models.producto import Producto
+    from app.models.stock import StockAlmacen
+    with Session(database.su) as db:
+        p = Producto(tenant_id=1, codigo='PIN-E2E', descripcion='Pintura ficticia blanca', unidad='GLN'); db.add(p); db.flush()
+        db.add(Lote(almacen_id=1, producto_id=p.id, fecha_entrada=date.today(), tipo_entrada='COMPRA', cantidad_inicial=Decimal('8'),
+                    cantidad_disponible=Decimal('8'), costo_unitario=Decimal('45')))
+        db.add(StockAlmacen(almacen_id=1, producto_id=p.id, cantidad=Decimal('8'), reservado=0)); db.commit(); pid = p.id
+    antes = inventario(database, [pid, *obra['productos']])
+    payload = dict(clave_idempotencia='E2E-GLN-' + uuid.uuid4().hex[:16], empresa_id=1,
+                   entrega=dict(fecha=date.today().isoformat(), proyecto_id=obra['proyecto_id'], detalles=[dict(producto_id=pid, cantidad='2')]),
+                   destino_tipo='PROYECTO', motivo='13', descripcion_motivo='Abastecimiento de obra (ensayo)', modalidad='01',
+                   transportista=dict(ruc=RUCS[3], razon_social='Transportista sintético'), fecha_inicio_traslado=date.today().isoformat(), peso_bruto='10.000')
+    r = asgi(app, 'POST', '/api/gre/guias', payload); assert r.status_code == 201, r.content
+    guia = r.json()['id']
+    assert asgi(app, 'POST', f'/api/gre/guias/{guia}/validar').status_code == 200
+    assert asgi(app, 'POST', f'/api/gre/guias/{guia}/reservar-correlativo', dict(serie_id=1)).status_code == 200
+    r = asgi(app, 'POST', f'/api/gre/guias/{guia}/preparar-envio', dict(operacion_id=str(uuid.uuid4())))
+    assert r.status_code == 422 and 'PIN-E2E (GLN)' in r.content.decode('utf-8'), r.content
+    assert asgi(app, 'GET', f'/api/gre/guias/{guia}/envio/xml').status_code == 404
+    assert inventario(database, [pid, *obra['productos']]) == antes

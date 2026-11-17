@@ -11,9 +11,10 @@ from app.services.gre_xml import ErrorGreXml, generar_xml
 from app.services.hora_peru import ZONA_OPERATIVA
 
 RUCS = [str(n) for n in range(20000000000, 20000000100) if ruc_valido(str(n))]
-DIRECTAS = {'UND': 'NIU', 'KG': 'KGM', 'PAR': 'PR', 'BLS': 'BG', 'M3': 'MTQ'}
+DIRECTAS = {'UND': 'NIU', 'KG': 'KGM', 'PAR': 'PR', 'BLS': 'BG', 'M3': 'MTQ', 'M': 'MTR'}
 MATERIALES = [('CEM', 'Cemento ficticio', 'BLS', '3'), ('ARE', 'Arena ficticia', 'M3', '1.5'),
-              ('CLA', 'Clavos ficticios', 'KG', '2.250'), ('GUA', 'Guantes ficticios', 'PAR', '4'), ('FIE', 'Fierro ficticio', 'UND', '10')]
+              ('CLA', 'Clavos ficticios', 'KG', '2.250'), ('GUA', 'Guantes ficticios', 'PAR', '4'), ('FIE', 'Fierro ficticio', 'UND', '10'),
+              ('CAB', 'Cable ficticio N.° 12', 'M', '25.50')]
 
 
 @pytest.fixture(scope='module')
@@ -29,13 +30,20 @@ def test_equivalencia_directa(cat, kardex, sunat):
 
 
 def test_descripcion_oficial_de_los_codigos_nuevos(cat):
-    assert cat.unidades['BG'] == 'bag' and cat.unidades['MTQ'] == 'cubic metre'
+    assert cat.unidades['BG'] == 'bag' and cat.unidades['MTQ'] == 'cubic metre' and cat.unidades['MTR'] == 'metre'
 
 
-@pytest.mark.parametrize('kardex', ['XYZ', 'BOL', 'BOLSA', 'CAJA', 'VAR', 'M2', 'B', 'MT3', ''])
+@pytest.mark.parametrize('kardex', ['XYZ', 'BOL', 'BOLSA', 'CAJA', 'VAR', 'M2', 'B', 'MT3', 'GLN', 'GAL', 'L', ''])
 def test_unidad_desconocida_o_presentacion_sin_revision_se_rechaza(cat, kardex):
     with pytest.raises(ErrorCatalogo, match='Unidad desconocida/presentación sin una revisión'):
         cat.unidad(kardex, tenant_id=1, producto_id=1)
+
+
+def test_galon_sin_confirmar_no_se_resuelve(cat):
+    """GLN puede ser galón US (GLL) o imperial (GLI): sin confirmación no hay alias ni se elige uno."""
+    assert 'GLN' not in cat.config['aliases_directos'] and {'GLL', 'GLI'} <= set(cat.unidades)
+    with pytest.raises(ErrorCatalogo):
+        cat.unidad('GLN', tenant_id=1, producto_id=5)
 
 
 def test_servicio_y_contexto_invalido_se_rechazan(cat):
