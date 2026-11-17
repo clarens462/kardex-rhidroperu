@@ -42,7 +42,12 @@ export const reservarCorrelativo = async (id: number, serie_id: number): Promise
 export const guardarConductor = async (datos: Omit<Conductor, 'id'>, id?: number): Promise<Conductor> => (await (id ? api.put(`${base}/conductores/${id}`, datos) : api.post(base + '/conductores', datos))).data;
 export const guardarVehiculo = async (datos: Omit<Vehiculo, 'id'>, id?: number): Promise<Vehiculo> => (await (id ? api.put(`${base}/vehiculos/${id}`, datos) : api.post(base + '/vehiculos', datos))).data;
 export interface EventoEnvioGre { tipo: string; estado: string; version: number; en: string }
+/** Derived only from persisted columns (gre5e/resultado.py). valido_sunat is true only for a policy-verified official CDR. */
+export interface ResultadoEnvioGre {
+  etapa: string; fuente: 'SIMULACION' | 'SUNAT' | null; valido_sunat: boolean; codigo_cdr: string | null; codigos: string[]; tiene_cdr: boolean;
+}
 export interface EnvioGre {
+  resultado?: ResultadoEnvioGre;
   envio_id?: string; estado: 'SIN_PREPARAR' | 'PREPARADA' | 'PENDIENTE_ENVIO' | string; version?: number; intentos?: number; hash_xml?: string; hash_zip?: string;
   ticket: string | null; simulado: boolean; aceptacion_sunat: boolean; cdr_confiable: boolean; creado_en?: string; actualizado_en?: string; historial: EventoEnvioGre[];
 }

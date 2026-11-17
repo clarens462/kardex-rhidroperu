@@ -19,9 +19,11 @@ from app.services.gre5c.catalogues import Catalogos5C,ErrorCatalogo
 from app.services.gre5c.validation import validar_xml
 from app.services.proyecto_scope import configurar_contexto_gre
 from .contracts import ErrorConector,Conflicto,Identidad
+from . import operacion_oficial
 from .material import cargar
 from .outbox_backend import OutboxPreparacion
 from .packet import preparar_paquete
+from .resultado import resumen_resultado
 
 
 def _contexto(db,usuario_id,guia_id,permiso):
@@ -35,10 +37,10 @@ def _contexto(db,usuario_id,guia_id,permiso):
  return ctx,row,Identidad(ctx['tenant_id'],ctx['empresa_id'],guia_id,ctx['actor_id'],ctx['ruc'],serie,row.correlativo)
 
 def _vista(row,eventos=()):
- if row is None:return dict(estado='SIN_PREPARAR',simulado=True,aceptacion_sunat=False,cdr_confiable=False,historial=[])
+ if row is None:return dict(estado='SIN_PREPARAR',simulado=True,aceptacion_sunat=False,cdr_confiable=False,historial=[],resultado=resumen_resultado(None))
  return dict(envio_id=str(row['id']),estado=row['estado'],version=row['version'],intentos=row['intentos'],hash_xml=row['hash_xml'],hash_zip=row['hash_zip'],
   ticket=None if row['ticket'] is None else str(row['ticket']),simulado=row['simulado'],aceptacion_sunat=row['aceptacion_sunat'],cdr_confiable=row['cdr_confiable'],
-  creado_en=row['creado_en'].isoformat(),actualizado_en=row['actualizado_en'].isoformat(),
+  creado_en=row['creado_en'].isoformat(),actualizado_en=row['actualizado_en'].isoformat(),resultado=resumen_resultado(row),
   historial=[dict(tipo=e['payload']['tipo'],estado=e['payload']['estado'],version=e['payload']['version'],en=e['payload']['at']) for e in eventos])
 
 def preparar_envio(db,usuario_id,guia_id,operacion_id):
@@ -50,6 +52,10 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
  if existente is not None:return _vista(existente,outbox.eventos(i,existente['id']))
  try:material=cargar()
  except ErrorConector as e:raise HTTPException(409,f'Preparación GRE no disponible en este entorno ({e}).') from None
+ try:oficial=operacion_oficial.cargar()
+ except ErrorConector as e:raise HTTPException(409,f'Configuración GRE oficial inválida ({e}).') from None
+ # Official only for a guide the owner listed under an EMISION habilitacion in force; everything else stays DEMO/simulated.
+ oficial=oficial if oficial is not None and oficial.autoriza_emision(i) else None
  catalogos=Catalogos5C();ahora=ahora_peru()
  unidades={}
  for linea in row.entrega['detalles']:
@@ -59,7 +65,8 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
   except ErrorCatalogo as e:raise HTTPException(422,dict(mensaje='Unidad sin equivalencia SUNAT revisada.',errores=[dict(codigo='UNIDAD',descripcion=f'{p.codigo} ({p.unidad}): {e}')])) from None
  try:
   xml=generar_desde_guia(db,usuario_id,guia_id,emision=ahora,catalogos=catalogos.para_xml(),unidades_sunat=unidades).contenido
-  firmante,certificado=material.firmante(tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora,empresa_id=ctx['empresa_id'])
+  if oficial is not None:firmante,certificado=operacion_oficial.firmante_oficial(oficial,i,ahora)
+  else:firmante,certificado=material.firmante(tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora,empresa_id=ctx['empresa_id'])
   firmado=firmante.firmar(xml,tenant_id=ctx['tenant_id'],ruc=ctx['ruc'],ahora=ahora)
  except (ErrorGreXml,ErrorFirma) as e:raise HTTPException(422,dict(mensaje='La guía no supera la generación o firma del XML.',errores=[dict(codigo='XML',descripcion=str(e))])) from None
  except ErrorConector as e:raise HTTPException(409,f'Firma no disponible ({e}).') from None
@@ -69,12 +76,13 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
    errores=[dict(codigo=h.codigo,descripcion=h.descripcion,ruta=h.ruta,fuente=h.fuente) for h in resultado.hallazgos][:100]))
  try:
   paquete=preparar_paquete(i,firmado,certificado,catalogos=catalogos,bundle=material.bundle)
-  envio=outbox.preparar(i,paquete,operacion)
+  procedencia=None if oficial is None else dict(habilitacion=oficial.habilitacion,politica=oficial.politica,anclas_emisor=oficial.anclas_emisor)
+  envio=outbox.preparar(i,paquete,operacion,configuracion_oficial=procedencia)
   envio=outbox.pendiente(i,envio['id'])
  except Conflicto as e:raise HTTPException(409,str(e)) from None
  except ErrorConector as e:raise HTTPException(422,dict(mensaje='El paquete no supera la verificación local.',errores=[dict(codigo='PAQUETE',descripcion=str(e))])) from None
  registrar_auditoria(db=db,usuario_id=ctx['actor_id'],accion='PREPARAR_ENVIO_GRE',entidad='GUIA_REMISION',entidad_id=guia_id,
-  detalle=f'{i.documento} PENDIENTE_ENVIO (sin transmisión) hash_zip={envio["hash_zip"]}')
+  detalle=f'{i.documento} PENDIENTE_ENVIO {"OFICIAL" if oficial is not None else "SIMULADO"} (sin transmisión) hash_zip={envio["hash_zip"]}')
  return _vista(envio,outbox.eventos(i,envio['id']))
 
 def estado_envio(db,usuario_id,guia_id):

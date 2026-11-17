@@ -54,4 +54,5 @@
 .gre-envio-historial li span + span { margin-left:8px; }
 @media (max-width:640px) { .gre-envio-datos { grid-template-columns:1fr; } }
 .gre-envio-piloto { margin:0; padding:8px 12px; border-radius:var(--radius-sm); background:var(--rh-warning-bg, #fff8e6); font-weight:600; overflow-wrap:anywhere; }
+.gre-envio-resultado { margin:0; padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--rh-border, #d9dee5); overflow-wrap:anywhere; }
 .gre-documentos { display:grid; gap:4px; margin:0 0 12px; padding:12px 12px 12px 28px; border-radius:8px; background:var(--rh-warning-bg, #fff8e6); }

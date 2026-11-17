@@ -21,6 +21,16 @@ const ESTADO: Record<string, string> = {
   RESULTADO_DESCONOCIDO: 'Resultado por revisar', RECHAZADA: 'Rechazado',
 };
 
+/** Result stage (backend gre5e/resultado.py) in the user's words. */
+const RESULTADO: Record<string, string> = {
+  PREPARADA: 'Preparado', EN_COLA: 'En cola de envío', ERROR_AUTENTICACION: 'Credenciales rechazadas: no se envió nada. Revisa la custodia de credenciales.',
+  ENVIADA: 'Enviado, ticket recibido. Falta consultar el resultado.', PENDIENTE_SUNAT: 'SUNAT aún procesa la guía; se consultará de nuevo.',
+  ACEPTADA: 'Aceptada', ACEPTADA_CON_OBSERVACIONES: 'Aceptada con observaciones', RECHAZADA: 'Rechazada', EXCEPCION: 'Excepción informada por SUNAT',
+  ERROR_SUNAT: 'SUNAT informó un error de envío (sin CDR).', ERROR_TRANSPORTE: 'Error de comunicación; se reintentará la consulta.',
+  REQUIERE_REVISION: 'Requiere revisión: el resultado no es concluyente y no se reenvía automáticamente.',
+};
+const VEREDICTO = new Set(['ACEPTADA', 'ACEPTADA_CON_OBSERVACIONES', 'RECHAZADA', 'EXCEPCION']);
+
 /** States shown to the user. Only the first two can be produced locally; the rest need an authentic SUNAT answer. */
 const ETAPAS: { clave: string; nombre: string; local: boolean }[] = [
   { clave: 'PREPARADA', nombre: 'Preparado', local: true },
@@ -93,8 +103,10 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
   if (estado !== 'SIN_PREPARAR') hechas.add('PREPARADA');
   if (estado !== 'SIN_PREPARAR' && estado !== 'PREPARADA') hechas.add('PENDIENTE_ENVIO');
   if (envio && !envio.simulado && envio.ticket) { hechas.add('ENVIADA'); hechas.add('TICKET'); }
-  if (envio && !envio.simulado && envio.aceptacion_sunat) hechas.add('ACEPTADA');
-  if (envio && !envio.simulado && estado === 'RECHAZADA') hechas.add('RECHAZADA');
+  const resultado = envio?.resultado;
+  // Official verdicts only with a policy-verified CDR (valido_sunat); a simulated verdict is shown apart, never as a SUNAT stage.
+  if (envio && !envio.simulado && envio.aceptacion_sunat && resultado?.valido_sunat) hechas.add('ACEPTADA');
+  if (envio && !envio.simulado && resultado?.valido_sunat && resultado.etapa === 'RECHAZADA') hechas.add('RECHAZADA');
   const ultima = ETAPAS.map(e => e.clave).filter(c => hechas.has(c)).pop();
   if (accion && !preparado) return <div className="gre-envio" aria-label="Preparación del envío a SUNAT" role={busy ? 'status' : undefined}>
     {busy ? <p>Preparando el envío, sin transmitir…</p> : <p>Número {numero}. Preparación local: no se transmite nada a SUNAT.</p>}
@@ -103,13 +115,22 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
   return <div className="gre-envio" aria-label="Preparación del envío a SUNAT">
     <div className="gre-envio-head">
       <strong>Envío a SUNAT</strong>
-      <span className="gre-envio-aviso">Preparación local: no se transmite nada a SUNAT. El XML de este entorno usa un certificado de prueba y no tiene validez tributaria.</span>
+      <span className="gre-envio-aviso">{envio && preparado && !envio.simulado
+        ? 'Envío oficial: XML firmado con el certificado del emisor; el envío a SUNAT lo realiza el proceso autorizado.'
+        : 'Preparación local: no se transmite nada a SUNAT. El XML de este entorno usa un certificado de prueba y no tiene validez tributaria.'}</span>
     </div>
     <ol className="gre-envio-etapas" aria-label="Estados del envío">
       {ETAPAS.map(e => <li key={e.clave} className={hechas.has(e.clave) ? 'is-done' : !e.local ? 'is-locked' : ''} aria-current={e.clave === ultima ? 'step' : undefined}>
-        <span>{e.nombre}</span>{!e.local && !hechas.has(e.clave) && <small>Requiere respuesta auténtica de SUNAT (no disponible)</small>}
+        <span>{e.nombre}</span>{!e.local && !hechas.has(e.clave) && <small>{envio && preparado && !envio.simulado ? 'Pendiente de respuesta de SUNAT' : 'Requiere respuesta auténtica de SUNAT (no disponible)'}</small>}
       </li>)}
     </ol>
+    {resultado && preparado && <div className="gre-envio-resultado" role="status" aria-live="polite">
+      <strong>{resultado.fuente === 'SIMULACION' && VEREDICTO.has(resultado.etapa) ? `Simulación: ${RESULTADO[resultado.etapa] ?? resultado.etapa}` : (RESULTADO[resultado.etapa] ?? resultado.etapa)}</strong>
+      {resultado.fuente === 'SIMULACION' && VEREDICTO.has(resultado.etapa) && <span> · CDR sintética del simulador, sin validez ante SUNAT.</span>}
+      {resultado.valido_sunat && <span> · CDR de SUNAT verificada.</span>}
+      {resultado.codigo_cdr && <span> · Código CDR {resultado.codigo_cdr}</span>}
+      {resultado.codigos.length > 0 && <span> · Códigos SUNAT {resultado.codigos.join(', ')}</span>}
+    </div>}
     {error && <div role="alert" className="gre-blockers"><strong>{error}</strong>{errores.length > 0 && <ul>{errores.map((x, i) => <li key={i}><strong>{x.codigo}</strong> · {x.descripcion}{x.ruta ? ` (${x.ruta})` : ''}</li>)}</ul>}</div>}
     {envio?.simulado && estado !== 'SIN_PREPARAR' && <p className="gre-envio-piloto" role="note">ENTORNO PILOTO — DOCUMENTO DE PRUEBA — NO ENVIADO A SUNAT. Validación local; no es una aceptación oficial.</p>}
     {estado === 'SIN_PREPARAR' ? <div className="gre-actions">
@@ -124,7 +145,7 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
         <dt>Aceptación SUNAT</dt><dd>{envio.aceptacion_sunat ? 'Sí' : 'No'}</dd>
       </dl>
       <div className="gre-actions"><button type="button" className="erp-button" onClick={() => void descargar()}>Descargar XML preparado</button>
-        {envio.ticket && <button type="button" className="erp-button" onClick={() => void descargarCdr()}>{envio.simulado ? 'Descargar CDR de ensayo' : 'Descargar CDR'}</button>}
+        {envio.ticket && (resultado?.tiene_cdr ?? true) && <button type="button" className="erp-button" onClick={() => void descargarCdr()}>{envio.simulado ? 'Descargar CDR de ensayo' : 'Descargar CDR'}</button>}
         <button type="button" className="erp-button" onClick={() => void cargar()}>Actualizar estado</button></div>
       <details className="gre-preview"><summary>Historial ({envio.historial.length})</summary>
         <ul className="gre-envio-historial">{envio.historial.map(h => <li key={h.version}><span>{fecha(h.en)}</span><span>{EVENTO[h.tipo] ?? h.tipo}</span></li>)}</ul>

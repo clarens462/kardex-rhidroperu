@@ -1,10 +1,12 @@
-"""Local HTTPS rehearsal using the existing outbox coordinator. No official worker activation.
+"""GRE worker over the existing outbox coordinator (leases, fencing, audit, no blind resend).
 
-The sealed PostgreSQL schema is offline-only. Official persistence needs a reviewed
-successor; this entry point exits before reading secrets, opening a DB or networking.
+Without an explicit mode the entry point exits 78 before reading secrets, opening a DB or networking. Modes:
+simular (in-process SUNAT simulator, simulated rows only), solo-token (first real OAuth contact, nothing sent) and
+oficial (real send/poll, gated by the owner's EMISION habilitacion, CDR policy, approval file and confirmation).
 """
 from .client import ConsultaOffline5E, ErrorRestOffline
 from .contracts import ErrorConector, Estado
+from .outbox_pg import OutboxTrabajadorPostgres
 from .packet import integridad
 from .service import ConectorOffline
 from .sunat_real import ClienteSunatGre, ErrorSunat, HOSTS, TransporteHttpsSunat
@@ -160,10 +162,107 @@ class WorkerEnsayo:
         return row  # Uncertain send without ticket always needs reconciliation; never requeue it.
 
 
-def main():
-    print('GRE_WORKER_DESACTIVADO: falta sucesor de persistencia oficial y autorización de emisión')
-    return 78
+class AutorizadorAmbito:
+    """The worker's DB login is already bound to one tenant+empresa (gre5e_worker_scope); this also pins the RUC."""
+    def __init__(self, ambito):
+        self._ambito = ambito
+
+    def exigir(self, identidad, capacidad):
+        if capacidad != 'gre.preparar' or identidad.ambito != self._ambito:
+            raise ErrorConector('WORKER_FUERA_DE_AMBITO')
+
+
+def _motor_worker():
+    import os
+    from sqlalchemy import create_engine
+    from sqlalchemy.pool import NullPool
+    url = os.environ.get('KARDEX_GRE_WORKER_URL', '').strip()
+    if not url:
+        raise ErrorConector('KARDEX_GRE_WORKER_URL_NO_CONFIGURADA')
+    return create_engine(url, poolclass=NullPool, connect_args={'options': '-c lock_timeout=5000 -c statement_timeout=15000'})
+
+
+def _identidad_base(tenant, empresa, ruc):
+    from .contracts import Identidad
+    return Identidad(tenant, empresa, 1, 1, ruc, 'T001', 1)  # guide fields are replaced per scoped row in candidatos()
+
+
+def _ciclos(worker, ciclos, intervalo, salida):
+    import time
+    total = dict(candidatos=0, procesados=0, recuperados=0, fallidos=0, requieren_revision=0)
+    for n in range(ciclos):
+        resumen = worker.ciclo(espera_segundos=0 if n == 0 else intervalo)
+        for k in total:
+            total[k] += resumen[k]
+        salida(dict(ciclo=n + 1, **resumen))
+        if n + 1 < ciclos:
+            time.sleep(intervalo)
+    return total
+
+
+def main(argv=None, *, salida=None):
+    """Operator entry point. Prints only counters and non-secret facts.
+
+      worker.py simular   --tenant T --empresa E --ruc RUC [--escenario ACEPTADA|OBSERVADA|RECHAZADA|ERROR_SIN_CDR|PENDIENTE:n] [--ciclos N]
+      worker.py solo-token --tenant T --empresa E --confirmo-solo-token <referencia de la habilitación>
+      worker.py oficial   --tenant T --empresa E --confirmo-emision <referencia de la habilitación> [--ciclos N]
+    simular: simulated rows against the in-process SUNAT simulator (loopback); never touches SUNAT or official rows.
+    solo-token: the first real contact; obtains and discards one OAuth token; no guide is sent.
+    oficial: real send/poll of official rows; needs EMISION, a CDR policy, KARDEX_GRE_WORKER_APROBADO and the confirmation.
+    """
+    import argparse, json, os
+    if not argv:
+        print('GRE_WORKER_DESACTIVADO: sin modo explícito no se activa nada (simular | solo-token | oficial)')
+        return 78
+    salida = salida or (lambda d: print(json.dumps(d, ensure_ascii=False), flush=True))
+    p = argparse.ArgumentParser(prog='gre-worker')
+    sub = p.add_subparsers(dest='modo', required=True)
+    for nombre in ('simular', 'solo-token', 'oficial'):
+        s = sub.add_parser(nombre)
+        s.add_argument('--tenant', type=int, required=True); s.add_argument('--empresa', type=int, required=True)
+        if nombre == 'simular':
+            s.add_argument('--ruc', required=True); s.add_argument('--escenario', default='ACEPTADA')
+        if nombre != 'solo-token':
+            s.add_argument('--ciclos', type=int, default=1); s.add_argument('--intervalo', type=float, default=2)
+        if nombre == 'solo-token':
+            s.add_argument('--confirmo-solo-token', required=True)
+        if nombre == 'oficial':
+            s.add_argument('--confirmo-emision', required=True)
+    a = p.parse_args(argv)
+    if getattr(a, 'ciclos', 1) not in range(1, 1001) or not 1 <= getattr(a, 'intervalo', 1) <= 30:
+        salida(dict(error='LIMITES_INVALIDOS')); return 64
+    try:
+        if a.modo == 'simular':
+            from .simulador import SimuladorSunat
+            ambito = (a.tenant, a.empresa, a.ruc)
+            with SimuladorSunat(a.ruc, escenario=a.escenario) as sim:
+                worker = WorkerEnsayo(OutboxTrabajadorPostgres(_motor_worker()), sim.cliente(), AutorizadorAmbito(ambito), _identidad_base(*ambito))
+                total = _ciclos(worker, a.ciclos, a.intervalo, salida)
+                salida(dict(modo='SIMULADO', total=total, envios_por_documento=sim.envios, tokens_emitidos=sim.tokens_emitidos, aceptacion_sunat=False))
+            return 0
+        from . import operacion_oficial
+        cfg = operacion_oficial.cargar()
+        if cfg is None:
+            salida(dict(error='GRE_OFICIAL_NO_CONFIGURADO')); return 78
+        if (a.tenant, a.empresa) != cfg.ambito[:2]:
+            salida(dict(error='CONFIGURACION_OFICIAL_DE_OTRO_AMBITO')); return 78
+        identidad = _identidad_base(*cfg.ambito)
+        if a.modo == 'solo-token':
+            if a.confirmo_solo_token != cfg.habilitacion.referencia:
+                salida(dict(error='CONFIRMACION_NO_COINCIDE_CON_LA_HABILITACION')); return 77
+            hechos = operacion_oficial.cliente_oficial(cfg, identidad).prueba_solo_token()
+            salida(dict(modo='SOLO_TOKEN', ruc=cfg.habilitacion.ruc, **hechos)); return 0
+        aprobado = os.environ.get('KARDEX_GRE_WORKER_APROBADO', '').strip()
+        if (a.confirmo_emision != cfg.habilitacion.referencia or cfg.habilitacion.modo != 'EMISION' or cfg.politica is None
+                or not aprobado or not os.path.isfile(aprobado)):
+            salida(dict(error='EMISION_OFICIAL_NO_AUTORIZADA')); return 77
+        worker = WorkerEnsayo(OutboxTrabajadorPostgres(_motor_worker()), operacion_oficial.cliente_oficial(cfg, identidad),
+                              AutorizadorAmbito(cfg.ambito), identidad, politica_cdr=cfg.politica, configuracion_oficial=cfg.conexion)
+        salida(dict(modo='OFICIAL', ruc=cfg.habilitacion.ruc, total=_ciclos(worker, a.ciclos, a.intervalo, salida))); return 0
+    except ErrorConector as error:
+        salida(dict(error=type(error).__name__, motivo=str(error)[:200])); return 70
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    import sys
+    raise SystemExit(main(sys.argv[1:]))
