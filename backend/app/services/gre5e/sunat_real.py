@@ -106,6 +106,9 @@ class TransporteHttpsSunat:
   if type(max_bytes) is not int or not 1<=max_bytes<=8_000_000:raise ErrorConector('LIMITE_RESPUESTA_INVALIDO')
   self._ctx=ctx;self._tiempos=tiempos;self._destinos=dict(destinos or {});self._max=max_bytes
   self.simulado=destinos is not None
+  if not self.simulado:
+   from .demo import exigir_no_demo
+   exigir_no_demo('ADAPTADOR_OFICIAL')   # server-side: in DEMO no official transport can exist
   if configuracion_oficial is not None and (self.simulado or type(configuracion_oficial) is not ConfiguracionConexionOficial):
    raise ErrorConector('CONFIGURACION_OFICIAL_INVALIDA')
   self._oficial=configuracion_oficial

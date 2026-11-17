@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { descargarCdrEnvio, descargarXmlEnvio, estadoEnvio, prepararEnvio } from '../api/gre';
+import { descargarCdrEnvio, descargarXmlEnvio, estadoEnvio, prepararEnvio, simularEnvio } from '../api/gre';
 import type { RefObject } from 'react';
 import type { EnvioGre, ErrorValidacionGre } from '../api/gre';
 import { mensajeApi } from '../api/client';
@@ -30,6 +30,12 @@ const RESULTADO: Record<string, string> = {
   REQUIERE_REVISION: 'Requiere revisión: el resultado no es concluyente y no se reenvía automáticamente.',
 };
 const VEREDICTO = new Set(['ACEPTADA', 'ACEPTADA_CON_OBSERVACIONES', 'RECHAZADA', 'EXCEPCION']);
+/** DEMO simulator answers (gre5e/demo.py ESCENARIOS). */
+const ESCENARIO: Record<string, string> = {
+  ACEPTADA: 'Aceptada', OBSERVADA: 'Aceptada con observaciones', RECHAZADA: 'Rechazada', ERROR_SIN_CDR: 'Error de envío sin CDR',
+  'PENDIENTE:2': 'Pendiente (2 consultas) y luego aceptada',
+};
+const CONSULTABLE = new Set(['ENVIADA', 'PENDIENTE_SUNAT', 'ERROR_SUNAT', 'ERROR_TRANSPORTE']);
 
 /** States shown to the user. Only the first two can be produced locally; the rest need an authentic SUNAT answer. */
 const ETAPAS: { clave: string; nombre: string; local: boolean }[] = [
@@ -51,7 +57,7 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
   onCambio?: (estado: { preparado: boolean; error: string; busy: boolean; simulado: boolean; revision: boolean }) => void;
 }) {
   const [envio, setEnvio] = useState<EnvioGre | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const [errores, setErrores] = useState<ErrorValidacionGre[]>([]);
+  const [errores, setErrores] = useState<ErrorValidacionGre[]>([]), [escenario, setEscenario] = useState('ACEPTADA');
   const operacion = useRef(nuevaOperacion());
   const cargar = useCallback(async () => {
     try { setEnvio(await estadoEnvio(guiaId)); } catch (e) { setError(mensajeApi(e, 'No se pudo consultar el estado de envío.')); }
@@ -76,11 +82,17 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
       } else setError(mensajeApi(e, 'No se pudo preparar el envío.'));
     } finally { setBusy(false); }
   }
+  async function simular() {
+    setBusy(true); setError('');
+    try { setEnvio(await simularEnvio(guiaId, escenario)); }
+    catch (e) { setError(mensajeApi(e, 'No se pudo simular el envío.')); }
+    finally { setBusy(false); }
+  }
   async function descargar() {
     setError('');
     try {
       const url = URL.createObjectURL(await descargarXmlEnvio(guiaId)), link = document.createElement('a');
-      link.href = url; link.download = `guia-${numero ?? guiaId}.xml`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      link.href = url; link.download = `${envio?.simulado ? 'SIMULADO-' : ''}guia-${numero ?? guiaId}.xml`; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (e) { setError(mensajeApi(e, 'No se pudo descargar el XML.')); }
   }
   async function descargarCdr() {
@@ -130,6 +142,18 @@ export function GreEnvioPanel({ guiaId, numero, auto = false, accion, onCambio }
       {resultado.valido_sunat && <span> · CDR de SUNAT verificada.</span>}
       {resultado.codigo_cdr && <span> · Código CDR {resultado.codigo_cdr}</span>}
       {resultado.codigos.length > 0 && <span> · Códigos SUNAT {resultado.codigos.join(', ')}</span>}
+    </div>}
+    {envio?.demo?.simulador && preparado && <div className="gre-envio-demo" role="region" aria-label="Simulador SUNAT de la DEMO">
+      <strong>MODO DEMO: simulador local de SUNAT. Nada se envía a SUNAT y ningún documento tiene validez tributaria.</strong>
+      {estado === 'PENDIENTE_ENVIO' && <label className="gre-envio-demo-escenario">Respuesta simulada
+        <select className="in" value={escenario} onChange={e => setEscenario(e.target.value)} disabled={busy}>
+          {envio.demo.escenarios.map(x => <option key={x} value={x}>{ESCENARIO[x] ?? x}</option>)}
+        </select></label>}
+      <div className="gre-actions">
+        {estado === 'PENDIENTE_ENVIO' && <button type="button" className="erp-button erp-button-primary" disabled={busy} onClick={() => void simular()}>{busy ? 'Simulando…' : 'Simular envío'}</button>}
+        {envio.ticket && !resultado?.tiene_cdr && CONSULTABLE.has(resultado?.etapa ?? '') && <button type="button" className="erp-button erp-button-primary" disabled={busy} onClick={() => void simular()}>{busy ? 'Consultando…' : 'Consultar resultado (simulado)'}</button>}
+      </div>
+      {envio.demo.verificacion_cdr && <p className="gre-envio-demo-cdr">Firma de la CDR {envio.demo.verificacion_cdr.firma_verificada ? 'verificada' : 'NO verificada'} contra la autoridad {envio.demo.verificacion_cdr.autoridad}. Validez tributaria: ninguna.</p>}
     </div>}
     {error && <div role="alert" className="gre-blockers"><strong>{error}</strong>{errores.length > 0 && <ul>{errores.map((x, i) => <li key={i}><strong>{x.codigo}</strong> · {x.descripcion}{x.ruta ? ` (${x.ruta})` : ''}</li>)}</ul>}</div>}
     {envio?.simulado && estado !== 'SIN_PREPARAR' && <p className="gre-envio-piloto" role="note">ENTORNO PILOTO — DOCUMENTO DE PRUEBA — NO ENVIADO A SUNAT. Validación local; no es una aceptación oficial.</p>}

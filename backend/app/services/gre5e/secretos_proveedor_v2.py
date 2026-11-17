@@ -285,6 +285,9 @@ def credenciales_para_conexion_oficial(identidad, custodio, proveedor):
 def proveedor_de_instalacion_v2(*, db=None):
     """El de esta instalación, o None si no está configurado: quien lo necesite falla cerrado.
     PRODUCCION exige identidad de servicio explícita y no carga en una instancia de ensayo."""
+    from .demo import activo
+    if activo():
+        raise ConfiguracionInsegura('CUSTODIA_DESHABILITADA_EN_DEMO')   # DEMO never reads the real DPAPI credentials
     raiz, claves, entorno = (os.environ.get(v, '').strip() for v in (ENV_SECRETOS, ENV_CLAVES, ENV_ENTORNO))
     if not (raiz and claves and entorno):
         return None

@@ -46,8 +46,13 @@ export interface EventoEnvioGre { tipo: string; estado: string; version: number;
 export interface ResultadoEnvioGre {
   etapa: string; fuente: 'SIMULACION' | 'SUNAT' | null; valido_sunat: boolean; codigo_cdr: string | null; codigos: string[]; tiene_cdr: boolean;
 }
+/** DEMO server only (KARDEX_GRE_MODO=DEMO), simulated rows only. Never a tax document. */
+export interface DemoEnvioGre {
+  simulador: boolean; escenarios: string[]; validez_tributaria: false;
+  verificacion_cdr: { firma_verificada: boolean; estado: string; motivo: string; codigo?: string | null; autoridad: string; validez_tributaria: false } | null;
+}
 export interface EnvioGre {
-  resultado?: ResultadoEnvioGre;
+  resultado?: ResultadoEnvioGre; demo?: DemoEnvioGre;
   envio_id?: string; estado: 'SIN_PREPARAR' | 'PREPARADA' | 'PENDIENTE_ENVIO' | string; version?: number; intentos?: number; hash_xml?: string; hash_zip?: string;
   ticket: string | null; simulado: boolean; aceptacion_sunat: boolean; cdr_confiable: boolean; creado_en?: string; actualizado_en?: string; historial: EventoEnvioGre[];
 }
@@ -58,6 +63,8 @@ export const prepararEnvio = async (id: number, operacion_id: string): Promise<E
 export const estadoEnvio = async (id: number): Promise<EnvioGre> => (await api.get(`${base}/guias/${id}/envio`)).data;
 export const descargarXmlEnvio = async (id: number): Promise<Blob> => (await api.get<Blob>(`${base}/guias/${id}/envio/xml`, { responseType: 'blob' })).data;
 export const descargarCdrEnvio = async (id: number): Promise<Blob> => (await api.get<Blob>(`${base}/guias/${id}/envio/cdr`, { responseType: 'blob' })).data;
+/** DEMO only: one simulated send (pending) or poll (with ticket) against the local simulator; the server answers 404 elsewhere. */
+export const simularEnvio = async (id: number, escenario: string): Promise<EnvioGre> => (await api.post(`${base}/guias/${id}/envio/simular`, { escenario })).data;
 export interface GuiaListado {
   id: number; numero: string | null; estado: string; estado_nombre: string; oficial: boolean; estado_guia: string; estado_envio: string | null;
   empresa_id: number; empresa: string; destino_tipo: string; destinatario: string | null; fecha_inicio_traslado: string; proyecto_id: number | null; modalidad: string; creado_en: string;

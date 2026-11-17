@@ -56,6 +56,8 @@ def _pems(base,nombres,campo):
 def cargar(ruta=None):
  """None when not configured (the normal state). Any malformed or unsafe file fails closed."""
  ruta=ruta or os.environ.get(ENV,'').strip()
+ from .demo import exigir_no_demo
+ if ruta:exigir_no_demo('CONFIGURACION_OFICIAL')   # a DEMO server never loads the owner's official configuration
  if not ruta:return None
  p=Path(ruta).resolve()
  if p.is_relative_to(REPOSITORIO):raise ErrorConector('CONFIGURACION_OFICIAL_DENTRO_DEL_REPOSITORIO')
@@ -80,6 +82,8 @@ def cargar(ruta=None):
 
 
 def _custodia():
+ from .demo import exigir_no_demo
+ exigir_no_demo('CUSTODIA')
  from .credenciales import CustodioCredenciales
  from .secretos_proveedor_v2 import proveedor_de_instalacion_v2
  proveedor=proveedor_de_instalacion_v2()

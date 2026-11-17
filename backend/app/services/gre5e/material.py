@@ -31,6 +31,8 @@ class MaterialPreparacion:
  def __repr__(self):return 'MaterialPreparacion(<redacted>)'
  def _firma_de_proveedor(self,tenant_id,empresa_id,ruc):
   # Firma propia de esta instalación, en su directorio de secretos; sigue limitada a material sintético abajo.
+  from .demo import activo
+  if activo():return None   # DEMO signs only with its own local synthetic material, never with any custody
   from .secretos_proveedor import proveedor_de_instalacion
   prov=proveedor_de_instalacion()
   if prov is None or empresa_id is None:return None

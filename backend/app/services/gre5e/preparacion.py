@@ -19,7 +19,7 @@ from app.services.gre5c.catalogues import Catalogos5C,ErrorCatalogo
 from app.services.gre5c.validation import validar_xml
 from app.services.proyecto_scope import configurar_contexto_gre
 from .contracts import ErrorConector,Conflicto,Identidad
-from . import operacion_oficial
+from . import demo,operacion_oficial
 from .material import cargar
 from .outbox_backend import OutboxPreparacion
 from .packet import preparar_paquete
@@ -85,15 +85,21 @@ def preparar_envio(db,usuario_id,guia_id,operacion_id):
   detalle=f'{i.documento} PENDIENTE_ENVIO {"OFICIAL" if oficial is not None else "SIMULADO"} (sin transmisión) hash_zip={envio["hash_zip"]}')
  return _vista(envio,outbox.eventos(i,envio['id']))
 
+def _con_demo(vista,row,i):
+ """DEMO server only, simulated rows only: offer the simulator and show the CDR check against the fictitious DEMO authority."""
+ if demo.activo() and row is not None and row['simulado'] is True:
+  vista['demo']=dict(simulador=True,escenarios=list(demo.ESCENARIOS),verificacion_cdr=demo.verificar(row,i),validez_tributaria=False)
+ return vista
+
 def estado_envio(db,usuario_id,guia_id):
  ctx,row,i=_contexto(db,usuario_id,guia_id,'gre.ver')
  if i is None:return _vista(None)
  outbox=OutboxPreparacion(db);envio=outbox.existente(i)
- return _vista(envio,outbox.eventos(i,envio['id']) if envio else ())
+ return _con_demo(_vista(envio,outbox.eventos(i,envio['id']) if envio else ()),envio,i)
 
 def xml_envio(db,usuario_id,guia_id):
  ctx,row,i=_contexto(db,usuario_id,guia_id,'gre.ver')
  envio=OutboxPreparacion(db).existente(i) if i else None
  if envio is None:raise HTTPException(404,'La guía aún no tiene un XML preparado.')
  envio=OutboxPreparacion(db).obtener(i,envio['id'])
- return i.nombre,bytes(envio['xml'])
+ return ('SIMULADO-' if envio['simulado'] is not False else '')+i.nombre,bytes(envio['xml'])

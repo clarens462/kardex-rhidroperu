@@ -398,3 +398,34 @@ def test_oficial_sin_ancla_de_la_cdr_no_acepta(app, database, oficial, monkeypat
 def test_guia_no_autorizada_no_puede_ser_oficial(app, database, oficial):
     guia, envio, _ = guia_preparada(app, database)    # not listed in guias_autorizadas
     assert envio['simulado'] is True and envio['resultado']['fuente'] == 'SIMULACION'
+
+
+# --- DEMO mode from the API (what the browser uses): server environment only, simulated rows only
+def test_demo_desde_la_api_envio_consulta_cdr_y_descargas(app, database, tmp_path, monkeypatch):
+    from app.services.gre5e import demo
+    monkeypatch.setenv('KARDEX_GRE_MODO', 'DEMO'); monkeypatch.setenv('KARDEX_GRE_DEMO_DIR', str(tmp_path / 'demo'))
+    monkeypatch.setenv('KARDEX_GRE_WORKER_URL', database.worker_url)
+    guia, envio, _ = guia_preparada(app, database)
+    sim = demo.simulador(RUC)
+    try:
+        with permitir_tcp_local('127.0.0.1', sim.puerto):
+            v = vista(app, guia); assert v['demo']['simulador'] and v['demo']['verificacion_cdr'] is None and v['demo']['validez_tributaria'] is False
+            assert asgi(app, 'POST', f'/api/gre/guias/{guia}/envio/simular', dict(escenario='OTRO')).status_code == 422
+            r = asgi(app, 'POST', f'/api/gre/guias/{guia}/envio/simular', dict(escenario='OBSERVADA')); assert r.status_code == 200, r.content
+            assert r.json()['resultado']['etapa'] == 'ENVIADA' and r.json()['ticket']
+            r = asgi(app, 'POST', f'/api/gre/guias/{guia}/envio/simular', dict(escenario='ACEPTADA')); assert r.status_code == 200, r.content
+            v = r.json()
+            assert v['resultado']['etapa'] == 'ACEPTADA_CON_OBSERVACIONES' and v['resultado']['fuente'] == 'SIMULACION' and not v['aceptacion_sunat']
+            assert v['demo']['verificacion_cdr']['firma_verificada'] and v['demo']['verificacion_cdr']['estado'] == 'ACEPTADA_CON_OBSERVACIONES'
+            assert sum(sim.envios.values()) == 1 and sim.tokens_emitidos == 1
+        xml = asgi(app, 'GET', f'/api/gre/guias/{guia}/envio/xml')
+        assert xml.headers['x-kardex-simulado'] == 'true' and 'SIMULADO-' in xml.headers['content-disposition']
+        cdr = asgi(app, 'GET', f'/api/gre/guias/{guia}/envio/cdr')
+        assert cdr.headers['x-kardex-simulado'] == 'true' and cdr.headers['x-kardex-aceptacion-sunat'] == 'false'
+    finally:
+        demo.cerrar()
+    # restart: the fictitious DEMO authority is persisted, the stored CDR still verifies; nothing becomes official
+    v = vista(app, guia); assert v['demo']['verificacion_cdr']['firma_verificada'] and not v['cdr_confiable']
+    monkeypatch.delenv('KARDEX_GRE_MODO')
+    assert asgi(app, 'POST', f'/api/gre/guias/{guia}/envio/simular', dict(escenario='ACEPTADA')).status_code == 404
+    assert 'demo' not in vista(app, guia)

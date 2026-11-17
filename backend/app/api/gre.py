@@ -167,7 +167,20 @@ def estado_envio(guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor
 def xml_envio(guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
     nombre, contenido = service.xml_envio(db, actor.id, guia_id)
     return Response(contenido, media_type='application/xml', headers={'Content-Disposition': f'attachment; filename="{nombre}"',
-                                                                     'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})
+                                                                     'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store',
+                                                                     'X-Kardex-Simulado': str(nombre.startswith('SIMULADO-')).lower()})
+
+
+class SimularEnvio(BaseModel):
+    model_config = {'extra': 'forbid'}
+    escenario: str = Field(default='ACEPTADA', max_length=20)
+
+
+@router.post('/guias/{guia_id}/envio/simular')
+def simular_envio(datos: SimularEnvio, guia_id: int = Path(gt=0), db: Session = Depends(get_db), actor: Usuario = Depends(obtener_usuario_actual)):
+    """DEMO server only (KARDEX_GRE_MODO=DEMO): one simulated send or poll against the local simulator. 404 elsewhere."""
+    from app.services.gre5e import demo
+    return demo.procesar(db, actor.id, guia_id, datos.escenario)
 
 
 @router.post('/guias/{guia_id}/confirmar-entrega')

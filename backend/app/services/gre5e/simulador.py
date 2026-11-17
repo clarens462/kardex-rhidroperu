@@ -43,19 +43,19 @@ REFERENCIA='SIMULADOR KARDEX: sin validez ante SUNAT'
 def _clave():return rsa.generate_private_key(public_exponent=65537,key_size=2048)
 
 
-def _ca(nombre,ahora):
+def _ca(nombre,ahora,dias=30):
  k=_clave();n=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,nombre)])
  c=(x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(k.public_key()).serial_number(x509.random_serial_number())
-  .not_valid_before(ahora-timedelta(days=1)).not_valid_after(ahora+timedelta(days=30)).add_extension(x509.BasicConstraints(ca=True,path_length=None),critical=True)
+  .not_valid_before(ahora-timedelta(days=1)).not_valid_after(ahora+timedelta(days=dias)).add_extension(x509.BasicConstraints(ca=True,path_length=None),critical=True)
   .add_extension(x509.KeyUsage(digital_signature=False,content_commitment=False,key_encipherment=False,data_encipherment=False,key_agreement=False,
    key_cert_sign=True,crl_sign=True,encipher_only=None,decipher_only=None),critical=True)
   .add_extension(x509.SubjectKeyIdentifier.from_public_key(k.public_key()),critical=False).sign(k,hashes.SHA256()))
  return k,c
 
 
-def _emitido(ca_k,ca_c,nombre,ahora,*,hosts=None):
+def _emitido(ca_k,ca_c,nombre,ahora,*,hosts=None,dias=10):
  k=_clave();b=(x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,nombre)])).issuer_name(ca_c.subject)
-  .public_key(k.public_key()).serial_number(x509.random_serial_number()).not_valid_before(ahora-timedelta(days=1)).not_valid_after(ahora+timedelta(days=10))
+  .public_key(k.public_key()).serial_number(x509.random_serial_number()).not_valid_before(ahora-timedelta(days=1)).not_valid_after(ahora+timedelta(days=dias))
   .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_k.public_key()),critical=False)
   .add_extension(x509.SubjectKeyIdentifier.from_public_key(k.public_key()),critical=False))
  if hosts:
@@ -71,23 +71,39 @@ def _pem(c):return c.public_bytes(serialization.Encoding.PEM)
 def _kpem(k):return k.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption())
 
 
+def _generar_pki(ahora,*,dias_ca=30,dias_hoja=10):
+ """Fictitious PKI of the simulator (PEM strings). Every name says SIMULADOR KARDEX; nothing here is a real authority."""
+ tls_k,tls_c=_ca('SIMULADOR KARDEX TLS CA',ahora,dias_ca)
+ srv_k,srv_c=_emitido(tls_k,tls_c,'api-cpe.sunat.gob.pe',ahora,hosts=sorted(HOSTS),dias=dias_hoja)
+ cdr_ca_k,cdr_ca_c=_ca('SIMULADOR KARDEX CDR CA',ahora,dias_ca)
+ cdr_k,cdr_c=_emitido(cdr_ca_k,cdr_ca_c,'SIMULADOR KARDEX CDR',ahora,dias=dias_hoja)
+ return {n:v.decode() for n,v in dict(ca_tls_pem=_pem(tls_c),srv_cert=_pem(srv_c),srv_key=_kpem(srv_k),ancla_cdr_pem=_pem(cdr_ca_c),
+  cdr_cert=_pem(cdr_c),cdr_key=_kpem(cdr_k)).items()}
+
+
+def cargar_pki(directorio):
+ """The persisted fictitious PKI of a DEMO instance, created on first use (CA 10 years, leaves 1 year)."""
+ d=Path(directorio);f=d/'pki_simulador.json'
+ if not f.exists():
+  d.mkdir(parents=True,exist_ok=True)
+  f.write_text(json.dumps(_generar_pki(datetime.now(timezone.utc),dias_ca=3650,dias_hoja=365)),encoding='utf-8')
+ return {k:v.encode() for k,v in json.loads(f.read_text(encoding='utf-8')).items()}
+
+
 class SimuladorSunat:
  """One in-process simulator. Use as a context manager; it binds 127.0.0.1 on an ephemeral port and stops on exit."""
- def __init__(self,ruc,*,escenario='ACEPTADA',vida_token=3600,perfil=PerfilToken.STANDARD_FORM,representacion_hashzip='hex'):
+ def __init__(self,ruc,*,escenario='ACEPTADA',vida_token=3600,perfil=PerfilToken.STANDARD_FORM,representacion_hashzip='hex',pki_dir=None):
   if not re.fullmatch('[0-9]{11}',str(ruc)):raise ErrorConector('RUC inválido')
   self.ruc=ruc;self.perfil=perfil;self.representacion_hashzip=representacion_hashzip
   self.escenario=escenario;self.escenarios={};self.vida_token=vida_token;self.token_401=False
   self.envios={};self.tokens_emitidos=0;self.consultas={}
   self._tickets={};self._tokens={};self._lock=threading.Lock()
   self.credenciales=CredencialesMemoria('SIMULADOR-'+secrets.token_hex(6),secrets.token_urlsafe(18),'SIMUL01',secrets.token_urlsafe(12))
-  ahora=datetime.now(timezone.utc)
-  tls_k,tls_c=_ca('SIMULADOR KARDEX TLS CA',ahora)
-  srv_k,srv_c=_emitido(tls_k,tls_c,'api-cpe.sunat.gob.pe',ahora,hosts=sorted(HOSTS))
-  cdr_ca_k,cdr_ca_c=_ca('SIMULADOR KARDEX CDR CA',ahora)
-  self._cdr_k,self._cdr_c=_emitido(cdr_ca_k,cdr_ca_c,'SIMULADOR KARDEX CDR',ahora)
-  self.ca_tls_pem=_pem(tls_c);self.ancla_cdr_pem=_pem(cdr_ca_c)
+  pki=cargar_pki(pki_dir) if pki_dir else {k:v.encode() for k,v in _generar_pki(datetime.now(timezone.utc)).items()}
+  self._cdr_k,self._cdr_c=pki['cdr_key'],pki['cdr_cert']   # PEM
+  self.ca_tls_pem=pki['ca_tls_pem'];self.ancla_cdr_pem=pki['ancla_cdr_pem']
   with tempfile.TemporaryDirectory(prefix='kardex-sim-') as d:   # ssl needs files; synthetic keys only, removed at once
-   (Path(d)/'s.pem').write_bytes(_pem(srv_c));(Path(d)/'s.key').write_bytes(_kpem(srv_k))
+   (Path(d)/'s.pem').write_bytes(pki['srv_cert']);(Path(d)/'s.key').write_bytes(pki['srv_key'])
    self._ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);self._ctx.load_cert_chain(Path(d)/'s.pem',Path(d)/'s.key')
   self._srv=None;self._hilo=None
 
@@ -140,7 +156,7 @@ class SimuladorSunat:
   E.SubElement(rs,'{%s}Description'%NS_CBC).text='SIMULADOR: la guía sería aceptada' if codigo=='0' else 'SIMULADOR: rechazo sintético'
   ref=E.SubElement(dr,'{%s}DocumentReference'%NS_CAC);E.SubElement(ref,'{%s}ID'%NS_CBC).text=documento
   E.SubElement(ref,'{%s}DocumentTypeCode'%NS_CBC).text='09'
-  firmado=XMLSigner().sign(r,key=_kpem(self._cdr_k),cert=_pem(self._cdr_c).decode())
+  firmado=XMLSigner().sign(r,key=self._cdr_k,cert=self._cdr_c.decode())
   b=BytesIO()
   with ZipFile(b,'w',ZIP_DEFLATED) as z:z.writestr('R-'+nombre_xml,E.tostring(firmado,xml_declaration=True,encoding='UTF-8'))
   return b.getvalue()
