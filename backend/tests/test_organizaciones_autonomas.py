@@ -416,3 +416,21 @@ def test_admin_no_crea_cuentas_privilegiadas_en_otra_organizacion(inst):
     for rol in ('SUPERADMIN', 'PLATAFORMA', 'OWNER'):
         assert llamar(inst, 'POST', '/api/usuarios', dict(base, username='intruso.' + rol.lower(), rol=rol, area_organizacional_id=area_a), tA).s in (403, 404, 422)
     assert not sql(inst, "SELECT 1 FROM usuarios u JOIN tenants t ON t.id=u.tenant_id WHERE t.codigo='CLIENTE_B' AND u.username LIKE 'intruso.%'")
+
+
+def test_admin_consulta_responsabilidades_de_sus_roles_sin_configurarlas(inst):
+    """Responsabilidades de un rol: la consulta exige roles.ver (paquete del administrador); configurarlas sigue sin permiso."""
+    tA, tB = inst.tokens['admin.a'], inst.tokens['admin.b']
+    roles_a = llamar(inst, 'GET', '/api/v2/roles', token=tA).b['roles']; roles_b = llamar(inst, 'GET', '/api/v2/roles', token=tB).b['roles']
+    for r in roles_a:
+        c = llamar(inst, 'GET', f"/api/v2/roles/{r['id']}/capacidades", token=tA)
+        assert c.s == 200 and c.b['solo_lectura'] is True and c.b['alcance']['tipo'] == 'tenant', (r['codigo'], c.s)
+    almacen = next(r for r in roles_a if r['codigo'] == 'ALMACEN')
+    c = llamar(inst, 'GET', f"/api/v2/roles/{almacen['id']}/capacidades", token=tA).b
+    put = llamar(inst, 'PUT', f"/api/v2/roles/{almacen['id']}/capacidades",
+                 dict(codigos=c['asignadas'][:-1], esperado_actualizado_en=c['actualizado_en'], motivo='intento de configuración'), tA)
+    assert put.s == 403                                                                  # roles.capacidades.gestionar no existe: solo lectura
+    assert llamar(inst, 'GET', '/api/v2/roles/catalogo/capacidades', token=tA).s == 200
+    for r in roles_b:                                                                    # nunca los roles de otra organización
+        assert llamar(inst, 'GET', f"/api/v2/roles/{r['id']}/capacidades", token=tA).s == 404
+    assert llamar(inst, 'GET', f"/api/v2/roles/{almacen['id']}/capacidades", token=inst.tokens['almacen.a1']).s == 403   # sin roles.ver

@@ -16,7 +16,10 @@ from app.services.proyecto_scope import contexto_operativo_verificado
 from app.services.roles_definiciones import _rol, _texto, LEGACY_CODES
 from app.services.roles_asignaciones import _cubre
 
-READ = 'roles.capacidades.ver'
+# Consultar las responsabilidades de un rol de la propia organización exige el mismo permiso personal que ver sus roles (roles.ver,
+# parte del paquete del administrador). roles.capacidades.ver nunca existió en el catálogo: con él nadie podía consultarlas.
+# Configurarlas sigue exigiendo roles.capacidades.gestionar (no existe en el catálogo: solo lectura hasta que el propietario lo apruebe).
+READ = 'roles.ver'
 WRITE = 'roles.capacidades.gestionar'
 # Product-owned metadata, not a second capability catalog. No global PDP activation.
 POLICY = MappingProxyType({

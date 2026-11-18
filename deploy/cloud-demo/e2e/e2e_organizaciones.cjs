@@ -55,9 +55,9 @@ const fila = (p, username) => p.locator('tr', { hasText: username }).first();
 async function capacidadesPorFormulario(p, username, marcar) {
   await p.goto(BASE + '/administracion?tab=usuarios'); await p.waitForLoadState('networkidle');
   await fila(p, username).getByRole('button', { name: 'Permisos adicionales' }).click();
-  await p.getByRole('button', { name: 'Guardar permisos adicionales' }).waitFor();
+  await p.getByRole('dialog').getByRole('button', { name: 'Guardar cambios' }).waitFor();   // modal de permisos adicionales
   for (const [texto, valor] of Object.entries(marcar)) await p.getByRole('checkbox', { name: new RegExp(texto) }).setChecked(valor);
-  await p.getByRole('button', { name: 'Guardar permisos adicionales' }).click();
+  await p.getByRole('dialog').getByRole('button', { name: 'Guardar cambios' }).click();
   await p.getByRole('status').filter({ hasText: 'Permisos adicionales de' }).waitFor({ timeout: 30000 });
 }
 

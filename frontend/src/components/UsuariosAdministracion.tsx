@@ -11,11 +11,16 @@ import { mensajeApi } from '../api/client';
 import { ErpDataTable } from './erp/ErpDataTable';
 import { ErpField, ErpFormActions, ErpFormSection } from './erp/ErpForm';
 import { ErpPageHeader, ErpState, ErpStatusBadge } from './erp/ErpFeedback';
+import { ErpTaskDialog } from './erp/ErpTaskDialog';
 import { useErpConfirmation } from './erp/useErpConfirmation';
 import './UsuariosAdministracion.css';
 
 const roles:Record<RolUsuario,string>={CONSULTA:'Consulta',ALMACEN:'Almacén',HSE:'HSE',CONTABILIDAD:'Contabilidad',PROVEEDOR:'Proveedor',ADMIN:'Administrador'};
-type Gestion={tipo:'rol';usuario:Usuario;rol:RolUsuario;proveedorId:number|null}|{tipo:'capacidades';usuario:Usuario;datos:CapacidadesUsuario|null;sel:string[];error:string};
+// Cambiar rol, permisos adicionales y restablecer contraseña se abren en un modal (ErpTaskDialog): la tabla conserva su posición.
+type Gestion={tipo:'rol';usuario:Usuario;rol:RolUsuario;proveedorId:number|null;error:string}|{tipo:'capacidades';usuario:Usuario;datos:CapacidadesUsuario|null;sel:string[];error:string}
+  |{tipo:'clave';usuario:Usuario;resultado:ClaveTemporal|null;error:string};
+const asignadas=(d:CapacidadesUsuario|null)=>d ? d.capacidades.filter(c=>c.asignada).map(c=>c.codigo) : [];
+const mismas=(a:string[],b:string[])=>a.length===b.length&&a.every(x=>b.includes(x));
 export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
   const {usuario}=useAuth();
   const [lista,setLista]=useState<Usuario[]>([]),[cargando,setCargando]=useState(true),[version,setVersion]=useState(0),[errorListado,setErrorListado]=useState('');
@@ -23,9 +28,10 @@ export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
   const [proveedores,setProveedores]=useState<{items:CompraProveedor[];error:string;loaded:boolean}>({items:[],error:'',loaded:false});
   const [proveedorVersion,setProveedorVersion]=useState(0);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[aviso,setAviso]=useState('');
-  const [gestion,setGestion]=useState<Gestion|null>(null),[temporal,setTemporal]=useState<ClaveTemporal|null>(null);
+  const [gestion,setGestion]=useState<Gestion|null>(null);
   const lock=useRef(false),mounted=useRef(true),errorRef=useRef<HTMLDivElement>(null);
   const {request,dialog}=useErpConfirmation();
+  const enModal=useErpConfirmation(true);   // la confirmación del cambio de rol queda dentro del mismo modal
   const [areas,setAreas]=useState<{items:AreaUsuario[];loaded:boolean;error:string}>({items:[],loaded:false,error:''});
   const [areaVersion,setAreaVersion]=useState(0),[areaId,setAreaId]=useState<number|null>(null),[areaQuery,setAreaQuery]=useState('');
   const necesitaProveedores=(rol==='PROVEEDOR'&&mostrar)||(gestion?.tipo==='rol'&&gestion.rol==='PROVEEDOR');
@@ -37,6 +43,7 @@ export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
   },[mostrar,areaVersion]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(()=>{if(error)errorRef.current?.focus();},[error]);
+  useEffect(()=>{if(!aviso)return;const t=window.setTimeout(()=>setAviso(''),8000);return()=>window.clearTimeout(t);},[aviso]);
   useEffect(()=>{let activo=true;void listarUsuarios().then(items=>{if(activo){setLista(items);setErrorListado('');}}).catch(e=>{if(activo)setErrorListado(mensajeApi(e));}).finally(()=>{if(activo)setCargando(false);});return()=>{activo=false;};},[version]);
   useEffect(()=>{
     if(!necesitaProveedores)return;
@@ -73,13 +80,13 @@ export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
   async function guardarRol(){
     if(gestion?.tipo!=='rol'||lock.current)return;
     const {usuario:item,rol:nuevo,proveedorId}=gestion;
-    if(nuevo==='PROVEEDOR'&&!proveedorId){setError('Selecciona el proveedor de la organización que representa esta cuenta.');return;}
-    lock.current=true;ocupado(true);setError('');setAviso('');
+    if(nuevo==='PROVEEDOR'&&!proveedorId){setGestion({...gestion,error:'Selecciona el proveedor de la organización que representa esta cuenta.'});return;}
+    lock.current=true;ocupado(true);setGestion({...gestion,error:''});setAviso('');
     try{
-      if(!await request({title:'Cambiar rol',confirmLabel:'Confirmar cambio de rol',body:<><p>{item.nombre} · {item.username}</p><p>Rol: {roles[item.rol]||item.rol} → {roles[nuevo]}</p><p>Sus sesiones abiertas se cierran y la próxima vez ingresará con los permisos del nuevo rol.{nuevo==='ADMIN'?' Un administrador gestiona usuarios, roles y la configuración SUNAT de la organización.':''}</p></>}))return;
+      if(!await enModal.request({title:'Confirmar cambio de rol',confirmLabel:'Confirmar cambio de rol',body:<><p>{item.nombre} · {item.username}</p><p>Rol: {roles[item.rol]||item.rol} → {roles[nuevo]}</p><p>Sus sesiones abiertas se cierran y la próxima vez ingresará con los permisos del nuevo rol.{nuevo==='ADMIN'?' Un administrador gestiona usuarios, roles y la configuración SUNAT de la organización.':''}</p></>}))return;
       const actualizado=await cambiarRolUsuario(item.id,nuevo,nuevo==='PROVEEDOR'?proveedorId:null);if(!mounted.current)return;
       reemplazar(actualizado);setGestion(null);setAviso(`Usuario ${actualizado.username}: rol ${roles[actualizado.rol]||actualizado.rol}.`);
-    }catch(e){if(mounted.current)setError(mensajeApi(e,'No se pudo cambiar el rol.'));}
+    }catch(e){if(mounted.current)setGestion(g=>g?.tipo==='rol'?{...g,error:mensajeApi(e,'No se pudo cambiar el rol.')}:g);}
     finally{lock.current=false;if(mounted.current)ocupado(false);}
   }
   async function abrirCapacidades(item:Usuario){
@@ -92,37 +99,65 @@ export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
     lock.current=true;ocupado(true);setError('');setAviso('');
     try{
       const datos=await configurarCapacidadesUsuario(gestion.usuario.id,gestion.sel);if(!mounted.current)return;
-      setGestion({...gestion,datos,sel:datos.capacidades.filter(c=>c.asignada).map(c=>c.codigo)});setAviso(`Permisos adicionales de ${gestion.usuario.username} actualizados.`);
-    }catch(e){if(mounted.current)setError(mensajeApi(e,'No se pudieron guardar los permisos adicionales.'));}
+      setGestion(null);setAviso(`Permisos adicionales de ${gestion.usuario.username} actualizados (${asignadas(datos).length} asignados).`);
+    }catch(e){if(mounted.current)setGestion({...gestion,error:mensajeApi(e,'No se pudieron guardar los permisos adicionales.')});}
     finally{lock.current=false;if(mounted.current)ocupado(false);}
   }
-  async function restablecer(item:Usuario){
-    if(lock.current||item.id===usuario?.id)return;lock.current=true;ocupado(true);setError('');setAviso('');setTemporal(null);
+  async function restablecer(){
+    if(gestion?.tipo!=='clave'||gestion.resultado||lock.current)return;
+    const item=gestion.usuario;lock.current=true;ocupado(true);setGestion({...gestion,error:''});setAviso('');
     try{
-      if(!await request({title:'Restablecer contraseña',confirmLabel:'Restablecer contraseña',destructive:true,body:<><p>{item.nombre} · {item.username}</p><p>Se genera una contraseña temporal que verás una sola vez. Su contraseña actual deja de valer, sus sesiones abiertas se cierran y deberá elegir una nueva al ingresar.</p></>}))return;
       const resultado=await restablecerClaveUsuario(item.id);if(!mounted.current)return;
-      setTemporal(resultado);recargar();
-    }catch(e){if(mounted.current)setError(mensajeApi(e,'No se pudo restablecer la contraseña.'));}
+      setGestion({tipo:'clave',usuario:item,resultado,error:''});recargar();
+    }catch(e){if(mounted.current)setGestion({...gestion,error:mensajeApi(e,'No se pudo restablecer la contraseña.')});}
     finally{lock.current=false;if(mounted.current)ocupado(false);}
   }
+  function cerrarGestion(){if(!busy){setGestion(null);}}
+  const sujeto=(u:Usuario)=>`${u.nombre} · ${u.username} · Rol actual: ${roles[u.rol]||u.rol}`;
+  const sucio=gestion?.tipo==='rol'?gestion.rol!==gestion.usuario.rol||gestion.rol==='PROVEEDOR'&&gestion.proveedorId!==gestion.usuario.proveedor_id
+    :gestion?.tipo==='capacidades'?!!gestion.datos&&!mismas(gestion.sel,asignadas(gestion.datos)):false;
 
   return <section className="usuarios-admin">
     {dialog}<ErpPageHeader level={2} title="Usuarios de tu organización" description="Cuentas personales, roles, permisos adicionales y contraseñas. Solo ves y gestionas las cuentas de tu organización." actions={<><button type="button" className="erp-button" disabled={busy||cargando} onClick={recargar}>Actualizar usuarios</button><button type="button" className="erp-button erp-button-primary" disabled={busy} onClick={()=>{setMostrar(value=>!value);setGestion(null);setError('');setFormVersion(v=>v+1);setRol('CONSULTA');setAreaId(null);setAreaQuery('');}}>{mostrar?'Cerrar alta de usuario':'Nuevo usuario'}</button></>}/>
-    {error&&<div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa la cuenta" description={error}/></div>}{aviso&&<p role="status">{aviso}</p>}
-    {temporal&&<section className="erp-card usuarios-clave-temporal" role="status" aria-live="polite"><h3>Contraseña temporal de {temporal.username}</h3>
-      <p><code data-clave-temporal>{temporal.clave_temporal}</code></p><p>{temporal.aviso} Entrégala por un canal seguro; no se vuelve a mostrar.</p>
-      <button type="button" className="erp-button" onClick={()=>setTemporal(null)}>Ya la entregué, ocultar</button></section>}
-    {gestion?.tipo==='rol'&&<ErpFormSection title={`Cambiar rol de ${gestion.usuario.username}`} description="El rol define compras, inventarios, proveedores, entregas y requerimientos. Los almacenes y obras se asignan aparte."><fieldset disabled={busy}>
-      <ErpField label="Nuevo rol" required><select value={gestion.rol} onChange={e=>setGestion({...gestion,rol:e.target.value as RolUsuario,proveedorId:null})}>{Object.entries(roles).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></ErpField>
-      {gestion.rol==='PROVEEDOR'&&<ErpField label="Proveedor vinculado" required><select value={gestion.proveedorId??''} disabled={!proveedores.loaded||!!proveedores.error} onChange={e=>setGestion({...gestion,proveedorId:Number(e.target.value)||null})}><option value="">Selecciona un proveedor</option>{proveedores.items.map(p=><option key={p.id} value={p.id}>{p.razon_social}</option>)}</select></ErpField>}
-    </fieldset><ErpFormActions><button type="button" className="erp-button erp-button-primary" disabled={busy||gestion.rol===gestion.usuario.rol&&gestion.rol!=='PROVEEDOR'} onClick={()=>void guardarRol()}>Revisar cambio de rol</button><button type="button" className="erp-button" disabled={busy} onClick={()=>setGestion(null)}>Cancelar</button></ErpFormActions></ErpFormSection>}
-    {gestion?.tipo==='capacidades'&&<ErpFormSection title={`Permisos adicionales de ${gestion.usuario.username}`} description="Se suman a su rol. Solo puedes conceder o retirar los que tú mismo tienes. La configuración SUNAT (credenciales y certificados) es exclusiva de los administradores.">
-      {gestion.error?<ErpState kind="error" title="No se pudieron consultar sus permisos" description={gestion.error}/>:!gestion.datos?<ErpState kind="loading" title="Cargando permisos…"/>:<>
-        {!gestion.datos.editable&&<p>El rol {roles[gestion.datos.rol]||gestion.datos.rol} no admite permisos adicionales.</p>}
-        <fieldset disabled={busy||!gestion.datos.editable} className="usuarios-capacidades">{gestion.datos.capacidades.map(c=><label key={c.codigo}><input type="checkbox" name={c.codigo} checked={gestion.sel.includes(c.codigo)} disabled={!c.puedes_delegar}
-          onChange={e=>setGestion({...gestion,sel:e.target.checked?[...gestion.sel,c.codigo]:gestion.sel.filter(x=>x!==c.codigo)})}/> {c.descripcion} <small>{c.codigo}</small></label>)}</fieldset>
-        <ErpFormActions><button type="button" className="erp-button erp-button-primary" disabled={busy||!gestion.datos.editable} onClick={()=>void guardarCapacidades()}>Guardar permisos adicionales</button><button type="button" className="erp-button" disabled={busy} onClick={()=>setGestion(null)}>Cerrar</button></ErpFormActions></>}
-    </ErpFormSection>}
+    {error&&<div ref={errorRef} tabIndex={-1}><ErpState kind="error" title="Revisa la cuenta" description={error}/></div>}
+    {aviso&&<p className="usuarios-toast" role="status"><b aria-hidden="true">✓</b><span>{aviso}</span><button type="button" className="erp-button" aria-label="Cerrar aviso" onClick={()=>setAviso('')}>×</button></p>}
+    {gestion?.tipo==='rol'&&<ErpTaskDialog title="Cambiar rol" description={sujeto(gestion.usuario)} busy={busy} dirty={sucio} onClose={cerrarGestion}
+      discardDescription="El nuevo rol seleccionado no se guardará. La cuenta conserva su rol actual.">
+      {enModal.dialog||<div className="usuarios-modal">
+        <p>El rol define compras, inventarios, proveedores, entregas y requerimientos. Los almacenes y obras se asignan aparte. Al cambiarlo se cierran sus sesiones abiertas.</p>
+        {gestion.error&&<ErpState kind="error" title="No se pudo cambiar el rol" description={gestion.error}/>}
+        <fieldset disabled={busy} className="usuarios-modal-campos">
+          <ErpField label="Nuevo rol" required><select value={gestion.rol} onChange={e=>setGestion({...gestion,rol:e.target.value as RolUsuario,proveedorId:null,error:''})}>{Object.entries(roles).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></ErpField>
+          {gestion.rol==='PROVEEDOR'&&<ErpField label="Proveedor vinculado" required><select value={gestion.proveedorId??''} disabled={!proveedores.loaded||!!proveedores.error} onChange={e=>setGestion({...gestion,proveedorId:Number(e.target.value)||null,error:''})}><option value="">Selecciona un proveedor</option>{proveedores.items.map(p=><option key={p.id} value={p.id}>{p.razon_social}</option>)}</select></ErpField>}
+        </fieldset>
+        <div className="usuarios-modal-acciones"><button type="button" className="erp-button" disabled={busy} onClick={cerrarGestion}>Cancelar</button><button type="button" className="erp-button erp-button-primary" disabled={busy||!sucio} onClick={()=>void guardarRol()}>Revisar cambio de rol</button></div>
+      </div>}
+    </ErpTaskDialog>}
+    {gestion?.tipo==='capacidades'&&<ErpTaskDialog title="Permisos adicionales" description={sujeto(gestion.usuario)} busy={busy} dirty={sucio} onClose={cerrarGestion}
+      discardDescription="Los cambios de permisos sin guardar se descartarán. La cuenta conserva sus permisos actuales.">
+      <div className="usuarios-modal">
+        <p>Se suman a su rol. Solo puedes conceder o retirar los que tú mismo tienes. La configuración SUNAT (credenciales y certificados) es exclusiva de los administradores.</p>
+        {gestion.error&&<ErpState kind="error" title={gestion.datos?'No se guardaron los cambios':'No se pudieron consultar sus permisos'} description={gestion.error}/>}
+        {!gestion.datos?!gestion.error&&<ErpState kind="loading" title="Cargando permisos…"/>:<>
+          {!gestion.datos.editable&&<p>El rol {roles[gestion.datos.rol]||gestion.datos.rol} no admite permisos adicionales.</p>}
+          <fieldset disabled={busy||!gestion.datos.editable} className="usuarios-capacidades"><legend>Permisos que puedes conceder o retirar</legend>
+            {gestion.datos.capacidades.map(c=><label key={c.codigo} data-bloqueada={!c.puedes_delegar||undefined}><input type="checkbox" name={c.codigo} checked={gestion.sel.includes(c.codigo)} disabled={!c.puedes_delegar}
+              onChange={e=>setGestion({...gestion,error:'',sel:e.target.checked?[...gestion.sel,c.codigo]:gestion.sel.filter(x=>x!==c.codigo)})}/>
+              <span>{c.descripcion}<small>{c.codigo}{!c.puedes_delegar?' · no puedes delegarlo porque tú no lo tienes':''}</small></span></label>)}</fieldset>
+          <div className="usuarios-modal-acciones"><button type="button" className="erp-button" disabled={busy} onClick={cerrarGestion}>Cancelar</button><button type="button" className="erp-button erp-button-primary" disabled={busy||!gestion.datos.editable||!sucio} onClick={()=>void guardarCapacidades()}>{busy?'Guardando…':'Guardar cambios'}</button></div>
+        </>}
+      </div>
+    </ErpTaskDialog>}
+    {gestion?.tipo==='clave'&&<ErpTaskDialog title={gestion.resultado?`Contraseña temporal de ${gestion.resultado.username}`:'Restablecer contraseña'} description={sujeto(gestion.usuario)} busy={busy} dirty={false} onClose={cerrarGestion}>
+      <div className="usuarios-modal">{gestion.resultado?<section className="usuarios-clave-temporal" aria-live="polite">
+          <p><code data-clave-temporal>{gestion.resultado.clave_temporal}</code></p><p>{gestion.resultado.aviso} Entrégala por un canal seguro; no se vuelve a mostrar.</p>
+          <div className="usuarios-modal-acciones"><button type="button" className="erp-button" onClick={()=>{void navigator.clipboard?.writeText(gestion.resultado?.clave_temporal??'').then(()=>setAviso('Contraseña temporal copiada al portapapeles.'),()=>undefined);}}>Copiar</button><button type="button" className="erp-button erp-button-primary" onClick={()=>setGestion(null)}>Ya la entregué, ocultar</button></div>
+        </section>:<>
+          <p>Se genera una contraseña temporal que verás una sola vez. Su contraseña actual deja de valer, sus sesiones abiertas se cierran y deberá elegir una nueva al ingresar. La temporal vence en 24 horas y sirve para un solo ingreso.</p>
+          {gestion.error&&<ErpState kind="error" title="No se pudo restablecer" description={gestion.error}/>}
+          <div className="usuarios-modal-acciones"><button type="button" className="erp-button" disabled={busy} onClick={cerrarGestion}>Cancelar</button><button type="button" className="erp-button erp-button-primary erp-button-danger" disabled={busy} onClick={()=>void restablecer()}>{busy?'Restableciendo…':'Restablecer contraseña'}</button></div>
+        </>}</div>
+    </ErpTaskDialog>}
     {mostrar&&<form key={formVersion} className="usuarios-alta" onSubmit={registrar}><ErpFormSection title="Crear usuario" description="Una cuenta por persona de tu organización; no compartas contraseñas."><fieldset disabled={busy}>
       <ErpField label="Nombre completo" required><input required name="nombre" minLength={2} maxLength={150} autoComplete="name"/></ErpField>
       <ErpField label="Nombre de usuario" required hint="Entre 3 y 50 caracteres, sin espacios."><input required name="username" minLength={3} maxLength={50} pattern="[^\s]+" autoComplete="off"/></ErpField>
@@ -143,9 +178,9 @@ export function UsuariosAdministracion({onBusy}:{onBusy:(busy:boolean)=>void}){
       {key:'proveedor',label:'Proveedor',render:u=>u.proveedor_id===null?'No aplica':`#${u.proveedor_id}`},
       {key:'estado',label:'Estado',value:u=>u.activo?1:0,render:u=><><ErpStatusBadge tone={u.activo?'success':'neutral'}>{u.activo?'Activo':'Inactivo'}</ErpStatusBadge>{u.debe_cambiar_clave&&<small>Cambio de contraseña pendiente</small>}</>},
       {key:'acciones',label:'Acciones',render:u=>u.id===usuario?.id?<span>Tu sesión actual</span>:<div className="usuarios-acciones">
-        <button type="button" className="erp-button" disabled={busy} onClick={()=>{setMostrar(false);setError('');setAviso('');setGestion({tipo:'rol',usuario:u,rol:u.rol,proveedorId:u.proveedor_id});}}>Cambiar rol</button>
-        {u.rol!=='ADMIN'&&u.rol!=='PROVEEDOR'&&<button type="button" className="erp-button" disabled={busy} onClick={()=>{setMostrar(false);void abrirCapacidades(u);}}>Permisos adicionales</button>}
-        <button type="button" className="erp-button" disabled={busy} onClick={()=>void restablecer(u)}>Restablecer contraseña</button>
+        <button type="button" className="erp-button" disabled={busy} onClick={()=>{setError('');setAviso('');setGestion({tipo:'rol',usuario:u,rol:u.rol,proveedorId:u.proveedor_id,error:''});}}>Cambiar rol</button>
+        {u.rol!=='ADMIN'&&u.rol!=='PROVEEDOR'&&<button type="button" className="erp-button" disabled={busy} onClick={()=>void abrirCapacidades(u)}>Permisos adicionales</button>}
+        <button type="button" className="erp-button" disabled={busy} onClick={()=>{setError('');setAviso('');setGestion({tipo:'clave',usuario:u,resultado:null,error:''});}}>Restablecer contraseña</button>
         <button type="button" className="erp-button" disabled={busy} onClick={()=>void estado(u)}>{u.activo?'Desactivar usuario':'Activar usuario'}</button></div>},
     ]}/></div>}
   </section>;

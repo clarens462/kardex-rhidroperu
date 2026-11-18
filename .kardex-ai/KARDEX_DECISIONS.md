@@ -246,3 +246,14 @@ Prevención: usar siempre la raíz explícita C:\\Proyectos\\kardex-rhidroperu e
 - El backend es la autoridad final.
 - La migración debe ser progresiva y pasar por Reuse Gate.
 - Implementación: NO INICIADA.
+
+---
+
+## DEC-021 — E2-C2A: LECTURA DE RESPONSABILIDADES DE ROLES CON roles.ver
+
+- Estado: ACTIVA (autorizada por el propietario el 2026-11-18; rama fix/v10-admin-usuarios-roles sobre 2f5629f; sin push ni merge).
+- Problema: GET /api/v2/roles/{id}/capacidades y /api/v2/roles/catalogo/capacidades exigían roles.capacidades.ver, permiso que no existe en el catálogo ni lo crea ninguna migración o instalador. Ningún usuario podía consultarlas (403 para todo administrador).
+- Decisión: la CONSULTA exige roles.ver (concesión personal con alcance de la organización, ya incluida en el paquete del administrador). Mismo PDP (_detalle_permiso_v2, requiere_personal=True, contexto tenant); el rol se busca siempre dentro de la organización del actor (roles de otra organización: 404).
+- Sin cambios: la CONFIGURACIÓN sigue exigiendo roles.capacidades.gestionar, que no existe: la edición de responsabilidades permanece deshabilitada en el servidor (403). Los roles legacy, de sistema o asignados siguen en solo lectura. No se crean permisos, no se amplía la delegación (solo onboarding.ver y catalogos.unidades.gestionar siguen delegables) ni se concede nada nuevo.
+- Contratos: los archivos fijados por E2-C2A (roles_definiciones.py, permission.py) no cambian; la cobertura de rutas conserva sus guardas (consultar->_admin, catalogo->_admin, actualizar->_admin) y D1A sigue apagado por defecto.
+- Pendiente de decisión separada: crear roles.capacidades.gestionar (migración), su concesión y la política de delegación para editar responsabilidades de roles personalizados.
