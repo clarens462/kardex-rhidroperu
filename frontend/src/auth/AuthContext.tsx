@@ -21,6 +21,7 @@ import {
 
 import type {
   LoginRequest,
+  LoginResponse,
   Usuario,
 } from "../types/auth";
 
@@ -36,6 +37,7 @@ interface AuthContextValue {
   iniciarSesion: (
     datos: LoginRequest
   ) => Promise<void>;
+  establecerSesion: (respuesta: LoginResponse) => void;
   cerrarSesion: () => void;
   actualizarIdentidadTenant: (tenantId: number, nombre: string, tokenEsperado: string) => void;
   logoTenant: string;
@@ -198,9 +200,15 @@ export function AuthProvider({
   async function iniciarSesion(
     datos: LoginRequest
   ) {
-    const respuesta =
-      await loginApi(datos);
+    establecerSesion(await loginApi(datos));
+  }
 
+
+  /** Guarda una sesión emitida por el servidor (ingreso o cambio de contraseña, que cierra las anteriores). */
+  function establecerSesion(
+    respuesta: LoginResponse
+  ) {
+    invalidarLecturasSesion();
     localStorage.setItem(
       TOKEN_KEY,
       respuesta.access_token
@@ -236,6 +244,7 @@ export function AuthProvider({
       cargando,
       autenticado: Boolean(usuario),
       iniciarSesion,
+      establecerSesion,
       cerrarSesion,
       actualizarIdentidadTenant,
       logoTenant,

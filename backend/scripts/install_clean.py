@@ -30,11 +30,12 @@ ROLE_PERMISSION_PAIRS_UAT010 = (('ADMIN', 'areas.ver'),)
 ADMIN_GLOBAL = ('empresas.crear','empresas.editar','empresas.estado.editar')
 
 
-def provision_installation(conn, *, codigo, nombre):
+def provision_installation(conn, *, codigo, nombre, permitir_otras_organizaciones=False):
     """One client organization per isolated installation, from the approved CORE bootstrap.
 
     Creates (or verifies) the tenant, its core areas and the canonical system roles with exactly their approved
-    matrix (GLOBAL role grants, as the bootstrap defines them). Refuses a second organization in the same database.
+    matrix (GLOBAL role grants, as the bootstrap defines them). Refuses a second organization in the same database, except for
+    the platform operator's provisioning (scripts/provisionar_organizacion.py), which passes permitir_otras_organizaciones=True.
     No business catalogue, account or data is created here.
     """
     from sqlalchemy.orm import Session
@@ -46,7 +47,7 @@ def provision_installation(conn, *, codigo, nombre):
         raise RuntimeError('Organization code (A-Z, 0-9, _) and name (2-150 characters) are required')
     if conn.exec_driver_sql('SELECT version_num FROM alembic_version').scalar_one() != ScriptDirectory.from_config(Config(str(BACKEND / 'alembic.ini'))).get_current_head():
         raise RuntimeError('Provisioning requires the validated head')
-    if conn.execute(text('SELECT EXISTS(SELECT 1 FROM tenants WHERE codigo <> :c)'), {'c': codigo}).scalar_one():
+    if not permitir_otras_organizaciones and conn.execute(text('SELECT EXISTS(SELECT 1 FROM tenants WHERE codigo <> :c)'), {'c': codigo}).scalar_one():
         raise RuntimeError('This installation already belongs to another organization')
     with Session(bind=conn) as db:
         tenant = db.scalar(select(Tenant).where(Tenant.codigo==codigo))
@@ -128,7 +129,7 @@ def grant_initial_admin(conn, *, user_id, tenant_id):
     return added
 
 
-def bootstrap_admin(conn, *, codigo, nombre_organizacion, username, nombre, password):
+def bootstrap_admin(conn, *, codigo, nombre_organizacion, username, nombre, password, permitir_otras_organizaciones=False):
     """Organization + roles, initial ADMIN account, its approved grants and one audit record. Idempotent.
 
     The password only reaches the existing hashing path; it is never logged or returned.
@@ -137,7 +138,7 @@ def bootstrap_admin(conn, *, codigo, nombre_organizacion, username, nombre, pass
     from scripts.crear_admin import crear_admin_en_tenant
     from app.services.auth import autenticar_usuario
     from app.models.auditoria import Auditoria
-    context = provision_installation(conn, codigo=codigo, nombre=nombre_organizacion)
+    context = provision_installation(conn, codigo=codigo, nombre=nombre_organizacion, permitir_otras_organizaciones=permitir_otras_organizaciones)
     created = False
     with Session(bind=conn) as db:
         existing=db.execute(text('SELECT tenant_id,rol_id FROM usuarios WHERE username=:u'),{'u':username}).one_or_none()
@@ -195,7 +196,8 @@ CATALOGUE_BY_HEAD = {'d9a4fb62c837': 131, 'e0b5ac73d948': 131, 'f1c6bd84ea59': 1
                      'b8c9d0e1f2a3': 139,  # UAT-007 (aprobación interna configurable): policy table without rows, no permission rows
                      'b9d0e1f2a3b4': 139,  # UAT-008 (condición fiscal del destino): two nullable project columns, no permission rows
                      'c0d1e2f3a4b5': 141,  # UAT-010 (áreas de la empresa): nullable columns + areas.ver / areas.gestionar
-                     'd1e2f3a4b5c6': 142}  # UAT-010B (alcance de requerimientos): one false-by-default column + requerimientos.crear_otras_areas, never granted
+                     'd1e2f3a4b5c6': 142,  # UAT-010B (alcance de requerimientos): one false-by-default column + requerimientos.crear_otras_areas, never granted
+                     'e2f3a4b5c6d7': 142}  # Organizaciones autónomas: columnas de sesión y contraseña en usuarios, sin permisos nuevos
 # Role per Alembic stage (the rehearsed pilot procedure): GRE ownership revisions need the GRE roles pre-step and a
 # superuser; everything else is owned by kardex_app. The connection must be a superuser session.
 STAGES = (('kardex_app', 'f6b2a0c1d2e3'), ('superuser', 'b9c4d2e5f6a7'), ('kardex_app', 'c8f4e2a6d1b3'),

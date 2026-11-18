@@ -128,6 +128,7 @@ def crear_access_token(
     usuario_id: int,
     username: str,
     rol: str,
+    sesion_version: int = 0,
 ) -> tuple[str, int]:
     """
     Genera un access token JWT.
@@ -155,6 +156,8 @@ def crear_access_token(
         "username": username,
         "rol": rol,
         "type": "access",
+        # Versión de sesión del usuario: si cambia (contraseña, restablecimiento, rol) el token deja de valer.
+        "sv": int(sesion_version or 0),
         "iat": ahora,
         "exp": expiracion,
     }

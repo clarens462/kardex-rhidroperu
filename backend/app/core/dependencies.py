@@ -114,6 +114,24 @@ def obtener_usuario_actual(
             ),
         )
 
+    # Sesiones cerradas por cambio o restablecimiento de contraseña, o por cambio de rol (tokens sin versión = 0).
+    # getattr con los valores por defecto de la migración: los principales simulados de pruebas históricas no traen estas columnas.
+    if payload.get("sv", 0) != getattr(usuario, "sesion_version", 0):
+        raise HTTPException(
+            status_code=401,
+            detail="Tu sesión se cerró porque cambió tu contraseña o tu rol. Inicia sesión de nuevo.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    endpoint = request.scope.get('endpoint')
+    # Contraseña temporal: hasta cambiarla solo se admiten las rutas de la propia sesión (app.api.auth).
+    if getattr(usuario, 'debe_cambiar_clave', False) and getattr(endpoint, '__module__', '') != 'app.api.auth':
+        raise HTTPException(
+            status_code=403,
+            detail={"codigo": "CAMBIO_DE_CLAVE_OBLIGATORIO",
+                    "mensaje": "Debes cambiar tu contraseña temporal antes de continuar."},
+        )
+
     try:
         rol = resolver_rol_efectivo(db, usuario)
     except ValueError:
@@ -122,7 +140,6 @@ def obtener_usuario_actual(
     # Fail closed for an organization until each module is explicitly enabled for it
     # (tenant_modulos): direct grants cannot reach a module it has not contracted.
     # The organization comes from the authenticated user row, never from the client.
-    endpoint = request.scope.get('endpoint')
     module = getattr(endpoint, '__module__', '')
     if module not in {'app.api.auth', 'app.api.usuarios', 'app.api.proyectos', 'app.api.empresas_gestionadas', 'app.api.tenant_profile', 'app.api.roles_definiciones'}:
         from app.services.proyecto_scope import MODULO_OPERACION_HISTORICA, endpoint_empresarial_habilitado, modulo_habilitado, motivo_bloqueo_endpoint

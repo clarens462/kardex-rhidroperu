@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     UniqueConstraint,
     func,
@@ -173,6 +174,16 @@ class Usuario(Base):
         nullable=False,
         default=True,
     )
+
+    # Sesiones y contraseñas (e2f3a4b5c6d7): la versión viaja en el token; cambiarla cierra las sesiones abiertas.
+    sesion_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default='0')
+    debe_cambiar_clave: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default='false')
+    intentos_fallidos: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default='0')
+    bloqueado_hasta: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True)
 
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

@@ -136,6 +136,8 @@ def crear_admin_en_tenant(
         rol="ADMIN",
         area_organizacional_id=area_id,
         proveedor_id=None,
+        # Instalador: mismo comportamiento que antes. El alta de organizaciones clientes la exige aparte (provisionar_organizacion.py).
+        exigir_cambio_clave=False,
     )
 
     usuario = crear_usuario(

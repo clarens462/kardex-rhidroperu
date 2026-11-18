@@ -2,6 +2,11 @@
 
   init_demo.py base             roles, base vacía, instalador normal de Kardex (instalar_cliente.py), recibo de ensayo, login del worker GRE
   init_demo.py gre --bundle D   bundle XSD público verificado, certificado SINTÉTICO por RUC y un login de worker con su ámbito por empresa activa
+  init_demo.py organizacion --config F --clave-archivo C
+                                organización cliente adicional (operador de la plataforma: scripts/provisionar_organizacion.py) y
+                                recibo de ensayo firmado de nuevo con TODAS las organizaciones. Después: `init gre` (material y worker).
+  init_demo.py estado --organizacion COD --activa si|no --motivo TEXTO
+                                suspende o reactiva una organización cliente (sus usuarios no operan mientras esté suspendida).
 
 En Docker corre en el job `init`, que comparte la red del contenedor `db` (127.0.0.1), porque el instalador solo acepta loopback.
 Ningún secreto va en argumentos ni en la salida.
@@ -148,8 +153,41 @@ def gre(bundle):
     print('MATERIAL_GRE_DEMO', dict(bundle='VERIFICADO', empresas=[f'{t}/{e}/{r}' for t, e, r in empresas], workers=sorted(v['rol'] for v in mapa.values())))
 
 
+def organizacion(config, clave_archivo):
+    if HOST not in ('127.0.0.1', '::1'):
+        raise SystemExit('El job init debe compartir la red de db (127.0.0.1): ver compose.yaml')
+    with conectar() as c:
+        servidor = c.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
+    ejecutar('ALTA_ORGANIZACION', ['scripts/provisionar_organizacion.py', 'crear', '--config', str(Path(config).resolve()), '--clave-archivo', str(Path(clave_archivo).resolve()),
+                                   '--expected-db', BASE, '--expected-host', HOST, '--expected-port', str(PUERTO), '--expected-server', servidor,
+                                   '--operador', 'operador-plataforma-ganvexa (cloud-demo)'], KARDEX_INSTALL_DATABASE_URL=url('postgres'))
+    with conectar(BASE) as c:
+        codigos = [r[0] for r in c.execute('SELECT codigo FROM tenants ORDER BY id').fetchall()]
+    args = ['scripts/recibo_ensayo.py', '--salida', str(RECIBO), '--confirmo-datos-sinteticos']
+    for codigo in codigos:
+        args += ['--organizacion', codigo]
+    ejecutar('RECIBO_ENSAYO', args)   # la DEMO solo contiene datos sintéticos: el operador vuelve a firmar con todas las organizaciones
+    print('ORGANIZACIONES', codigos, flush=True)
+
+
+def estado(codigo, activa, motivo):
+    with conectar() as c:
+        servidor = c.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
+    ejecutar('ESTADO_ORGANIZACION', ['scripts/provisionar_organizacion.py', 'estado', '--organizacion', codigo, '--activa', activa, '--motivo', motivo,
+                                     '--expected-db', BASE, '--expected-host', HOST, '--expected-port', str(PUERTO), '--expected-server', servidor,
+                                     '--operador', 'operador-plataforma-ganvexa (cloud-demo)'], KARDEX_INSTALL_DATABASE_URL=url('postgres'))
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('etapa', choices=('base', 'gre')); p.add_argument('--bundle')
+    p.add_argument('etapa', choices=('base', 'gre', 'organizacion', 'estado')); p.add_argument('--bundle'); p.add_argument('--config'); p.add_argument('--clave-archivo')
+    p.add_argument('--organizacion'); p.add_argument('--activa', choices=('si', 'no')); p.add_argument('--motivo')
     a = p.parse_args()
-    base() if a.etapa == 'base' else gre(a.bundle)
+    if a.etapa == 'organizacion' and not (a.config and a.clave_archivo):
+        p.error('organizacion exige --config y --clave-archivo')
+    if a.etapa == 'estado' and not (a.organizacion and a.activa and (a.motivo or '').strip()):
+        p.error('estado exige --organizacion, --activa y --motivo')
+    if a.etapa == 'base': base()
+    elif a.etapa == 'gre': gre(a.bundle)
+    elif a.etapa == 'organizacion': organizacion(a.config, a.clave_archivo)
+    else: estado(a.organizacion, a.activa, a.motivo)

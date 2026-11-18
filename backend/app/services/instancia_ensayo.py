@@ -2,6 +2,8 @@
 
 Las variables de entorno no bastan: se exige además un recibo local (KARDEX_ENSAYO_RECIBO) firmado con el secreto de esta instalación, que declare datos
 sintéticos y entorno desechable, y que coincida con el clúster, la base y la única organización a las que está conectado el servidor.
+Una instalación DEMO con varias organizaciones clientes usa un recibo con 'organizaciones' (todas, firmadas): la llave cubre ese campo
+solo cuando existe, así que los recibos de una organización siguen validándose exactamente igual. Una organización no listada lo invalida.
 El navegador no interviene. Falla cerrado. Un recibo solo habilita modos rotulados de ensayo: nunca autoriza un despacho real.
 Crear un recibo: scripts/recibo_ensayo.py.
 """
@@ -20,7 +22,8 @@ CAMPOS_FIRMADOS = ('datos', 'desechable', 'system_identifier', 'database', 'orga
 
 
 def firmar(recibo: dict, clave: str) -> str:
-    contenido = json.dumps({k: recibo.get(k) for k in CAMPOS_FIRMADOS}, sort_keys=True, ensure_ascii=False)
+    campos = CAMPOS_FIRMADOS + (('organizaciones',) if 'organizaciones' in recibo else ())
+    contenido = json.dumps({k: recibo.get(k) for k in campos}, sort_keys=True, ensure_ascii=False)
     return hmac.new(clave.encode(), contenido.encode(), hashlib.sha256).hexdigest()
 
 
@@ -56,7 +59,12 @@ def motivo_rechazo(db) -> str | None:
         return 'CLUSTER_DISTINTO'
     if base != recibo.get('database'):
         return 'BASE_DISTINTA'
-    if organizaciones != [recibo.get('organizacion')]:
+    if 'organizaciones' in recibo:
+        lista = recibo['organizaciones']
+        if (recibo.get('organizacion') is not None or not isinstance(lista, list) or not lista
+                or any(not isinstance(o, str) for o in lista) or sorted(organizaciones) != sorted(lista)):
+            return 'ORGANIZACION_DISTINTA'
+    elif organizaciones != [recibo.get('organizacion')]:
         return 'ORGANIZACION_DISTINTA'
     return None
 

@@ -90,7 +90,7 @@ def main():
                            ('contabilidad', 'CONTABILIDAD', 'CONTABILIDAD — compras y pagos'), ('hse', 'HSE', 'HSE — EPP y seguridad'), ('consulta', 'CONSULTA', 'CONSULTA — solo lectura'),
                            ('proveedor', 'PROVEEDOR', 'PROVEEDOR — portal de proveedores (/proveedor)')):
         u = f'{nom}.demo'
-        x = paso(f'usuario_{nom}', h.post('/api/usuarios', dict(username=u, nombre=f'{nom.capitalize()} DEMO (ficticio)', password=clave(u), rol=rol, area_organizacional_id=area_org,
+        x = paso(f'usuario_{nom}', h.post('/api/usuarios', dict(username=u, nombre=f'{nom.capitalize()} DEMO (ficticio)', password=clave(u), rol=rol, area_organizacional_id=area_org, exigir_cambio_clave=False,
                                                                **(dict(proveedor_id=pv1['id']) if rol == 'PROVEEDOR' else {}))))
         if x:
             USUARIOS[u] = desc

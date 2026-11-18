@@ -40,6 +40,11 @@ export function ProtectedRoute({
     );
   }
 
+  // Contraseña temporal: nada más hasta cambiarla (el servidor también lo exige en cada solicitud).
+  if (usuario.debe_cambiar_clave) {
+    return <Navigate to="/cambiar-clave" replace />;
+  }
+
   // Suppliers never render the internal ERP shell, including direct deep links.
   if (usuario.rol === 'PROVEEDOR' && !roles?.includes('PROVEEDOR')) {
     return <Navigate to="/proveedor" replace />;

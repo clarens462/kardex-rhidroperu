@@ -132,5 +132,5 @@ export function KxShell({ modulos, nombreEmpresa, logoEmpresa, descartarLogo, ma
 
 /** Barra superior de escritorio: ruta, usuario y salida. */
 export function KxTopBar({ ruta, actual, usuario, salir }: { ruta: string; actual: string; usuario: string; salir: () => void }) {
-  return <div className="ta"><nav aria-label="Ubicación">{ruta} / <strong aria-current="page">{actual}</strong></nav><span className="us">{usuario}</span><button type="button" className="btn bte" onClick={salir}>Salir</button></div>;
+  return <div className="ta"><nav aria-label="Ubicación">{ruta} / <strong aria-current="page">{actual}</strong></nav><span className="us">{usuario}</span><Link className="btn bte" to="/cambiar-clave">Cambiar contraseña</Link><button type="button" className="btn bte" onClick={salir}>Salir</button></div>;
 }

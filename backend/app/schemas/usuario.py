@@ -52,6 +52,9 @@ class UsuarioCrear(BaseModel):
         ge=1,
     )
 
+    # Quien crea la cuenta conoce la contraseña inicial: por defecto se exige cambiarla en el primer ingreso.
+    exigir_cambio_clave: bool = True
+
     @field_validator("username")
     @classmethod
     def normalizar_username(
@@ -155,6 +158,7 @@ class UsuarioRespuesta(BaseModel):
 
     activo: bool
     creado_en: datetime
+    debe_cambiar_clave: bool = False
 
     model_config = {
         "from_attributes": True

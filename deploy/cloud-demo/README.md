@@ -70,6 +70,43 @@ producción; el firmante DEMO solo acepta certificados autofirmados con `SINTETI
 `DESPACHO_REAL_AUTORIZADO` y `MODO_REAL_HABILITABLE` siguen `False` en el código. La web muestra un rótulo permanente
 «DEMO · datos ficticios · las GRE no se envían a SUNAT y no tienen validez tributaria».
 
+## 4b. Organizaciones clientes y usuarios
+
+**Una organización independiente por cliente.** Cada organización es un tenant aislado en el servidor: usuarios, roles, obras,
+productos, stock, documentos, configuración SUNAT, series y GRE propios. Ningún usuario ve ni modifica otra organización.
+
+**Alta de un cliente (solo el operador de la plataforma, en el servidor; no existe ruta web para esto):**
+
+```bash
+cp config/organizacion_demo.json /root/cliente-x.json   # editar: código, nombre, RUC y razón social, administrador, almacenes, obras, módulos
+sudo scripts/alta_organizacion.sh /root/cliente-x.json  # pide la contraseña temporal del administrador sin mostrarla
+```
+
+El script reutiliza el instalador de Kardex (`bootstrap_admin`, matriz de roles aprobada), rechaza códigos, RUC o usuarios ya
+usados, vuelve a firmar el recibo de ensayo con todas las organizaciones y prepara el certificado sintético y el login de worker GRE
+de la nueva empresa. Suspender o reactivar un cliente (mientras esté suspendido sus usuarios no operan; A no se ve afectado):
+
+```bash
+docker compose run --rm init estado --organizacion CLIENTE_X --activa no --motivo "Contrato suspendido"
+docker compose run --rm init estado --organizacion CLIENTE_X --activa si --motivo "Reactivación"
+```
+
+**El administrador del cliente, desde Administración → Usuarios:**
+
+- crea cuentas personales (una por persona; por defecto deben cambiar la contraseña inicial en su primer ingreso);
+- cambia roles (ALMACEN: compras, proveedores, inventarios, entregas y requerimientos; CONTABILIDAD: aprobaciones y pagos;
+  CONSULTA: solo lectura; HSE; PROVEEDOR: portal) y asigna obras;
+- concede o retira permisos adicionales por usuario: GRE (consultar / preparar), transporte, maestro de almacenes y unidades;
+  solo los que él mismo tiene;
+- restablece contraseñas (clave temporal mostrada una sola vez, cambio obligatorio, sesiones cerradas) y desactiva cuentas.
+
+Un ADMIN siempre es completo (mismas capacidades que el primero) y solo otro ADMIN completo puede crearlo o quitárselo; la
+organización nunca se queda sin administrador. La configuración SUNAT (credenciales, certificados, series) es exclusiva de ADMIN;
+preparar GRE es un permiso aparte. Contraseñas: 8 a 128 caracteres sin el nombre de usuario; 5 intentos fallidos bloquean la
+cuenta 15 minutos (el administrador puede restablecerla antes). Cada usuario cambia la suya en «Cambiar contraseña» (barra superior).
+
+Cloudflare Access es una capa adicional: decide quién llega a la página; Kardex decide qué puede hacer cada cuenta.
+
 ## 5. Publicación con Cloudflare (NO ejecutado; requiere aprobación)
 
 Sin puertos entrantes: `cloudflared` abre un túnel saliente y Cloudflare termina el HTTPS público.

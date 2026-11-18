@@ -1,7 +1,9 @@
 from fastapi import (
     APIRouter,
     Depends,
+    HTTPException,
 )
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import obtener_usuario_actual
@@ -15,6 +17,7 @@ from app.schemas.auth import (
 )
 from app.services.auditoria import registrar_auditoria
 from app.services.auth import autenticar_usuario, obtener_usuario_sesion
+from app.services import cuentas
 
 
 router = APIRouter(
@@ -40,11 +43,21 @@ def login(
     # 1. AUTENTICAR
     # -----------------------------------------------------
 
-    usuario = autenticar_usuario(
-        db=db,
-        username=datos.username,
-        password=datos.password,
-    )
+    # Bloqueo temporal tras intentos fallidos; el contador se guarda aunque la respuesta sea un error.
+    cuentas.exigir_no_bloqueado(db, datos.username)
+    try:
+        usuario = autenticar_usuario(
+            db=db,
+            username=datos.username,
+            password=datos.password,
+        )
+    except HTTPException as error:
+        if error.status_code == 401:
+            cuentas.registrar_fallo_login(db, datos.username)
+            db.commit()
+        raise
+    cuentas.login_correcto(usuario)
+    db.flush()   # la auditoría recarga al actor: sin flush se perdería el reinicio del contador de intentos
 
     # -----------------------------------------------------
     # 2. CREAR TOKEN
@@ -54,6 +67,7 @@ def login(
         usuario_id=usuario.id,
         username=usuario.username,
         rol=usuario.rol,
+        sesion_version=usuario.sesion_version,
     )
 
     # -----------------------------------------------------
@@ -107,3 +121,45 @@ def obtener_mi_usuario(
     ),
 ):
     return obtener_usuario_sesion(db, usuario_actual)
+
+
+# =========================================================
+# CAMBIO DE CONTRASEÑA PROPIA
+# =========================================================
+
+
+class CambioClave(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    clave_actual: str = Field(min_length=1, max_length=128)
+    clave_nueva: str = Field(min_length=1, max_length=128)
+
+
+@router.post(
+    "/cambiar-clave",
+    response_model=TokenRespuesta,
+)
+def cambiar_mi_clave(
+    datos: CambioClave,
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(
+        obtener_usuario_actual
+    ),
+):
+    """Exige la contraseña actual; cierra las demás sesiones y devuelve una sesión nueva. Única ruta útil con clave temporal."""
+    usuario = cuentas.cambiar_clave_propia(db, usuario_actual, datos.clave_actual, datos.clave_nueva)
+    if usuario is None:
+        db.commit()   # el intento fallido cuenta para el bloqueo
+        raise HTTPException(status_code=400, detail="La contraseña actual no es correcta.")
+    db.commit()
+    access_token, expires_in = crear_access_token(
+        usuario_id=usuario.id,
+        username=usuario.username,
+        rol=usuario.rol,
+        sesion_version=usuario.sesion_version,
+    )
+    return TokenRespuesta(
+        access_token=access_token,
+        token_type="bearer",
+        expires_in=expires_in,
+        usuario=obtener_usuario_sesion(db, usuario),
+    )

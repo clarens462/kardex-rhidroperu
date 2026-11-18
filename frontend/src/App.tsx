@@ -1,3 +1,4 @@
+import { CambiarClavePage } from './pages/CambiarClavePage';
 import {
   lazy,
   Suspense,
@@ -159,6 +160,7 @@ function App() {
               <LoginPage />
             }
           />
+          <Route path="/cambiar-clave" element={<CambiarClavePage />} />
 
           <Route
             element={

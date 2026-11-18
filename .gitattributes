@@ -128,3 +128,9 @@
 /frontend/src/components/DemoBanner.tsx -text
 /frontend/src/components/DemoBanner.css -text
 /backend/tests/test_gre_demo_workers.py -text
+# Organizaciones clientes autónomas
+/backend/app/services/cuentas.py -text
+/backend/scripts/provisionar_organizacion.py -text
+/backend/migrations/versions/e2f3a4b5c6d7_usuarios_sesion_y_clave.py -text
+/backend/tests/test_organizaciones_autonomas.py -text
+/frontend/src/pages/CambiarClavePage.tsx -text

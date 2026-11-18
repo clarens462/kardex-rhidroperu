@@ -60,6 +60,11 @@ api.interceptors.response.use(
   (error) => {
     const tokenActual = localStorage.getItem('kardex_access_token');
     const tokenSolicitud = error.config?.headers?.Authorization;
+    // Contraseña temporal pendiente: el servidor solo admite el cambio de contraseña.
+    if (error.response?.status === 403 && error.response?.data?.detail?.codigo === 'CAMBIO_DE_CLAVE_OBLIGATORIO'
+        && window.location.pathname !== '/cambiar-clave') {
+      window.location.href = '/cambiar-clave';
+    }
     if (error.response?.status === 401 && tokenActual && tokenSolicitud === `Bearer ${tokenActual}`) {
       invalidarLecturasSesion();
       localStorage.removeItem(

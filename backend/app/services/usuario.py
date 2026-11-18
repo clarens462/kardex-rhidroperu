@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.core.security import (
     generar_hash_password,
 )
-from app.models.proveedor import Proveedor
 from app.models.usuario import Usuario
 from app.schemas.usuario import (
     UsuarioCrear,
@@ -255,28 +254,9 @@ def crear_usuario(
                 ),
             )
 
-        proveedor = db.get(
-            Proveedor,
-            proveedor_id,
-        )
-
-        if proveedor is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Proveedor no encontrado.",
-            )
-
-        if (
-            proveedor.estado.strip().upper()
-            != "ACTIVO"
-        ):
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "El proveedor se encuentra "
-                    "inactivo."
-                ),
-            )
+        # Solo un proveedor de la misma organización (la FK de usuarios no lleva tenant_id).
+        from app.services.cuentas import proveedor_de_mi_organizacion
+        proveedor_de_mi_organizacion(db, tenant_id, proveedor_id)
 
     elif proveedor_id is not None:
         raise HTTPException(
@@ -304,6 +284,8 @@ def crear_usuario(
         rol_id=rol_id,
         proveedor_id=proveedor_id,
         activo=True,
+        # La contraseña inicial la conoce quien crea la cuenta: por defecto se cambia en el primer ingreso.
+        debe_cambiar_clave=datos.exigir_cambio_clave,
     )
 
     db.add(usuario)

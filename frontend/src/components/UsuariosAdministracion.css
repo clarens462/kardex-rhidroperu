@@ -6,3 +6,9 @@
 .usuarios-admin .erp-table{min-width:900px}
 .usuarios-admin>.erp-card{min-width:0}
 @media(max-width:800px){.usuarios-alta fieldset{grid-template-columns:minmax(0,1fr)}}
+.usuarios-acciones{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.usuarios-exigir{display:flex;align-items:center;gap:var(--space-sm);align-self:end}
+.usuarios-capacidades{border:0;margin:0;padding:0;display:grid;gap:var(--space-sm)}
+.usuarios-capacidades label{display:flex;align-items:baseline;gap:var(--space-sm)}
+.usuarios-capacidades small{color:var(--rh-text-muted)}
+.usuarios-clave-temporal code{font-size:1.15rem;letter-spacing:.04em;user-select:all}

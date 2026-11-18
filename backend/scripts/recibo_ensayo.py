@@ -10,7 +10,7 @@ from app.services.instancia_ensayo import firmar, identidad_conexion
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--salida', required=True); p.add_argument('--organizacion', required=True); p.add_argument('--confirmo-datos-sinteticos', action='store_true')
+    p = argparse.ArgumentParser(); p.add_argument('--salida', required=True); p.add_argument('--organizacion', required=True, action='append', help='Repetir por cada organización de una DEMO multiorganización'); p.add_argument('--confirmo-datos-sinteticos', action='store_true')
     a = p.parse_args()
     if not a.confirmo_datos_sinteticos:
         raise SystemExit('FALTA_CONFIRMAR_DATOS_SINTETICOS')
@@ -20,9 +20,12 @@ def main():
             cluster, base, organizaciones = identidad_conexion(db)
     finally:
         engine.dispose()
-    if organizaciones != [a.organizacion]:
-        raise SystemExit('ORGANIZACION_NO_COINCIDE: la base debe tener solo esa organización')
-    recibo = dict(datos='SINTETICOS', desechable=True, system_identifier=cluster, database=base, organizacion=a.organizacion)
+    pedidas = sorted(set(a.organizacion))
+    if sorted(organizaciones) != pedidas:
+        raise SystemExit('ORGANIZACION_NO_COINCIDE: hay que listar exactamente todas las organizaciones de la base')
+    recibo = dict(datos='SINTETICOS', desechable=True, system_identifier=cluster, database=base, organizacion=pedidas[0])
+    if len(pedidas) > 1:   # DEMO multiorganización: se firman todas; una organización nueva lo invalida hasta volver a firmar
+        recibo.update(organizacion=None, organizaciones=pedidas)
     recibo['firma'] = firmar(recibo, os.environ['JWT_SECRET_KEY'])
     Path(a.salida).write_text(json.dumps(recibo, indent=1, ensure_ascii=False), encoding='utf-8')
     print('RECIBO_CREADO', base)

@@ -24,6 +24,7 @@ export interface Usuario {
   proveedor_id: number | null;
   activo: boolean;
   creado_en: string;
+  debe_cambiar_clave?: boolean;
 }
 
 export interface LoginRequest {
