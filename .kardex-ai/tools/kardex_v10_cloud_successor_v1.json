@@ -1,0 +1,1418 @@
+{
+ "id": "KARDEX_V10_CLOUD_SUCCESSOR_V1",
+ "estado": "PROPUESTA",
+ "activo": false,
+ "gate_activo": false,
+ "gate_activo_vigente": "AUTHORIZATION_GATE_V6",
+ "aviso": "Propuesta: no aprueba ningún archivo, no reemplaza a V10.1 ni al gate V6 (ambos siguen fallando sobre esta rama) y no puede activarse sin certificación expresa.",
+ "predecesor": {
+  "id": "KARDEX_V10_1_ENTREGAS_SUCCESSOR_V1",
+  "archivo": "kardex_v10_1_successor_v1.json",
+  "sha256": "6df240f6fad9ed5d875f6164c396871017fa5d215a57837e4ecb6263eaa71e30",
+  "sellado_en": "63ecc8c",
+  "archivos": 172
+ },
+ "commit_propuesta_base": "a2d3801d18d872d21ee17c725c8045211a17f03f",
+ "grupos": {
+  "GRE_V10_E2E": {
+   "descripcion": "GRE remitente de extremo a extremo, firma de persona natural, modo DEMO del servidor, vista previa; un recibo de ensayo cierra las entradas oficiales",
+   "commits": [
+    "a653c6e",
+    "d61a80a",
+    "7957868",
+    "18a4c34",
+    "1c66cd3",
+    "9ac6d3a"
+   ],
+   "archivos": [
+    "backend/app/api/gre.py",
+    "backend/app/services/gre5e/demo.py",
+    "backend/app/services/gre5e/material.py",
+    "backend/app/services/gre5e/operacion_oficial.py",
+    "backend/app/services/gre5e/preparacion.py",
+    "backend/app/services/gre5e/resultado.py",
+    "backend/app/services/gre5e/secretos_proveedor_v2.py",
+    "backend/app/services/gre5e/simulador.py",
+    "backend/app/services/gre5e/sunat_real.py",
+    "backend/app/services/gre5e/worker.py",
+    "backend/app/services/gre_firma.py",
+    "deploy/GRE_OPERACION_REAL.md",
+    "deploy/GRE_TRASLADO_OWNER.md",
+    "frontend/src/api/gre.ts",
+    "frontend/src/components/GreEntregaSection.css",
+    "frontend/src/components/GreEntregaSection.tsx",
+    "frontend/src/components/GreEnvioPanel.tsx"
+   ],
+   "evidencia": {
+    "02-e2e/CLONE_RECEIPT.json": "82a6d3623b533a1003a156e0b2bbd0bfcc88263a587ade72cb14ec8a67ccaf3f",
+    "02-e2e/PRUEBAS.log": "0c211793881c422c1c7519580cf752b7049b271d37668b1e186f2e17e655bdef",
+    "02-e2e/PRUEBAS.xml": "eb36e8127643613312134507f6ac1d04cc925b123ee8a28c730f9887bd6c3f27",
+    "03-final/CLONE_RECEIPT.json": "0f27320c9179deefed0cd7ef565faa5a914af7d6752f5a932d96e2ad80a6f3b3",
+    "03-final/PRUEBAS.log": "4584ec63827568f01e0dd600c23f2e9de2c6e0209489e0a6c722ae16d4b19016",
+    "03-final/PRUEBAS.xml": "f338430e6f9f1508a5315509a39f4a80f84dcc7b457b9a001b18907a282d3077",
+    "05-demo/CLONE_RECEIPT.json": "1cb188671f3379f5d6deffe08ac21aa02370b0c36887fa01e5a42f3bfe9f6ccd",
+    "05-demo/PRUEBAS.log": "740aaec9880955771a70f8be52097c39ae55730df81836e0d6959bd32743aaff",
+    "05-demo/PRUEBAS.xml": "9269ebe225832152e778d36fb05a5c63bed023acca6795da27b6f92b62677a5a",
+    "ab-base/CLONE_RECEIPT.json": "105e4072b17604163a4fe39ffe9e1019d9f7797dd1da4514e4cba3dc5c3924eb",
+    "ab-base/PRUEBAS.log": "1489110313b8205971fa2bd0efef0341d9c73e99ea9d52a5b8abac3453c741c3",
+    "ab-base/PRUEBAS.xml": "d0e470d18a1dd92d31726663b47a3842bc11cbad1003c852ab1c857ee14d0c04",
+    "ab-rama/CLONE_RECEIPT.json": "3246fc96ceea9eb1dd212cb4645cb8c356f3052d9d75e6c799dfad4ffa29a1bc",
+    "ab-rama/PRUEBAS.log": "920d817657318487d798374e9abce9d69639c8d0f424f66e3ed96f6d4bef9645",
+    "ab-rama/PRUEBAS.xml": "5d21fad6f1e490f5368a446bfa1e21b0d9a1cd7bd3b20c299e820882bcf8f002"
+   }
+  },
+  "GRE_ALTA_EMPRESA": {
+   "descripcion": "Alta SUNAT GRE por empresa (credenciales, certificado, series, verificación) y ruta para operadores GRE",
+   "commits": [
+    "9c7fa59",
+    "79e4ce6"
+   ],
+   "archivos": [
+    "backend/app/api/gre_configuracion.py",
+    "backend/app/main.py",
+    "backend/app/services/gre.py",
+    "backend/app/services/gre5e/configuracion_empresa.py",
+    "backend/app/services/proyecto_scope.py",
+    "backend/scripts/estado_gre_empresas.py",
+    "deploy/GRE_ALTA_EMPRESAS.md",
+    "frontend/src/App.tsx",
+    "frontend/src/api/greConfiguracion.ts",
+    "frontend/src/components/AppShell.tsx",
+    "frontend/src/components/v2/KxShell.tsx",
+    "frontend/src/pages/GreConfiguracionPage.css",
+    "frontend/src/pages/GreConfiguracionPage.tsx"
+   ],
+   "evidencia": {
+    "onb-04/CLONE_RECEIPT.json": "7eb28cfa1bd942734a33365ad5744f0f270e185267f77d2fe230d3c57debf0b1",
+    "onb-04/PRUEBAS.log": "02b9ac9249d327c4a6437aa797c479ae345b2d5b846e690bdfcafec2c1f0310b",
+    "onb-04/PRUEBAS.xml": "8104d55d5e2bd7d4fdb6babb9cd599900ba641220c9ec56d650ecccc938741c4",
+    "onb-05/CLONE_RECEIPT.json": "eb8c68738b3eed4babc1a26e2311bbbeeb0cf03749483470b18152c742e96646",
+    "onb-05/PRUEBAS.log": "1b61d693106b232b37345d6c20ce2232e7dab809d8f825cae4f5b10094c78d36",
+    "onb-05/PRUEBAS.xml": "4fa75a0712d45b3a534fdc06ae9a829a99efe5c43691878c1710d20957c2358a",
+    "onb-06/CLONE_RECEIPT.json": "fb2c98735b695524c049caff12c41cbbf1c89150b8795272e3dffd7d7f926159",
+    "onb-06/PRUEBAS.log": "6d4fff2e3ce16554dd0f04b8f8b86e72a16cce9c7a1b70933854cda3ccbdedfe",
+    "onb-06/PRUEBAS.xml": "2a919a78d2946fa139b4d998af4821c36c5c5e4708e94089c42e1dd10e28babd",
+    "ab-onb-repo/CLONE_RECEIPT.json": "7f58b1d6b5cb78253007ce4a6db1369cc7284f121c9cd6e76ebe55dc8bde0e67",
+    "ab-onb-repo/PRUEBAS.log": "1204b98e7d56a6cb70a123d0cc20ad7cf0683714b540bc5723f4e4f7c56e277b",
+    "ab-onb-repo/PRUEBAS.xml": "87fbf7702d329d7b492852c374a3203822a6951c2e5eb3e9d4750b99658a8224",
+    "ab-onb-onboarding/CLONE_RECEIPT.json": "ef9b474a77150afcf2d2e21bedf1abd61f61edb332593097dc0f8e361ef6121d",
+    "ab-onb-onboarding/PRUEBAS.log": "05ac9818314dab15ed894e79b60bf6bb3783b276f26c684cadd6d9c281eafd8f",
+    "ab-onb-onboarding/PRUEBAS.xml": "c0c2b4de17a1642a861ce1837e58a1625e1015844f1b3c4d929106db637b2961",
+    "ab-onb2-onboarding/CLONE_RECEIPT.json": "c1cc2c601e22e305d704c7f85d1baf08e24e02cc8b898913c80ea80b52a1e9a8",
+    "ab-onb2-onboarding/PRUEBAS.log": "9bd0111f9a2fd46476391b5e87188775d24c5257d270c27a6f5a8998f3839990",
+    "ab-onb2-onboarding/PRUEBAS.xml": "fabc1f5d6616c87f8a8728f4d0e120cf7cc9ef63cec34999510cb9f81c199805"
+   }
+  },
+  "UNIDADES_SUNAT": {
+   "descripcion": "Equivalencias SUNAT directas BLS→BG, M3→MTQ (código de OWNER 2e5296c) y M→MTR, con re-sellado del catálogo",
+   "commits": [
+    "2e5296c",
+    "f12dd23"
+   ],
+   "archivos": [
+    "backend/app/services/gre5c/catalogues.py",
+    "backend/app/services/gre5c/data/MANIFEST.json",
+    "backend/app/services/gre5c/data/equivalencias.json"
+   ],
+   "evidencia": {
+    "unidades-01/CLONE_RECEIPT.json": "df432a6595b05b338747e51610535daa794f4f1a10d6c0b49695bc6b403d62ca",
+    "unidades-01/PRUEBAS.log": "0a1919c03ffbec90ff316d32cf7701fca83429207073d2d5f4aa2c4143d09c81",
+    "unidades-01/PRUEBAS.xml": "16795afc30ed5d134e3191aa38da3cc96431775d5be0c001e0b46ffe4b9ad48d",
+    "unidades-02-regresion/CLONE_RECEIPT.json": "28b81c7b6f374da21f47a079cac6b144f5b69a6ead6b72a2ec0edd3a90fe454e",
+    "unidades-02-regresion/PRUEBAS.log": "0ced8ed9b758a3a77229a59dfccd3ad27748978ea1ea724b77cda6956715f44e",
+    "unidades-02-regresion/PRUEBAS.xml": "345b5fbebbefd302fbce34c26c2e428e68719b288dfd468098f3cd398658388a",
+    "unidad-m-01/CLONE_RECEIPT.json": "f01aa327f861575a2d57d7bc0c757888a26f0dd210784f6ed7c6ac94e5e8d9fb",
+    "unidad-m-01/PRUEBAS.log": "b4cb3e3844d288c8a42f747b1a09503c407c56e2faf5667b4d7608047518a167",
+    "unidad-m-01/PRUEBAS.xml": "855a58820f25ed9b948a4aa0fe4751427c05d514877c350358595b20c40788cd",
+    "unidad-m-02-regresion/CLONE_RECEIPT.json": "7c16f049eb14c2d15890a8d2babcf13292dfc9d90498c7810dbc86ce0eb77d33",
+    "unidad-m-02-regresion/PRUEBAS.log": "48665a66dd3604f702c007855fb55cada109947ce20255672450f160eac011fd",
+    "unidad-m-02-regresion/PRUEBAS.xml": "af6a0f14a9658fd38aa1e4bee16f6d6f5ce7b452686ae319dc9ddd2033504a4b"
+   }
+  },
+  "CLOUD_DEMO": {
+   "descripcion": "Despliegue DEMO en Linux con Docker Compose, custodia DEMO sin DPAPI, un worker GRE por empresa, rótulo DEMO",
+   "commits": [
+    "0ae8976"
+   ],
+   "archivos": [
+    ".gitattributes",
+    "backend/app/services/gre5e/configuracion_empresa.py",
+    "backend/app/services/gre5e/custodia_clave_demo.py",
+    "backend/app/services/gre5e/demo.py",
+    "deploy/cloud-demo/.env.example",
+    "deploy/cloud-demo/.gitignore",
+    "deploy/cloud-demo/README.md",
+    "deploy/cloud-demo/compose.yaml",
+    "deploy/cloud-demo/config/organizacion_demo.json",
+    "deploy/cloud-demo/docker/Caddyfile",
+    "deploy/cloud-demo/docker/api-entrypoint.sh",
+    "deploy/cloud-demo/docker/api.Dockerfile",
+    "deploy/cloud-demo/docker/api.Dockerfile.dockerignore",
+    "deploy/cloud-demo/docker/requirements-linux.lock",
+    "deploy/cloud-demo/docker/web.Dockerfile",
+    "deploy/cloud-demo/docker/web.Dockerfile.dockerignore",
+    "deploy/cloud-demo/e2e/e2e_gre_demo.cjs",
+    "deploy/cloud-demo/e2e/e2e_navegacion.cjs",
+    "deploy/cloud-demo/e2e/e2e_sunat_empresas.cjs",
+    "deploy/cloud-demo/ensayo/ensayo_windows.py",
+    "deploy/cloud-demo/init/comun.py",
+    "deploy/cloud-demo/init/init_demo.py",
+    "deploy/cloud-demo/init/salud.py",
+    "deploy/cloud-demo/init/sembrar_demo.py",
+    "deploy/cloud-demo/scripts/actualizar.sh",
+    "deploy/cloud-demo/scripts/comun.sh",
+    "deploy/cloud-demo/scripts/detener.sh",
+    "deploy/cloud-demo/scripts/estado.sh",
+    "deploy/cloud-demo/scripts/iniciar.sh",
+    "deploy/cloud-demo/scripts/instalar.sh",
+    "deploy/cloud-demo/scripts/respaldar.sh",
+    "deploy/cloud-demo/scripts/restaurar.sh",
+    "deploy/cloud-demo/scripts/revertir.sh",
+    "frontend/src/components/DemoBanner.css",
+    "frontend/src/components/DemoBanner.tsx",
+    "frontend/src/main.tsx"
+   ],
+   "evidencia": {
+    "cloud-01-custodia-demo/CLONE_RECEIPT.json": "76029d0c85b2d5ac01c1fa219d1c548f84ea031ed059b23566b7f5aa98e6db92",
+    "cloud-01-custodia-demo/PRUEBAS.log": "dfd3e0529ab273a9b301b7bb935b805b35114e8d2626ae266dcf67143d4a13d8",
+    "cloud-01-custodia-demo/PRUEBAS.xml": "8d88439e937bd45b0e444780b94089ecc4ee4550e86ba49b5d797c32afbadc45",
+    "cloud-02-regresion-gre/CLONE_RECEIPT.json": "035df433d4b6cfcd460acb497de95b406f03c23773efa9ebd75ab40de55510b1",
+    "cloud-02-regresion-gre/PRUEBAS.log": "cc1e646395f9ca6577bec568b8b8b8e320fce1a6ff00b592121d0fc3acca837b",
+    "cloud-02-regresion-gre/PRUEBAS.xml": "c032784593041c5819c8b828574689341a6720b1e47991881efd97315bd43881",
+    "cloud-03-custodia-demo/CLONE_RECEIPT.json": "3a7c273f5ee85c69d85d7ebc251fe30de058e01fa85dc29a2ad2d3865202a7ce",
+    "cloud-03-custodia-demo/PRUEBAS.log": "266f8c3b5fa98d9c11ba49c93b0837506a339dfd96a67e5b059d9fc8d30ff5e2",
+    "cloud-03-custodia-demo/PRUEBAS.xml": "74b90e00367c971d9e2bf6e3b17fa44717a2f62d5a543287987eb3d17be0d61f",
+    "cloud-demo-ensayo-03/RECIBO.json": "4416ebfaacfecb166cc878a6bb51cb8bfc899afc5266accd78f228ae6cd2600e"
+   }
+  },
+  "ORGANIZACIONES_AUTONOMAS": {
+   "descripcion": "Organizaciones clientes autónomas: operador de plataforma, administradores completos, roles, delegación sin escalada, contraseñas y sesiones",
+   "commits": [
+    "99b6bbb"
+   ],
+   "archivos": [
+    ".gitattributes",
+    "backend/app/api/auth.py",
+    "backend/app/api/usuarios.py",
+    "backend/app/core/dependencies.py",
+    "backend/app/core/security.py",
+    "backend/app/models/usuario.py",
+    "backend/app/schemas/usuario.py",
+    "backend/app/services/cuentas.py",
+    "backend/app/services/instancia_ensayo.py",
+    "backend/app/services/usuario.py",
+    "backend/migrations/versions/e2f3a4b5c6d7_usuarios_sesion_y_clave.py",
+    "backend/scripts/crear_admin.py",
+    "backend/scripts/install_clean.py",
+    "backend/scripts/provisionar_organizacion.py",
+    "backend/scripts/recibo_ensayo.py",
+    "deploy/cloud-demo/README.md",
+    "deploy/cloud-demo/e2e/e2e_organizaciones.cjs",
+    "deploy/cloud-demo/ensayo/ensayo_organizaciones.py",
+    "deploy/cloud-demo/init/init_demo.py",
+    "deploy/cloud-demo/init/sembrar_demo.py",
+    "deploy/cloud-demo/scripts/alta_organizacion.sh",
+    "frontend/src/App.tsx",
+    "frontend/src/api/auth.ts",
+    "frontend/src/api/client.ts",
+    "frontend/src/api/usuarios.ts",
+    "frontend/src/auth/AuthContext.tsx",
+    "frontend/src/components/ProtectedRoute.tsx",
+    "frontend/src/components/UsuariosAdministracion.css",
+    "frontend/src/components/UsuariosAdministracion.tsx",
+    "frontend/src/components/v2/KxShell.tsx",
+    "frontend/src/pages/CambiarClavePage.tsx",
+    "frontend/src/types/auth.ts"
+   ],
+   "evidencia": {
+    "org-04/CLONE_RECEIPT.json": "46528a8e789d82e6d841581578a716afbc1cea22024b1c574276ebfc055c3296",
+    "org-04/PRUEBAS.log": "25acd93f07f78f695d0e854e6b9f033ec277b7156ca0f482bee42c888cb061ae",
+    "org-04/PRUEBAS.xml": "3a56041276011763f515fb6a3b50f0a7f15a35e15e4f9dbd9073b5bd910305cc",
+    "org-e2e-07/RECIBO.json": "dc60ccefaaee8c7ae29d1090d64076d0427246aeefc2066af6dc0a231cfdd73d",
+    "org-reg-gre/CLONE_RECEIPT.json": "b1df2efb69b2464c2b8264829b02bf898ec7c9e1d2a2866583610ced60a5def9",
+    "org-reg-gre/PRUEBAS.log": "b5e7b10884106c0b4df5f0805e71f787e19ebb50ca7e1476c4418c1a70fcfd6d",
+    "org-reg-gre/PRUEBAS.xml": "27f29826a414145ddd9ed98c22600606faf2d7643015b081c2b4c48fab3ec200",
+    "org-reg-custodia/CLONE_RECEIPT.json": "da5b3885d2532387e4f9d918e74b6b0e0bc6a2a719896080fe82fee27ecf39ff",
+    "org-reg-custodia/PRUEBAS.log": "7121e7413fe91b3cc5e7c2064a4cc44be96e43b6f906174f18b6002ba0f3d01e",
+    "org-reg-custodia/PRUEBAS.xml": "7ef835de7063886a9440497ec182adcbc47a7547896b1ff3580a96ec07bae913"
+   }
+  },
+  "RELEASE_CLOUD_RC1": {
+   "descripcion": "Release candidata: permisos de workers al restaurar, contraseña temporal que vence y es de un uso, /api/estado sin detalles, límite por IP, respaldo cifrado",
+   "commits": [
+    "2f5629f"
+   ],
+   "archivos": [
+    ".gitattributes",
+    "backend/app/api/auth.py",
+    "backend/app/core/limite_solicitudes.py",
+    "backend/app/main.py",
+    "backend/app/models/usuario.py",
+    "backend/app/services/cuentas.py",
+    "backend/app/services/usuario.py",
+    "backend/migrations/versions/f3a4b5c6d7e8_clave_temporal_vence.py",
+    "backend/scripts/install_clean.py",
+    "backend/scripts/provisionar_organizacion.py",
+    "deploy/cloud-demo/README.md",
+    "deploy/cloud-demo/RELEASE_RC.md",
+    "deploy/cloud-demo/RESPALDO_Y_RECUPERACION.md",
+    "deploy/cloud-demo/SEGURIDAD_INTERNET.md",
+    "deploy/cloud-demo/compose.yaml",
+    "deploy/cloud-demo/docker/Caddyfile",
+    "deploy/cloud-demo/ensayo/ensayo_organizaciones.py",
+    "deploy/cloud-demo/ensayo/ensayo_restauracion.py",
+    "deploy/cloud-demo/init/init_demo.py",
+    "deploy/cloud-demo/scripts/recuperar_maquina_nueva.sh",
+    "deploy/cloud-demo/scripts/respaldar.sh",
+    "deploy/cloud-demo/scripts/respaldo_externo.sh",
+    "deploy/cloud-demo/scripts/restaurar.sh"
+   ],
+   "evidencia": {
+    "rc-01-organizaciones/CLONE_RECEIPT.json": "2a317a4e202d4ca3fe07dd0b124543f9b6f5c783b3dc3d934b57d282fd93058a",
+    "rc-01-organizaciones/PRUEBAS.log": "3ee078c2d168c20c640fb067673742e245cf2cbe13ed42e031024116a5ad4b81",
+    "rc-01-organizaciones/PRUEBAS.xml": "4adb6e5078c690ba6feb2ce6054a5c03f9bdf899721bc845451e76c7e520b5d0",
+    "rc-02-regresion-gre/CLONE_RECEIPT.json": "c4153981c36faba47317b0a515e1326207b793d43d6d37e1ebe00d4d04b0d691",
+    "rc-02-regresion-gre/PRUEBAS.log": "496cb33615fea310570a6e3a7847a3190759b05ea277c05e35e0ccba52915c6b",
+    "rc-02-regresion-gre/PRUEBAS.xml": "51c43376a06f36c04e5a0dcea139aff4b311e861691c47cbd69640b906523725",
+    "rc-02-gre_e2e_unidades_v10/CLONE_RECEIPT.json": "6b2fd736eb503da069253abdde7908488d6fb22edded1b7998bcc865ae4202cc",
+    "rc-02-gre_e2e_unidades_v10/PRUEBAS.log": "8294a583751019373c1a007f18683b6510e7283832d10139bca69a614d57b048",
+    "rc-02-gre_e2e_unidades_v10/PRUEBAS.xml": "1bfda72aad0792ef5073579e83c8fa74fd0dbb68c0013c2b6721c8bbe3fdf1dc",
+    "rc-02-gre_configuracion_empresas/CLONE_RECEIPT.json": "c83f29dd98bf7359dbe833ed5c606bba72deb4c3576d97927193262dc02a154d",
+    "rc-02-gre_configuracion_empresas/PRUEBAS.log": "ee64759b331c2a8f989eb8c2f9e8795f8fb876d300e16dcb39c0ab858d065d81",
+    "rc-02-gre_configuracion_empresas/PRUEBAS.xml": "a5e693be74a4b8d3b0035c15fee13e3b4c02a9510f958bd5fb48f5431de45f8b",
+    "rc-06-restauracion/RECIBO.json": "7b08352a98582adfe4212201a1738ae23badb851aba7f5ddc128f034e0434382"
+   }
+  },
+  "ADMIN_USUARIOS_ROLES": {
+   "descripcion": "Modales de Usuarios y lectura de responsabilidades de roles con roles.ver (DEC-021, E2-C2A); edición sigue sin permiso",
+   "commits": [
+    "a2d3801"
+   ],
+   "archivos": [
+    "backend/app/services/roles_capacidades.py",
+    "deploy/cloud-demo/e2e/e2e_organizaciones.cjs",
+    "frontend/src/components/UsuariosAdministracion.css",
+    "frontend/src/components/UsuariosAdministracion.tsx"
+   ],
+   "evidencia": {
+    "rf-01-organizaciones/CLONE_RECEIPT.json": "cfa91209ac547aaf3ce5a9929ff7abf1e7d4d18b3da28a8453c0bc8c86567e93",
+    "rf-01-organizaciones/PRUEBAS.log": "236b2edad89d1faa83bba38c64812b2010cd567761d2abcfd9c4991f7f4573c5",
+    "rf-01-organizaciones/PRUEBAS.xml": "c3ecce5a6784eb0d2ba83354d33d531710977dbf24852a7eb27c34ed6782d63c",
+    "rf-05-organizaciones-repeticion/CLONE_RECEIPT.json": "14586644d26a43dd683eb052bd8b58f642cc48a1ee6ef73bae4f1b862a75083c",
+    "rf-05-organizaciones-repeticion/PRUEBAS.log": "8c27b8b55c89651787cc5fc17c2814ea2053b9da97f09774380165a333b64c2a",
+    "rf-05-organizaciones-repeticion/PRUEBAS.xml": "85158070e7576466d85e8e9837cd7bf8405dfdc4eb844c959efe1737f3ec0bbd"
+   }
+  }
+ },
+ "archivos": {
+  ".gitattributes": {
+   "sha256": "0f9429d47ac5c2aefda3470cbbae2e7dd6399882638856964ef6f360562f3ffe",
+   "sha256_v10_1": "5e66d93fb484e9060f6f259379e378f1dd25b939c11096de7241caec4fa06483",
+   "commits": [
+    "0ae8976",
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/api/auth.py": {
+   "sha256": "0f90c378f06ecdcf0a90308b62b1b339436e87973ad48429a87bd187c6714e58",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/api/gre.py": {
+   "sha256": "3dfd2b6095f8aab63c7879e7695f950c349417c09a1f141480995f19be527187",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/api/gre_configuracion.py": {
+   "sha256": "12d527e571f6c4de9eebaf12c86fed57cc25cefe110c95c1ea85e5513dbabc55",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "backend/app/api/usuarios.py": {
+   "sha256": "dde0beafd3335be8993df58401c521d963a904317d0725b3131b13472cc9f90a",
+   "sha256_v10_1": "6cd0269f00ee86e462e5343b082d6a7edd756639a9e42dc004eef61cce68bba9",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/app/core/dependencies.py": {
+   "sha256": "f5a95ef846bfdf4c50a737d7e69a8747d45f29ffb3befacbc804b12e4ba694ad",
+   "sha256_v10_1": "89e53d0500606fdc5f6f71b8c073c1008f63cdc9bf5d5fbb8143a79e51080ad1",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/app/core/limite_solicitudes.py": {
+   "sha256": "db3530f8ae2fe5471ef400090a550b287ed81dc55b16221c57a35add9d5478ab",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/core/security.py": {
+   "sha256": "018eef07be0f729b2989afdfcd5211130f00ce224e65071b8ba69bd56c30a41a",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/app/main.py": {
+   "sha256": "bf086a2b622ab863745c6ff281b39d60a1a7c91b4a120c5faad5f125caf72322",
+   "sha256_v10_1": "abffba5d102b9d37cc95070bd1d1b15c35f78a41ae9964acc94519160eb76cfe",
+   "commits": [
+    "9c7fa59",
+    "2f5629f"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/models/usuario.py": {
+   "sha256": "c20bdd5c8a98e6734c24a7203cca1c6b562ccdc26f5a88f18e2f166b0bc120e2",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/schemas/usuario.py": {
+   "sha256": "705c5902d0bbc4e12bbc9d8fd25ae86bd308b59d5c30d0b35087b464136c3949",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/app/services/cuentas.py": {
+   "sha256": "6ee2fc1662fcfa3ed9f1e2c476027a4663ad4c8f9c4f05ad8944c54688799da4",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/app/services/gre.py": {
+   "sha256": "981ec019116a99619ee437076c68d2aeec42bd46825c8810de1647b902487d55",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "backend/app/services/gre5c/catalogues.py": {
+   "sha256": "e6d053533c6ead257a0407ff21a23d9e555097b3987e79bea8386d5f89fe4b33",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2e5296c",
+    "f12dd23"
+   ],
+   "grupos": [
+    "UNIDADES_SUNAT"
+   ]
+  },
+  "backend/app/services/gre5c/data/MANIFEST.json": {
+   "sha256": "b9d2179f7c36fcab2850481149a9d5967c462fb0cc9ce99ce54e917b9801db08",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2e5296c",
+    "f12dd23"
+   ],
+   "grupos": [
+    "UNIDADES_SUNAT"
+   ]
+  },
+  "backend/app/services/gre5c/data/equivalencias.json": {
+   "sha256": "cb8c5177d2e5307ffb4bfab3a6c726a0bc6a6992f1fd432830afdd5e038a98d5",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2e5296c",
+    "f12dd23"
+   ],
+   "grupos": [
+    "UNIDADES_SUNAT"
+   ]
+  },
+  "backend/app/services/gre5e/configuracion_empresa.py": {
+   "sha256": "ff92cb5caa9fb0c6a9a72a4cf36c467e997ca0085de2150d9baf1849a73b6b27",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59",
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "backend/app/services/gre5e/custodia_clave_demo.py": {
+   "sha256": "9d5a54e5e46bab402a4662554e7c7654846a20daa9949a51ca34fd5c59ecef46",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "backend/app/services/gre5e/demo.py": {
+   "sha256": "4700b68d271ec4c90fa1ff0147ae7e36da22f453cd5e4810f08a0e0a25a6f531",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "7957868",
+    "1c66cd3",
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/material.py": {
+   "sha256": "6334c9555bd6d1597f5b37449198891d64ec8ff6f3eed39ab75daa3100e7259c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/operacion_oficial.py": {
+   "sha256": "32c43d272b5df5aded946df56a2306a36443f3451369aaafc415b443264d347c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/preparacion.py": {
+   "sha256": "4e93c461e009c7b8c13e87305444661cad8a55c33161fbd95db3d86028f18302",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/resultado.py": {
+   "sha256": "3a567f5cf902dcc5e18c87f795e0ec4ccf2bfcb06d902d32e6b0d69be8799789",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/secretos_proveedor_v2.py": {
+   "sha256": "b31861337d9a75fda2761774d6db4a76160c8406532c77a5f469063c6eb3a920",
+   "sha256_v10_1": "fa5ce829ea7aebc234cc80ec9b9fcd69c09b46714ab6ba40ee69d318af601537",
+   "commits": [
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/simulador.py": {
+   "sha256": "a2c4644eaa2fe2f2556580d017adb83ea2be61afc911507feb14cad669b644b9",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/sunat_real.py": {
+   "sha256": "2a5e58bd4113ef3494792985e0da1fbb7e4bfb01cad67f8786e7dc34d0ffff36",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre5e/worker.py": {
+   "sha256": "77f2ae1dce4dc6294a46e3d10b655b3c319398b00b14cb0b85f247a7242f31f0",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/gre_firma.py": {
+   "sha256": "d7494826b86aeb802f47e16d5517b32236bd22bacbabb5dfcbc2b00ad9d43be9",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "d61a80a"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "backend/app/services/instancia_ensayo.py": {
+   "sha256": "a485ebe70b721aa503da17a45add4cf635a314edb6893e67102c08a074d05e47",
+   "sha256_v10_1": "a292685d93ef208c6c752e6a70d17fcd4a0eb71242b0d77aeb0c0e79914a290d",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/app/services/proyecto_scope.py": {
+   "sha256": "d54be26dcbd12a039c903efbed61f7930b6563b90fa0fdd9c9ea7d1df8cfbb9b",
+   "sha256_v10_1": "9ccf562ca97728a95e416e88964dbc972f7de222417d5a81c87fc21b5a385182",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "backend/app/services/roles_capacidades.py": {
+   "sha256": "fc4a22313fd25407269d129d3f36ba02b8018d0e767ecb8fa18b1ef6af382b74",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a2d3801"
+   ],
+   "grupos": [
+    "ADMIN_USUARIOS_ROLES"
+   ]
+  },
+  "backend/app/services/usuario.py": {
+   "sha256": "529cd235fd6ba153d620145d80ed252c03bb0d761a9399a9116d0b151ccd71c6",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/migrations/versions/e2f3a4b5c6d7_usuarios_sesion_y_clave.py": {
+   "sha256": "77f9976ccc5ab7e2e328c1afaa811769c47178afe64c39f9fe13dae5991341a8",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/migrations/versions/f3a4b5c6d7e8_clave_temporal_vence.py": {
+   "sha256": "3ff82f5db9afedf6e89b85dd9f28d91e28b8e8dc02872a41fd36e922bf3f040e",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/scripts/crear_admin.py": {
+   "sha256": "6510d636984d603139d5c9a2eb743de7fbb8d275fcb2411ef9565b22f8b66cd3",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "backend/scripts/estado_gre_empresas.py": {
+   "sha256": "536a5b5ef2a40f52cb302489104fdd39bc931cc274ef8fe3240aa576eef2bac5",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "backend/scripts/install_clean.py": {
+   "sha256": "d4fa15ab5ac96662e2bd530ca97d7c5b6b6ca1bc001a912269cc751d827bd5e2",
+   "sha256_v10_1": "b7e8e2ee1cbfc7f8b24f0720237504a6450bd50178c0e2bcba734efcc3608519",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/scripts/provisionar_organizacion.py": {
+   "sha256": "c905295351b0179d867a6a93566c03053b51bbd769be0c803fbe6ab204cb135d",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "backend/scripts/recibo_ensayo.py": {
+   "sha256": "5250ddf54502457a0d0c1b6acea8b1315aac999d77cad6951bb459a623da6ebf",
+   "sha256_v10_1": "c05f7dce29c0c0e10a32bee7b038b447b974bff9679ddc2400cde6e7fcc60f47",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "deploy/GRE_ALTA_EMPRESAS.md": {
+   "sha256": "3ad7831d7732720b9327f06da19a1a675bb91d637ddaa258579c08d00f1a8da0",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "79e4ce6"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "deploy/GRE_OPERACION_REAL.md": {
+   "sha256": "55642d036322550b26414cd2e98ce52ab1f5c800f6e3d45ce235ee17e10bfeb0",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "deploy/GRE_TRASLADO_OWNER.md": {
+   "sha256": "37cca3009beee4ae845da586eea5f96b9f71e3078b358471c12ca03dc3d9f539",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9ac6d3a"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "deploy/cloud-demo/.env.example": {
+   "sha256": "0ae340250d9be06a83a81123ee5e7b42db03654019e433e37ad89cab80f5b83d",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/.gitignore": {
+   "sha256": "8c426fda5730829aa836957fedc6d664718fe2de5adbb2294a0d2f1b78f21268",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/README.md": {
+   "sha256": "2082bca5a34a70c6dc8e2cf8f1bc591f78c195053116f6d9dfc1a8c553257b5a",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/RELEASE_RC.md": {
+   "sha256": "bebc3a127db49a2e5531f00228cba53fa699d6eb632cfccd891f13f1057d418b",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/RESPALDO_Y_RECUPERACION.md": {
+   "sha256": "6ff444109d2bfe88f9a6c74a3d39e19f1af3a65de8958e4acdf76be6cf5988d5",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/SEGURIDAD_INTERNET.md": {
+   "sha256": "c96b5d2b8ff33c918071cda8819650a7e9dd4709885468abd3c5fe356f5f6647",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/compose.yaml": {
+   "sha256": "8087dc5f77f2826a6bbdd15dca2c4bc15e40cc8c53a3078651fe44d293ec119c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/config/organizacion_demo.json": {
+   "sha256": "c519a6574272abdb9e3505fb31a8d951600315fc7efd5055a19019bfd4a7eee4",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/Caddyfile": {
+   "sha256": "c970a63e509ed90d825f8fe745546c2673eaea256d709560809eca29d2204418",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/docker/api-entrypoint.sh": {
+   "sha256": "6aba9eea7e7c9071599cc6db9735e96f84eba41920e80ebb46f54c06611bc9b7",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/api.Dockerfile": {
+   "sha256": "ff56ce5b8736b06d5a9047d5c277a3ee182d160bff909f63e0cbcab862f06053",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/api.Dockerfile.dockerignore": {
+   "sha256": "a6f98305c80ca1c2d5cd27505299561aa4eda421d302ecda23aefaf6365e86e9",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/requirements-linux.lock": {
+   "sha256": "2504842401ab59494f9d569c398bbd7304beaf364037875dbe69033083883208",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/web.Dockerfile": {
+   "sha256": "3eb21b6604cdce5f90ad2e59f9a77afb14dd4198601e0ebf293ec9bbb650ccad",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/docker/web.Dockerfile.dockerignore": {
+   "sha256": "e0825c5bc85cd21d0e28fee91e960eb0b3ed482b2be48d510f00b25d65e2226e",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/e2e/e2e_gre_demo.cjs": {
+   "sha256": "04696a2e2f9f4a8d9eea8d771af3064e4e7c96c6b85d57c8499fdc5b9a099b6c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/e2e/e2e_navegacion.cjs": {
+   "sha256": "b77962765cb6c2e321dd2ee8758881cd9132782934afedb4e9fd35d90918fdfe",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/e2e/e2e_organizaciones.cjs": {
+   "sha256": "7bd50aa0184cea2e554a91515b017f9ae27bb57df57920ec1b9c460a10ca96e1",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "a2d3801"
+   ],
+   "grupos": [
+    "ADMIN_USUARIOS_ROLES",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "deploy/cloud-demo/e2e/e2e_sunat_empresas.cjs": {
+   "sha256": "9805f223d66bc78fdef6b38d970d9a2a04c97e868d04e5458478f25e4e019ea5",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/ensayo/ensayo_organizaciones.py": {
+   "sha256": "401a18f797ec2f16af19361915f9b375dd17ad10036e4e2721456eecec76d66f",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/ensayo/ensayo_restauracion.py": {
+   "sha256": "39efc645219ee1375f08890c66ba9d6dce812320baf3d4f1f7d6a8cdfe11941a",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/ensayo/ensayo_windows.py": {
+   "sha256": "2c121cc6500f5d384ab99a13885b0f41d72f250a2091db9ffcd01868fae20731",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/init/comun.py": {
+   "sha256": "ed1cd39c3a819c6a3e9bf57dd813304c670700641520ff9b9bdc9994de67cafe",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/init/init_demo.py": {
+   "sha256": "391df81b180fd61c0b4d15aa6667e4bdcf77248bdabed0f5e6c535e343319bc1",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "99b6bbb",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "ORGANIZACIONES_AUTONOMAS",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/init/salud.py": {
+   "sha256": "08a1bda4cd3debd8966aa77b37934a75f49975623654fa60e4a30859364ca6d5",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/init/sembrar_demo.py": {
+   "sha256": "d48347380df6c381dcdf5435adc8eeff981821fb4182502293ec64c67066426a",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "99b6bbb"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "deploy/cloud-demo/scripts/actualizar.sh": {
+   "sha256": "a0e9a317d8146045fc6efbc47dedc4cfb27fb96a89e0763cf5609338ac5f6ebc",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/alta_organizacion.sh": {
+   "sha256": "5f57a66f1402a529680d5dfb751d3f27054b37f9f0a8510f2cd6e724d5c8c563",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "deploy/cloud-demo/scripts/comun.sh": {
+   "sha256": "3c4fee119cb7447c526eb95e8048b3b678f01c8336007d6d1a13f8062e151780",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/detener.sh": {
+   "sha256": "05ef792736c0790b84a9bc88b5d1db9bcbf8536c15fbb3def52ec2bbe5304e50",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/estado.sh": {
+   "sha256": "1eef6d9951b2c193516cf7970cb9a58c079125d05065206bb785ee6b43d4356c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/iniciar.sh": {
+   "sha256": "b79817e9049c5d7ca794e53463f66dfc7cf0ad80203e9a43863ac34e71467200",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/instalar.sh": {
+   "sha256": "0156227749c92b54d81db0a32e8226a58023917856b489d9e1b296d8fe87623a",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "deploy/cloud-demo/scripts/recuperar_maquina_nueva.sh": {
+   "sha256": "15a4803df60ac23d9e3f54ad64df3ced4601cc1e52d1749eaf635ef013a1f7dd",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/scripts/respaldar.sh": {
+   "sha256": "bf1b15d5676a9a7bc8c8205faf970b63af58226adec24324b612613239d4cb6e",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/scripts/respaldo_externo.sh": {
+   "sha256": "98a5594721dd85e25e4e4f7923efa55e389c0e5ce72a7e8a3437188783e51775",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "2f5629f"
+   ],
+   "grupos": [
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/scripts/restaurar.sh": {
+   "sha256": "049c4136b88fb1470fefb119854a1c9a63bded2923fea16441d6353428544ca8",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976",
+    "2f5629f"
+   ],
+   "grupos": [
+    "CLOUD_DEMO",
+    "RELEASE_CLOUD_RC1"
+   ]
+  },
+  "deploy/cloud-demo/scripts/revertir.sh": {
+   "sha256": "6e6ec0109f2b9aec3ef5c2089c037bdd5d74c42bee29854d49289f86612469ab",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "frontend/src/App.tsx": {
+   "sha256": "66993dfece1e763340985a0d52fca1e3ab3d2b2733ce8c400b591a25f76531eb",
+   "sha256_v10_1": "262ac6e6cd39b68bf556356a64f72891dd4cbf63d14bb62c54c1bb740796d8e5",
+   "commits": [
+    "9c7fa59",
+    "79e4ce6",
+    "99b6bbb"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/api/auth.ts": {
+   "sha256": "1b37d1035e18de6f338bd29da217ccbbf6d9bf79b8a132b47822302b7ae348de",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/api/client.ts": {
+   "sha256": "d70366054c3ea41691ca3cdcbeb1b89ff22947edbaaa9ea63649692d4786bb12",
+   "sha256_v10_1": "f276b57a1fa07a2045738ffa79515eaecc229851a79157ad8f511b494ff0bdfc",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/api/gre.ts": {
+   "sha256": "eea12e9a45dec368c7d1663cf42f7336f38aa1e46bc3a8c99d56dce7e62b6186",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868",
+    "18a4c34"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "frontend/src/api/greConfiguracion.ts": {
+   "sha256": "a320a1c507344a736a4b48a264dbf7cb276c94f5a06d142cb14f22e39de5a599",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "frontend/src/api/usuarios.ts": {
+   "sha256": "2d55e9af2ce3a60b12237ff2cab3a44becdabd21c518f2b8e85ff6370a6f4a6b",
+   "sha256_v10_1": "cc684b47c39555c86dc31c1166847f17d2be456c9df0113de0179d350be8c93c",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/auth/AuthContext.tsx": {
+   "sha256": "751d57c9a9f16d13b3401267c82f7abb88c8e580c30eb7dad1b76c9c601bd076",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/components/AppShell.tsx": {
+   "sha256": "a8e6f7bf946481e2f04db9cff8cd1aa24577b352076e0452c0ef703324194e05",
+   "sha256_v10_1": "36ebd201de80dbe2ce53e039f46fbbd4b6fd579d72008ec201ddd83649f24d62",
+   "commits": [
+    "9c7fa59",
+    "79e4ce6"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "frontend/src/components/DemoBanner.css": {
+   "sha256": "2f81851d91db3a03e69d6fe4e01329dff00cd3def2fcdfb010f42216ef04055b",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "frontend/src/components/DemoBanner.tsx": {
+   "sha256": "68df7c7877fe476ef06bd347f8ad3da1f6602ceab70922a4429580b28e10bb1f",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "frontend/src/components/GreEntregaSection.css": {
+   "sha256": "8b757ac8b309aac2f054ea29c3d516b521b52aab717c59e71f7181de60aba38c",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "frontend/src/components/GreEntregaSection.tsx": {
+   "sha256": "e45d408371e5b46c23c716d2fe007198024a47780d9b1c9694764ee1f73cc149",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "18a4c34"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "frontend/src/components/GreEnvioPanel.tsx": {
+   "sha256": "edc633f82483a04632bc844e37913ad2fdd7926442e34bf1da23db0d4cc94345",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "a653c6e",
+    "7957868",
+    "18a4c34"
+   ],
+   "grupos": [
+    "GRE_V10_E2E"
+   ]
+  },
+  "frontend/src/components/ProtectedRoute.tsx": {
+   "sha256": "ea9f2c110baa8db3cedd7cc26d010ba5ae81bfc64385019790da5345d6f6b195",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/components/UsuariosAdministracion.css": {
+   "sha256": "5b4adb37dbd36e1cd25201d83a01363f42f18f2cb3fe709299fe1169493142e6",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb",
+    "a2d3801"
+   ],
+   "grupos": [
+    "ADMIN_USUARIOS_ROLES",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/components/UsuariosAdministracion.tsx": {
+   "sha256": "fa965a5d4e000387aaa7c399967c09af572d917acb78bd04440f2d7d9586ae10",
+   "sha256_v10_1": "d2a5b12fdffcd39df65a87fb07ab870b1e42b35678da06175cd762e37233b8db",
+   "commits": [
+    "99b6bbb",
+    "a2d3801"
+   ],
+   "grupos": [
+    "ADMIN_USUARIOS_ROLES",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/components/v2/KxShell.tsx": {
+   "sha256": "e31c9ee5c187dec8617a92e9b4a54d555dcdb72e3b61115c379094243f9b7505",
+   "sha256_v10_1": "653de858f9f1bd6127782525d3bc84a3702f49e1538289c9ea779587903778b9",
+   "commits": [
+    "9c7fa59",
+    "99b6bbb"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA",
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/main.tsx": {
+   "sha256": "d9463c888309fede1d324508a4287fa7233d5cb3a70f513f0a6f0b8ee86c12a2",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "0ae8976"
+   ],
+   "grupos": [
+    "CLOUD_DEMO"
+   ]
+  },
+  "frontend/src/pages/CambiarClavePage.tsx": {
+   "sha256": "bbe49ee4ee8826e19b3b8d6ed7024a587e65a579debca70c9b177c450c1abb87",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  },
+  "frontend/src/pages/GreConfiguracionPage.css": {
+   "sha256": "e847f89671d76883d8f8fdb9e97cfa6447799002948433d6326d8fb84fe36bd2",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "frontend/src/pages/GreConfiguracionPage.tsx": {
+   "sha256": "2e0f72f80844102b1031857d39da377b3156fcd54d98e69ae7da143728943ff2",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "9c7fa59"
+   ],
+   "grupos": [
+    "GRE_ALTA_EMPRESA"
+   ]
+  },
+  "frontend/src/types/auth.ts": {
+   "sha256": "c9ef34530339a91f45b4db15dec8c23621f2dadb50dbdcdee4bc4df552957afb",
+   "sha256_v10_1": "ABSENT",
+   "commits": [
+    "99b6bbb"
+   ],
+   "grupos": [
+    "ORGANIZACIONES_AUTONOMAS"
+   ]
+  }
+ },
+ "invariantes": [
+  "ROLES_LECTURA_CON_ROLES_VER",
+  "ROLES_EDICION_SIN_PERMISO_DE_CATALOGO",
+  "D1A_APAGADO_POR_DEFECTO",
+  "DELEGACION_SIN_AMPLIAR",
+  "GRE_SIEMPRE_DEMO",
+  "API_SIN_SALIDA_A_INTERNET",
+  "ESTADO_SIN_USUARIO_BD",
+  "LIMITE_POR_IP_EN_DEMO",
+  "CLAVE_TEMPORAL_UN_USO",
+  "RESTAURACION_REHACE_PERMISOS_WORKERS",
+  "UNIDAD_M_A_MTR"
+ ],
+ "certificacion": {
+  "estado": "PENDIENTE",
+  "requiere": "Autorización expresa del propietario por grupo; sin ella activo y gate_activo siguen en false",
+  "pendientes_linux": [
+   "DOCKER_BUILD",
+   "instalar.sh/estado.sh en Ubuntu 24.04",
+   "restauración con Docker y age",
+   "E2E de navegador completo en el VPS"
+  ]
+ }
+}
