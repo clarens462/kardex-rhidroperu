@@ -2,10 +2,12 @@ from fastapi import (
     APIRouter,
     Depends,
     HTTPException,
+    Request,
 )
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from app.core import limite_solicitudes
 from app.core.dependencies import obtener_usuario_actual
 from app.core.security import crear_access_token
 from app.database.connection import get_db
@@ -37,13 +39,16 @@ router = APIRouter(
 )
 def login(
     datos: LoginCrear,
+    request: Request,
     db: Session = Depends(get_db),
 ):
     # -----------------------------------------------------
     # 1. AUTENTICAR
     # -----------------------------------------------------
 
-    # Bloqueo temporal tras intentos fallidos; el contador se guarda aunque la respuesta sea un error.
+    # Límite por IP (también frena a quien prueba muchas cuentas) y bloqueo temporal por cuenta tras intentos fallidos;
+    # el contador se guarda aunque la respuesta sea un error.
+    ip = limite_solicitudes.exigir_dentro_del_limite(request)
     cuentas.exigir_no_bloqueado(db, datos.username)
     try:
         usuario = autenticar_usuario(
@@ -53,9 +58,12 @@ def login(
         )
     except HTTPException as error:
         if error.status_code == 401:
+            limite_solicitudes.registrar_fallo(ip)
             cuentas.registrar_fallo_login(db, datos.username)
             db.commit()
         raise
+    # Contraseña temporal: abre una sola sesión antes de vencer (la consume); esa sesión solo puede cambiarla.
+    cuentas.consumir_clave_temporal(usuario)
     cuentas.login_correcto(usuario)
     db.flush()   # la auditoría recarga al actor: sin flush se perdería el reinicio del contador de intentos
 

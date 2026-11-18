@@ -5,7 +5,9 @@
 	auto_https off
 	servers {
 		trusted_proxies static private_ranges
+		# Cf-Connecting-Ip lo fija el borde de Cloudflare (el cliente no puede elegirlo); X-Forwarded-For se lee de derecha a izquierda.
 		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+		trusted_proxies_strict
 	}
 }
 
@@ -25,7 +27,10 @@
 		-Server
 	}
 	handle /api/* {
-		reverse_proxy api:8020
+		reverse_proxy api:8020 {
+			# IP del cliente para el límite de inicio de sesión de la API (KARDEX_IP_CLIENTE_CABECERA): siempre sobrescrita aquí.
+			header_up X-Kardex-Ip-Cliente {client_ip}
+		}
 	}
 	handle {
 		root * /srv/kardex

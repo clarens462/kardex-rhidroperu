@@ -197,7 +197,8 @@ CATALOGUE_BY_HEAD = {'d9a4fb62c837': 131, 'e0b5ac73d948': 131, 'f1c6bd84ea59': 1
                      'b9d0e1f2a3b4': 139,  # UAT-008 (condición fiscal del destino): two nullable project columns, no permission rows
                      'c0d1e2f3a4b5': 141,  # UAT-010 (áreas de la empresa): nullable columns + areas.ver / areas.gestionar
                      'd1e2f3a4b5c6': 142,  # UAT-010B (alcance de requerimientos): one false-by-default column + requerimientos.crear_otras_areas, never granted
-                     'e2f3a4b5c6d7': 142}  # Organizaciones autónomas: columnas de sesión y contraseña en usuarios, sin permisos nuevos
+                     'e2f3a4b5c6d7': 142,  # Organizaciones autónomas: columnas de sesión y contraseña en usuarios, sin permisos nuevos
+                     'f3a4b5c6d7e8': 142}  # Release Cloud DEMO: vencimiento y uso único de la contraseña temporal, sin permisos nuevos
 # Role per Alembic stage (the rehearsed pilot procedure): GRE ownership revisions need the GRE roles pre-step and a
 # superuser; everything else is owned by kardex_app. The connection must be a superuser session.
 STAGES = (('kardex_app', 'f6b2a0c1d2e3'), ('superuser', 'b9c4d2e5f6a7'), ('kardex_app', 'c8f4e2a6d1b3'),

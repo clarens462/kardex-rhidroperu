@@ -3,7 +3,9 @@
 Dos organizaciones A y B creadas por el operador con scripts/provisionar_organizacion.py. Se prueba: alta y rechazos del operador,
 contraseña temporal obligatoria, administradores completos, cambio de rol con cierre de sesiones, permisos efectivos por área
 (compras, proveedores, inventarios, requerimientos, almacenes, GRE operativa y configuración SUNAT), delegación sin escalada,
-restablecimiento y bloqueo, y ataques entre organizaciones cambiando identificadores. Datos y secretos 100 % sintéticos.
+restablecimiento y bloqueo, y ataques entre organizaciones cambiando identificadores. Release Cloud DEMO: contraseña temporal que
+vence y abre una sola sesión, restablecimiento del ADMIN por el operador, /api/estado sin detalles internos, límite de inicio de
+sesión por IP y altas cruzadas de cuentas privilegiadas. Datos y secretos 100 % sintéticos.
 """
 from datetime import date
 from pathlib import Path
@@ -65,7 +67,7 @@ def inst(tmp_path_factory):
     app.dependency_overrides.clear(); app_engine.dispose(); su.dispose()
 
 
-def llamar(inst, metodo, ruta, cuerpo=None, token=None):
+def llamar(inst, metodo, ruta, cuerpo=None, token=None, cabeceras=()):
     from test_gre_local_e2e import LocalLoop
     async def call():
         raw = b'' if cuerpo is None else json.dumps(cuerpo).encode(); mensajes = []
@@ -73,6 +75,7 @@ def llamar(inst, metodo, ruta, cuerpo=None, token=None):
         async def send(m): mensajes.append(m)
         headers = [(b'content-type', b'application/json'), (b'content-length', str(len(raw)).encode())] if cuerpo is not None else []
         if token: headers.append((b'authorization', b'Bearer ' + token.encode()))
+        headers += [(k.lower().encode(), v.encode()) for k, v in cabeceras]
         await inst.app(dict(type='http', asgi={'version': '3.0'}, http_version='1.1', method=metodo, scheme='http', path=ruta, raw_path=ruta.encode(),
                             query_string=b'', root_path='', headers=headers, client=('127.0.0.1', 0), server=('asgi.local', 80)), receive, send)
         inicio = next(m for m in mensajes if m['type'] == 'http.response.start')
@@ -88,9 +91,9 @@ def entrar(inst, usuario, clave):
     return r.b['access_token'] if r.s == 200 else r
 
 
-def primer_ingreso(inst, usuario, temporal):
-    """Ingreso con clave temporal: solo puede cambiarla; devuelve el token de la sesión nueva."""
-    t = entrar(inst, usuario, temporal); nueva = 'Nva-' + secrets.token_urlsafe(14)
+def primer_ingreso(inst, usuario, temporal, t=None):
+    """Ingreso con clave temporal (o la sesión que ya abrió: la clave temporal abre una sola): solo puede cambiarla."""
+    t = t or entrar(inst, usuario, temporal); nueva = 'Nva-' + secrets.token_urlsafe(14)
     r = llamar(inst, 'POST', '/api/auth/cambiar-clave', dict(clave_actual=temporal, clave_nueva=nueva), t)
     assert r.s == 200, r.b
     inst.claves[usuario] = nueva
@@ -132,7 +135,8 @@ def test_clave_temporal_obligatoria_y_cambio_propio(inst):
     assert llamar(inst, 'POST', '/api/auth/cambiar-clave', dict(clave_actual='mal-' + inst.claves['admin.a'], clave_nueva='OtraClave-123'), t).s == 400
     assert llamar(inst, 'POST', '/api/auth/cambiar-clave', dict(clave_actual=inst.claves['admin.a'], clave_nueva='xxadmin.axx-1'), t).s == 422   # contiene el usuario
     assert llamar(inst, 'POST', '/api/auth/cambiar-clave', dict(clave_actual=inst.claves['admin.a'], clave_nueva=inst.claves['admin.a']), t).s == 422
-    nueva = primer_ingreso(inst, 'admin.a', inst.claves['admin.a'])
+    assert entrar(inst, 'admin.a', inst.claves['admin.a']).s == 401                  # la clave temporal ya abrió su única sesión
+    nueva = primer_ingreso(inst, 'admin.a', inst.claves['admin.a'], t)
     assert llamar(inst, 'GET', '/api/usuarios', token=t).s == 401                     # la sesión anterior quedó cerrada
     r = llamar(inst, 'GET', '/api/usuarios', token=nueva)
     assert r.s == 200 and {u['username'] for u in r.b} == {'admin.a'}               # solo su organización
@@ -246,7 +250,7 @@ def test_restablecimiento_bloqueo_y_sesiones(inst):
     r = llamar(inst, 'POST', f'/api/usuarios/{a1}/restablecer-clave', token=tA); temporal = r.b['clave_temporal']
     t = entrar(inst, 'almacen.a1', temporal); assert isinstance(t, str)
     assert llamar(inst, 'GET', '/api/requerimientos', token=t).s == 403
-    inst.tokens['almacen.a1'] = primer_ingreso(inst, 'almacen.a1', temporal)
+    inst.tokens['almacen.a1'] = primer_ingreso(inst, 'almacen.a1', temporal, t)
     eventos = sql(inst, "SELECT accion, detalle FROM auditoria WHERE accion IN ('RESTABLECER_CLAVE','BLOQUEO_POR_INTENTOS')")
     assert {e[0] for e in eventos} == {'RESTABLECER_CLAVE', 'BLOQUEO_POR_INTENTOS'} and not any(temporal in (e[1] or '') for e in eventos)
     # Desactivar cierra la sesión y nunca deja a la organización sin administrador.
@@ -326,3 +330,89 @@ def test_recibo_de_ensayo_multiorganizacion(inst, monkeypatch, tmp_path):
         r = dict(datos='SINTETICOS', desechable=True, system_identifier=cluster, database=base, organizacion=None, organizaciones=sorted(orgs))
         r['firma'] = instancia_ensayo.firmar(dict(r, organizaciones=['CLIENTE_A']), clave); ruta.write_text(json.dumps(r))
         assert instancia_ensayo.motivo_rechazo(db) == 'RECIBO_SIN_FIRMA_VALIDA'                       # la lista va firmada
+
+
+# ---------------------------------------------------------------------------------------------------------------- release Cloud DEMO
+def test_clave_temporal_vence_y_abre_una_sola_sesion(inst):
+    tA, a1 = inst.tokens['admin.a'], uid(inst, 'almacen.a1')
+    vence = lambda: sql(inst, "SELECT extract(epoch FROM clave_temporal_vence - now()) FROM usuarios WHERE id=:u", u=a1)[0][0]
+    temporal = llamar(inst, 'POST', f'/api/usuarios/{a1}/restablecer-clave', token=tA).b['clave_temporal']
+    assert 23 * 3600 < vence() <= 24 * 3600                                            # KARDEX_CLAVE_TEMPORAL_HORAS = 24 por defecto
+    t1 = entrar(inst, 'almacen.a1', temporal); assert isinstance(t1, str)
+    segundo = entrar(inst, 'almacen.a1', temporal)                                     # uso único: no abre una segunda sesión
+    assert segundo.s == 401 and 'venció o ya fue usada' in segundo.b['detail']
+    assert sql(inst, "SELECT intentos_fallidos FROM usuarios WHERE id=:u", u=a1)[0][0] == 0   # no es un fallo de contraseña
+    # Vencida sin usar: tampoco entra; un restablecimiento nuevo emite otra.
+    temporal = llamar(inst, 'POST', f'/api/usuarios/{a1}/restablecer-clave', token=tA).b['clave_temporal']
+    assert llamar(inst, 'POST', '/api/auth/cambiar-clave', dict(clave_actual=temporal, clave_nueva='Otra-' + secrets.token_hex(8)), t1).s == 401
+    with inst.su.begin() as c:
+        c.execute(text("UPDATE usuarios SET clave_temporal_vence = now() - interval '1 minute' WHERE id=:u"), dict(u=a1))
+    assert entrar(inst, 'almacen.a1', temporal).s == 401
+    temporal = llamar(inst, 'POST', f'/api/usuarios/{a1}/restablecer-clave', token=tA).b['clave_temporal']
+    inst.tokens['almacen.a1'] = primer_ingreso(inst, 'almacen.a1', temporal)
+    assert sql(inst, "SELECT debe_cambiar_clave, clave_temporal_vence FROM usuarios WHERE id=:u", u=a1)[0] == (False, None)
+    assert entrar(inst, 'almacen.a1', temporal).s == 401                                # tras el cambio la temporal ya no vale
+    # Alta con cambio obligatorio: la contraseña inicial también vence.
+    r, _ = _crear(inst, tA, 'consulta.a9', 'CONSULTA'); assert r.s == 201
+    assert 23 * 3600 < sql(inst, "SELECT extract(epoch FROM clave_temporal_vence - now()) FROM usuarios WHERE id=:u", u=r.b['id'])[0][0] <= 24 * 3600
+
+
+def test_operador_restablece_al_admin_de_una_organizacion(inst):
+    pw = inst.base / 'op.pwd'; pw.write_text('Tmp-' + secrets.token_urlsafe(12), encoding='utf-8'); temporal = pw.read_text(encoding='utf-8')
+    with pytest.raises(SystemExit, match='ADMIN_NO_ENCONTRADO'):                       # nunca a la cuenta de otra organización
+        inst.provisionar(['restablecer', '--organizacion', 'CLIENTE_A', '--usuario', 'admin.b', '--clave-archivo', str(pw), '--motivo', 'x', *inst.esperado])
+    pw.write_text(temporal, encoding='utf-8')
+    with pytest.raises(SystemExit, match='ADMIN_NO_ENCONTRADO'):                       # ni a un usuario que no es ADMIN
+        inst.provisionar(['restablecer', '--organizacion', 'CLIENTE_A', '--usuario', 'almacen.a1', '--clave-archivo', str(pw), '--motivo', 'x', *inst.esperado])
+    pw.write_text(temporal, encoding='utf-8'); vieja = inst.tokens['admin.b']
+    inst.provisionar(['restablecer', '--organizacion', 'CLIENTE_B', '--usuario', 'admin.b', '--clave-archivo', str(pw), '--motivo', 'olvido',
+                      '--vigencia-horas', '48', *inst.esperado])
+    assert not pw.exists()
+    assert llamar(inst, 'GET', '/api/usuarios', token=vieja).s == 401                   # sesiones cerradas
+    assert 47 * 3600 < sql(inst, "SELECT extract(epoch FROM clave_temporal_vence - now()) FROM usuarios WHERE username='admin.b'")[0][0] <= 48 * 3600
+    inst.tokens['admin.b'] = primer_ingreso(inst, 'admin.b', temporal)
+    ev = sql(inst, "SELECT detalle FROM auditoria WHERE accion='RESTABLECER_CLAVE_PLATAFORMA'")
+    assert len(ev) == 1 and temporal not in ev[0][0]
+
+
+def test_estado_publico_sin_detalles_internos(inst):
+    r = llamar(inst, 'GET', '/api/estado')
+    assert r.s == 200 and r.b == {'estado': 'ok', 'base_datos': 'conectada'}
+    assert 'kardex_app' not in json.dumps(r.b) and 'postgres' not in json.dumps(r.b)
+
+
+def test_limite_de_inicio_de_sesion_por_ip(inst, monkeypatch):
+    from app.core import limite_solicitudes as lim
+    monkeypatch.setenv('KARDEX_LOGIN_LIMITE_IP', '1'); monkeypatch.setenv('KARDEX_IP_CLIENTE_CABECERA', 'X-Kardex-Ip-Cliente')
+    monkeypatch.setattr(lim, 'MAX_FALLOS_IP', 3); lim.reiniciar()
+    ip = [('X-Kardex-Ip-Cliente', '203.0.113.7')]
+    try:
+        for usuario in ('consulta.a9', 'admin.b', 'no.existe'):                         # una clave contra varias cuentas: el bloqueo por cuenta no lo ve
+            assert llamar(inst, 'POST', '/api/auth/login', dict(username=usuario, password='Prueba-' + secrets.token_hex(4)), cabeceras=ip).s == 401
+        r = llamar(inst, 'POST', '/api/auth/login', dict(username='admin.a', password=inst.claves['admin.a']), cabeceras=ip)
+        assert r.s == 429 and r.h.get('retry-after')                                    # la IP queda frenada aun con una clave correcta
+        otra = [('X-Kardex-Ip-Cliente', '198.51.100.20')]
+        assert llamar(inst, 'POST', '/api/auth/login', dict(username='admin.a', password=inst.claves['admin.a']), cabeceras=otra).s == 200
+        assert sql(inst, "SELECT max(intentos_fallidos) FROM usuarios WHERE username IN ('consulta.a9','admin.b')")[0][0] == 1
+    finally:
+        lim.reiniciar()
+    monkeypatch.delenv('KARDEX_LOGIN_LIMITE_IP')                                        # sin la variable: como antes (solo bloqueo por cuenta)
+    for _ in range(4):
+        assert llamar(inst, 'POST', '/api/auth/login', dict(username='no.existe', password='x' * 9), cabeceras=ip).s == 401
+
+
+def test_admin_no_crea_cuentas_privilegiadas_en_otra_organizacion(inst):
+    tA = inst.tokens['admin.a']
+    tenant_b, area_b = sql(inst, "SELECT t.id, a.id FROM tenants t JOIN areas_organizacionales a ON a.tenant_id=t.id WHERE t.codigo='CLIENTE_B' ORDER BY a.id LIMIT 1")[0]
+    area_a = llamar(inst, 'GET', '/api/usuarios/areas-organizacionales', token=tA).b[0]['id']
+    base = dict(nombre='Intruso (ficticio)', email=None, password='Ini-' + secrets.token_urlsafe(12), rol='ADMIN', proveedor_id=None)
+    r = llamar(inst, 'POST', '/api/usuarios', dict(base, username='intruso.b1', area_organizacional_id=area_b), tA)
+    assert r.s in (403, 404, 422), r.b                                                  # área de B: rechazada
+    r = llamar(inst, 'POST', '/api/usuarios', dict(base, username='intruso.b2', area_organizacional_id=area_a, tenant_id=tenant_b), tA)
+    if r.s == 201:                                                                      # el tenant del cuerpo se ignora: queda en A
+        assert sql(inst, "SELECT t.codigo FROM usuarios u JOIN tenants t ON t.id=u.tenant_id WHERE u.username='intruso.b2'")[0][0] == 'CLIENTE_A'
+    else:
+        assert r.s in (403, 422), r.b
+    for rol in ('SUPERADMIN', 'PLATAFORMA', 'OWNER'):
+        assert llamar(inst, 'POST', '/api/usuarios', dict(base, username='intruso.' + rol.lower(), rol=rol, area_organizacional_id=area_a), tA).s in (403, 404, 422)
+    assert not sql(inst, "SELECT 1 FROM usuarios u JOIN tenants t ON t.id=u.tenant_id WHERE t.codigo='CLIENTE_B' AND u.username LIKE 'intruso.%'")

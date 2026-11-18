@@ -5,6 +5,9 @@ certificados sintéticos, van a un simulador SUNAT local y **no tienen validez t
 el propietario lo apruebe (sección 5).
 
 Base: `2e5296c` (código servido en OWNER) + rama `feat/v10-cloud-demo`. OWNER, sus datos y sus respaldos no se usan ni se copian.
+Release candidata: rama `release/v10-cloud-demo-rc` (Cloud DEMO + organizaciones autónomas + M→MTR). Instalación, pruebas y
+pendientes: [RELEASE_RC.md](RELEASE_RC.md); Internet: [SEGURIDAD_INTERNET.md](SEGURIDAD_INTERNET.md); respaldos:
+[RESPALDO_Y_RECUPERACION.md](RESPALDO_Y_RECUPERACION.md).
 
 ## 1. Compatibilidad con Linux (inventario)
 
@@ -100,14 +103,27 @@ docker compose run --rm init estado --organizacion CLIENTE_X --activa si --motiv
   solo los que él mismo tiene;
 - restablece contraseñas (clave temporal mostrada una sola vez, cambio obligatorio, sesiones cerradas) y desactiva cuentas.
 
+Una contraseña temporal (alta o restablecimiento) **vence a las 24 h** (`KARDEX_CLAVE_TEMPORAL_HORAS`) y **abre una sola sesión**:
+el primer ingreso la consume y esa sesión solo sirve para cambiarla; si se pierde antes, el administrador la restablece de nuevo.
+Si el único administrador de un cliente pierde su acceso, el operador de la plataforma le emite otra (vence a las 72 h):
+
+```bash
+T="$(mktemp -d)"; chmod 0700 "$T"; read -r -s -p "Clave temporal: " C; printf '%s' "$C" > "$T/clave"; unset C; chown -R 10001:10001 "$T"
+docker compose run --rm -v "$T:/alta" init clave-admin --organizacion CLIENTE_X --usuario admin.x --clave-archivo /alta/clave --motivo "Olvido"; rm -rf "$T"
+```
+
 Un ADMIN siempre es completo (mismas capacidades que el primero) y solo otro ADMIN completo puede crearlo o quitárselo; la
 organización nunca se queda sin administrador. La configuración SUNAT (credenciales, certificados, series) es exclusiva de ADMIN;
 preparar GRE es un permiso aparte. Contraseñas: 8 a 128 caracteres sin el nombre de usuario; 5 intentos fallidos bloquean la
-cuenta 15 minutos (el administrador puede restablecerla antes). Cada usuario cambia la suya en «Cambiar contraseña» (barra superior).
+cuenta 15 minutos (el administrador puede restablecerla antes) y, además, 20 fallos o 60 intentos desde una misma IP en 15 minutos
+la frenan con 429 (SEGURIDAD_INTERNET.md §5). Cada usuario cambia la suya en «Cambiar contraseña» (barra superior).
 
 Cloudflare Access es una capa adicional: decide quién llega a la página; Kardex decide qué puede hacer cada cuenta.
 
 ## 5. Publicación con Cloudflare (NO ejecutado; requiere aprobación)
+
+Procedimiento revisado y lista de verificación: [SEGURIDAD_INTERNET.md](SEGURIDAD_INTERNET.md) (Access antes del túnel, *Protect
+with Access* en el conector, límite de solicitudes en el borde). Resumen:
 
 Sin puertos entrantes: `cloudflared` abre un túnel saliente y Cloudflare termina el HTTPS público.
 
@@ -132,15 +148,17 @@ web y `/api` comparten origen (`https://app.ganvexa.online`), por lo que CORS no
 | Iniciar / tras reiniciar el VPS | `scripts/iniciar.sh` (los contenedores tienen `restart: unless-stopped`; con Docker habilitado arrancan solos) |
 | Detener (conserva datos) | `scripts/detener.sh` |
 | Salud | `scripts/estado.sh` (contenedores, web 200, API 401, base, modo DEMO, **salida a Internet de la API bloqueada**, sin puertos públicos) |
-| Respaldo | `scripts/respaldar.sh [/destino]` (pg_dump + datos + conteos + SHA-256). Programar: `0 3 * * * cd /opt/kardex-demo/deploy/cloud-demo && scripts/respaldar.sh` |
-| Prueba de restauración | `scripts/restaurar.sh --prueba DIR` (base nueva temporal, compara conteos y migración, la borra) |
-| Recuperación | `scripts/restaurar.sh --reemplazar DIR --confirmo` (respalda antes y conserva la base actual renombrada) |
+| Respaldo | `scripts/respaldar.sh [/destino]` (pg_dump + datos + conteos + huellas de secretos + SHA-256) |
+| Respaldo externo cifrado | `scripts/respaldo_externo.sh --destinatario /root/kardex-respaldo.pub` (age; incluye `./secrets`; RESPALDO_Y_RECUPERACION.md) |
+| Prueba de restauración | `scripts/restaurar.sh --prueba DIR` (base nueva temporal, conteos, migración y ingreso real de cada worker GRE; la borra) |
+| Recuperación | `scripts/restaurar.sh --reemplazar DIR --confirmo` (respalda antes, conserva la base actual renombrada y rehace roles y `CONNECT` de los workers) |
+| Recuperación en máquina nueva | `scripts/recuperar_maquina_nueva.sh DIR_DESCIFRADO --confirmo` |
 | Actualizar | `git checkout <commit>` y `scripts/actualizar.sh` (respalda; se niega si hay migraciones; vuelve sola si no queda sana) |
 | Revertir | `scripts/revertir.sh` |
 | Logs | `docker compose logs --tail 200 api` (rotación 5×20 MB; los secretos nunca se registran: van en archivos, no en variables de Compose) |
 
-Los secretos **no** van en los respaldos: guardar `./secrets` aparte y fuera del servidor (sin `gre_envoltura` la custodia DEMO no se
-abre; sin `jwt_secret` el recibo de ensayo deja de ser válido).
+Los secretos **no** van en los respaldos locales (solo sus huellas): viajan únicamente en el respaldo externo cifrado (sin
+`gre_envoltura` la custodia DEMO no se abre; sin `jwt_secret` el recibo de ensayo deja de ser válido).
 
 ## 7. Seguridad aplicada
 

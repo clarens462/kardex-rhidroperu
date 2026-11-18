@@ -184,6 +184,9 @@ class Usuario(Base):
         Integer, nullable=False, default=0, server_default='0')
     bloqueado_hasta: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True)
+    # Contraseña temporal (f3a4b5c6d7e8): abre una sola sesión antes de este instante; el primer ingreso la consume.
+    clave_temporal_vence: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True)
 
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

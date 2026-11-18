@@ -134,3 +134,6 @@
 /backend/migrations/versions/e2f3a4b5c6d7_usuarios_sesion_y_clave.py -text
 /backend/tests/test_organizaciones_autonomas.py -text
 /frontend/src/pages/CambiarClavePage.tsx -text
+# Release Cloud DEMO
+/backend/app/core/limite_solicitudes.py -text
+/backend/migrations/versions/f3a4b5c6d7e8_clave_temporal_vence.py -text

@@ -7,13 +7,19 @@
                                 recibo de ensayo firmado de nuevo con TODAS las organizaciones. Después: `init gre` (material y worker).
   init_demo.py estado --organizacion COD --activa si|no --motivo TEXTO
                                 suspende o reactiva una organización cliente (sus usuarios no operan mientras esté suspendida).
+  init_demo.py clave-admin --organizacion COD --usuario U --clave-archivo C --motivo TEXTO
+                                contraseña temporal nueva para un ADMIN de esa organización (operador de la plataforma).
+  init_demo.py permisos [--base NOMBRE] [--solo-roles]
+                                tras restaurar (scripts/restaurar.sh): crea o actualiza los roles de PostgreSQL con las contraseñas de
+                                ./secrets y del volumen de datos (logins de worker GRE por empresa), vuelve a conceder CONNECT sobre la
+                                base, que pg_restore no recupera, y comprueba con un ingreso real que cada worker entra y ve su ámbito.
 
 En Docker corre en el job `init`, que comparte la red del contenedor `db` (127.0.0.1), porque el instalador solo acepta loopback.
 Ningún secreto va en argumentos ni en la salida.
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import argparse, json, os, secrets, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, secrets, shutil, subprocess, sys, tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comun import BACKEND, BASE, DATOS, DEPLOY, HOST, PUERTO, AQUI, conectar, entorno_backend, ocultar, secreto, url
 
@@ -53,15 +59,7 @@ def base():
     for d in DIRECTORIOS:
         (DATOS / d).mkdir(parents=True, exist_ok=True)
     with conectar() as c:
-        if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='kardex_app'").fetchone():
-            c.execute('CREATE ROLE kardex_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE')
-        rol_con_clave(c, 'kardex_app', secreto('kardex_app_db'))
-        if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='kardex_gre_owner'").fetchone():
-            sql_roles = (DEPLOY / 'sql' / 'ROLES_PRESTEP.sql').read_text(encoding='utf-8')
-            cuerpo = '\n'.join(l for l in sql_roles.splitlines() if not l.strip().startswith('--'))
-            for s in (x.strip() for x in cuerpo.split(';')):
-                if s:
-                    c.execute(s)
+        roles_de_la_aplicacion(c)
         c.execute(f'CREATE DATABASE {BASE} OWNER kardex_app')
         c.execute(f'REVOKE ALL ON DATABASE {BASE} FROM PUBLIC')
         servidor = c.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
@@ -76,11 +74,78 @@ def base():
     organizacion = json.loads(CONFIG.read_text(encoding='utf-8'))['organizacion']['codigo']
     ejecutar('RECIBO_ENSAYO', ['scripts/recibo_ensayo.py', '--salida', str(RECIBO), '--organizacion', organizacion, '--confirmo-datos-sinteticos'])
     with conectar() as c:
-        if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='gre_official_worker'").fetchone():
-            c.execute('CREATE ROLE gre_official_worker LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT')
-            c.execute('GRANT kardex_gre_worker TO gre_official_worker WITH INHERIT TRUE, SET FALSE')
-        rol_con_clave(c, 'gre_official_worker', secreto('gre_worker_db'))
+        worker_oficial(c)
     print('BASE_INSTALADA', BASE)
+
+
+def roles_de_la_aplicacion(c):
+    """kardex_app con la contraseña de ./secrets y los grupos GRE del paso previo (idempotente)."""
+    if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='kardex_app'").fetchone():
+        c.execute('CREATE ROLE kardex_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE')
+    rol_con_clave(c, 'kardex_app', secreto('kardex_app_db'))
+    if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='kardex_gre_owner'").fetchone():
+        sql_roles = (DEPLOY / 'sql' / 'ROLES_PRESTEP.sql').read_text(encoding='utf-8')
+        cuerpo = '\n'.join(l for l in sql_roles.splitlines() if not l.strip().startswith('--'))
+        for s in (x.strip() for x in cuerpo.split(';')):
+            if s:
+                c.execute(s)
+
+
+def worker_oficial(c):
+    if not c.execute("SELECT 1 FROM pg_roles WHERE rolname='gre_official_worker'").fetchone():
+        c.execute('CREATE ROLE gre_official_worker LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT')
+        c.execute('GRANT kardex_gre_worker TO gre_official_worker WITH INHERIT TRUE, SET FALSE')
+    rol_con_clave(c, 'gre_official_worker', secreto('gre_worker_db'))
+
+
+def worker_de_empresa(c, rol, clave=None):
+    """Login de worker de UNA empresa: sin herencia salvo el grupo kardex_gre_worker; la contraseña sale de su archivo .clave."""
+    if not re.fullmatch(r'gre_demo_w_[0-9]+_[0-9]+', rol):
+        raise SystemExit(f'NOMBRE_DE_WORKER_INVALIDO {rol}')
+    if not c.execute('SELECT 1 FROM pg_roles WHERE rolname=%s', (rol,)).fetchone():
+        c.execute(f'CREATE ROLE {rol} LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT NOCREATEDB NOCREATEROLE')
+        c.execute(f'GRANT kardex_gre_worker TO {rol} WITH INHERIT TRUE, SET FALSE')
+    if clave is not None:
+        rol_con_clave(c, rol, clave)
+
+
+def mapa_workers():
+    ruta = WORKERS / 'workers.json'
+    return json.loads(ruta.read_text(encoding='utf-8')) if ruta.exists() else {}
+
+
+def permisos(base, solo_roles):
+    """Recupera lo que un volcado de la base no lleva: roles, contraseñas y CONNECT de cada login de worker GRE por empresa."""
+    if not re.fullmatch(r'[a-z_][a-z0-9_]{0,62}', base):
+        raise SystemExit('NOMBRE_DE_BASE_INVALIDO')
+    mapa = mapa_workers()
+    clave = {w['rol']: (WORKERS / w['clave']).read_text(encoding='utf-8').strip() for w in mapa.values()}
+    with conectar() as c:
+        roles_de_la_aplicacion(c); worker_oficial(c)
+        for w in mapa.values():
+            worker_de_empresa(c, w['rol'], clave[w['rol']])
+        if solo_roles:
+            print('ROLES_RECUPERADOS', sorted(clave)); return
+        if not c.execute('SELECT 1 FROM pg_database WHERE datname=%s', (base,)).fetchone():
+            raise SystemExit(f'BASE_{base}_NO_EXISTE')
+        c.execute(f'REVOKE ALL ON DATABASE {base} FROM PUBLIC')
+        for rol in clave:
+            c.execute(f'GRANT CONNECT ON DATABASE {base} TO {rol}')   # pg_restore sin --create no recupera los permisos de la base
+    import psycopg
+    fallas = []
+    with conectar(base) as d:
+        for ambito, w in sorted(mapa.items()):
+            if d.execute('SELECT tenant_id, empresa_id FROM gre5e_worker_scope WHERE rolname=%s', (w['rol'],)).fetchone() != tuple(int(x) for x in ambito.split(':')):
+                fallas.append(f"{w['rol']}:AMBITO")
+            try:   # ingreso real con su contraseña, como la API al procesar una guía DEMO de esa empresa
+                with psycopg.connect(host=HOST, port=PUERTO, user=w['rol'], password=clave[w['rol']], dbname=base, connect_timeout=10) as x:
+                    if x.execute('SELECT current_user').fetchone()[0] != w['rol']:
+                        fallas.append(f"{w['rol']}:IDENTIDAD")
+            except psycopg.OperationalError as e:
+                fallas.append(f"{w['rol']}:{'SIN_CONNECT' if 'permission denied' in str(e) else 'NO_INGRESA'}")
+    if fallas:
+        raise SystemExit(f'PERMISOS_DE_WORKERS_FALLAN {fallas}')
+    print('PERMISOS_DE_WORKERS_OK', dict(base=base, workers=sorted(clave)))
 
 
 def certificado_sintetico(ruc):
@@ -137,9 +202,7 @@ def gre(bundle):
     with conectar() as c, conectar(BASE) as d:
         for tenant, empresa, _ in empresas:
             rol = f'gre_demo_w_{tenant}_{empresa}'
-            if not c.execute('SELECT 1 FROM pg_roles WHERE rolname=%s', (rol,)).fetchone():
-                c.execute(f'CREATE ROLE {rol} LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT NOCREATEDB NOCREATEROLE')
-                c.execute(f'GRANT kardex_gre_worker TO {rol} WITH INHERIT TRUE, SET FALSE')
+            worker_de_empresa(c, rol)
             c.execute(f'GRANT CONNECT ON DATABASE {BASE} TO {rol}')   # la base revoca CONNECT a PUBLIC: solo los logins previstos entran
             if f'{tenant}:{empresa}' not in mapa:
                 clave = secrets.token_hex(32); rol_con_clave(c, rol, clave)
@@ -170,6 +233,15 @@ def organizacion(config, clave_archivo):
     print('ORGANIZACIONES', codigos, flush=True)
 
 
+def clave_admin(codigo, usuario, clave_archivo, motivo):
+    with conectar() as c:
+        servidor = c.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
+    ejecutar('CLAVE_ADMIN', ['scripts/provisionar_organizacion.py', 'restablecer', '--organizacion', codigo, '--usuario', usuario,
+                             '--clave-archivo', str(Path(clave_archivo).resolve()), '--motivo', motivo,
+                             '--expected-db', BASE, '--expected-host', HOST, '--expected-port', str(PUERTO), '--expected-server', servidor,
+                             '--operador', 'operador-plataforma-ganvexa (cloud-demo)'], KARDEX_INSTALL_DATABASE_URL=url('postgres'))
+
+
 def estado(codigo, activa, motivo):
     with conectar() as c:
         servidor = c.execute('SELECT system_identifier::text FROM pg_control_system()').fetchone()[0]
@@ -180,14 +252,19 @@ def estado(codigo, activa, motivo):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('etapa', choices=('base', 'gre', 'organizacion', 'estado')); p.add_argument('--bundle'); p.add_argument('--config'); p.add_argument('--clave-archivo')
-    p.add_argument('--organizacion'); p.add_argument('--activa', choices=('si', 'no')); p.add_argument('--motivo')
+    p.add_argument('etapa', choices=('base', 'gre', 'organizacion', 'estado', 'clave-admin', 'permisos')); p.add_argument('--bundle'); p.add_argument('--config')
+    p.add_argument('--clave-archivo'); p.add_argument('--organizacion'); p.add_argument('--activa', choices=('si', 'no')); p.add_argument('--motivo')
+    p.add_argument('--usuario'); p.add_argument('--base', default=BASE); p.add_argument('--solo-roles', action='store_true')
     a = p.parse_args()
     if a.etapa == 'organizacion' and not (a.config and a.clave_archivo):
         p.error('organizacion exige --config y --clave-archivo')
     if a.etapa == 'estado' and not (a.organizacion and a.activa and (a.motivo or '').strip()):
         p.error('estado exige --organizacion, --activa y --motivo')
+    if a.etapa == 'clave-admin' and not (a.organizacion and a.usuario and a.clave_archivo and (a.motivo or '').strip()):
+        p.error('clave-admin exige --organizacion, --usuario, --clave-archivo y --motivo')
     if a.etapa == 'base': base()
     elif a.etapa == 'gre': gre(a.bundle)
     elif a.etapa == 'organizacion': organizacion(a.config, a.clave_archivo)
+    elif a.etapa == 'clave-admin': clave_admin(a.organizacion, a.usuario, a.clave_archivo, a.motivo)
+    elif a.etapa == 'permisos': permisos(a.base, a.solo_roles)
     else: estado(a.organizacion, a.activa, a.motivo)

@@ -1,5 +1,9 @@
+import logging
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.api.ajustes import (
@@ -108,9 +112,12 @@ from app.database.connection import engine
 
 from app.api.tenant_profile import router as tenant_profile_router
 
+# KARDEX_OCULTAR_DOCS=1 (Cloud DEMO): sin /docs, /redoc ni /openapi.json públicos; app.openapi() sigue disponible en el proceso.
+_ocultar_docs = os.environ.get("KARDEX_OCULTAR_DOCS", "").strip() == "1"
 app = FastAPI(
     title="Kardex ERP",
     version="0.1.0",
+    **(dict(docs_url=None, redoc_url=None, openapi_url=None) if _ocultar_docs else {}),
 )
 
 app.include_router(empresas_gestionadas_router)
@@ -118,12 +125,15 @@ app.include_router(tenant_profile_router)
 app.include_router(almacenes_router)
 app.include_router(configuracion_integrada_router)
 
+# Orígenes con CORS: el servidor de desarrollo de Vite por defecto. KARDEX_CORS_ORIGENES (lista separada por comas) lo
+# reemplaza; vacía = ninguno (Cloud DEMO: la web y la API comparten origen detrás de Caddy).
+_cors_origenes = os.environ.get("KARDEX_CORS_ORIGENES")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-    ],
+    ] if _cors_origenes is None else [o.strip() for o in _cors_origenes.split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -261,25 +271,29 @@ def inicio():
 
 @app.get("/api/estado")
 def estado():
+    # Ruta pública: solo dice si la API y la base responden. Nunca nombres de usuarios de base, servidores ni errores internos.
     try:
         with engine.connect() as connection:
-            usuario = connection.execute(
+            connection.execute(
                 text(
-                    "SELECT current_user"
+                    "SELECT 1"
                 )
             ).scalar()
 
         return {
             "estado": "ok",
             "base_datos": "conectada",
-            "usuario_bd": usuario,
         }
 
-    except Exception as error:
-        return {
-            "estado": "error",
-            "detalle": str(error),
-        }
+    except Exception:
+        logging.getLogger("kardex.estado").exception("La base de datos no responde")
+        return JSONResponse(
+            status_code=503,
+            content={
+                "estado": "error",
+                "base_datos": "no disponible",
+            },
+        )
 
 # E2-C1 definitions: isolated working copy only.
 from app.api.roles_definiciones import router as roles_definiciones_router

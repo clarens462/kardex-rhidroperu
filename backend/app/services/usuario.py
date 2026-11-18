@@ -287,6 +287,9 @@ def crear_usuario(
         # La contraseña inicial la conoce quien crea la cuenta: por defecto se cambia en el primer ingreso.
         debe_cambiar_clave=datos.exigir_cambio_clave,
     )
+    if datos.exigir_cambio_clave:
+        from app.services.cuentas import emitir_clave_temporal
+        emitir_clave_temporal(usuario)   # vence y abre una sola sesión
 
     db.add(usuario)
     db.flush()

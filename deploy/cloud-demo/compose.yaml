@@ -34,6 +34,13 @@ x-entorno-api: &entorno-api
   KARDEX_GRE_DEMO_CLAVE_ENVOLTURA: /run/secrets/gre_envoltura
   # Un login de worker por empresa (gre5e_worker_scope admite una empresa por login); lo crea `init gre`.
   KARDEX_GRE_DEMO_WORKERS: /var/lib/kardex/gre-workers/workers.json
+  # Internet (SEGURIDAD_INTERNET.md): límite de inicio de sesión por IP además del bloqueo por cuenta, con la IP que fija Caddy;
+  # contraseña temporal de 24 h y una sola sesión; sin CORS (mismo origen) ni documentación pública de la API.
+  KARDEX_LOGIN_LIMITE_IP: "1"
+  KARDEX_IP_CLIENTE_CABECERA: X-Kardex-Ip-Cliente
+  KARDEX_CLAVE_TEMPORAL_HORAS: "24"
+  KARDEX_CORS_ORIGENES: ""
+  KARDEX_OCULTAR_DOCS: "1"
 
 x-imagen-api: &imagen-api
   image: kardex-demo-api:${KARDEX_DEMO_VERSION:?definir KARDEX_DEMO_VERSION en .env}

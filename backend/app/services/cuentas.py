@@ -8,9 +8,11 @@ Reglas (servidor; la interfaz solo las refleja):
 - Capacidades delegables a otros usuarios (DELEGABLES): solo las que el actor tiene; con alcance de su organización.
 - Contraseñas: cambio propio con la actual, restablecimiento con clave temporal de cambio obligatorio, bloqueo temporal tras
   intentos fallidos y versión de sesión que cierra las sesiones abiertas. La auditoría nunca guarda contraseñas.
+- Contraseña temporal: vence a las HORAS_CLAVE_TEMPORAL de emitirse y abre UNA sola sesión (el primer ingreso la consume y cierra
+  cualquier otra); esa sesión solo puede cambiarla. Si se pierde antes del cambio, un administrador la restablece de nuevo.
 """
 from datetime import datetime, timedelta, timezone
-import secrets
+import os, secrets
 
 from fastapi import HTTPException
 from sqlalchemy import func, select, text
@@ -36,6 +38,7 @@ DELEGABLES = {
 }
 ROLES_SIN_DELEGABLES = ('ADMIN', 'PROVEEDOR')   # ADMIN ya las tiene todas; un proveedor nunca opera la GRE de la organización
 MAX_INTENTOS, MINUTOS_BLOQUEO = 5, 15
+HORAS_CLAVE_TEMPORAL = int(os.environ.get('KARDEX_CLAVE_TEMPORAL_HORAS', '24'))
 POLITICA_CLAVE = 'La contraseña debe tener entre 8 y 128 caracteres, no repetir la anterior ni contener el nombre de usuario.'
 
 
@@ -133,6 +136,23 @@ def proveedor_de_mi_organizacion(db, tenant_id, proveedor_id):
 
 def cerrar_sesiones(usuario):
     usuario.sesion_version = (usuario.sesion_version or 0) + 1
+
+
+def emitir_clave_temporal(usuario, horas=None):
+    """La contraseña recién asignada es temporal: cambio obligatorio, una sola sesión y vencimiento."""
+    usuario.debe_cambiar_clave = True
+    usuario.clave_temporal_vence = _ahora() + timedelta(hours=horas or HORAS_CLAVE_TEMPORAL)
+
+
+def consumir_clave_temporal(usuario):
+    """Ingreso correcto con contraseña temporal: rechaza la vencida o ya usada; si no, la consume y cierra cualquier otra sesión."""
+    if not usuario.debe_cambiar_clave:
+        return
+    if usuario.clave_temporal_vence is not None and usuario.clave_temporal_vence <= _ahora():
+        raise HTTPException(401, 'Tu contraseña temporal venció o ya fue usada. Pide a tu administrador que la restablezca.',
+                            headers={'WWW-Authenticate': 'Bearer'})
+    usuario.clave_temporal_vence = _ahora()
+    cerrar_sesiones(usuario)
 
 
 # ------------------------------------------------------------------ alta de administradores
@@ -259,7 +279,7 @@ def cambiar_clave_propia(db, usuario, actual, nueva):
         return None
     validar_clave_nueva(usuario, nueva, usuario.password_hash)
     usuario.password_hash = generar_hash_password(nueva)
-    usuario.debe_cambiar_clave = False
+    usuario.debe_cambiar_clave, usuario.clave_temporal_vence = False, None
     login_correcto(usuario); cerrar_sesiones(usuario)
     # La auditoría recarga al actor (populate_existing): con autoflush=False, sin este flush se perderían los cambios de su fila.
     db.flush()
@@ -276,10 +296,11 @@ def restablecer_clave(db, actor, usuario_id):
         exigir_admin_completo(db, actor, 'restablecer la contraseña de un administrador')
     temporal = secrets.token_urlsafe(12)
     objetivo.password_hash = generar_hash_password(temporal)
-    objetivo.debe_cambiar_clave = True
+    emitir_clave_temporal(objetivo)
     login_correcto(objetivo); cerrar_sesiones(objetivo)
     db.flush()
     registrar_auditoria(db=db, usuario_id=actor.id, accion='RESTABLECER_CLAVE', entidad='USUARIO', entidad_id=objetivo.id,
-                        detalle=f'{objetivo.username}: clave temporal emitida (no se registra); cambio obligatorio; sesiones cerradas')
+                        detalle=f'{objetivo.username}: clave temporal emitida (no se registra), vence en {HORAS_CLAVE_TEMPORAL} h y abre una '
+                                f'sola sesión; cambio obligatorio; sesiones cerradas')
     db.flush()
     return objetivo, temporal

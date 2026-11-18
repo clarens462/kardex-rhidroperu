@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Respaldo de la DEMO sin detenerla: volcado consistente de la base (pg_dump), datos de la aplicación, conteos y SHA-256.
-# Uso: scripts/respaldar.sh [directorio_destino]   (por defecto /var/backups/kardex-demo). Los secretos NO se incluyen:
-# respaldar ./secrets aparte y fuera del servidor (sin gre_envoltura no se abre la custodia DEMO; sin jwt_secret el recibo de ensayo).
+# Uso: scripts/respaldar.sh [directorio_destino]   (por defecto /var/backups/kardex-demo). Los secretos NO se incluyen, solo sus
+# huellas SHA-256 (restaurar.sh comprueba que ./secrets sea el de esta instalación). Copia externa cifrada con los secretos:
+# scripts/respaldo_externo.sh (RESPALDO_Y_RECUPERACION.md).
 . "$(dirname "$0")/comun.sh"
 exigir_docker
 BASE_DESTINO="${1:-/var/backups/kardex-demo}"
@@ -20,6 +21,7 @@ msg "Datos de la aplicación (adjuntos, custodia DEMO cifrada, material GRE, log
 "${DC[@]}" run --rm --no-deps -T --entrypoint tar api -C /var/lib/kardex -czf - . > "$D/datos.tar.gz"
 "${DC[@]}" run --rm --no-deps -T --entrypoint tar api -C /opt/kardex/backend/.private_uploads -czf - . > "$D/branding.tar.gz"
 cp .env "$D/version.env"
+(cd secrets && sha256sum postgres_superuser kardex_app_db gre_worker_db jwt_secret gre_envoltura admin_demo) > "$D/secretos.sha256"
 
-(cd "$D" && sha256sum db.dump globales.sql conteos.txt migracion.txt datos.tar.gz branding.tar.gz version.env > SHA256SUMS)
+(cd "$D" && sha256sum db.dump globales.sql conteos.txt migracion.txt datos.tar.gz branding.tar.gz version.env secretos.sha256 > SHA256SUMS)
 msg "Respaldo listo: $D ($(du -sh "$D" | cut -f1)). Copiarlo fuera del servidor. Probarlo con: scripts/restaurar.sh --prueba $D"
