@@ -100,3 +100,10 @@ clave_maestra*
 *.pem
 *.p8
 **/secretos_entrada*.json
+
+# GANVEXA KARDEX V10 en Windows: los datos, respaldos y registros viven fuera del codigo (<BASE>\Datos, Respaldos, Logs).
+# backend/.private_uploads es un enlace a Datos/archivos-privados (logos subidos por la organizacion).
+backend/.private_uploads
+/Datos/
+/Respaldos/
+/Logs/
