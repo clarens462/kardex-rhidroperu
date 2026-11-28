@@ -694,7 +694,7 @@ def instalar(a):
         d.mkdir(parents=True, exist_ok=True)
     dependencias(perfil=perfil_actual(a.perfil))
     if INSTANCIA.exists():
-        c = leer_instancia(exigir_lista=False); decir('  Continuando una instalación anterior incompleta (no se borra nada)')
+        c = leer_instancia(exigir_lista=False); decir('  Continuando una instalación anterior incompleta')
     else:
         version, binario = buscar_postgresql()
         if a.perfil == 'DEMO':
