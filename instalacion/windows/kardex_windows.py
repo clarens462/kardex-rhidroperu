@@ -614,11 +614,20 @@ def init_demo(c, *args, extra=None, interactivo=False):
 
 def instalar_base_empresa(c, a):
     base = c['base_datos']
-    if psql(c, f"SELECT count(*) FROM pg_database WHERE datname='{base}'") == '0':
+    existe = psql(c, f"SELECT count(*) FROM pg_database WHERE datname='{base}'") == '1'
+    if existe and psql(c, "SELECT to_regclass('public.alembic_version') IS NOT NULL", base) == 't':
+        organizaciones, usuarios = (int(x) for x in psql(c, 'SELECT (SELECT count(*) FROM tenants), (SELECT count(*) FROM usuarios)', base).split('|'))
+        if usuarios:
+            decir('  Base de datos: ya instalada (se conserva)'); return
+        if organizaciones:
+            raise Falla(f'La base {base} tiene organizaciones pero ningún usuario.', 'Revísela a mano: Kardex no borra bases con datos.')
+        # instalar_cliente.py migra en una transacción y crea la organización en otra: si la segunda falló, la base solo tiene el
+        # esquema y los catálogos técnicos que este mismo instalador acaba de crear (cero organizaciones y cero usuarios).
+        decir('  Base de datos: quedó a medio instalar (sin organización ni usuarios); se vuelve a crear vacía')
+        psql(c, f'DROP DATABASE {base} WITH (FORCE)'); existe = False
+    if not existe:
         init_demo(c, 'permisos', '--solo-roles')                       # kardex_app, grupos GRE y worker oficial con sus contraseñas
         psql(c, f'CREATE DATABASE {base} OWNER kardex_app'); psql(c, f'REVOKE ALL ON DATABASE {base} FROM PUBLIC')
-    elif psql(c, "SELECT to_regclass('public.alembic_version') IS NOT NULL", base) == 't':
-        decir('  Base de datos: ya instalada (se conserva)'); return
     servidor = psql(c, 'SELECT system_identifier::text FROM pg_control_system()')
     org = DATOS / 'organizacion-inicial.json'
     if a.config:
@@ -708,7 +717,7 @@ def instalar(a):
         acceso_directo()
     decir('Instalación terminada. Los datos quedan en ' + str(DATOS) + '; haga respaldos con «kardex_windows.py respaldar».')
     if c['perfil'] == 'EMPRESA':
-        decir(f"Ingrese con el usuario «{c['administrador']}» y la contraseña que eligió.")
+        decir(f"Ingrese con el usuario «{c.get('administrador', 'administrador')}» y la contraseña que eligió.")
     else:
         decir(f"Usuario DEMO «admin.demo»: su contraseña está en {DATOS / 'credenciales-demo'}.")
     if not a.no_abrir:
