@@ -1,0 +1,14 @@
+{
+ "_comentario": "Ejemplo de <BASE>/Datos/instancia.json. Lo crea Instalar-Kardex.cmd; no contiene secretos (estos viven en Datos/secrets). Cambie puertos solo con Kardex detenido.",
+ "version": 1,
+ "estado": "LISTA",
+ "perfil": "EMPRESA",
+ "base_datos": "kardex",
+ "puertos": {"web": 60787, "api": 60788, "pg": 60789},
+ "postgresql_bin": "C:/Program Files/PostgreSQL/18/bin",
+ "postgresql_version": 18,
+ "creada": "2026-11-28T09:00:00",
+ "codigo_instalado": "0000000",
+ "organizacion": "MI_EMPRESA",
+ "administrador": "admin"
+}
