@@ -541,15 +541,18 @@ def preguntar_organizacion():
     domicilio = pedir('Domicilio fiscal')
     direccion = pedir('Dirección que aparecerá en los documentos', domicilio)
     almacen = pedir('Nombre del almacén principal', 'Almacén Principal')
+    ubigeo = pedir('Ubigeo de esa dirección (6 dígitos INEI; p. ej. 150101 = Lima, Lima, Lima)', '',
+                   lambda v: re.fullmatch(r'(0[1-9]|1[0-9]|2[0-5])[0-9]{4}', v), 'Escriba los 6 dígitos del ubigeo INEI.')
     usuario = pedir('Usuario del administrador', 'admin', lambda v: re.fullmatch(r'[a-z0-9._-]{3,50}', v),
                     'Use 3 a 50 letras minúsculas, números, punto, guion o guion bajo.')
     nombre_admin = pedir('Nombre completo del administrador', f'Administrador {nombre}')
     modulos = ['adjuntos', 'inventario_fisico']
     if si_no('¿Activar Guías de remisión (GRE)? La emisión real ante SUNAT queda DESACTIVADA hasta habilitarla aparte'):
         modulos.append('gre')
-    almacenes = [dict(codigo='ALM-PRINCIPAL', nombre=almacen, direccion=direccion, rol_operativo='PRINCIPAL')]
+    # Un almacén con dirección exige su ubigeo (ck_almacenes_ubicacion_completa); la GRE lo usa como punto de partida.
+    almacenes = [dict(codigo='ALM-PRINCIPAL', nombre=almacen, direccion=direccion, ubigeo=ubigeo, rol_operativo='PRINCIPAL')]
     if si_no('¿Activar Seguridad y Salud (HSE: EPP, inspecciones)? Crea también un almacén de EPP', False):
-        modulos.append('hse'); almacenes.append(dict(codigo='ALM-EPP', nombre='Almacén EPP', direccion=direccion, rol_operativo='EPP'))
+        modulos.append('hse'); almacenes.append(dict(codigo='ALM-EPP', nombre='Almacén EPP', direccion=direccion, ubigeo=ubigeo, rol_operativo='EPP'))
     if si_no('¿Activar el portal de proveedores?', False):
         modulos.append('portal_proveedores')
     return dict(operador='instalador-windows', organizacion=dict(codigo=codigo, nombre=nombre, razon_social=razon, ruc=ruc,
